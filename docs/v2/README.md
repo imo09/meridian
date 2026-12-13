@@ -1,0 +1,38 @@
+# meridian 2.0 - documenti per lo sviluppo
+
+Tutto quello che serve per costruire la versione 2.0 di meridian by **nautargo**: cosa fare (backlog), come farlo (istruzioni passo passo), con quali valori (riferimenti).
+
+Aggiornato al 13/12/2026.
+
+## Come sono organizzati
+
+1. **[backlog.md](backlog.md)**: decisioni prese, voci della 2.0 per area con priorità e task collegati, voci rinviate.
+2. **[istruzioni/](istruzioni/)**: i task, numerati da T-01 a T-90, divisi in fasi. Ogni task è una scheda autonoma: si esegue da solo, in una sessione, e si chiude con un commit.
+3. **[riferimenti/](riferimenti/)**: tabelle da usare durante lo sviluppo (palette, lessico, scorciatoie, menu contestuali, modello dei dati, stampe).
+4. **Materiale visivo**: [mock-prossima-versione.html](../mock-prossima-versione.html) per l'aspetto, [identita/](../identita/) per i file del logo.
+
+## Ordine di lavoro
+
+| Fase | File | Task | Contenuto |
+|---|---|---|---|
+| 0 | [00-come-lavorare.md](istruzioni/00-come-lavorare.md) | - | Regole, contesto del codice, verifiche, modello di richiesta |
+| 0 | [01-preparazione.md](istruzioni/01-preparazione.md) | T-01 ... T-03 | Strumenti di verifica e di test |
+| 1 | [02-basi.md](istruzioni/02-basi.md) | T-04 ... T-13 | Migrazione dei dati, archivio, preferenze, colori in variabili, scorciatoie, indirizzi, ridisegno parziale, registro delle immissioni |
+| 2 | [03-identita.md](istruzioni/03-identita.md) | T-14 ... T-21 | Nomi, riferimenti ad altri software, logo, palette, carattere, splash |
+| 3 | [04-disposizione.md](istruzioni/04-disposizione.md) | T-22 ... T-32 | Barra laterale, Preferiti, pannelli, finestra separata, barra superiore, Impostazioni |
+| 4 | [05-lavoro-quotidiano.md](istruzioni/05-lavoro-quotidiano.md) | T-33 ... T-45 | Indietro e Annulla, Cronologia, versioni, ricerca, Focus, menu contestuali, collegamenti, lessico |
+| 5 | [06-gantt-tabella.md](istruzioni/06-gantt-tabella.md) | T-46 ... T-58 | Gesti, sospensione, menu del Gantt e del reticolo, tabella come foglio, velocità |
+| 6 | [07-ricavi-rischi.md](istruzioni/07-ricavi-rischi.md) | T-59 ... T-67 | Elenco prezzi, ricavi e produzione, issue e rischi, what-if, risultato di commessa |
+| 7 | [08-stampe.md](istruzioni/08-stampe.md) | T-68 ... T-76 | Libreria PDF, modelli di pagina, centro stampe, pacchetti, PDF reimportabili |
+| 8 | [09-guida-apprendimento.md](istruzioni/09-guida-apprendimento.md) | T-77 ... T-84 | Nuova guida, glossario, info rapida, apprendimento guidato |
+| 9 | [10-qualita-rilascio.md](istruzioni/10-qualita-rilascio.md) | T-85 ... T-90 | Immediatezza, prestazioni, accessibilità, test, rilascio 2.0 |
+
+Le fasi vanno in ordine: ogni fase usa quello che costruiscono le precedenti. Dentro una fase i task vanno in ordine di numero, salvo dove la scheda dice altrimenti.
+
+## Testo da dare a chi esegue un task
+
+> Lavora sul repository meridian. Esegui solo il task T-xx descritto in `docs/v2/istruzioni/<file>.md`. Prima leggi `docs/v2/istruzioni/00-come-lavorare.md` e poi i file elencati nella voce "Prima leggi" della scheda. Modifica solo i file elencati nella scheda. Alla fine esegui le verifiche della scheda e quelle comuni, scrivi l'esito in `docs/v2/diario.md` e fai un commit con il messaggio indicato. Se un passo non è chiaro o una verifica fallisce dopo due tentativi, fermati e descrivi il problema nel diario.
+
+## Documenti precedenti
+
+[proposte-interfaccia-e-uso.md](../proposte-interfaccia-e-uso.md), [identita-visiva.html](../identita-visiva.html) e [prossima-versione.md](../prossima-versione.md) restano come storia delle decisioni: dove non coincidono con questi documenti, valgono questi.
