@@ -52,7 +52,7 @@
   UI.ic = (n, s, extra) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + (P[n] || '') + '</svg>';
 
   /* Logo Meridian, variante A: M a tre barre in un cerchio-bussola, ago dorato come gamba centrale */
-  UI.logo = (s, light) => '<svg width="' + (s || 32) + '" height="' + (s || 32) + '" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="' + (light ? '#1c5a8a' : '#9fc3e6') + '" stroke-width="2"/><path d="M30 16h-2.6M16 30v-2.6M2 16h2.6" stroke="' + (light ? '#1c5a8a' : '#9fc3e6') + '" stroke-width="1.6"/><path d="M8.4 23.2V10.4l5 4.4M23.6 23.2V10.4l-5 4.4" fill="none" stroke="' + (light ? '#0f2a40' : '#ffffff') + '" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 3.2l2.7 11L16 23.4l-2.7-9.2z" fill="#e0ad00"/><path d="M16 3.2l2.7 11h-5.4z" fill="#f4c430"/></svg>';
+  UI.logo = (s, light) => '<svg width="' + (s || 32) + '" height="' + (s || 32) + '" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" style="stroke:' + (light ? 'var(--primary)' : 'var(--top-muted)') + '" stroke-width="2"/><path d="M30 16h-2.6M16 30v-2.6M2 16h2.6" style="stroke:' + (light ? 'var(--primary)' : 'var(--top-muted)') + '" stroke-width="1.6"/><path d="M8.4 23.2V10.4l5 4.4M23.6 23.2V10.4l-5 4.4" fill="none" style="stroke:' + (light ? 'var(--top)' : 'var(--top-fg)') + '" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 3.2l2.7 11L16 23.4l-2.7-9.2z" style="fill:var(--accent)"/><path d="M16 3.2l2.7 11h-5.4z" style="fill:var(--accent-light)"/></svg>';
 
   /* icona info */
   UI.i = function (id, ctx) {
@@ -170,20 +170,20 @@
     const step = Math.max(1, Math.ceil(n / (o.maxLabels || 14)));
     o.labels.forEach((l, i) => { if (i % step === 0 || i === n - 1) g += '<text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(l) + '</text>'; });
     if (o.band) g += '<rect x="' + ml + '" y="' + Y(o.band[1]) + '" width="' + iw + '" height="' + Math.max(0, Y(o.band[0]) - Y(o.band[1])) + '" class="band-ref"/>' + (o.refLine !== undefined ? '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(o.refLine) + '" y2="' + Y(o.refLine) + '" class="refl"/><text x="' + (W - mr + 6) + '" y="' + (Y(o.refLine) + 4) + '" class="ax">' + esc(o.refLabel || '') + '</text>' : '');
-    (o.areas || []).forEach((a) => { g += '<path d="M' + X(a.x) + ' ' + Y(a.y1) + 'L' + X(a.x) + ' ' + Y(a.y2) + '" class="vbr" stroke="' + a.color + '"/><text x="' + (X(a.x) - 6) + '" y="' + ((Y(a.y1) + Y(a.y2)) / 2 + 4) + '" class="lbl" text-anchor="end" fill="' + a.color + '">' + esc(a.label) + '</text>'; });
+    (o.areas || []).forEach((a) => { g += '<path d="M' + X(a.x) + ' ' + Y(a.y1) + 'L' + X(a.x) + ' ' + Y(a.y2) + '" class="vbr" style="stroke:' + a.color + '"/><text x="' + (X(a.x) - 6) + '" y="' + ((Y(a.y1) + Y(a.y2)) / 2 + 4) + '" class="lbl" text-anchor="end" style="fill:' + a.color + '">' + esc(a.label) + '</text>'; });
     if (o.vline !== undefined && o.vline !== null) g += '<line x1="' + X(o.vline) + '" x2="' + X(o.vline) + '" y1="' + mt + '" y2="' + (mt + ih) + '" class="ddl"/><text x="' + (X(o.vline) + 4) + '" y="' + (mt + 10) + '" class="ax">' + esc(o.vlabel || '') + '</text>';
     const ends = [];
     o.series.forEach((s) => {
       let d = '', started = false, last = null;
       s.pts.forEach((p, i) => { if (!p || p[1] === null || p[1] === undefined) { started = false; return; } d += (started ? 'L' : 'M') + X(p[0] !== undefined ? p[0] : i) + ' ' + Y(p[1]); started = true; last = p; });
-      g += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.w || 2.5) + '"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + '/>';
-      (s.dots || []).forEach((p) => { g += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="4" fill="' + s.color + '"/>'; });
+      g += '<path d="' + d + '" fill="none" style="stroke:' + s.color + '" stroke-width="' + (s.w || 2.5) + '"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + '/>';
+      (s.dots || []).forEach((p) => { g += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="4" style="fill:' + s.color + '"/>'; });
       if (last && s.label !== false) ends.push({ y: Y(last[1]), x: X(last[0]), text: s.name + (s.endFmt ? ' ' + s.endFmt(last[1]) : ''), color: s.color });
     });
     ends.sort((a, b) => a.y - b.y);
     for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
-    ends.forEach((e) => { g += '<text x="' + (W - mr + 6) + '" y="' + (e.y + 4) + '" class="lbl" fill="' + e.color + '">' + esc(e.text) + '</text><line x1="' + e.x + '" x2="' + (W - mr + 2) + '" y1="' + e.y + '" y2="' + e.y + '" stroke="' + e.color + '" stroke-dasharray="2 3" stroke-width="1"/>'; });
-    (o.marks || []).forEach((m) => { g += '<circle cx="' + X(m.x) + '" cy="' + Y(m.y) + '" r="4.5" fill="' + m.color + '" stroke="#fff" stroke-width="1.5"/><text x="' + (X(m.x) + (m.dx || -8)) + '" y="' + (Y(m.y) + (m.dy || -8)) + '" class="lbl" text-anchor="' + (m.anchor || 'end') + '" fill="' + m.color + '">' + esc(m.label) + '</text>'; });
+    ends.forEach((e) => { g += '<text x="' + (W - mr + 6) + '" y="' + (e.y + 4) + '" class="lbl" style="fill:' + e.color + '">' + esc(e.text) + '</text><line x1="' + e.x + '" x2="' + (W - mr + 2) + '" y1="' + e.y + '" y2="' + e.y + '" style="stroke:' + e.color + '" stroke-dasharray="2 3" stroke-width="1"/>'; });
+    (o.marks || []).forEach((m) => { g += '<circle cx="' + X(m.x) + '" cy="' + Y(m.y) + '" r="4.5" style="fill:' + m.color + ';stroke:var(--surface)" stroke-width="1.5"/><text x="' + (X(m.x) + (m.dx || -8)) + '" y="' + (Y(m.y) + (m.dy || -8)) + '" class="lbl" text-anchor="' + (m.anchor || 'end') + '" style="fill:' + m.color + '">' + esc(m.label) + '</text>'; });
     return g + '</svg>';
   };
 
@@ -201,14 +201,14 @@
     o.labels.forEach((l, i) => {
       let acc = 0;
       const tot = U.sum(o.stacks[i]);
-      o.stacks[i].forEach((v, j) => { if (!v) return; const y0 = Y(acc), y1 = Y(acc + v); g += '<rect x="' + (X(i) - bw / 2) + '" y="' + y1 + '" width="' + bw + '" height="' + Math.max(0, y0 - y1) + '" fill="' + o.colors[j] + '"><title>' + esc(o.names[j] + ': ' + (o.yFmt ? o.yFmt(v) : U.num(v, 0))) + '</title></rect>'; acc += v; });
+      o.stacks[i].forEach((v, j) => { if (!v) return; const y0 = Y(acc), y1 = Y(acc + v); g += '<rect x="' + (X(i) - bw / 2) + '" y="' + y1 + '" width="' + bw + '" height="' + Math.max(0, y0 - y1) + '" style="fill:' + o.colors[j] + '"><title>' + esc(o.names[j] + ': ' + (o.yFmt ? o.yFmt(v) : U.num(v, 0))) + '</title></rect>'; acc += v; });
       const cap = o.cap ? o.cap[i] : null;
       if (cap !== null && cap !== undefined && tot > cap) g += '<rect x="' + (X(i) - bw / 2) + '" y="' + Y(tot) + '" width="' + bw + '" height="' + Math.max(0, Y(cap) - Y(tot)) + '" class="over"/>';
       if (o.showTotals && tot) g += '<text x="' + X(i) + '" y="' + (Y(tot) - 5) + '" class="lbl" text-anchor="middle">' + esc(o.yFmt ? o.yFmt(tot) : U.num(tot, 0)) + '</text>';
       g += '<text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(l) + '</text>';
     });
     if (o.cap) { let d = ''; o.cap.forEach((c, i) => { const x0 = X(i) - (iw / n) / 2, x1 = X(i) + (iw / n) / 2; d += (i ? 'L' : 'M') + x0 + ' ' + Y(c || 0) + 'L' + x1 + ' ' + Y(c || 0); }); g += '<path d="' + d + '" class="capl"/>'; }
-    if (o.line) { let d = ''; o.line.forEach((c, i) => { d += (i ? 'L' : 'M') + X(i) + ' ' + Y(c || 0); }); g += '<path d="' + d + '" fill="none" stroke="' + (o.lineColor || '#0f2a40') + '" stroke-width="2.5"/>'; o.line.forEach((c, i) => { if (i === o.line.length - 1) g += '<text x="' + (X(i) - 4) + '" y="' + (Y(c) - 8) + '" class="lbl" text-anchor="end">' + esc(o.lineName + ' ' + (o.yFmt ? o.yFmt(c) : U.num(c, 0))) + '</text>'; }); }
+    if (o.line) { let d = ''; o.line.forEach((c, i) => { d += (i ? 'L' : 'M') + X(i) + ' ' + Y(c || 0); }); g += '<path d="' + d + '" fill="none" style="stroke:' + (o.lineColor || 'var(--fg)') + '" stroke-width="2.5"/>'; o.line.forEach((c, i) => { if (i === o.line.length - 1) g += '<text x="' + (X(i) - 4) + '" y="' + (Y(c) - 8) + '" class="lbl" text-anchor="end">' + esc(o.lineName + ' ' + (o.yFmt ? o.yFmt(c) : U.num(c, 0))) + '</text>'; }); }
     return g + '</svg>';
   };
 
