@@ -21,6 +21,7 @@
       try { raw = localStorage.getItem(KEY); } catch (e) { /* storage non disponibile */ }
       if (raw) { try { this.db = JSON.parse(raw); } catch (e) { this.db = null; } }
       if (!this.db || !this.db.projects) { this.db = M.Demo.build(); this.save(); }
+      if (M.Migrate.run(this.db)) this.save();
       try { const u = JSON.parse(localStorage.getItem(UIKEY) || 'null'); if (u) this.ui = Object.assign(this.ui, u, { trace: Object.assign({}, this.ui.trace, u.trace || {}), net: Object.assign({}, this.ui.net, u.net || {}) }); } catch (e) { /* */ }
       try { const pv = JSON.parse(sessionStorage.getItem(PVKEY) || 'null'); if (pv && this.db.projects.some((p) => p.id === pv.projectId)) this.preview = pv; } catch (e) { /* */ }
       if (!this.db.projects.some((p) => p.id === this.db.activeProject)) this.db.activeProject = (this.db.projects.find((p) => p.status === 'CURR') || this.db.projects[0]).id;
@@ -46,7 +47,7 @@
     saveUi() { try { localStorage.setItem(UIKEY, JSON.stringify(this.ui)); } catch (e) { /* */ } },
     on(f) { this.listeners.push(f); },
     emit(why) { this.listeners.forEach((f) => f(why)); },
-    reset() { this.db = M.Demo.build(); this.preview = null; this.undo = []; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.save(); },
+    reset() { this.db = M.Demo.build(); M.Migrate.run(this.db); this.preview = null; this.undo = []; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.save(); },
 
     /* accesso */
     S() { return this.db.settings; },
