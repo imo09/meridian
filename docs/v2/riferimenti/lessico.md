@@ -2,7 +2,7 @@
 
 Ogni termine dell'interfaccia che può cambiare con il lessico ha una chiave. Il codice usa sempre `L('chiave')` (forma breve) o `L('chiave', 'lungo')` (forma estesa), mai il testo scritto direttamente. Il lessico vale per il progetto aperto (`project.lexicon`); ogni voce si può personalizzare in Impostazioni > Lessico.
 
-Colonna "Nota": le voci segnate "da validare" sono proposte e vanno controllate con chi usa l'app in cantiere prima del rilascio.
+I termini del lessico costruzioni restano quelli della tabella; chi vuole parole diverse le cambia per il proprio progetto in Impostazioni > Lessico.
 
 ## 1. Programma e calcolo
 
@@ -11,8 +11,8 @@ Colonna "Nota": le voci segnate "da validare" sono proposte e vanno controllate 
 | `project` | Progetto | Commessa | |
 | `eps` | EPS / Struttura dei progetti | Albero delle commesse | |
 | `obs` | OBS / Struttura organizzativa | Organigramma | |
-| `wbs` | WBS / Struttura analitica del lavoro | Struttura lavori | da validare |
-| `activity` | Attività | Lavorazione | da validare |
+| `wbs` | WBS / Struttura analitica del lavoro | Struttura lavori | |
+| `activity` | Attività | Attività | |
 | `milestone` | Milestone | Scadenza | |
 | `loe` | Level of Effort / Attività di supporto | Attività di supporto | |
 | `summary` | Riassuntivo WBS | Riepilogo | |
@@ -29,11 +29,11 @@ Colonna "Nota": le voci segnate "da validare" sono proposte e vanno controllate 
 | `crit` | Critica | Critica | |
 | `critPath` | Percorso critico | Percorso critico | |
 | `longest` | Percorso più lungo | Percorso più lungo | |
-| `subcrit` | Sub-critica | Quasi critica | da validare |
+| `subcrit` | Sub-critica | Quasi critica | |
 | `cstr` | Vincolo | Vincolo | |
-| `lag` | Lag / Ritardo del legame | Sfasamento | da validare |
+| `lag` | Lag / Ritardo del legame | Lag / Ritardo del legame | |
 | `relFS`, `relSS`, `relFF`, `relSF` | FS Fine-inizio, SS Inizio-inizio, FF Fine-fine, SF Inizio-fine | uguale | |
-| `driving` | Spingente | Che comanda | da validare |
+| `driving` | Spingente | Che comanda | |
 | `physPct` | % fisica | Avanzamento fisico | |
 | `durPct` | % durata | Avanzamento a tempo | |
 | `retained` | Logica mantenuta | Rispetta i legami | sostituisce un termine in inglese |
@@ -61,7 +61,7 @@ Colonna "Nota": le voci segnate "da validare" sono proposte e vanno controllate 
 | `spi` | SPI / Indice di performance della schedulazione | Indice di avanzamento | |
 | `cpi` | CPI / Indice di performance dei costi | Indice di efficienza dei costi | |
 | `tcpi` | TCPI / Indice di performance a completamento | Efficienza necessaria a finire | |
-| `es` | ES / Earned Schedule | Avanzamento in giorni | da validare |
+| `es` | ES / Earned Schedule | Avanzamento in giorni | |
 | `revenue` | Ricavi | Ricavi | nuovo |
 | `revTotal` | Ricavi totali | Importo contrattuale aggiornato | contratto più varianti approvate |
 | `prod` | Valore prodotto a ricavo | Produzione (SIL) | nuovo, calcolato sui prezzi contrattuali |
@@ -77,6 +77,9 @@ Colonna "Nota": le voci segnate "da validare" sono proposte e vanno controllate 
 | `opportunity` | Opportunità | Opportunità | |
 | `expected` | Valore atteso | Valore atteso | probabilità per impatto |
 | `contingency` | Riserva per rischi | Accantonamento rischi | |
+| `curve` | Curva di distribuzione | Curva di distribuzione | |
+| `curveTotal` | Curva sul totale | Curva sul totale | attività non iniziata |
+| `curveRemaining` | Curva sul residuo | Curva sul residuo | attività in corso |
 
 ## 3. Regole
 

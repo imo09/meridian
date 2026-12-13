@@ -19,18 +19,20 @@ Aggiornato al 13/12/2026.
 - **D-11 Pannelli**: agganciabili a destra, in basso, in finestra nella pagina o in una finestra separata del browser (già nella 2.0); con puntina per fissarli e chiusura a tendina.
 - **D-12 Navigazione e immissioni**: Indietro e Avanti separati da Annulla e Ripeti, più la Cronologia delle immissioni.
 - **D-13 Gesti**: trascinando su un'altra barra si lega fine-inizio, sulla stessa riga si sposta con un vincolo "Inizio non prima del"; le alternative si scelgono nelle impostazioni.
-- **D-14 Attività iniziate**: trascinare la parte rimanente le sospende e fissa la ripresa (una sola riga, con l'interruzione visibile nella barra); il comando "Dividi attività" crea una nuova riga legata, per chi la preferisce. Vedi `GAN-05` e il punto aperto P-01.
+- **D-14 Attività iniziate**: trascinare la parte rimanente le sospende e fissa la ripresa (una sola riga, con l'interruzione visibile nella barra), come comportamento predefinito; il comando "Dividi attività" crea una nuova riga legata, per chi la preferisce. Vedi `GAN-05`.
 - **D-15 Clic destro**: menu contestuale su ogni oggetto, con "Apri in..." verso le altre schermate, dove l'oggetto viene selezionato ed evidenziato.
-- **D-16 Lessico**: project management (termini PMI), costruzioni, oppure personalizzato voce per voce; di base vale per progetto.
+- **D-16 Lessico**: project management (termini PMI), costruzioni, oppure personalizzato voce per voce; di base vale per progetto. Nel lessico costruzioni restano "Attività" e "Lag"; lo scorrimento sostituisce il "margine" per i tempi. I termini si cambiano progetto per progetto dalle impostazioni.
 - **D-17 Ricavi**: ricavi voce per voce da un elenco prezzi contrattuale; la Produzione (SIL) si calcola sui ricavi; chiude vecchio 4 con l'opzione (a).
 - **D-18 Guida**: solo manuale d'uso di meridian, con i concetti nel glossario; nessun riferimento al corso o ad altri software.
 - **D-19 Issue e rischi**: si eliminano e si chiudono; impatti in giorni e in euro con interruttore acceso e spento; i tempi si valutano solo in un'anteprima a parte, che può diventare un progetto di studio (what-if, claim).
 - **D-20 Risultato di commessa**: ricavi totali, costi, risultato, opportunità, rischi, risultato con opportunità e rischi.
 - **D-21 Stampe**: centro stampe con selezione multipla, unico PDF o file separati, pacchetti predefiniti salvabili, modificabili e duplicabili; formato carta e orientamento; PDF di base, export Excel dove serve; intestazione e piè di pagina formattabili con campi e immagini.
-- **D-22 PDF reimportabili**: un PDF può contenere i dati del progetto come allegato e meridian lo reimporta come un file di dati. Opzione per pacchetto, spenta di base (punto aperto P-02).
+- **D-22 PDF reimportabili**: un PDF può contenere i dati del progetto come allegato e meridian lo reimporta come un file di dati, da Scambio dati come gli altri formati. Includere i dati è una scelta visibile a ogni stampa, ricordata per pacchetto (la prima volta spenta, perché il PDF porterebbe con sé anche i costi).
 - **D-23 Apprendimento guidato**: proposto al primo avvio e disponibile dalle impostazioni, con due percorsi: primo piano da zero e aggiornamento mensile.
 - **D-24 Immediatezza e velocità**: regola di progetto per ogni schermata (sezione VEL).
 - **D-25 Palette funzionale**: i colori con un significato nel Gantt non cambiano con la palette; la baseline diventa grigia.
+- **D-26 Curve previsionali**: per risorse, costi e ricavi la distribuzione nel tempo si sceglie tra preset (costante predefinita, lineari, parabolica, iperboliche, a S, trapezoidali e altre realistiche) e si modella a mano con cursori trascinabili, vedendo i valori per periodo cambiare in tempo reale; sul totale finché l'attività non è iniziata, sul residuo quando è in corso.
+- **D-27 Risultato di commessa**: oltre al prospetto, il grafico con le curve dell'Earned Value (PV, EV, AC e previsione a finire).
 
 ## 2. Voci della 2.0
 
@@ -128,6 +130,12 @@ Aggiornato al 13/12/2026.
 - **VEL-02** Regole di immediatezza: niente conferme per azioni annullabili, modifica sul posto, ultima scelta ricordata. Alta. T-58, T-85.
 - **VEL-03** Obiettivi misurati con un progetto di prova da 3.000 attività. Alta. T-86.
 
+### CUR - Curve previsionali
+
+- **CUR-01** Libreria delle curve: preset con formule, curve personalizzate, quote concentrate a inizio e fine, distribuzione sui giorni lavorativi. Alta. T-91.
+- **CUR-02** Editor della curva con cursori trascinabili e tabella dei valori per periodo aggiornata in tempo reale, con celle modificabili. Alta. T-92.
+- **CUR-03** Curva previsionale per attività, assegnazioni di risorse, righe di costo e di ricavo, sul totale o sul residuo; libreria in Struttura. Alta. T-93, T-60.
+
 ### RIV - Ricavi e produzione
 
 - **RIV-01** Elenco prezzi contrattuale, importabile da Excel (vecchio 4, 36). Alta. T-59.
@@ -141,7 +149,7 @@ Aggiornato al 13/12/2026.
 - **RIS-02** Impatti in giorni e in euro, probabilità, interruttore acceso e spento, valore atteso, riserva nel costo a finire. Alta. T-64.
 - **RIS-03** Anteprima what-if dei tempi, separata, e progetto di studio con le assunzioni (vecchio 35 in parte). Media. T-65.
 - **RIS-04** Registro di issue e rischi come sottopagina con tutte le funzioni. Alta. T-66.
-- **RIS-05** Rapporto risultato di commessa. Alta. T-67.
+- **RIS-05** Rapporto risultato di commessa, con il grafico delle curve dell'Earned Value. Alta. T-67.
 
 ### STA - Stampe
 
@@ -188,8 +196,6 @@ Aggiornato al 13/12/2026.
 - **R-09** Import del formato PMXML (vecchio 48), fedeltà XER (vecchio 49), eliminazione da Excel (vecchio 50), collegamento a un archivio documentale (vecchio 51).
 - **R-10** Tema scuro (vecchio 54): le variabili della 2.0 lo rendono un solo blocco di valori.
 
-## 4. Decisioni ancora aperte (non bloccano l'avvio)
+## 4. Decisioni ancora aperte (non bloccano lo sviluppo)
 
-- **P-01 Attività iniziate**: la proposta D-14 (sospensione e ripresa sulla stessa riga, più Dividi attività) va confermata prima di T-50.
-- **P-02 PDF con dati**: l'allegato contiene tutti i dati del progetto, costi compresi. Proposta: spento di base e attivabile per pacchetto. Da confermare prima di T-75.
 - **P-03 Verifica dei marchi** "meridian" e **nautargo** (vecchio 5) e uso previsto (vecchio 6): fuori dallo sviluppo, da chiudere prima di pubblicare la 2.0.

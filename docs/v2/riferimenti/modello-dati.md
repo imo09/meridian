@@ -96,3 +96,20 @@ Operatori delle condizioni: `=`, `≠`, `<`, `<=`, `>`, `>=`, `contiene`, `vuoto
 ## 8. Interfaccia (`S.ui`)
 
 Restano in `S.ui` solo gli stati di sessione (selezione, scorrimento, gruppi compressi, Traccia). Le scelte durature passano nelle preferenze: `layout`, `cols`, `ganttZoom`, `showBL`, `showLinks`, `showProgLine`, `filter`, `group` diventano parte del Focus attivo (`S.ui.focusId` più eventuali modifiche non salvate in `S.ui.focusDraft`).
+
+## 9. Curve di distribuzione
+
+```js
+curva: { kind: 'preset' | 'libreria' | 'mano', id: 'costante', mode: 'totale' | 'residua',
+        start: 0, end: 0,               // percentuali concentrate nel primo e nell'ultimo giorno
+        points: [0, 5, 10, ..., 100],   // cumulata della parte restante su tratti uguali (da 3 a 41 valori)
+        dataDate: '2026-10-31' }        // solo per mode 'residua': data date su cui è stata disegnata
+```
+
+| Dove | Campo | Note |
+|---|---|---|
+| Attività | `curve` | curva dell'attività; assente = costante |
+| Assegnazione di risorsa | `curve` | oggetto curva, oppure `'attivita'` (come l'attività, predefinito) o i vecchi id (`uniform`, `bell`, `front`, `back`, id di libreria) |
+| Riga di costo | `curve` | come sopra; il vecchio campo `dist` si legge ancora (`linear`, `start`, `end`, `bell`, `front`, `back`) |
+| Riga di ricavo | `curve` | come sopra |
+| Libreria (`db.curves`) | `{ id, name, start, end, points }` | le curve di oggi con 10 pesi (`w`) si leggono convertite |

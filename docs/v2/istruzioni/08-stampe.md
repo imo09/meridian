@@ -165,10 +165,10 @@ Due fatti già verificati, da rispettare:
 
 - **Backlog**: STA-07.
 - **Obiettivo**: un PDF può contenere i dati del progetto come allegato; meridian lo reimporta come un file di dati.
-- **Prima leggi**: [stampe.md](../riferimenti/stampe.md) sezione 5; `js/transfer.js` (T-13); punto aperto P-02 del [backlog](../backlog.md).
+- **Prima leggi**: [stampe.md](../riferimenti/stampe.md) sezione 5; `js/transfer.js` (T-13); decisione D-22 del [backlog](../backlog.md).
 - **File**: modifica `js/pdf.js`, `js/views/stampe.js`, `js/views/scambio.js`; crea `tools/test/casi/22-pdf-dati.js`.
 - **Passi**:
-  1. Nel pacchetto l'opzione "Includi i dati del progetto per reimportarlo" (`embedData`), spenta di base, con l'avviso "Chi riceve il PDF riceve anche tutti i dati del progetto, costi compresi".
+  1. Nel riquadro Uscita del Centro stampe la casella "Includi i dati del progetto per reimportarlo" è sempre visibile, a ogni stampa, con l'avviso "Chi riceve il PDF riceve anche tutti i dati del progetto, costi compresi". La scelta si ricorda nel pacchetto (`embedData`); la prima volta è spenta.
   2. Se attiva, dopo le pagine: `await doc.attach(new TextEncoder().encode(JSON.stringify(dati)), 'meridian-progetto.json', { mimeType: 'application/json', description: 'Dati del progetto meridian', creationDate: new Date() })`, dove `dati` è il risultato di `M.Transfer.exportProject(p)`.
   3. Lettura (funzione `M.Pdf.readProject(byte)`, già provata):
      ```js

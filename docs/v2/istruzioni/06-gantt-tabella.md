@@ -2,8 +2,6 @@
 
 Gesti diretti sul Gantt, sospensione delle attività iniziate, menu contestuali di Gantt e reticolo, tabella come un foglio di calcolo, velocità con molte attività.
 
-Prima di T-50 va confermato il punto aperto P-01 del [backlog](../backlog.md).
-
 ## T-46 Motore dei gesti
 
 - **Backlog**: GAN-01.

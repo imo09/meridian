@@ -13,7 +13,7 @@
 | `scostamenti` | Scostamenti sulla fine | Attività con delta rispetto alla baseline | A4 verticale |
 | `costi` | Costi e ricavi | Aggregazione per WBS, impresa, materiale, conto o natura | A4 orizzontale |
 | `cashflow` | Cash flow e SIL | Entrate e uscite per periodo, produzione e SAL | A4 orizzontale |
-| `risultato` | Risultato di commessa | Prospetto di T-67 | A4 verticale |
+| `risultato` | Risultato di commessa | Prospetto di T-67, tempi e grafico delle curve dell'Earned Value | A4 verticale |
 | `issue` | Issue log | Registro degli issue con stato, impatto e responsabile | A4 orizzontale |
 | `rischi` | Registro dei rischi | Registro con probabilità, impatto, valore atteso, risposta | A4 orizzontale |
 | `tavole` | Registro tavole | Codice, titolo, revisione, data, attività collegate | A4 verticale |
@@ -70,4 +70,4 @@ Pacchetti predefiniti (modificabili, duplicabili, con "Ripristina originale"):
 
 ## 5. Dati incorporati (task T-75)
 
-Con `embedData: true` il PDF contiene l'allegato `meridian-progetto.json`: il formato di esportazione del singolo progetto (task T-13) con, in più, `{ format: 'meridian-progetto', schema: 2, app: 'meridian 2.0', createdAt, checksum }`. In Scambio dati, "Importa" accetta anche i file `.pdf`: se trova l'allegato importa il progetto come copia nel nodo BKG; se non lo trova spiega che quel PDF non contiene dati reimportabili.
+La scelta è visibile a ogni stampa e si ricorda nel pacchetto. Con `embedData: true` il PDF contiene l'allegato `meridian-progetto.json`: il formato di esportazione del singolo progetto (task T-13) con, in più, `{ format: 'meridian-progetto', schema: 2, app: 'meridian 2.0', createdAt, checksum }`. In Scambio dati, "Importa" accetta anche i file `.pdf`: se trova l'allegato importa il progetto come copia nel nodo BKG; se non lo trova spiega che quel PDF non contiene dati reimportabili.
