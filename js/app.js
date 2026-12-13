@@ -173,14 +173,6 @@
   document.addEventListener('change', (ev) => { const el = ev.target.closest('[data-c]'); if (el) dispatch(M.C, el.getAttribute('data-c'), el, ev); });
   const inputDeb = U.debounce((el, ev) => dispatch(M.I, el.getAttribute('data-i'), el, ev), 220);
   document.addEventListener('input', (ev) => { const el = ev.target.closest('[data-i]'); if (el) inputDeb(el, ev); });
-  document.addEventListener('keydown', (ev) => {
-    const inField = /INPUT|TEXTAREA|SELECT/.test((ev.target.tagName || '')) || ev.target.isContentEditable;
-    if (ev.key === 'F9') { ev.preventDefault(); if (!App.isPhone()) M.A.f9(); return; }
-    if (ev.key === 'Escape') { if (document.querySelector('.pop')) { UI.closePop(); return; } if (UI.modalOpen()) { UI.closeModal(); return; } }
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !inField && !UI.modalOpen()) { ev.preventDefault(); S.undoLast(); App.render(true); }
-    const v = M.Views[App.route()];
-    if (v && v.key && !inField && !UI.modalOpen()) v.key(ev);
-  });
   document.addEventListener('paste', (ev) => {
     const inField = /INPUT|TEXTAREA|SELECT/.test((ev.target.tagName || ''));
     if (inField || UI.modalOpen()) return;

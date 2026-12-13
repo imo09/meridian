@@ -30,6 +30,7 @@ Scrittura delle combinazioni nel codice: modificatori in ordine `Ctrl+Alt+Maiusc
 | `copy`, `cut`, `paste` | Tabella | Copia, taglia, incolla righe | `Ctrl+c`, `Ctrl+x`, `Ctrl+v` | abituale |
 | `contextMenu` | Tabella | Menu contestuale | `Maiusc+F10` | abituale |
 | `delete` | Tabella | Elimina (annullabile) | `Delete` | abituale |
+| `rowUp`, `rowDown` | Tabella | Riga precedente, successiva (solo nel Gantt) | `ArrowUp`, `ArrowDown` | abituale |
 | `insert` | Programma | Nuova attività sotto la selezione | `Insert` | abituale |
 | `link` | Programma | Collega le selezionate fine-inizio | `Ctrl+F2` | abituale |
 | `unlink` | Programma | Scollega le selezionate | `Ctrl+Maiusc+F2` | abituale |
