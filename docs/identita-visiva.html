@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian - nuova identità visiva</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@600;800&family=Outfit:wght@500;600;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* pagina neutra: le versioni portano i loro colori */
+:root {
+  --p-bg: #f5f5f3; --p-fg: #1d1f23; --p-mut: #62666e; --p-line: #dcdcd8; --p-card: #fff;
+  /* palette funzionale comune (vedi sezione dedicata) */
+  --crit: #D7263D; --crit2: #8E44AD; --sub: #E8A317; --act: #3566C8; --rem: #3C9A5F; --bl: #9AA3AF; --loe: #A9D3B6;
+  --okB: #E3F3E8; --okT: #1D6B3A; --warnB: #FDF0D8; --warnT: #7A4F00; --badB: #FBE3E3; --badT: #A12626;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--p-bg); color: var(--p-fg); font: 15px/1.5 'Source Sans 3', system-ui, sans-serif; }
+a { color: inherit; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+header.page { background: #1d1f23; color: #f1f1ee; padding: 40px 0 28px; }
+header.page h1 { font: 700 44px/1.05 'Barlow Condensed', sans-serif; margin: 0 0 8px; letter-spacing: .01em; }
+header.page p { margin: 0; max-width: 820px; color: #c9cbcf; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.toc a { text-decoration: none; border: 1px solid #44474d; border-radius: 999px; padding: 6px 14px; font-size: 14px; color: #f1f1ee; }
+.toc a:hover { background: #2c2f35; }
+section.blk { padding: 40px 0 8px; }
+h2.sec { font: 700 30px/1.1 'Barlow Condensed', sans-serif; margin: 0 0 6px; letter-spacing: .01em; }
+.lead { color: var(--p-mut); margin: 0 0 18px; max-width: 880px; }
+.card { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; padding: 18px 20px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 900px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+.ey { font: 600 12px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .12em; color: var(--p-mut); margin: 0 0 6px; }
+ol.n { margin: 0; padding-left: 22px; } ol.n li { margin: 4px 0; }
+.sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.swc { border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; background: #fff; }
+.swc .c { height: 64px; display: flex; align-items: flex-end; padding: 6px 8px; font: 600 12px 'IBM Plex Mono', monospace; }
+.swc .t { padding: 7px 9px 9px; font-size: 13px; line-height: 1.3; }
+.swc .t b { display: block; font-size: 14px; }
+.swc .t span { color: var(--p-mut); }
+table.cmp { border-collapse: collapse; width: 100%; font-size: 14px; background: #fff; }
+table.cmp th, table.cmp td { border-bottom: 1px solid var(--p-line); padding: 9px 10px; text-align: left; vertical-align: top; }
+table.cmp th { font: 600 14px 'Barlow Condensed', sans-serif; letter-spacing: .03em; background: #f0f0ec; }
+.pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 700; }
+.lo { background: var(--okB); color: var(--okT); } .me { background: var(--warnB); color: var(--warnT); } .hi { background: var(--badB); color: var(--badT); }
+code { font: 13px 'IBM Plex Mono', monospace; background: #ecece8; padding: 1px 5px; border-radius: 4px; }
+
+/* sezione versione */
+.ver { padding: 48px 0 20px; border-top: 1px solid var(--p-line); }
+.vh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 6px; }
+.vh .num { font: 700 15px 'IBM Plex Mono', monospace; padding: 2px 10px; border-radius: 6px; }
+.vh h2 { margin: 0; font-size: 40px; line-height: 1; }
+.vh .tag { color: var(--p-mut); font-size: 16px; }
+.idea { max-width: 900px; margin: 6px 0 20px; }
+.logos { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+@media (max-width: 900px) { .logos { grid-template-columns: 1fr; } }
+.lbox { border-radius: 10px; padding: 22px; display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: 190px; border: 1px solid var(--p-line); }
+.lock { display: flex; align-items: center; gap: 14px; }
+.icons { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.icons figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: var(--p-mut); }
+.cap { font-size: 12px; color: var(--p-mut); margin: 0; }
+.typo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+@media (max-width: 900px) { .typo { grid-template-columns: 1fr; } }
+.pc { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 14px; }
+@media (max-width: 900px) { .pc { grid-template-columns: 1fr; } }
+.pc ul { margin: 0; padding-left: 18px; } .pc li { margin: 3px 0; }
+
+/* ---------- mockup dell'interfaccia (1200 x 520, scalato) ---------- */
+.mkwrap { width: 100%; overflow: hidden; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.12); border: 1px solid var(--p-line); margin: 10px 0 6px; }
+.mk { width: 1200px; height: 524px; transform-origin: 0 0; background: var(--bg); color: var(--fg); font: 13px/1.35 var(--fb); display: flex; flex-direction: column; }
+.mk .mono { font-family: 'IBM Plex Mono', monospace; }
+.mk-tb td.mono { font-size: 11.5px; }
+.mk-top { height: 56px; flex: none; background: var(--top); color: var(--topFg); display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+.mk-brand { display: flex; align-items: center; gap: 9px; margin-right: 6px; }
+.mk-proj { display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--topLine); background: var(--top2); border-radius: var(--rad); padding: 3px 12px; height: 40px; line-height: 1.15; }
+.mk-proj b { font: 600 13px 'IBM Plex Mono', monospace; color: #fff; }
+.mk-proj small { font-size: 11px; color: var(--topMuted); }
+.mk-stat { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--warnB); color: var(--warnT); }
+.mk-sp { flex: 1; }
+.mk-cmd { display: flex; align-items: center; gap: 8px; width: 290px; height: 36px; border-radius: var(--rad); background: var(--top2); border: 1px solid var(--topLine); color: var(--topMuted); padding: 0 10px; font-size: 13px; }
+.mk-cmd kbd { margin-left: auto; font: 11px 'IBM Plex Mono', monospace; border: 1px solid var(--topLine); border-radius: 4px; padding: 0 5px; }
+.mk-ib { width: 36px; height: 36px; border-radius: var(--rad); display: flex; align-items: center; justify-content: center; border: 1px solid var(--topLine); position: relative; color: var(--topFg); }
+.mk-ib em { position: absolute; top: -5px; right: -5px; font: 700 10px var(--fb); font-style: normal; background: var(--f9Bg); color: var(--f9Fg); border-radius: 999px; padding: 0 5px; }
+.mk-f9 { height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 13px; border-radius: var(--rad); background: var(--f9Bg); color: var(--f9Fg); font-weight: 700; font-size: 13px; }
+.mk-f9 kbd { font: 11px 'IBM Plex Mono', monospace; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; opacity: .8; }
+.mk-av { width: 36px; height: 36px; border-radius: 50%; background: var(--top2); border: 1px solid var(--topLine); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; }
+.mk-body { flex: 1; display: flex; min-height: 0; }
+.mk-rail { width: 196px; flex: none; background: var(--railBg); border-right: 1px solid var(--line); padding: 10px 10px; display: flex; flex-direction: column; gap: 1px; }
+.mk-rail .lab { font: 600 10.5px var(--fd); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); padding: 10px 10px 3px; }
+.mk-rail a { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: var(--rad); font-weight: 600; font-size: 13.5px; color: var(--fg); text-decoration: none; position: relative; }
+.mk-rail a.on { background: var(--railOnBg); color: var(--railOnFg); }
+.mk-rail a.on::before { content: ''; position: absolute; left: -10px; top: 6px; bottom: 6px; width: 4px; border-radius: 0 3px 3px 0; background: var(--railBar); }
+.mk-rail a em { margin-left: auto; font-style: normal; font-size: 11px; font-weight: 700; background: var(--f9Bg); color: var(--f9Fg); border-radius: 999px; padding: 0 7px; }
+.mk-rail .foot { margin-top: auto; font-size: 11px; color: var(--muted); padding: 0 10px; }
+.mk-main { flex: 1; min-width: 0; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+.mk-head { display: flex; align-items: flex-end; justify-content: space-between; }
+.mk-head .ey2 { font: 600 11px var(--fd); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.mk-head h3 { margin: 2px 0 0; font: var(--h1w) 30px/1 var(--fd); color: var(--h1c); letter-spacing: var(--h1ls); }
+.mk-kpis { display: flex; gap: 8px; }
+.mk-kpi { background: var(--surf); border: 1px solid var(--line); border-radius: var(--rad); padding: 5px 11px; min-width: 112px; }
+.mk-kpi small { display: block; font: 600 10px var(--fd); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.mk-kpi b { font: 700 18px var(--fd); }
+.mk-kpi b.neg { color: var(--badT); }
+.mk-kpi i { font-style: normal; font-size: 11px; color: var(--muted); }
+.mk-card { flex: 1; background: var(--surf); border: 1px solid var(--line); border-radius: var(--rad); display: flex; flex-direction: column; overflow: hidden; }
+.mk-tool { height: 46px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+.mk-seg { display: flex; border: 1px solid var(--line); border-radius: var(--rad); overflow: hidden; }
+.mk-seg span { white-space: nowrap; display: flex; align-items: center; gap: 5px; padding: 0 10px; height: 28px; font-weight: 600; font-size: 12.5px; }
+.mk-seg span + span { border-left: 1px solid var(--line); }
+.mk-seg span.on { background: var(--pri); color: var(--priFg); }
+.mk-srch { display: flex; align-items: center; gap: 6px; height: 30px; width: 150px; white-space: nowrap; border: 1px solid var(--line); border-radius: var(--rad); padding: 0 8px; color: var(--muted); font-size: 12.5px; }
+.mk-qf { white-space: nowrap; height: 28px; display: flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 999px; padding: 0 11px; font-size: 12.5px; font-weight: 600; }
+.mk-qf.on { background: var(--railOnBg); border-color: var(--railOnFg); color: var(--railOnFg); }
+.mk-qf i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.mk-btn { white-space: nowrap; height: 30px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: var(--rad); padding: 0 10px; font-weight: 600; font-size: 12.5px; }
+.mk-gw { flex: 1; display: flex; min-height: 0; }
+.mk-tb { width: 270px; flex: none; border-right: 2px solid var(--line); }
+.mk-tb table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.mk-tb th { height: 36px; font: 600 12px var(--fd); letter-spacing: .03em; text-align: left; padding: 0 6px; background: var(--head); border-bottom: 1px solid var(--line); color: var(--muted); }
+.mk-tb td { height: 26px; padding: 0 5px; border-bottom: 1px solid var(--line2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+.mk-tb tr.g td { background: var(--head); font-weight: 700; }
+.mk-tb tr.s td { background: var(--selRow); }
+.mk-tb td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.mk-tb td.neg { color: var(--badT); font-weight: 700; }
+.mk-tb .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.mk-gs { width: 446px; flex: none; }
+.mk-gs svg { display: block; }
+.mk-det { flex: 1; border-left: 1px solid var(--line); padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.mk-det h4 { margin: 0; font: 700 17px var(--fd); }
+.mk-det h4 .mono { color: var(--pri); font-size: 15px; }
+.mk-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.mk-chip { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+.mk-chip.info { background: var(--railOnBg); color: var(--railOnFg); }
+.mk-chip.bad { background: var(--badB); color: var(--badT); }
+.mk-chip.ok { background: var(--okB); color: var(--okT); }
+.mk-chip.warn { background: var(--warnB); color: var(--warnT); }
+.mk-why { font-size: 11.5px; color: var(--muted); margin: 0; }
+.mk-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.mk-tabs span { padding: 4px 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; }
+.mk-tabs span.on { color: var(--fg); border-color: var(--railBar); }
+.mk-kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 12px; margin: 0; }
+.mk-kv dt { color: var(--muted); }
+.mk-kv dd { margin: 0; text-align: right; font-weight: 600; }
+.mk-kv dd.neg { color: var(--badT); }
+.mk-lnk { color: var(--pri); font-weight: 700; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; }
+.mk-leg { height: 28px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 10px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+.mk-leg i { display: inline-block; width: 16px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+/* componenti sotto il mockup */
+.comp { display: grid; grid-template-columns: 1.4fr 1fr 250px; gap: 14px; margin-top: 14px; align-items: start; }
+@media (max-width: 1000px) { .comp { grid-template-columns: 1fr; } }
+.cbox { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 14px; font-family: var(--fb); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.b { height: 36px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: var(--rad); font-weight: 700; font-size: 14px; border: 1px solid var(--line); background: var(--surf); color: var(--fg); }
+.b.p { background: var(--pri); border-color: var(--pri); color: var(--priFg); }
+.b.a { background: var(--f9Bg); border-color: var(--f9Bg); color: var(--f9Fg); }
+.b.f { outline: 3px solid var(--focus); outline-offset: 2px; }
+.kp { flex: 1 1 120px; background: var(--surf); border: 1px solid var(--line); border-radius: var(--rad); padding: 8px 10px; }
+.kp small { font: 600 11px var(--fd); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.kp b { display: block; font: 700 26px/1.1 var(--fd); }
+.kp b.neg { color: var(--badT); }
+.kp span { font-size: 12px; color: var(--muted); }
+.ph { width: 230px; border-radius: 22px; overflow: hidden; border: 6px solid #1b1b1b; background: var(--bg); margin: 0 auto; }
+.ph .h { background: var(--top); color: var(--topFg); padding: 12px 12px 10px; }
+.ph .h .r { display: flex; align-items: center; gap: 8px; font: var(--h1w) 17px var(--fd); }
+.ph .sel { margin-top: 8px; background: var(--top2); border: 1px solid var(--topLine); border-radius: 8px; padding: 6px 9px; font-size: 12px; }
+.ph .bd { padding: 10px; }
+.ph .bd .c { background: var(--surf); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; }
+.ph .bd small { font: 600 10px var(--fd); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.ph .bd b { display: block; font: 700 30px/1.05 var(--fd); }
+.ph .nav { display: flex; justify-content: space-around; border-top: 1px solid var(--line); background: var(--surf); padding: 7px 0; font-size: 10px; font-weight: 700; color: var(--muted); }
+.ph .nav span.on { color: var(--railOnFg); }
+.word { line-height: 1; white-space: nowrap; }
+.word small { display: block; font: 500 11px 'Source Sans 3', sans-serif; letter-spacing: .04em; opacity: .75; margin-top: 3px; }
+</style>
+</head>
+<body>
+
+<header class="page"><div class="wrap">
+  <p class="ey" style="color:#9a9da3">Meridian by nautargo - proposta di identità</p>
+  <h1>Nuova identità visiva: cinque versioni</h1>
+  <p>Per ogni versione: idea, logo nelle sue forme (marchio, icona dell'app, favicon, monocromo), palette con contrasti calcolati, caratteri e un'anteprima dell'interfaccia di Meridian con la versione applicata. L'anteprima usa anche le proposte del documento <a href="proposte-interfaccia-e-uso.md">proposte-interfaccia-e-uso.md</a>: navigazione per compiti, palette comandi, filtri rapidi, pannello dettagli a destra, trascinamento per legare.</p>
+  <nav class="toc" aria-label="Sezioni">
+    <a href="#oggi">Oggi</a><a href="#idea">Idea guida</a><a href="#funzionale">Palette funzionale</a>
+    <a href="#v1">V1 Meridiana</a><a href="#v2">V2 Arcate</a><a href="#v3">V3 Carta nautica</a><a href="#v4">V4 Cantiere</a><a href="#v5">V5 Reticolo</a>
+    <a href="#confronto">Confronto</a><a href="#integrazione">Integrazione</a>
+  </nav>
+</div></header>
+
+<main>
+<section class="blk wrap" id="oggi">
+  <h2 class="sec">Oggi</h2>
+  <p class="lead">Logo a bussola con M a tre barre e ago dorato; palette blu notte, oro e azzurro. Ordinata, ma vicina a molti software gestionali e in parte sovrapposta ai colori che nel Gantt hanno già un significato.</p>
+  <div class="grid2">
+    <div class="card" style="display:flex;gap:22px;align-items:center">
+      <svg width="88" height="88" viewBox="0 0 32 32" aria-label="Logo attuale"><circle cx="16" cy="16" r="16" fill="#0f2a40"/><circle cx="16" cy="16" r="14" fill="none" stroke="#9fc3e6" stroke-width="2"/><path d="M30 16h-2.6M16 30v-2.6M2 16h2.6" stroke="#9fc3e6" stroke-width="1.6"/><path d="M8.4 23.2V10.4l5 4.4M23.6 23.2V10.4l-5 4.4" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 3.2l2.7 11L16 23.4l-2.7-9.2z" fill="#e0ad00"/><path d="M16 3.2l2.7 11h-5.4z" fill="#f4c430"/></svg>
+      <ol class="n">
+        <li><b>Segno complesso</b>: cerchio, tacche, M e ago; sotto i 32 px si legge solo un cerchio blu.</li>
+        <li><b>Oro del marchio uguale alla baseline</b> del Gantt (<code>#e0ad00</code>).</li>
+        <li><b>Blu del marchio vicino al consuntivo</b> (<code>#1c5a8a</code> e <code>#2b6fd6</code>).</li>
+        <li><b>Bussola e ago</b>: richiamo alla navigazione corretto ma molto diffuso.</li>
+      </ol>
+    </div>
+    <div class="card"><p class="ey">Palette attuale</p><div class="sw" id="sw-oggi"></div></div>
+  </div>
+</section>
+
+<section class="blk wrap" id="idea">
+  <h2 class="sec">Idea guida: il meridiano è la data date</h2>
+  <p class="lead">Il meridiano è la linea verticale del mezzogiorno, quando il sole è più alto. Nel Gantt di Meridian quella linea c'è già: è la data date, che separa il lavoro fatto da quello da fare. Le versioni la usano in modi diversi, e in tutte la linea della data date prende il colore del marchio: è il punto in cui l'identità entra nel lavoro di ogni giorno.</p>
+  <div class="card" style="padding:10px 14px">
+    <svg viewBox="0 0 900 150" width="100%" role="img" aria-label="Gantt con la data date come meridiano">
+      <g font-family="Source Sans 3, sans-serif" font-size="13">
+        <rect x="60" y="22" width="260" height="16" rx="2" fill="#3566C8"/><rect x="420" y="22" width="0" height="16" fill="#3C9A5F"/>
+        <rect x="120" y="58" width="300" height="16" rx="2" fill="#3566C8"/><rect x="420" y="58" width="170" height="16" rx="2" fill="#D7263D"/>
+        <rect x="200" y="94" width="220" height="16" rx="2" fill="#3566C8"/><rect x="420" y="94" width="340" height="16" rx="2" fill="#3C9A5F"/>
+        <rect x="560" y="130" width="250" height="10" rx="2" fill="#9AA3AF"/>
+        <line x1="420" y1="6" x2="420" y2="146" stroke="#F26A1B" stroke-width="3"/>
+        <circle cx="420" cy="6" r="5" fill="#F26A1B"/>
+        <text x="430" y="14" fill="#1d1f23" font-weight="700">data date = meridiano</text>
+        <text x="64" y="134" fill="#62666e">fatto</text><text x="770" y="88" fill="#62666e">da fare</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="blk wrap" id="funzionale">
+  <h2 class="sec">Palette funzionale comune</h2>
+  <p class="lead">I colori che nel programma hanno un significato restano uguali in tutte le versioni e non vengono mai usati per il marchio. Il marchio colora cornice, navigazione, pulsanti, focus e linea della data date. La baseline passa dall'oro al grigio ardesia, come nel Tracking Gantt di MS Project, così non si confonde più con il marchio. Gli adattamenti per singola versione sono indicati nelle schede.</p>
+  <div class="card"><div class="sw" id="sw-fun"></div></div>
+</section>
+
+<div id="versions"></div>
+
+<section class="blk wrap" id="confronto">
+  <h2 class="sec">Confronto</h2>
+  <p class="lead">Giudizi qualitativi, da verificare con chi userà l'app ogni giorno (ufficio tecnico e cantiere).</p>
+  <div style="overflow-x:auto"><table class="cmp">
+    <thead><tr><th>Versione</th><th>Carattere</th><th>Legame con il prodotto</th><th>Uso sul campo (tablet all'aperto)</th><th>Rischio di confusione con i colori funzionali</th><th>Caratteri da aggiungere</th><th>Indicazione</th></tr></thead>
+    <tbody>
+      <tr><td><b>V1 Meridiana</b></td><td>Sobrio, tecnico</td><td>Molto alto: il segno è un Gantt con la data date</td><td>Buono</td><td><span class="pill me">Medio</span> arancio vicino alle sub-critiche, separati per forma (linea contro barra)</td><td>Space Grotesk</td><td><b>Consigliata</b></td></tr>
+      <tr><td><b>V2 Arcate</b></td><td>Caldo, italiano, costruttivo</td><td>Medio: arco e sole di mezzogiorno</td><td>Buono</td><td><span class="pill me">Medio</span> terracotta vicina al rosso del critico</td><td>Fraunces</td><td>Adatta se il pubblico è fatto di committenti e progettisti</td></tr>
+      <tr><td><b>V3 Carta nautica</b></td><td>Calmo, di navigazione</td><td>Alto con nautargo, medio con il prodotto</td><td>Buono</td><td><span class="pill lo">Basso</span></td><td>Manrope</td><td><b>Alternativa</b> se conta la famiglia nautargo</td></tr>
+      <tr><td><b>V4 Cantiere</b></td><td>Industriale, deciso</td><td>Medio: cascata di attività</td><td>Ottimo, massimo contrasto</td><td><span class="pill me">Medio</span> giallo vicino alle sub-critiche (che passano all'arancio)</td><td>Nessuno: usa Barlow Condensed già incluso</td><td>Forte sul campo, pesante in ufficio</td></tr>
+      <tr><td><b>V5 Reticolo</b></td><td>Tecnologico, moderno</td><td>Alto: logica a reticolo e nodo spingente</td><td>Discreto</td><td><span class="pill me">Medio</span> indaco vicino al viola del percorso 2 (che passa al magenta)</td><td>Outfit e Inter</td><td>Più "software", meno "cantiere"</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="blk wrap" id="integrazione" style="padding-bottom:60px">
+  <h2 class="sec">Integrazione nell'app</h2>
+  <p class="lead">Cosa cambia e dove, per qualsiasi versione scelta. Il primo passo è portare i colori in variabili: oggi sono scritti direttamente in molti punti di CSS e JS.</p>
+  <div style="overflow-x:auto"><table class="cmp">
+    <thead><tr><th>#</th><th>Cosa</th><th>Dove</th><th>Come</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Variabili del marchio</td><td><code>css/app.css</code> (<code>:root</code>)</td><td>Da <code>--navy</code>, <code>--navy2</code>, <code>--navyb</code>, <code>--gold</code>, <code>--sky</code>, <code>--pri</code>, <code>--pri2</code> a <code>--brand-ink</code>, <code>--brand-ink-2</code>, <code>--brand-line</code>, <code>--brand-accent</code>, <code>--primary</code>, <code>--primary-hover</code>, <code>--focus</code>; sfondi e linee in <code>--bg</code>, <code>--surface</code>, <code>--line</code>.</td></tr>
+      <tr><td>2</td><td>Palette funzionale</td><td><code>css/app.css</code> e i file in <code>js/views/</code></td><td>Nuove variabili <code>--g-crit-1</code>...<code>--g-crit-6</code>, <code>--g-sub</code>, <code>--g-actual</code>, <code>--g-remaining</code>, <code>--g-baseline</code>, <code>--g-loe</code>, <code>--g-dd</code>, <code>--g-trace-back</code>, <code>--g-trace-fwd</code>, lette da Gantt (<code>attivita.js</code>), reticolo, grafici di Controllo e Costi, telefono, Risorse e da <code>VH.pathColor</code> in <code>common.js</code>.</td></tr>
+      <tr><td>3</td><td>Logo</td><td><code>img/logo.svg</code>, <code>img/favicon.svg</code>, <code>img/maskable.svg</code>, <code>UI.logo()</code> in <code>js/ui.js</code></td><td>Nuovo segno in SVG; la funzione del logo disegna la variante chiara e scura.</td></tr>
+      <tr><td>4</td><td>Icone dell'app</td><td><code>img/icon-192.png</code>, <code>icon-512.png</code>, <code>icon-maskable-512.png</code>, <code>apple-touch-icon.png</code>, <code>favicon-32.png</code></td><td>Da rigenerare dal nuovo SVG; la maskable con margine di sicurezza del 20%.</td></tr>
+      <tr><td>5</td><td>Colore del tema</td><td><code>index.html</code> (<code>theme-color</code>), <code>manifest.webmanifest</code></td><td><code>theme_color</code> e <code>background_color</code> con il colore della barra superiore.</td></tr>
+      <tr><td>6</td><td>Schermata di avvio</td><td><code>index.html</code> (<code>.boot</code>)</td><td>Nuovo segno e colore di sfondo della versione.</td></tr>
+      <tr><td>7</td><td>Caratteri</td><td><code>fonts/</code>, <code>fonts/fonts.css</code></td><td>Se la versione usa un nuovo carattere per i titoli, file woff2 inclusi nel progetto per l'uso offline e per la versione portable.</td></tr>
+      <tr><td>8</td><td>Telefono e stampe</td><td><code>js/views/mobile.js</code>, <code>@media print</code> in <code>app.css</code></td><td>Barra del telefono con il nuovo segno; intestazione delle stampe con logo e colori.</td></tr>
+      <tr><td>9</td><td>Pubblicazione</td><td><code>tools/build.py</code></td><td>Aggiorna <code>sw.js</code> e lo zip portable dopo le modifiche.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  /* ---------- utilità ---------- */
+  const hex2rgb = (h) => { h = h.replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); };
+  const lum = (h) => { const c = hex2rgb(h).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
+  const fmt = (n) => n.toFixed(2).replace('.', ',');
+  function swatch(name, hex, role, darkText) {
+    const w = ratio(hex, '#FFFFFF'), d = ratio(hex, darkText || '#1B1B1B');
+    const useW = w >= d; const best = useW ? w : d;
+    return '<div class="swc"><div class="c" style="background:' + hex + ';color:' + (useW ? '#fff' : (darkText || '#1B1B1B')) + '">' + hex.toUpperCase() + '</div><div class="t"><b>' + name + '</b><span>' + role + '</span><br><span>Testo ' + (useW ? 'bianco' : 'scuro') + ' ' + fmt(best) + ':1' + (best >= 4.5 ? '' : best >= 3 ? ' (solo testi grandi)' : ' (non per testi)') + '</span></div></div>';
+  }
+
+  /* ---------- palette attuale e funzionale ---------- */
+  document.getElementById('sw-oggi').innerHTML = [
+    ['Blu notte', '#0f2a40', 'barra superiore'], ['Blu primario', '#1c5a8a', 'pulsanti e link'], ['Oro', '#e0ad00', 'ago del logo, contatori'], ['Azzurro', '#9fc3e6', 'cerchio del logo'], ['Sfondo', '#eef1f5', 'pagina']
+  ].map((x) => swatch(x[0], x[1], x[2])).join('');
+  document.getElementById('sw-fun').innerHTML = [
+    ['Percorso critico 1', '#D7263D', 'barre del percorso 1, TF negativo'], ['Percorsi critici 2...6', '#8E44AD', 'viola, magenta, terra di Siena'], ['Sub-critiche', '#E8A317', 'float sotto soglia'], ['Consuntivo', '#3566C8', 'parte già eseguita'],
+    ['Rimanente', '#3C9A5F', 'parte da eseguire, non critica'], ['Baseline', '#9AA3AF', 'da oro a grigio ardesia'], ['Level of Effort', '#A9D3B6', 'attività di supporto'], ['Traccia indietro', '#7A3FC4', 'catena dei predecessori'],
+    ['Traccia avanti', '#0B7F86', 'catena dei successori'], ['Stato OK', '#1D6B3A', 'su fondo #E3F3E8'], ['Stato attenzione', '#7A4F00', 'su fondo #FDF0D8'], ['Stato problema', '#A12626', 'su fondo #FBE3E3']
+  ].map((x) => swatch(x[0], x[1], x[2])).join('');
+
+  /* ---------- loghi ---------- */
+  const L = {
+    v1(o) {
+      const bg = o.tile ? '<rect width="64" height="64" rx="14" fill="' + o.tile + '"/>' : '';
+      return '<svg width="' + o.s + '" height="' + o.s + '" viewBox="0 0 64 64" aria-hidden="true">' + bg +
+        '<rect x="8" y="16" width="20" height="7.5" rx="2" fill="' + o.ink + '"/>' +
+        '<rect x="17" y="28.25" width="15" height="7.5" rx="2" fill="' + o.ink + '"/><rect x="32" y="28.25" width="14" height="7.5" rx="2" fill="' + o.ink + '" opacity=".3"/>' +
+        '<rect x="25" y="40.5" width="7" height="7.5" rx="2" fill="' + o.ink + '"/><rect x="32" y="40.5" width="24" height="7.5" rx="2" fill="' + o.ink + '" opacity=".3"/>' +
+        '<path d="M32 10V56" stroke="' + o.acc + '" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="8.5" r="4" fill="' + o.acc + '"/></svg>';
+    },
+    v2(o) {
+      const bg = o.tile ? '<rect width="64" height="64" rx="14" fill="' + o.tile + '"/>' : '';
+      return '<svg width="' + o.s + '" height="' + o.s + '" viewBox="0 0 64 64" aria-hidden="true">' + bg +
+        '<path d="M11.5 54V33a10.25 10.25 0 0 1 20.5 0V54M32 33a10.25 10.25 0 0 1 20.5 0V54" fill="none" stroke="' + o.ink + '" stroke-width="7"/>' +
+        '<path d="M32 17.5V24" stroke="' + o.acc + '" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="11" r="4.6" fill="' + o.acc + '"/></svg>';
+    },
+    v3(o) {
+      const bg = o.tile ? '<rect width="64" height="64" rx="14" fill="' + o.tile + '"/>' : '';
+      return '<svg width="' + o.s + '" height="' + o.s + '" viewBox="0 0 64 64" aria-hidden="true">' + bg +
+        '<circle cx="32" cy="32" r="22" fill="none" stroke="' + o.ink + '" stroke-width="4"/>' +
+        '<ellipse cx="32" cy="32" rx="10.5" ry="22" fill="none" stroke="' + o.ink + '" stroke-width="3"/>' +
+        '<path d="M10 32H54" stroke="' + o.ink + '" stroke-width="2" opacity=".45"/>' +
+        '<path d="M32 6V58" stroke="' + o.line + '" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<circle cx="32" cy="24" r="5" fill="' + o.acc + '" stroke="' + (o.tile || o.ring) + '" stroke-width="2.5"/></svg>';
+    },
+    v4(o) {
+      const bg = o.tile ? '<rect width="64" height="64" rx="9" fill="' + o.tile + '"/>' : '';
+      return '<svg width="' + o.s + '" height="' + o.s + '" viewBox="0 0 64 64" aria-hidden="true">' + bg +
+        '<g fill="' + o.ink + '"><rect x="10" y="14" width="8" height="36"/><rect x="46" y="14" width="8" height="36"/>' +
+        '<rect x="18" y="20" width="12" height="7.5"/><rect x="26" y="30" width="12" height="7.5"/><rect x="34" y="20" width="12" height="7.5"/></g></svg>';
+    },
+    v5(o) {
+      const bg = o.tile ? '<rect width="64" height="64" rx="16" fill="' + o.tile + '"/>' : '';
+      const ring = o.tile || o.ring;
+      const node = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="5" fill="' + ring + '" stroke="' + o.ink + '" stroke-width="3.4"/>';
+      return '<svg width="' + o.s + '" height="' + o.s + '" viewBox="0 0 64 64" aria-hidden="true">' + bg +
+        '<path d="M14 49V15L32 37L50 15V49" fill="none" stroke="' + o.ink + '" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>' +
+        node(14, 49) + node(14, 15) + node(50, 15) + node(50, 49) + '<circle cx="32" cy="37" r="6.5" fill="' + o.acc + '" stroke="' + ring + '" stroke-width="2.5"/></svg>';
+    }
+  };
+
+  /* ---------- versioni ---------- */
+  const V = [
+    {
+      id: 'v1', n: 'V1', name: 'Meridiana', tag: 'Inchiostro e arancio segnale',
+      idea: 'Tre barre di Gantt tagliate da una linea verticale con il sole in cima: a sinistra della linea le barre sono piene (il fatto), a destra sono chiare (il da fare). È la data date resa segno. La "i" del nome è la stessa linea arancio.',
+      fd: "'Space Grotesk', 'Barlow Condensed', sans-serif", fb: "'Source Sans 3', system-ui, sans-serif", h1w: 700, h1ls: '-.01em',
+      word: (c, acc) => '<span class="word" style="font:700 30px \'Space Grotesk\',sans-serif;letter-spacing:-.02em;color:' + c + '">mer<span style="color:' + acc + '">i</span>dian<small>by nautargo</small></span>',
+      mark: (s, mode) => L.v1(mode === 'tile' ? { s, tile: '#141B2D', ink: '#FFFFFF', acc: '#F26A1B' } : mode === 'dark' ? { s, ink: '#FFFFFF', acc: '#F26A1B' } : mode === 'mono' ? { s, ink: '#111', acc: '#111' } : { s, ink: '#141B2D', acc: '#F26A1B' }),
+      c: { top: '#141B2D', topFg: '#E6E9EF', topMuted: '#9AA3B5', top2: '#222C43', topLine: '#36415C', pri: '#141B2D', priFg: '#FFFFFF', f9Bg: '#F26A1B', f9Fg: '#141B2D', bg: '#F7F5F0', surf: '#FFFFFF', line: '#E4DFD6', line2: '#EFEBE4', head: '#F5F2EC', fg: '#1B2230', muted: '#5E6675', railBg: '#FFFFFF', railOnBg: '#FDEBDD', railOnFg: '#9A3D07', railBar: '#F26A1B', dd: '#F26A1B', ddLab: '#F26A1B', ddLabFg: '#141B2D', sum: '#141B2D', selRow: '#FDF3EA', focus: '#F26A1B', rad: '8px', h1c: '#141B2D' },
+      pal: [['Inchiostro', '#141B2D', 'barra superiore, pulsante principale, titoli'], ['Ardesia notte', '#2C3A52', 'superfici scure, etichette nella barra'], ['Arancio meridiano', '#F26A1B', 'data date, Schedula, focus, voce attiva'], ['Arancio scuro', '#9A3D07', 'testo su fondo arancio chiaro'], ['Carta', '#F7F5F0', 'sfondo'], ['Sabbia', '#E4DFD6', 'linee e bordi']],
+      type: ['Space Grotesk 700', 'Titoli e nome: geometrico, compatto, cifre chiare.', 'Source Sans 3 + IBM Plex Mono', 'Testo e codici: già inclusi in Meridian.'],
+      pro: ['Il segno spiega il prodotto: Gantt e data date.', 'Leggibile anche a 16 px (tre barre e una linea).', 'Palette neutra con un solo accento: lascia parlare i colori del Gantt.'],
+      con: ['Arancio vicino all\'ambra delle sub-critiche: la data date resta sempre una linea, le sub-critiche sempre barre.', 'Aggiunge un carattere (Space Grotesk) da includere offline.'],
+      adj: ['Data date in arancio meridiano.', 'Riassuntivi WBS in inchiostro.', 'Nessun altro cambio della palette funzionale.']
+    },
+    {
+      id: 'v2', n: 'V2', name: 'Arcate', tag: 'Terracotta e travertino',
+      idea: 'La "m" minuscola è fatta di due archi, come un acquedotto o un ponte: costruzione, opera pubblica, Italia. Sopra il pilastro centrale il sole allo zenit, che scende sul meridiano. Toni caldi di terracotta, travertino e ocra.',
+      fd: "'Fraunces', Georgia, serif", fb: "'Source Sans 3', system-ui, sans-serif", h1w: 700, h1ls: '0',
+      word: (c, acc) => '<span class="word" style="font:600 32px \'Fraunces\',Georgia,serif;color:' + c + '">Meridian<small>by nautargo</small></span>',
+      mark: (s, mode) => L.v2(mode === 'tile' ? { s, tile: '#B4472C', ink: '#F1EBE1', acc: '#F2C46B' } : mode === 'dark' ? { s, ink: '#F1EBE1', acc: '#D9A23F' } : mode === 'mono' ? { s, ink: '#111', acc: '#111' } : { s, ink: '#B4472C', acc: '#D9A23F' }),
+      c: { top: '#2A1F1A', topFg: '#F1EBE1', topMuted: '#BBA998', top2: '#3A2C25', topLine: '#544237', pri: '#B4472C', priFg: '#FFFFFF', f9Bg: '#D9A23F', f9Fg: '#2A1F1A', bg: '#F1EBE1', surf: '#FFFDF9', line: '#E0D5C4', line2: '#EBE3D6', head: '#F7F2EA', fg: '#2B2420', muted: '#6E625A', railBg: '#FBF7F0', railOnBg: '#F5E1D8', railOnFg: '#8E3721', railBar: '#B4472C', dd: '#B4472C', ddLab: '#B4472C', ddLabFg: '#FFFFFF', sum: '#2A1F1A', selRow: '#F8EBE4', focus: '#D9A23F', rad: '6px', h1c: '#2A1F1A' },
+      pal: [['Bruno', '#2A1F1A', 'barra superiore, titoli'], ['Terracotta', '#B4472C', 'pulsante principale, link, data date'], ['Ocra', '#D9A23F', 'Schedula, sole del logo, contatori, focus'], ['Travertino', '#F1EBE1', 'sfondo'], ['Pietra', '#E0D5C4', 'linee e bordi'], ['Fumo', '#6E625A', 'testo secondario']],
+      type: ['Fraunces 600', 'Titoli e nome: serif con carattere, richiama le tavole e le targhe.', 'Source Sans 3 + IBM Plex Mono', 'Testo e codici: già inclusi in Meridian.'],
+      pro: ['Identità calda e riconoscibile, lontana dal blu dei gestionali.', 'Arco e pilastri parlano subito di costruzioni.', 'La "m" a due archi funziona bene anche come favicon.'],
+      con: ['Terracotta vicina al rosso del percorso critico: nel Gantt compare solo come linea della data date, mai come barra.', 'Il serif nei titoli è meno "tecnico" per un pubblico da ufficio programmazione.'],
+      adj: ['Data date in terracotta, tratteggiata.', 'Riassuntivi WBS in bruno.', 'Percorso critico 1 resta #D7263D, più freddo e acceso della terracotta.']
+    },
+    {
+      id: 'v3', n: 'V3', name: 'Carta nautica', tag: 'Petrolio e lime',
+      idea: 'Un globo con i meridiani e un punto lime sul meridiano centrale: "siamo qui", la posizione alla data date. Riprende la carta nautica e lega Meridian al marchio nautargo, che già evoca la navigazione.',
+      fd: "'Manrope', 'Source Sans 3', sans-serif", fb: "'Source Sans 3', system-ui, sans-serif", h1w: 800, h1ls: '-.01em',
+      word: (c, acc) => '<span class="word" style="font:800 29px \'Manrope\',sans-serif;letter-spacing:-.01em;color:' + c + '">Meridian<small>by nautargo</small></span>',
+      mark: (s, mode) => L.v3(mode === 'tile' ? { s, tile: '#072C33', ink: '#E3F0EF', line: '#C4E538', acc: '#C4E538' } : mode === 'dark' ? { s, ink: '#E3F0EF', line: '#C4E538', acc: '#C4E538', ring: '#072C33' } : mode === 'mono' ? { s, ink: '#111', line: '#111', acc: '#111', ring: '#fff' } : { s, ink: '#0E5F69', line: '#072C33', acc: '#C4E538', ring: '#FFFFFF' }),
+      c: { top: '#072C33', topFg: '#E3F0EF', topMuted: '#8FB0B2', top2: '#0D3C44', topLine: '#1F5961', pri: '#0E5F69', priFg: '#FFFFFF', f9Bg: '#C4E538', f9Fg: '#072C33', bg: '#EEF3F2', surf: '#FFFFFF', line: '#D3DFDD', line2: '#E4ECEA', head: '#F4F8F7', fg: '#0F2328', muted: '#55686B', railBg: '#FFFFFF', railOnBg: '#E1EFEE', railOnFg: '#0B4F57', railBar: '#0E5F69', dd: '#0E5F69', ddLab: '#C4E538', ddLabFg: '#072C33', sum: '#072C33', selRow: '#E7F3F2', focus: '#9DBF1C', rad: '8px', h1c: '#072C33' },
+      pal: [['Abisso', '#072C33', 'barra superiore, titoli'], ['Petrolio', '#0E5F69', 'pulsante principale, link, data date'], ['Lime segnale', '#C4E538', 'Schedula, punto del logo, contatori (solo su fondo scuro)'], ['Lime scuro', '#9DBF1C', 'anello di focus su fondo chiaro'], ['Bruma', '#EEF3F2', 'sfondo'], ['Scoglio', '#D3DFDD', 'linee e bordi']],
+      type: ['Manrope 800', 'Titoli e nome: moderno, aperto, molto leggibile.', 'Source Sans 3 + IBM Plex Mono', 'Testo e codici: già inclusi in Meridian.'],
+      pro: ['Famiglia visiva con nautargo: navigazione, rotta, posizione.', 'Petrolio e lime non sono usati dalla palette funzionale: rischio di confusione basso.', 'Atmosfera calma, adatta a molte ore di lavoro.'],
+      con: ['Il lime funziona solo su fondo scuro: su bianco va sostituito dal petrolio.', 'Il globo è un segno già visto: la forza sta nel punto sul meridiano.'],
+      adj: ['Data date in petrolio, etichetta lime.', 'Traccia avanti resta #0B7F86: più chiaro e verde del petrolio, sempre su barre.', 'Nessun altro cambio.']
+    },
+    {
+      id: 'v4', n: 'V4', name: 'Cantiere', tag: 'Grafite e giallo',
+      idea: 'Una M a gradini: due pilastri e tre barre che scendono e risalgono come una cascata di attività. Nera su giallo, come la segnaletica di cantiere: si legge al sole sul tablet e a un metro dallo schermo.',
+      fd: "'Barlow Condensed', 'Arial Narrow', sans-serif", fb: "'Source Sans 3', system-ui, sans-serif", h1w: 700, h1ls: '.02em',
+      word: (c, acc) => '<span class="word" style="font:700 31px \'Barlow Condensed\',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:' + c + '">Meridian<small style="text-transform:none;letter-spacing:.04em">by nautargo</small></span>',
+      mark: (s, mode) => L.v4(mode === 'tile' ? { s, tile: '#FFC20E', ink: '#1F2124' } : mode === 'dark' ? { s, tile: '#FFC20E', ink: '#1F2124' } : mode === 'mono' ? { s, ink: '#111' } : { s, tile: '#FFC20E', ink: '#1F2124' }),
+      c: { top: '#1F2124', topFg: '#F2F1EE', topMuted: '#A7A9AB', top2: '#2D3034', topLine: '#44484D', pri: '#1F2124', priFg: '#FFFFFF', f9Bg: '#FFC20E', f9Fg: '#1F2124', bg: '#ECEAE5', surf: '#FFFFFF', line: '#D7D3CB', line2: '#E6E3DD', head: '#F4F2EE', fg: '#1F2124', muted: '#5C6670', railBg: '#F7F6F3', railOnBg: '#1F2124', railOnFg: '#FFC20E', railBar: '#FFC20E', dd: '#1F2124', ddLab: '#FFC20E', ddLabFg: '#1F2124', sum: '#1F2124', selRow: '#FFF6D6', focus: '#FFC20E', rad: '3px', h1c: '#1F2124', sub: '#F08A24' },
+      pal: [['Grafite', '#1F2124', 'barra superiore, pulsante principale, testo'], ['Giallo cantiere', '#FFC20E', 'Schedula, voce attiva, focus, logo'], ['Acciaio', '#5C6670', 'testo secondario, icone'], ['Cemento', '#ECEAE5', 'sfondo'], ['Calce', '#D7D3CB', 'linee e bordi'], ['Giallo tenue', '#FFF6D6', 'riga selezionata']],
+      type: ['Barlow Condensed 700', 'Titoli e nome in maiuscolo: già incluso in Meridian, nessun file in più.', 'Source Sans 3 + IBM Plex Mono', 'Testo e codici: già inclusi in Meridian.'],
+      pro: ['Massimo contrasto: ottima su tablet all\'aperto e su schermi di cantiere.', 'Nessun carattere nuovo da includere.', 'Segno molto semplice, riconoscibile anche in bianco e nero.'],
+      con: ['Giallo e nero sono un linguaggio comune nel mondo delle costruzioni: meno esclusivo.', 'Molto deciso per l\'uso prolungato in ufficio.', 'Il giallo non si usa mai per testi su fondo chiaro.'],
+      adj: ['Sub-critiche da ambra ad arancio #F08A24, per staccarle dal giallo.', 'Data date in grafite tratteggiata con etichetta gialla.', 'Riassuntivi WBS in grafite.']
+    },
+    {
+      id: 'v5', n: 'V5', name: 'Reticolo', tag: 'Indaco e menta',
+      idea: 'La M è un percorso tra cinque nodi, come nel reticolo di Meridian; il nodo centrale in menta è quello spingente. Racconta la logica CPM e la Traccia: chi spinge chi, e perché.',
+      fd: "'Outfit', 'Source Sans 3', sans-serif", fb: "'Inter', 'Source Sans 3', system-ui, sans-serif", h1w: 600, h1ls: '-.01em',
+      word: (c, acc) => '<span class="word" style="font:600 31px \'Outfit\',sans-serif;letter-spacing:-.01em;color:' + c + '">meridian<small>by nautargo</small></span>',
+      mark: (s, mode) => L.v5(mode === 'tile' ? { s, tile: '#1E1B4B', ink: '#E9E8F7', acc: '#2DD4A7' } : mode === 'dark' ? { s, ink: '#E9E8F7', acc: '#2DD4A7', ring: '#1E1B4B' } : mode === 'mono' ? { s, ink: '#111', acc: '#111', ring: '#fff' } : { s, ink: '#4F46E5', acc: '#2DD4A7', ring: '#FFFFFF' }),
+      c: { top: '#1E1B4B', topFg: '#E9E8F7', topMuted: '#A3A1C9', top2: '#2B2768', topLine: '#433E8C', pri: '#4F46E5', priFg: '#FFFFFF', f9Bg: '#2DD4A7', f9Fg: '#1E1B4B', bg: '#F4F4FA', surf: '#FFFFFF', line: '#DFDEEE', line2: '#EBEAF5', head: '#F7F7FC', fg: '#1A1833', muted: '#5E5C78', railBg: '#FFFFFF', railOnBg: '#ECEBFD', railOnFg: '#3F37C9', railBar: '#4F46E5', dd: '#0F9F7E', ddLab: '#2DD4A7', ddLabFg: '#1E1B4B', sum: '#1E1B4B', selRow: '#F0EFFD', focus: '#4F46E5', rad: '10px', h1c: '#1E1B4B', crit2: '#C0267E' },
+      pal: [['Indaco notte', '#1E1B4B', 'barra superiore, titoli'], ['Indaco', '#4F46E5', 'pulsante principale, link, focus'], ['Menta', '#2DD4A7', 'Schedula, nodo del logo, contatori'], ['Menta scura', '#0F9F7E', 'linea della data date su fondo chiaro'], ['Nebbia', '#F4F4FA', 'sfondo'], ['Lavanda', '#DFDEEE', 'linee e bordi']],
+      type: ['Outfit 600', 'Titoli e nome: geometrico e morbido, molto "software".', 'Inter + IBM Plex Mono', 'Testo e codici: Inter è da aggiungere.'],
+      pro: ['Il segno racconta la logica del programma: nodi, legami, nodo spingente.', 'Aspetto moderno, adatto anche a un prodotto commerciale.', 'Si presta all\'animazione (il percorso che si accende).'],
+      con: ['Indaco vicino al viola del percorso critico 2 e della Traccia indietro.', 'Due caratteri nuovi da includere (Outfit e Inter).', 'Meno legato al mondo del cantiere.'],
+      adj: ['Percorso critico 2 da viola a magenta #C0267E.', 'Data date in menta scura, etichetta menta.', 'Riassuntivi WBS in indaco notte.']
+    }
+  ];
+
+  /* ---------- icone dell'interfaccia (24 x 24, tratto) ---------- */
+  const IC = {
+    grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z', bars: 'M4 6h10M8 12h12M4 18h8', refresh: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5', gauge: 'M4 17a8 8 0 0 1 16 0M12 17l4-5',
+    euro: 'M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10.5h9M4 13.5h9', users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c.8-3.5 3.2-5 6-5s5.2 1.5 6 5M16 4.5a3.5 3.5 0 0 1 0 6.5M18 15c1.6.6 2.6 2.2 3 5',
+    tree: 'M4 4h6v5H4zM14 15h6v5h-6zM7 9v8.5h7', search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8', undo: 'M9 5L4 10l5 5M4 10h9a6 6 0 0 1 6 6v2',
+    bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', trace: 'M3 12h6M15 12h6M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    net: 'M3 6h6v5H3zM15 13h6v5h-6zM9 8.5h3v7h3', table: 'M3 5h18v14H3zM3 10h18M9 5v14', chev: 'M6 9l6 6 6-6', help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01'
+  };
+  const ic = (k, s) => '<svg width="' + (s || 16) + '" height="' + (s || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + IC[k] + '"/></svg>';
+
+  /* ---------- Gantt del mockup ---------- */
+  const ROWS = [
+    { g: 1, code: 'CIV', name: 'Opere civili', fin: '26/05/27', tf: '-10', s: 2, f: 279.5 },
+    { code: 'A1015', name: 'Fornitura acciaio B450C', fin: '11/11/26', tf: '-6', act: [33.5, 68], rem: [68, 78], k: 'sub', bl: [32, 72] },
+    { code: 'A1020', name: 'Fondazioni', fin: '17/11/26', tf: '-10', act: [26.4, 68], rem: [68, 84], k: 'crit', bl: [26, 76], sel: 1 },
+    { code: 'A1025', name: 'Rinterri e drenaggi', fin: '09/12/26', tf: '171', rem: [85, 107], k: 'rem', bl: [78, 99] },
+    { code: 'A1030', name: 'Strutture in elevazione', fin: '26/05/27', tf: '-10', rem: [85, 279.5], k: 'crit', bl: [78, 268] },
+    { code: 'A1035', name: 'Copertura e impermeabilizzazione', fin: '18/05/27', tf: '-4', rem: [236, 271], k: 'sub', bl: [228, 262] },
+    { code: 'A1060', name: 'Finiture interne', fin: '30/09/27', tf: '-10', rem: [281, 408], k: 'crit', bl: [270, 398] },
+    { code: 'A1070', name: 'Collaudi e consegna', fin: '14/10/27', tf: '-10', rem: [410, 422], k: 'crit', bl: [399, 409] },
+    { code: 'M1999', name: 'Fine lavori', fin: '14/10/27', tf: '-10', mile: 422, k: 'crit', blm: 408 }
+  ];
+  const HH = 36, RH = 26, GW = 446, DD = 68;
+  function gantt(t) {
+    const H = HH + ROWS.length * RH;
+    const col = (k) => k === 'crit' ? 'var(--crit)' : k === 'sub' ? 'var(--sub)' : 'var(--rem)';
+    const M = ['S', 'O', 'N', 'D', 'G', 'F', 'M', 'A', 'M', 'G', 'L', 'A', 'S', 'O'];
+    let s = '<svg width="' + GW + '" height="' + H + '" viewBox="0 0 ' + GW + ' ' + H + '" font-family="Source Sans 3, sans-serif">';
+    s += '<rect width="' + GW + '" height="' + HH + '" fill="var(--head)"/><line x1="0" x2="' + GW + '" y1="' + HH + '" y2="' + HH + '" stroke="var(--line)"/>';
+    s += '<text x="10" y="14" font-size="10.5" font-weight="700" fill="var(--muted)">2026</text><text x="134" y="14" font-size="10.5" font-weight="700" fill="var(--muted)">2027</text>';
+    M.forEach((m, i) => { const x = 6 + i * 31; s += '<text x="' + (x + 11) + '" y="30" font-size="10" fill="var(--muted)">' + m + '</text><line x1="' + x + '" x2="' + x + '" y1="' + (i === 0 || i === 4 ? 0 : 20) + '" y2="' + H + '" stroke="var(--line2)"/>'; });
+    ROWS.forEach((r, i) => {
+      const y = HH + i * RH;
+      if (r.sel) s += '<rect x="0" y="' + y + '" width="' + GW + '" height="' + RH + '" fill="var(--selRow)"/>';
+      s += '<line x1="0" x2="' + GW + '" y1="' + (y + RH) + '" y2="' + (y + RH) + '" stroke="var(--line2)"/>';
+      if (r.g) { s += '<path d="M' + r.s + ' ' + (y + 9) + 'H' + r.f + 'v8l-4 -4H' + (r.s + 4) + 'l-4 4z" fill="var(--sum)"/>'; return; }
+      if (r.bl) s += '<rect x="' + r.bl[0] + '" y="' + (y + 19) + '" width="' + (r.bl[1] - r.bl[0]) + '" height="3.5" rx="1" fill="var(--bl)"/>';
+      if (r.blm) s += '<path d="M' + r.blm + ' ' + (y + 16) + 'l4 4 -4 4 -4 -4z" fill="var(--bl)"/>';
+      if (r.act) s += '<rect x="' + r.act[0] + '" y="' + (y + 5) + '" width="' + (r.act[1] - r.act[0]) + '" height="12" rx="1.5" fill="var(--act)"/>';
+      if (r.rem) s += '<rect x="' + r.rem[0] + '" y="' + (y + 5) + '" width="' + (r.rem[1] - r.rem[0]) + '" height="12" rx="1.5" fill="' + col(r.k) + '"' + (r.code === 'A1035' ? ' stroke="var(--dd)" stroke-width="2"' : '') + '/>';
+      if (r.mile) s += '<path d="M' + r.mile + ' ' + (y + 4) + 'l7 7 -7 7 -7 -7z" fill="' + col(r.k) + '"/>';
+      if (r.code === 'A1015' || r.code === 'A1020' || r.code === 'A1025') s += '<text x="' + ((r.rem || r.act)[1] + 4) + '" y="' + (y + 15) + '" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono, monospace">' + r.code + '</text>';
+    });
+    /* legami FS */
+    const mid = (i) => HH + i * RH + 11;
+    const link = (x1, i1, x2, i2) => '<path d="M' + x1 + ' ' + mid(i1) + 'h4V' + (mid(i2)) + 'H' + x2 + '" fill="none" stroke="var(--muted)" stroke-width="1" marker-end="url(#ar-' + t.id + ')"/>';
+    s += '<defs><marker id="ar-' + t.id + '" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--muted)"/></marker></defs>';
+    s += link(84, 2, 85, 3) + link(84, 2, 85, 4) + link(279.5, 4, 281, 6) + link(408, 6, 410, 7);
+    /* data date */
+    s += '<line x1="' + DD + '" x2="' + DD + '" y1="20" y2="' + H + '" stroke="var(--dd)" stroke-width="1.8" stroke-dasharray="5 3"/>';
+    s += '<rect x="' + (DD - 30) + '" y="1" width="60" height="16" rx="3" fill="var(--ddLab)"/><text x="' + DD + '" y="13" font-size="10" font-weight="700" text-anchor="middle" fill="var(--ddLabFg)">DD 31/10</text>';
+    /* trascinamento per legare: da A1025 ad A1035 */
+    const y3 = mid(3), y5 = mid(5);
+    s += '<path d="M107 ' + y3 + 'C170 ' + y3 + ' 170 ' + y5 + ' 233 ' + y5 + '" fill="none" stroke="var(--dd)" stroke-width="2" stroke-dasharray="4 3"/>';
+    s += '<circle cx="107" cy="' + y3 + '" r="4.5" fill="var(--surf)" stroke="var(--dd)" stroke-width="2"/><circle cx="236" cy="' + y5 + '" r="4.5" fill="var(--dd)"/>';
+    s += '<g transform="translate(118 ' + (HH + 3 * RH + 17) + ')"><rect width="214" height="34" rx="5" fill="var(--top)"/><text x="9" y="14" font-size="10.5" font-weight="700" fill="var(--topFg)">Rilascia per legare: A1025 → A1035 FS</text><text x="9" y="27" font-size="10" fill="var(--topMuted)">fine progetto invariata, va in anteprima</text></g>';
+    return s + '</svg>';
+  }
+
+  function mock(t) {
+    const c = t.c;
+    const style = Object.entries(Object.assign({ fd: t.fd, fb: t.fb, h1w: t.h1w, h1ls: t.h1ls, sub: '#E8A317', crit2: '#8E44AD' }, c)).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const rail = [['Lavori', [['grid', 'Portafoglio']]], ['Progetto aperto', [['bars', 'Programma', 1], ['refresh', 'Aggiornamento', 0, 3], ['gauge', 'Controllo'], ['euro', 'Costi'], ['users', 'Risorse']]], ['Impostazioni', [['tree', 'Struttura']]]]
+      .map(([lab, items]) => '<div class="lab">' + lab + '</div>' + items.map(([i, n, on, cnt]) => '<a class="' + (on ? 'on' : '') + '">' + ic(i, 17) + n + (cnt ? '<em>' + cnt + '</em>' : '') + '</a>').join('')).join('');
+    const rows = ROWS.map((r) => {
+      const dot = r.g ? '' : '<i class="dot" style="background:' + (r.k === 'crit' ? 'var(--crit)' : r.k === 'sub' ? 'var(--sub)' : 'transparent') + '"></i>';
+      return '<tr class="' + (r.g ? 'g' : '') + (r.sel ? ' s' : '') + '"><td class="mono">' + dot + r.code + '</td><td title="' + r.name + '">' + r.name + '</td><td class="mono">' + r.fin + '</td><td class="n' + (Number(r.tf) < 0 ? ' neg' : '') + '">' + r.tf + '</td></tr>';
+    }).join('');
+    return '<div class="mkwrap"><div class="mk" style="' + style + '">' +
+      '<div class="mk-top"><span class="mk-brand">' + t.mark(30, 'dark') + '<span style="font:' + (t.id === 'v4' ? '700 21px' : t.id === 'v2' ? '600 21px' : '700 20px') + ' ' + t.fd + ';' + (t.id === 'v4' ? 'text-transform:uppercase;letter-spacing:.08em;' : '') + 'color:#fff">' + (t.id === 'v1' ? 'mer<span style="color:#F26A1B">i</span>dian' : t.id === 'v5' ? 'meridian' : 'Meridian') + '</span></span>' +
+      '<span class="mk-proj"><b>ED-A_2026-10-31 ' + ic('chev', 12) + '</b><small>Data date 31/10/26 - Baseline ED-A_BL01</small></span>' +
+      '<span class="mk-stat">Da ricalcolare</span><span class="mk-sp"></span>' +
+      '<span class="mk-cmd">' + ic('search', 15) + 'Cerca o esegui un comando<kbd>Ctrl K</kbd></span>' +
+      '<span class="mk-ib" title="Annulla">' + ic('undo', 16) + '</span>' +
+      '<span class="mk-f9">' + ic('clock', 16) + 'Schedula <kbd>F9</kbd></span>' +
+      '<span class="mk-ib">' + ic('bell', 16) + '<em>3</em></span><span class="mk-ib">' + ic('help', 16) + '</span><span class="mk-av">MR</span></div>' +
+      '<div class="mk-body"><nav class="mk-rail">' + rail + '<div class="foot">Meridian 1.1 - dati nel browser</div></nav>' +
+      '<div class="mk-main"><div class="mk-head"><div><div class="ey2">ED-A_2026-10-31 - Edificio A</div><h3>Programma</h3></div>' +
+      '<div class="mk-kpis"><div class="mk-kpi"><small>Fine prevista</small><b>14/10/27</b> <b class="neg" style="font-size:14px">-10 g</b></div><div class="mk-kpi"><small>SPI</small><b class="neg">0,80</b> <i>in ritardo</i></div><div class="mk-kpi"><small>CPI</small><b class="neg">0,87</b> <i>sopra budget</i></div></div></div>' +
+      '<div class="mk-card"><div class="mk-tool"><span class="mk-seg"><span class="on">' + ic('bars', 14) + 'Gantt</span><span>' + ic('net', 14) + 'Reticolo</span><span>' + ic('table', 14) + 'Tabella</span></span>' +
+      '<span class="mk-srch">' + ic('search', 14) + 'Cerca ID o nome</span>' +
+      '<span class="mk-qf on"><i style="background:var(--crit)"></i>Critiche</span><span class="mk-qf">In corso</span><span class="mk-qf">Prossimi 60 g</span>' +
+      '<span class="mk-sp"></span><span class="mk-btn">' + ic('trace', 14) + 'Traccia</span><span class="mk-btn">Visualizza ' + ic('chev', 12) + '</span></div>' +
+      '<div class="mk-gw"><div class="mk-tb"><table><colgroup><col style="width:60px"><col><col style="width:68px"><col style="width:36px"></colgroup><thead><tr><th>ID</th><th>Attività</th><th>Fine</th><th style="text-align:right">TF</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="mk-gs">' + gantt(t) + '</div>' +
+      '<div class="mk-det"><h4><span class="mono">A1020</span> Fondazioni</h4><div class="mk-chips"><span class="mk-chip info">In corso</span><span class="mk-chip bad">Critica P1</span></div>' +
+      '<p class="mk-why">Il rimanente riparte il 02/11/26: lo spinge la data date.</p>' +
+      '<div class="mk-tabs"><span class="on">Stato</span><span>Generale</span><span>Legami</span><span>Risorse e costi</span><span>Note</span></div>' +
+      '<dl class="mk-kv"><dt>Durata rimanente</dt><dd>12 g</dd><dt>Physical %</dt><dd>70,00%</dd><dt>Fine</dt><dd>17/11/26</dd><dt>Total float</dt><dd class="neg">-10</dd><dt>Predecessori</dt><dd class="mono">A1010 FS</dd><dt>Successori</dt><dd class="mono">A1025, A1030</dd></dl>' +
+      '<span class="mk-lnk">Apri in Aggiornamento</span><span class="mk-lnk">Costi dell\'attività</span></div></div>' +
+      '<div class="mk-leg"><span><i style="background:var(--act)"></i>Consuntivo</span><span><i style="background:var(--rem)"></i>Rimanente</span><span><i style="background:var(--crit)"></i>Percorso critico 1</span><span><i style="background:var(--sub)"></i>Sub-critiche</span><span><i style="background:var(--bl);height:4px"></i>Baseline</span><span><i style="background:var(--sum);height:5px"></i>Riassuntivo WBS</span><span><i style="width:2px;height:12px;background:var(--dd)"></i> Data date</span></div></div></div></div></div></div>';
+  }
+
+  function comps(t) {
+    const c = t.c;
+    const style = Object.entries(Object.assign({ fd: t.fd, fb: t.fb, h1w: t.h1w }, c)).map(([k, v]) => '--' + k + ':' + v).join(';');
+    return '<div class="comp" style="' + style + '">' +
+      '<div class="cbox"><p class="ey">Pulsanti, stati e focus</p><div class="row"><span class="b p">Conferma tutto</span><span class="b">Annulla</span><span class="b a">Schedula F9</span><span class="b f">Con focus</span></div>' +
+      '<div class="row"><span class="mk-chip ok" style="font-size:12px;padding:2px 10px">In linea</span><span class="mk-chip warn" style="font-size:12px;padding:2px 10px">Costi da seguire</span><span class="mk-chip bad" style="font-size:12px;padding:2px 10px">Ritardo e extra costo</span><span class="mk-chip info" style="font-size:12px;padding:2px 10px">In corso</span></div>' +
+      '<p class="cap" style="color:var(--muted)">Ogni KPI è un collegamento alla lista che lo genera (es. SPI apre le attività in ritardo).</p></div>' +
+      '<div class="cbox"><p class="ey">KPI</p><div class="row" style="margin:0"><div class="kp"><small>Fine prevista</small><b>14/10/27</b><span><b class="neg" style="display:inline;font:inherit;font-weight:700;color:var(--badT)">-10 g</b> sulla baseline</span></div><div class="kp"><small>SPI</small><b class="neg">0,80</b><span>in ritardo</span></div><div class="kp"><small>CPI</small><b class="neg">0,87</b><span>sopra budget</span></div></div></div>' +
+      '<div class="ph"><div class="h"><div class="r">' + t.mark(24, 'dark') + '<span style="' + (t.id === 'v4' ? 'text-transform:uppercase;letter-spacing:.06em' : '') + '">' + (t.id === 'v5' || t.id === 'v1' ? 'meridian' : 'Meridian') + '</span></div><div class="sel">ED-A Edificio A</div></div><div class="bd"><div class="c"><small>Fine prevista</small><b>14/10/27</b><span style="font-size:12px;color:var(--badT);font-weight:700">-10 g</span> <span style="font-size:12px;color:var(--muted)">sulla baseline</span></div><div class="c"><small>SPI</small><b style="font-size:22px;color:var(--badT)">0,80</b></div></div><div class="nav"><span class="on">Sintesi</span><span>Programma</span><span>Controllo</span></div></div>' +
+      '</div>';
+  }
+
+  function section(t) {
+    const c = t.c;
+    return '<section class="ver" id="' + t.id + '"><div class="wrap">' +
+      '<div class="vh"><span class="num" style="background:' + c.top + ';color:' + c.topFg + '">' + t.n + '</span><h2 style="font-family:' + t.fd + ';font-weight:' + t.h1w + ';color:' + c.h1c + '">' + t.name + '</h2><span class="tag">' + t.tag + '</span></div>' +
+      '<p class="idea">' + t.idea + '</p>' +
+      '<div class="logos">' +
+      '<div class="lbox" style="background:' + c.surf + '"><div class="lock">' + t.mark(84, 'light') + t.word(c.h1c, c.railBar === '#FFC20E' ? '#1F2124' : (t.id === 'v1' ? '#F26A1B' : c.pri)) + '</div><p class="cap">Marchio e nome su fondo chiaro</p></div>' +
+      '<div class="lbox" style="background:' + c.top + ';border-color:' + c.top + '"><div class="lock">' + t.mark(64, 'dark') + t.word('#FFFFFF', t.id === 'v1' ? '#F26A1B' : c.f9Bg) + '</div><p class="cap" style="color:' + c.topMuted + '">Su fondo scuro (barra superiore)</p></div>' +
+      '<div class="lbox" style="background:#fff"><div class="icons">' +
+      '<figure>' + t.mark(96, 'tile') + '<figcaption>icona app</figcaption></figure>' +
+      '<figure>' + t.mark(48, 'tile') + '<figcaption>48 px</figcaption></figure>' +
+      '<figure>' + t.mark(32, 'tile') + '<figcaption>32 px</figcaption></figure>' +
+      '<figure>' + t.mark(16, 'tile') + '<figcaption>16 px</figcaption></figure>' +
+      '<figure>' + t.mark(48, 'mono') + '<figcaption>monocromo</figcaption></figure>' +
+      '</div><p class="cap">Icona dell\'app, favicon e versione a un colore</p></div></div>' +
+      '<div class="sw">' + t.pal.map((x) => swatch(x[0], x[1], x[2])).join('') + '</div>' +
+      '<div class="typo"><div class="card"><p class="ey">Titoli</p><div style="font:' + t.h1w + ' 34px/1.05 ' + t.fd + ';color:' + c.h1c + '">Programma e percorso critico</div><p class="cap" style="margin-top:6px">' + t.type[0] + ': ' + t.type[1] + '</p></div>' +
+      '<div class="card"><p class="ey">Testo e codici</p><p style="margin:0 0 4px;font-family:' + t.fb + '">Il rimanente riparte il 02/11/26 perché lo spinge la data date.</p><p class="mono" style="margin:0;font-family:IBM Plex Mono,monospace;font-size:14px">A1020  21/09/26 A  17/11/26  TF -10</p><p class="cap" style="margin-top:6px">' + t.type[2] + ': ' + t.type[3] + '</p></div></div>' +
+      '<p class="ey" style="margin-top:18px">Anteprima nell\'interfaccia</p>' + mock(t) + comps(t) +
+      '<div class="pc"><div class="card"><p class="ey">Punti di forza</p><ul>' + t.pro.map((x) => '<li>' + x + '</li>').join('') + '</ul></div>' +
+      '<div class="card"><p class="ey">Limiti</p><ul>' + t.con.map((x) => '<li>' + x + '</li>').join('') + '</ul></div>' +
+      '<div class="card"><p class="ey">Adattamenti della palette funzionale</p><ul>' + t.adj.map((x) => '<li>' + x + '</li>').join('') + '</ul></div></div>' +
+      '</div></section>';
+  }
+
+  document.getElementById('versions').innerHTML = V.map(section).join('');
+
+  /* scala dei mockup alla larghezza disponibile */
+  function fit() { document.querySelectorAll('.mkwrap').forEach((w) => { const k = Math.min(1, w.clientWidth / 1200); const m = w.firstElementChild; m.style.transform = 'scale(' + k + ')'; w.style.height = Math.ceil(524 * k) + 'px'; }); }
+  fit(); window.addEventListener('resize', fit);
+})();
+</script>
+</body>
+</html>
