@@ -106,11 +106,11 @@
   M.Views.detail = {
     render(ctx) {
       const a = cur(ctx.p);
-      if (!a) return '<section class="card"><p class="muted">Seleziona un\'attività per vederne i dettagli.</p></section>';
+      if (!a) return '<section class="card" data-region="detail"><p class="muted">Seleziona un\'attività per vederne i dettagli.</p></section>';
       const r = ctx.s.acts[a.id];
       const tab = TABS.includes(S.ui.detailTab) ? S.ui.detailTab : 'Generale';
       const fn = { Generale: tabGenerale, Stato: tabStato, Risorse: tabRisorse, Legami: tabLegami, Costi: tabCosti, Codici: tabCodici, Passi: tabPassi, Tavole: tabTavole, Note: tabNote }[tab];
-      return '<section class="card pad0 detail" aria-labelledby="det-t"><div class="det-h"><h2 id="det-t"><span class="mono acc">' + esc(a.code) + '</span> ' + esc(a.name) + '</h2>' + VH.statusChip(a, r) + (r && r.why ? '<span class="muted small why1">' + esc(r.why) + '</span>' : '') + '</div><div class="tabs" role="tablist" aria-label="Dettagli attività">' + TABS.map((t) => '<button type="button" class="tab' + (t === tab ? ' on' : '') + '" role="tab" aria-selected="' + (t === tab) + '" data-a="detTab" data-t="' + t + '">' + t + (t === 'Risorse' && (a.assign || []).length ? ' <em class="cnt">' + a.assign.length + '</em>' : t === 'Costi' && (a.costs || []).length ? ' <em class="cnt">' + a.costs.length + '</em>' : t === 'Note' && (a.notes || []).length ? ' <em class="cnt">' + a.notes.length + '</em>' : t === 'Tavole' && (a.drawings || []).length ? ' <em class="cnt">' + a.drawings.length + '</em>' : '') + '</button>').join('') + '</div>' + fn(ctx, a) + '</section>';
+      return '<section class="card pad0 detail" data-region="detail" aria-labelledby="det-t"><div class="det-h"><h2 id="det-t"><span class="mono acc">' + esc(a.code) + '</span> ' + esc(a.name) + '</h2>' + VH.statusChip(a, r) + (r && r.why ? '<span class="muted small why1">' + esc(r.why) + '</span>' : '') + '</div><div class="tabs" role="tablist" aria-label="Dettagli attività">' + TABS.map((t) => '<button type="button" class="tab' + (t === tab ? ' on' : '') + '" role="tab" aria-selected="' + (t === tab) + '" data-a="detTab" data-t="' + t + '">' + t + (t === 'Risorse' && (a.assign || []).length ? ' <em class="cnt">' + a.assign.length + '</em>' : t === 'Costi' && (a.costs || []).length ? ' <em class="cnt">' + a.costs.length + '</em>' : t === 'Note' && (a.notes || []).length ? ' <em class="cnt">' + a.notes.length + '</em>' : t === 'Tavole' && (a.drawings || []).length ? ' <em class="cnt">' + a.drawings.length + '</em>' : '') + '</button>').join('') + '</div>' + fn(ctx, a) + '</section>';
     }
   };
 

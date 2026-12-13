@@ -168,8 +168,8 @@
       const r = ctx.s.acts[a.id];
       const lvl = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null;
       const dim = tr && lvl === null ? ' op' : '';
-      if (a.id === S.ui.sel) g += '<rect x="0" y="' + y + '" width="' + W + '" height="' + ROWH + '" class="gsel"/>';
-      g += '<g class="gb' + dim + '" data-a="selRow" data-id="' + esc(a.id) + '">';
+      if (a.id === S.ui.sel) g += '<rect id="gsel" x="0" y="' + y + '" width="' + W + '" height="' + ROWH + '" class="gsel"/>';
+      g += '<g class="gb' + dim + '" data-a="selRow" data-id="' + esc(a.id) + '" data-y="' + y + '">';
       const bl = S.ui.showBL ? VH.blDates(ctx, a) : {};
       if (bl.start !== undefined || bl.finish !== undefined) { const bs = bl.start !== null && bl.start !== undefined ? bl.start : bl.finish, bf = bl.finish !== null && bl.finish !== undefined ? bl.finish : bl.start; if (CPM.isMile(a)) g += '<path d="M' + X(bs + (a.type === 'finish' ? 1 : 0)) + ' ' + (y + 19) + 'l4 4 -4 4 -4 -4z" class="gbl"/>'; else g += '<rect x="' + X(bs) + '" y="' + (y + 21) + '" width="' + Math.max(2, X(bf + 1) - X(bs)) + '" height="4" class="gbl"/>'; }
       if (!r) { g += '</g>'; return; }
@@ -261,7 +261,7 @@
       if (view === 'net') content = M.Views.reticolo.render(ctx, tr);
       else {
         const gh = ganttHtml(ctx, rows, tr);
-        content = '<div class="gw" id="gw"><div class="gl" id="gl" data-keep="gl">' + tableHtml(ctx, rows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
+        content = '<div class="gw" id="gw"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, rows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
           UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => ['Percorso critico ' + x.n, VH.pathColor(x.n)])).concat([['Sub-critico', VH.SUBCOLOR], ['Baseline ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], ['Level of Effort', 'var(--g-loe)'], ['Data date ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
       }
       return '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Attività e Gantt</h1></div><div class="acts">' + changes +
@@ -280,8 +280,30 @@
         '</div>' + (S.ui.trace.on ? traceBar(ctx, tr) : '') + pathsBar(ctx) + content + '</section>' +
         M.Views.detail.render(ctx);
     },
+    regions: { detail: () => M.Views.detail.render(VH.ctx()) },
+    /* selezione senza ridisegnare la pagina: righe, rettangolo del Gantt e pannello dettagli */
+    select(id) {
+      S.ui.sel = id; S.saveUi();
+      if (S.ui.trace.on) { M.App.render(true); return; }
+      U.$$('#gl tr[data-id]').forEach((tr) => { const on = tr.getAttribute('data-id') === id; tr.classList.toggle('sel', on); tr.setAttribute('aria-selected', String(on)); });
+      const bar = U.$('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+      let rect = document.getElementById('gsel');
+      if (!rect && bar) { rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); rect.id = 'gsel'; rect.setAttribute('x', '0'); rect.setAttribute('height', String(ROWH)); rect.setAttribute('width', bar.ownerSVGElement.getAttribute('width')); rect.setAttribute('class', 'gsel'); bar.parentNode.insertBefore(rect, bar); }
+      if (rect) { if (bar) { rect.setAttribute('y', bar.getAttribute('data-y')); rect.style.display = ''; } else rect.style.display = 'none'; }
+      M.App.renderRegion('detail');
+    },
     after() {
       const gl = document.getElementById('gl'), gr = document.getElementById('gr');
+      if (gl && window.ResizeObserver) {
+        /* larghezza della tabella: si salva quando l'utente la trascina */
+        let last = gl.offsetWidth, user = false, t = null;
+        gl.addEventListener('pointerdown', () => { user = true; });
+        new ResizeObserver(() => {
+          const w = Math.round(gl.offsetWidth);
+          if (!w || w === last || !user || window.innerWidth <= 820) return;
+          clearTimeout(t); t = setTimeout(() => { last = w; S.setPref('tableWidth', w, { render: false }); }, 300);
+        }).observe(gl);
+      }
       if (gl && gr) {
         let lock = false;
         gl.addEventListener('scroll', () => { if (lock) return; lock = true; gr.scrollTop = gl.scrollTop; lock = false; });
@@ -311,7 +333,7 @@
 
   /* ---------- azioni ---------- */
   Object.assign(M.A, {
-    selRow(el) { const id = el.getAttribute('data-id'); if (S.ui.sel === id && !S.ui.trace.on) return; S.ui.sel = id; S.saveUi(); M.App.render(true); },
+    selRow(el) { const id = el.getAttribute('data-id'); if (S.ui.sel === id && !S.ui.trace.on) return; M.Views.attivita.select(id); },
     toggleGroup(el, ev) { ev.stopPropagation(); const k = el.getAttribute('data-id'); S.ui.collapsed[k] = !S.ui.collapsed[k]; S.saveUi(); M.App.render(true); },
     sortBy(el) { const k = el.getAttribute('data-k'); if (S.ui.sortCol === k) { if (S.ui.sortDir > 0) S.ui.sortDir = -1; else { S.ui.sortCol = null; S.ui.sortDir = 1; } } else { S.ui.sortCol = k; S.ui.sortDir = 1; } S.saveUi(); M.App.render(true); },
     tgl(el) { const k = el.getAttribute('data-k'); S.ui[k] = !S.ui[k]; S.saveUi(); M.App.render(true); },

@@ -58,12 +58,26 @@
       const scr = keepScroll ? App.saveScroll() : null;
       let main;
       try { main = v.render(); } catch (e) { console.error(e); main = '<div class="card"><h2>Errore nella vista</h2><p>' + esc(e.message) + '</p><pre class="mono small">' + esc(e.stack || '') + '</pre></div>'; }
-      root.innerHTML = '<div class="app">' + App.top() + App.band() + '<div class="body">' + App.rail(r) + '<main class="main" id="main" tabindex="-1">' + main + '</main></div></div>';
+      root.innerHTML = '<div class="app">' + App.top() + App.band() + '<div class="body">' + App.rail(r) + '<main class="main" id="main" tabindex="-1" data-region="main">' + main + '</main></div></div>';
       document.title = (v.title ? v.title + ' - ' : '') + 'Meridian';
       const topEl = root.querySelector('.top'); if (topEl) document.documentElement.style.setProperty('--toph', topEl.offsetHeight + 'px');
       if (v.after) { try { v.after(); } catch (e) { console.error(e); } }
       if (M.Storage) M.Storage.fillImages(root);
       if (scr) App.restoreScroll(scr);
+    },
+    /* ridisegna una sola zona (top, band, rail, main, detail); se la vista non la prevede, ridisegna tutto */
+    renderRegion(nome) {
+      const el = document.querySelector('[data-region="' + nome + '"]');
+      const v = M.Views[App.view()];
+      const fn = nome === 'top' ? App.top : nome === 'band' ? App.band : nome === 'rail' ? () => App.rail(App.route()) : v && v.regions && v.regions[nome];
+      if (!el || !fn || App.isPhone()) { App.render(true); return; }
+      let html;
+      try { html = fn(); } catch (e) { console.error(e); App.render(true); return; }
+      if (!html) { App.render(true); return; }
+      UI.closePop();
+      el.outerHTML = html;
+      if (v && v.afterRegion) { try { v.afterRegion(nome); } catch (e) { console.error(e); } }
+      if (M.Storage) M.Storage.fillImages(document.querySelector('[data-region="' + nome + '"]') || document);
     },
     saveScroll() { const o = { win: window.scrollY }; U.$$('[data-keep]').forEach((el) => { o[el.getAttribute('data-keep')] = [el.scrollLeft, el.scrollTop]; }); return o; },
     restoreScroll(o) { window.scrollTo(0, o.win); U.$$('[data-keep]').forEach((el) => { const v = o[el.getAttribute('data-keep')]; if (v) { el.scrollLeft = v[0]; el.scrollTop = v[1]; } }); },
@@ -79,7 +93,7 @@
       else if (c.dirty) status = '<button type="button" class="chip warn big btnchip" data-a="f9">Da ricalcolare</button>' + UI.i('dirty');
       if (c.status === 'BASE') status += '<span class="chip info big">Baseline: sola lettura</span>';
       const u = S.user();
-      return '<header class="top"><a class="brand" href="#/portafoglio" aria-label="Meridian, torna al portafoglio">' + UI.logo(34) + '<span class="bt"><b>Meridian</b><small>by nautargo</small></span></a>' +
+      return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="Meridian, torna al portafoglio">' + UI.logo(34) + '<span class="bt"><b>Meridian</b><small>by nautargo</small></span></a>' +
         '<label class="pill">Progetto aperto ' + sel + '</label>' +
         '<span class="pill">Data date <span class="mono">' + U.fd(p.dataDate) + '</span>' + UI.i('dataDate') + '</span>' +
         '<span class="pill hide-sm">Baseline <span class="mono">' + esc(bl ? bl.code : 'nessuna') + '</span></span>' +
@@ -96,14 +110,14 @@
       if (!d || d.error) txt = '<b>Anteprima non confermata</b>: il calcolo segnala errori (vedi log).';
       else txt = '<b>Anteprima non confermata</b> - ' + d.moved.length + ' attività spostate, fine ' + (d.dFinish ? '<b class="' + (d.dFinish > 0 ? 'neg' : 'pos') + '">' + U.signed(d.dFinish) + ' g</b>' : 'invariata') + ' (' + U.fd(d.finishTo) + ')' + (d.critChanged ? ', <b>percorso critico cambiato</b>' : '') + '.';
       const conflict = S.conflict ? '<span class="chip bad">Conflitto: versione ' + S.conflict.version + ' confermata da ' + esc(S.conflict.by || 'altro utente') + '</span>' + UI.i('conflict') : '';
-      return '<div class="band" role="status">' + UI.ic('alert') + '<span>' + txt + '</span>' + conflict + UI.i('preview') + '<span class="sp"></span><button type="button" class="btn sm" data-a="previewDetails">Vedi cosa cambia</button><button type="button" class="btn sm" data-a="previewCancel">Annulla</button><button type="button" class="btn-p sm" data-a="previewConfirm">Conferma tutto</button></div>';
+      return '<div class="band" role="status" data-region="band">' + UI.ic('alert') + '<span>' + txt + '</span>' + conflict + UI.i('preview') + '<span class="sp"></span><button type="button" class="btn sm" data-a="previewDetails">Vedi cosa cambia</button><button type="button" class="btn sm" data-a="previewCancel">Annulla</button><button type="button" class="btn-p sm" data-a="previewConfirm">Conferma tutto</button></div>';
     },
 
     rail(r) {
       const c = S.confirmed();
       const k = App.navKey(r);
       const pendingField = (c.progress || []).filter((x) => x.status === 'Inviato').length + (c.proposals || []).filter((x) => x.status === 'Inviata').length;
-      return '<nav class="rail" aria-label="Moduli"><div class="nav">' + NAV.map(([lab, items]) => '<div class="lab">' + lab + '</div>' + items.map(([id, name, ic]) => '<a href="#/' + id + '" class="' + (k === id ? 'on' : '') + '"' + (k === id ? ' aria-current="page"' : '') + '>' + UI.ic(ic) + '<span>' + name + '</span>' + (id === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '') + '</a>').join('')).join('') +
+      return '<nav class="rail" aria-label="Moduli" data-region="rail"><div class="nav">' + NAV.map(([lab, items]) => '<div class="lab">' + lab + '</div>' + items.map(([id, name, ic]) => '<a href="#/' + id + '" class="' + (k === id ? 'on' : '') + '"' + (k === id ? ' aria-current="page"' : '') + '>' + UI.ic(ic) + '<span>' + name + '</span>' + (id === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '') + '</a>').join('')).join('') +
         '<a href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book') + '<span>Guida P6</span></a></div>' +
         '<div class="railf"><div class="rl"><label class="sw"><input type="checkbox" data-c="guideMode"' + (S.S().guideMode ? ' checked' : '') + '> Modalità guida</label>' + UI.i('guideMode', true) + '</div>' +
         '<div class="rl"><label class="sw"><input type="checkbox" data-c="expert"' + (S.S().expert ? ' checked' : '') + '> Esperto</label>' + UI.i('expert', true) + '</div>' +
