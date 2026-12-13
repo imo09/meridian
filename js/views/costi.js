@@ -27,16 +27,16 @@
     const ddi = rows.findIndex((r) => r.key === ddKey);
     const k = (v) => U.num(v / 1000, 0);
     const chart = UI.lineChart({ w: 980, h: 380, mr: 200, labels, yFmt: (v) => U.num(v / 1000, 0) + ' k€', series: [
-      { name: 'Budget baseline', color: '#e0ad00', pts: rows.map((r, i) => [i, r.pv]), endFmt: (v) => k(v) + ' k€' },
-      { name: 'Budget corrente', color: '#9fb2c5', dash: '6 4', pts: rows.map((r, i) => [i, r.plan]), endFmt: (v) => k(v) + ' k€' },
-      { name: 'Consuntivo (AC)', color: '#cf3a3a', pts: rows.map((r, i) => (r.ac !== undefined ? [i, r.ac] : null)), w: 3, label: false },
-      { name: 'EV', color: '#2f9455', pts: rows.map((r, i) => (r.ev !== undefined ? [i, r.ev] : null)), w: 3, label: false },
-      { name: 'Previsione (EAC)', color: '#cf3a3a', dash: '3 4', pts: rows.map((r, i) => (r.fc !== undefined ? [i, r.fc] : null)), endFmt: (v) => k(v) + ' k€' }
-    ], vline: ddi, vlabel: 'DD ' + U.fd(ctx.p.dataDate), marks: ddi >= 0 ? [{ x: ddi, y: ctx.ev.AC, color: '#cf3a3a', label: 'AC ' + k(ctx.ev.AC) }, { x: ddi, y: ctx.ev.EV, color: '#2f9455', label: 'EV ' + k(ctx.ev.EV), dy: 16 }, { x: ddi, y: ctx.ev.PV, color: '#b88a00', label: 'PV ' + k(ctx.ev.PV), dy: -10, dx: 8, anchor: 'start' }] : [], aria: 'Curva economica cumulata' });
+      { name: 'Budget baseline', color: 'var(--c-4)', pts: rows.map((r, i) => [i, r.pv]), endFmt: (v) => k(v) + ' k€' },
+      { name: 'Budget corrente', color: 'var(--g-baseline)', dash: '6 4', pts: rows.map((r, i) => [i, r.plan]), endFmt: (v) => k(v) + ' k€' },
+      { name: 'Consuntivo (AC)', color: 'var(--c-3)', pts: rows.map((r, i) => (r.ac !== undefined ? [i, r.ac] : null)), w: 3, label: false },
+      { name: 'EV', color: 'var(--c-2)', pts: rows.map((r, i) => (r.ev !== undefined ? [i, r.ev] : null)), w: 3, label: false },
+      { name: 'Previsione (EAC)', color: 'var(--c-3)', dash: '3 4', pts: rows.map((r, i) => (r.fc !== undefined ? [i, r.fc] : null)), endFmt: (v) => k(v) + ' k€' }
+    ], vline: ddi, vlabel: 'DD ' + U.fd(ctx.p.dataDate), marks: ddi >= 0 ? [{ x: ddi, y: ctx.ev.AC, color: 'var(--c-3)', label: 'AC ' + k(ctx.ev.AC) }, { x: ddi, y: ctx.ev.EV, color: 'var(--c-2)', label: 'EV ' + k(ctx.ev.EV), dy: 16 }, { x: ddi, y: ctx.ev.PV, color: 'var(--c-4)', label: 'PV ' + k(ctx.ev.PV), dy: -10, dx: 8, anchor: 'start' }] : [], aria: 'Curva economica cumulata' });
     let pv0 = 0, ac0 = 0, fc0 = 0;
     const per = rows.map((r) => { const o = { key: r.key, pv: r.pv - pv0, ac: r.ac !== undefined ? r.ac - ac0 : null, fc: r.fc !== undefined && r.key > ddKey ? r.fc - fc0 : null }; pv0 = r.pv; if (r.ac !== undefined) ac0 = r.ac; if (r.fc !== undefined) fc0 = r.fc; return o; });
-    const bars = UI.barChart({ w: 980, h: 240, labels, stacks: per.map((x) => [x.ac !== null ? x.ac : 0, x.fc !== null ? x.fc : 0]), colors: ['#cf3a3a', '#f2b3b3'], names: ['Consuntivo del mese', 'Previsione del mese'], line: per.map((x) => x.pv), lineName: 'Budget baseline', yFmt: (v) => U.num(v / 1000, 0) + ' k€', aria: 'Costi per mese' });
-    return UI.card('Curva economica cumulata (k€)', chart + '<p class="help">I valori sono scritti sulle curve. Previsione = AC alla data date più l\'ETC (' + U.keur(ctx.ev.ETC) + ') distribuito come il lavoro rimanente sul programma corrente.</p>', { info: 'cashflow' }) + UI.card('Costi per mese', bars + UI.legend([['Consuntivo del mese', '#cf3a3a'], ['Previsione del mese', '#f2b3b3'], ['Budget baseline del mese', '#0f2a40', 'height:3px']]));
+    const bars = UI.barChart({ w: 980, h: 240, labels, stacks: per.map((x) => [x.ac !== null ? x.ac : 0, x.fc !== null ? x.fc : 0]), colors: ['var(--c-3)', 'var(--c-3);fill-opacity:.35'], names: ['Consuntivo del mese', 'Previsione del mese'], line: per.map((x) => x.pv), lineName: 'Budget baseline', yFmt: (v) => U.num(v / 1000, 0) + ' k€', aria: 'Costi per mese' });
+    return UI.card('Curva economica cumulata (k€)', chart + '<p class="help">I valori sono scritti sulle curve. Previsione = AC alla data date più l\'ETC (' + U.keur(ctx.ev.ETC) + ') distribuito come il lavoro rimanente sul programma corrente.</p>', { info: 'cashflow' }) + UI.card('Costi per mese', bars + UI.legend([['Consuntivo del mese', 'var(--c-3)'], ['Previsione del mese', 'var(--c-3)', 'opacity:.35'], ['Budget baseline del mese', 'var(--top)', 'height:3px']]));
   }
 
   function tabMat(ctx) {
@@ -52,8 +52,8 @@
       const keys = []; for (let k = ks[0]; k <= ks[ks.length - 1]; k++) keys.push(k);
       let cum = 0;
       const cumPts = keys.map((k) => { cum += g.plan.get(k) || 0; return cum; });
-      const chart = UI.barChart({ w: 520, h: 230, labels: keys.map((k) => U.monthLabel(k, true)), stacks: keys.map((k) => [k <= ddKey ? g.done.get(k) || 0 : 0, k > ddKey ? g.plan.get(k) || 0 : 0]), colors: ['#2b6fd6', '#9fc3e6'], names: ['Eseguito', 'Previsto'], yFmt: (v) => U.num(v, 0), aria: 'Quantità di ' + g.mat + ' per mese' });
-      const line = UI.lineChart({ w: 520, h: 200, mr: 110, labels: keys.map((k) => U.monthLabel(k, true)), series: [{ name: 'Cumulata prevista', color: '#1c5a8a', pts: cumPts.map((v, i) => [i, v]), endFmt: (v) => U.num(v, 0) + ' ' + g.um }], vline: keys.indexOf(ddKey) >= 0 ? keys.indexOf(ddKey) : null, vlabel: 'DD', yFmt: (v) => U.num(v, 0), aria: 'Cumulata di ' + g.mat });
+      const chart = UI.barChart({ w: 520, h: 230, labels: keys.map((k) => U.monthLabel(k, true)), stacks: keys.map((k) => [k <= ddKey ? g.done.get(k) || 0 : 0, k > ddKey ? g.plan.get(k) || 0 : 0]), colors: ['var(--c-1)', 'var(--c-1);fill-opacity:.35'], names: ['Eseguito', 'Previsto'], yFmt: (v) => U.num(v, 0), aria: 'Quantità di ' + g.mat + ' per mese' });
+      const line = UI.lineChart({ w: 520, h: 200, mr: 110, labels: keys.map((k) => U.monthLabel(k, true)), series: [{ name: 'Cumulata prevista', color: 'var(--c-1)', pts: cumPts.map((v, i) => [i, v]), endFmt: (v) => U.num(v, 0) + ' ' + g.um }], vline: keys.indexOf(ddKey) >= 0 ? keys.indexOf(ddKey) : null, vlabel: 'DD', yFmt: (v) => U.num(v, 0), aria: 'Cumulata di ' + g.mat });
       return UI.card(g.mat + ' (' + g.um + ')', '<p class="small">Totale <b>' + U.num(g.tot, 2) + ' ' + esc(g.um) + '</b>, eseguito <b>' + U.num(g.doneTot, 2) + ' ' + esc(g.um) + '</b> (' + U.pct(g.tot ? (g.doneTot / g.tot) * 100 : 0) + ')</p>' + chart + line, { style: 'flex:1 1 460px' });
     }).join('');
     return '<div class="tool card"><label class="lbl">Impresa ' + UI.i('materials') + '<select class="inp sm" data-c="matCompany"><option value="">Tutte</option>' + comps.map((c) => '<option' + (c === company ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label><span class="muted small">Quantità fisiche per tipo di materiale e unità di misura: le curve si sommano solo a parità di unità.</span></div><div class="row">' + (cards || '<p class="muted">Nessun materiale con unità di misura per questo filtro.</p>') + '</div>';

@@ -39,8 +39,8 @@
   VH.status = (a) => (a.af ? 'Completata' : a.as ? 'In corso' : 'Non iniziata');
   VH.statusChip = (a, r) => (a.af ? '<span class="chip ok">Completata</span>' : a.as ? '<span class="chip info">In corso</span>' : '<span class="chip neutral">Non iniziata</span>') + (r && r.crit ? ' <span class="chip bad">Critica</span>' : r && r.sub ? ' <span class="chip warn">Sub-critica</span>' : '');
   VH.relText = (r, ctx) => { const p = ctx.byId.get(r.pred); return (p ? p.code : r.pred) + ' ' + CPM.lagText(r); };
-  VH.pathColor = function (n) { return ['#cf3a3a', '#8e44ad', '#c2185b', '#a0522d', '#d35400', '#7b1fa2'][(n - 1) % 6]; };
-  VH.SUBCOLOR = '#e39b2e';
+  VH.pathColor = function (n) { return 'var(--g-crit-' + (((n - 1) % 6) + 1) + ')'; };
+  VH.SUBCOLOR = 'var(--g-sub)';
 
   /* parser dei legami scritti come testo: "A1020 FS+2; A1015 SS" */
   VH.parseRels = function (text, p, succId) {
