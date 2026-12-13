@@ -156,6 +156,8 @@
     }
     /* righe */
     const ypos = new Map();
+    const selIdx = rows.findIndex((row) => !row.g && row.a.id === S.ui.sel);
+    g += '<rect id="gsel" x="0" y="' + (selIdx >= 0 ? HH + selIdx * ROWH : -ROWH) + '" width="' + W + '" height="' + ROWH + '" class="gsel"' + (selIdx >= 0 ? '' : ' visibility="hidden"') + '/>';
     rows.forEach((row, i) => {
       const y = HH + i * ROWH;
       if (row.g) {
@@ -168,8 +170,7 @@
       const r = ctx.s.acts[a.id];
       const lvl = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null;
       const dim = tr && lvl === null ? ' op' : '';
-      if (a.id === S.ui.sel) g += '<rect x="0" y="' + y + '" width="' + W + '" height="' + ROWH + '" class="gsel"/>';
-      g += '<g class="gb' + dim + '" data-a="selRow" data-id="' + esc(a.id) + '">';
+      g += '<g class="gb' + dim + '" data-a="selRow" data-id="' + esc(a.id) + '" data-y="' + y + '">';
       const bl = S.ui.showBL ? VH.blDates(ctx, a) : {};
       if (bl.start !== undefined || bl.finish !== undefined) { const bs = bl.start !== null && bl.start !== undefined ? bl.start : bl.finish, bf = bl.finish !== null && bl.finish !== undefined ? bl.finish : bl.start; if (CPM.isMile(a)) g += '<path d="M' + X(bs + (a.type === 'finish' ? 1 : 0)) + ' ' + (y + 19) + 'l4 4 -4 4 -4 -4z" class="gbl"/>'; else g += '<rect x="' + X(bs) + '" y="' + (y + 21) + '" width="' + Math.max(2, X(bf + 1) - X(bs)) + '" height="4" class="gbl"/>'; }
       if (!r) { g += '</g>'; return; }
@@ -261,7 +262,7 @@
       if (view === 'net') content = M.Views.reticolo.render(ctx, tr);
       else {
         const gh = ganttHtml(ctx, rows, tr);
-        content = '<div class="gw" id="gw"><div class="gl" id="gl" data-keep="gl">' + tableHtml(ctx, rows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
+        content = '<div class="gw" id="gw"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, rows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
           UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => ['Percorso critico ' + x.n, VH.pathColor(x.n)])).concat([['Sub-critico', VH.SUBCOLOR], ['Baseline ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], ['Level of Effort', 'var(--g-loe)'], ['Data date ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
       }
       return '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Attività e Gantt</h1></div><div class="acts">' + changes +
@@ -278,7 +279,17 @@
         '<button type="button" class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '" aria-pressed="' + !!S.ui.trace.on + '" data-a="traceToggle">' + UI.ic('trace', 16) + 'Traccia</button>' +
         '<div class="seg"><button type="button" class="btn sm' + (view === 'gantt' ? ' on' : '') + '" aria-pressed="' + (view === 'gantt') + '" data-a="viewSel" data-v="gantt">' + UI.ic('gantt', 16) + 'Gantt</button><button type="button" class="btn sm' + (view === 'net' ? ' on' : '') + '" aria-pressed="' + (view === 'net') + '" data-a="viewSel" data-v="net">' + UI.ic('network', 16) + 'Reticolo</button></div>' + (view === 'net' ? UI.i('network') : UI.i('gantt')) +
         '</div>' + (S.ui.trace.on ? traceBar(ctx, tr) : '') + pathsBar(ctx) + content + '</section>' +
-        M.Views.detail.render(ctx);
+        '<div class="dreg" data-region="detail">' + M.Views.detail.render(ctx) + '</div>';
+    },
+    regions: { detail: () => M.Views.detail.render(VH.ctx()) },
+    /* seleziona un'attività senza ridisegnare la pagina */
+    select(id) {
+      S.ui.sel = id; S.saveUi();
+      if (S.ui.trace.on || S.ui.view === 'net' || !document.getElementById('gl')) { M.App.render(true); return; }
+      U.$$('#gl tr[data-id]').forEach((tr) => { const on = tr.getAttribute('data-id') === id; tr.classList.toggle('sel', on); tr.setAttribute('aria-selected', on); });
+      const gs = document.getElementById('gsel'), gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+      if (gs) { if (gb) { gs.setAttribute('y', gb.getAttribute('data-y')); gs.removeAttribute('visibility'); } else gs.setAttribute('visibility', 'hidden'); }
+      M.App.renderRegion('detail');
     },
     after() {
       const gl = document.getElementById('gl'), gr = document.getElementById('gr');
@@ -295,6 +306,13 @@
         const sel = gl.querySelector('tr.sel');
         if (sel && M.Views.attivita._scrollToSel) { M.Views.attivita._scrollToSel = false; const top = sel.offsetTop - gl.clientHeight / 2; gl.scrollTop = top; gr.scrollTop = top; }
       }
+      if (gl && window.ResizeObserver) {
+        /* la larghezza scelta trascinando il bordo si ricorda */
+        let pressed = false, last = Math.round(gl.getBoundingClientRect().width);
+        gl.addEventListener('pointerdown', () => { pressed = true; });
+        const save = U.debounce((w) => { pressed = false; if (w !== Number(S.pref('tableWidth'))) { S.setPref('tableWidth', w, { render: false }); gl.style.setProperty('--glw', w + 'px'); } }, 300);
+        new ResizeObserver(() => { const w = Math.round(gl.getBoundingClientRect().width); if (w === last) return; last = w; if (pressed) save(w); }).observe(gl);
+      }
       if (S.ui.view === 'net' && M.Views.reticolo.after) M.Views.reticolo.after();
     },
     paste(text) { if (S.can('schedule')) M.Paste.open(text, 'activities'); },
@@ -304,7 +322,7 @@
 
   /* ---------- azioni ---------- */
   Object.assign(M.A, {
-    selRow(el) { const id = el.getAttribute('data-id'); if (S.ui.sel === id && !S.ui.trace.on) return; S.ui.sel = id; S.saveUi(); M.App.render(true); },
+    selRow(el) { const id = el.getAttribute('data-id'); if (S.ui.sel === id && !S.ui.trace.on) return; M.Views.attivita.select(id); },
     toggleGroup(el, ev) { ev.stopPropagation(); const k = el.getAttribute('data-id'); S.ui.collapsed[k] = !S.ui.collapsed[k]; S.saveUi(); M.App.render(true); },
     sortBy(el) { const k = el.getAttribute('data-k'); if (S.ui.sortCol === k) { if (S.ui.sortDir > 0) S.ui.sortDir = -1; else { S.ui.sortCol = null; S.ui.sortDir = 1; } } else { S.ui.sortCol = k; S.ui.sortDir = 1; } S.saveUi(); M.App.render(true); },
     tgl(el) { const k = el.getAttribute('data-k'); S.ui[k] = !S.ui[k]; S.saveUi(); M.App.render(true); },
