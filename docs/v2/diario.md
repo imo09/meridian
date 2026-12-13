@@ -9,3 +9,4 @@ A fine blocco si aggiunge la riga "Blocco Bnn completato".
 | 13/12/26 | B01 | T-03 | verifica: 0 errori; test: 2/2; regole: 0 violazioni | Prova di controllo: con minuscole accesa compaiono violazioni in README.md |
 | 13/12/26 | B01 | T-04 | verifica: 0 errori; test: 4/4; regole: 0; M.Store.db.meta.schema = 2 | |
 | 13/12/26 | B01 | T-05 | verifica: 0 errori; test: 6/6; regole: 0; due schede: la conferma nella prima segnala il conflitto nella seconda; il riavvio conserva i dati; passaggio da localStorage con copia in meridian.db.v1.backup | Il passo 9 (foto da campo con putAsset) richiede di toccare anche js/views/avanzamento.js, non elencato nella scheda; js/app.js riempie le immagini con data-asset dopo il disegno |
+| 13/12/26 | B01 | T-06 | verifica: 0 errori; test: 9/9; regole: 0 | Il passo 5 aggiunge il caso 'prefs' in js/app.js |

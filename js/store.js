@@ -81,6 +81,30 @@
     emit(why) { this.listeners.forEach((f) => f(why)); },
     reset() { this.db = M.Demo.build(); M.Migrate.run(this.db); this.preview = null; this.undo = []; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.save(); },
 
+    /* preferenze dell'utente attivo: non passano da mutate, valgono per ogni ruolo */
+    prefs() {
+      const db = this.db; const uid = (this.user() || {}).id || db.currentUser;
+      db.prefs = db.prefs || {};
+      const def = M.Migrate.defaultPrefs(db.settings);
+      if (!db.prefs[uid]) { db.prefs[uid] = def; return db.prefs[uid]; }
+      const fill = (dst, src) => { Object.keys(src).forEach((k) => {
+        if (dst[k] === undefined) dst[k] = U.clone(src[k]);
+        else if (src[k] && typeof src[k] === 'object' && !Array.isArray(src[k]) && dst[k] && typeof dst[k] === 'object' && !Array.isArray(dst[k])) fill(dst[k], src[k]);
+      }); };
+      fill(db.prefs[uid], def);
+      return db.prefs[uid];
+    },
+    pref(path) { return String(path).split('.').reduce((o, k) => (o == null ? undefined : o[k]), this.prefs()); },
+    setPref(path, value, o) {
+      const keys = String(path).split('.'); const last = keys.pop();
+      let cur = this.prefs();
+      keys.forEach((k) => { if (!cur[k] || typeof cur[k] !== 'object') cur[k] = {}; cur = cur[k]; });
+      cur[last] = value;
+      this.save();
+      if (!(o && o.render === false)) this.emit('prefs');
+      return value;
+    },
+
     /* accesso */
     S() { return this.db.settings; },
     user() { return this.db.users.find((u) => u.id === this.db.currentUser) || this.db.users[0]; },
