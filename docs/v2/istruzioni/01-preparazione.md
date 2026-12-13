@@ -56,7 +56,7 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
 })();
 ```
   3. Aggiungi a `.gitignore` la riga `tools/out/`.
-  4. Crea `docs/v2/diario.md` con il titolo `# Diario dello sviluppo 2.0` e una tabella con colonne Data, Task, Verifiche, Note.
+  4. Crea `docs/v2/diario.md` con il titolo `# Diario dello sviluppo 2.0` e una tabella con colonne Data, Blocco, Task, Verifiche, Note. A fine blocco si aggiunge la riga "Blocco Bnn completato".
 - **Non fare**: non installare Playwright con npm: nell'ambiente è già disponibile. Non cambiare file dell'app.
 - **Verifica**: `node tools/verifica.js` stampa `0 errori` e crea 12 immagini in `tools/out/`.
 - **Commit**: `Aggiunge la verifica automatica delle pagine`.
@@ -66,7 +66,7 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
 - **Backlog**: BAS-01.
 - **Obiettivo**: eseguire test scritti in JavaScript dentro la pagina vera dell'app, con i dati dimostrativi ricreati prima di ogni test.
 - **Prima leggi**: `js/store.js` (funzioni `reset`, `schedule`), `js/views/common.js` (funzione `VH.ctx`).
-- **File**: crea `tools/test/assert.js`, `tools/test/run.js`, `tools/test/casi/01-dati-dimostrativi.js`.
+- **File**: crea `tools/test/assert.js`, `tools/test/run.js`, `tools/test/casi/01-dati-dimostrativi.js`, `tools/test/salva-backup-1.0.js`, `tools/test/dati/backup-1.0.json`, `tools/test/dati/backup-1.0-attesi.json`.
 - **Passi**:
   1. Crea `tools/test/assert.js`:
 ```js
@@ -137,6 +137,38 @@ T.test('indici SPI e CPI del progetto dimostrativo', () => {
 });
 ```
   4. Regola per i casi successivi: un file per area, nome `NN-area.js` (es. `05-cronologia.js`), test con nomi in italiano, nessun test dipende da un altro.
+  5. Salva subito, prima di qualsiasi modifica all'app, il backup dei dati dimostrativi della 1.0 con i valori attesi: serve ai controlli di migrazione di T-97. Crea `tools/test/salva-backup-1.0.js` (già provato) ed eseguilo una volta: crea `tools/test/dati/backup-1.0.json` e `tools/test/dati/backup-1.0-attesi.json` (fine 14/10/27, SPI 0,80, CPI 0,87, BAC 4.800.000,00). Entrambi i file vanno nel commit.
+     ```js
+     /* meridian - salva una volta sola il backup dei dati dimostrativi della 1.0, per i controlli di migrazione */
+     const { chromium } = require('playwright');
+     const { spawn } = require('child_process');
+     const fs = require('fs');
+     const path = require('path');
+     const ROOT = path.resolve(__dirname, '../..');
+     const OUT = path.join(__dirname, 'dati', 'backup-1.0.json');
+     (async () => {
+       if (fs.existsSync(OUT)) { console.log('esiste già: non lo sovrascrivo'); return; }
+       const srv = spawn('python3', ['-m', 'http.server', '8767'], { cwd: ROOT, stdio: 'ignore' });
+       await new Promise((r) => setTimeout(r, 900));
+       const browser = await chromium.launch();
+       const page = await browser.newPage();
+       await page.goto('http://localhost:8767/index.html');
+       await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+       await page.reload();
+       await page.waitForFunction(() => window.M && M.Store && M.Store.db);
+       const dati = await page.evaluate(() => {
+         const S = M.Store, p = S.confirmed(); S.schedule(p);
+         const ctx = M.VH.ctx();
+         return { db: S.db, attesi: { fine: M.U.fd(p.sched.finishDay), spi: M.U.num(ctx.ev.SPI), cpi: M.U.num(ctx.ev.CPI), bac: M.U.num(ctx.ev.BAC) } };
+       });
+       fs.mkdirSync(path.dirname(OUT), { recursive: true });
+       fs.writeFileSync(OUT, JSON.stringify(dati.db));
+       fs.writeFileSync(path.join(__dirname, 'dati', 'backup-1.0-attesi.json'), JSON.stringify(dati.attesi, null, 2));
+       console.log('salvato', OUT, dati.attesi);
+       await browser.close();
+       srv.kill();
+     })();
+     ```
 - **Non fare**: non modificare `js/` per far passare un test.
 - **Verifica**: `node tools/test/run.js` stampa `2 superati, 0 falliti`.
 - **Commit**: `Aggiunge i test nel browser`.

@@ -1,4 +1,6 @@
-# 10 - Fase 9, qualità e rilascio (T-85 ... T-90)
+# 10 - Fase 9, qualità, collaudo e rilascio (T-85 ... T-97)
+
+Ordine: T-85, T-86, T-87, T-88, T-94, T-95, T-96, T-97, T-90, T-89. Il collaudo di T-97 è obbligatorio: senza esito tutto positivo non si fa il rilascio.
 
 Immediatezza e velocità misurate, accessibilità, test del motore, rilascio della 2.0 e verifiche su dispositivi reali.
 
@@ -79,11 +81,77 @@ Immediatezza e velocità misurate, accessibilità, test del motore, rilascio del
 - **Verifica**: `node tools/test/run.js` con tutti i casi superati.
 - **Commit**: `Aggiunge i test del motore di calcolo`.
 
+## T-94 Progetto di riferimento con valori calcolati a mano
+
+- **Backlog**: QUA-05.
+- **Obiettivo**: un progetto piccolo i cui numeri sono stati calcolati a mano verifica date, scorrimenti, Earned Value, ricavi, risultato, rischi e what-if.
+- **Prima leggi**: [progetti-collaudo.md](../riferimenti/progetti-collaudo.md) sezione 1; `tools/test/assert.js` (`T.mini` di T-88); `js/revenue.js`, `js/risk.js`.
+- **File**: modifica `tools/test/assert.js`; crea `tools/test/casi/26-riferimento.js`.
+- **Passi**:
+  1. In `tools/test/assert.js` aggiungi `T.carica(id)`: crea il progetto di collaudo indicato, lo rende attivo e lo schedula (per ora solo `riferimento`; T-95 aggiunge gli altri).
+  2. Il progetto `riferimento` si scrive nel test esattamente come nella tabella della sezione 1: attività, legami, budget, righe di ricavo sulla voce V1, avanzamento alla data date, baseline (copia del programma prima dell'avanzamento), R1, O1, I1 accesi.
+  3. Un test per ogni riga della tabella dei valori attesi, confrontando i testi formattati (`U.num`, `U.fd`) con i valori della tabella.
+  4. Se un valore non torna: rifai il calcolo a mano con le convenzioni del motore (la data date chiude la giornata), scrivi nel diario la causa e correggi il motore o la tabella; mai il test per farlo passare.
+- **Verifica**: tutti i casi superati.
+- **Commit**: `Aggiunge il progetto di riferimento con valori calcolati a mano`.
+
+## T-95 Generatori dei progetti di collaudo
+
+- **Backlog**: QUA-06.
+- **Obiettivo**: Polo scolastico, Piattaforma gestionale web e Convegno nazionale nascono da script, sempre uguali, e si caricano nei test e nell'app.
+- **Prima leggi**: [progetti-collaudo.md](../riferimenti/progetti-collaudo.md) sezioni 3, 4, 5; `js/demo.js` (forma dei dati); [modello-dati.md](../riferimenti/modello-dati.md).
+- **File**: crea `js/collaudo.js`; modifica `index.html`, `js/views/admin.js`, `tools/test/assert.js`; crea `tools/test/casi/27-collaudo.js`.
+- **Passi**:
+  1. Crea `js/collaudo.js` con `M.Collaudo = { build(id, db) }` e un generatore pseudocasuale con seme fisso (`mulberry32(2027)`), così ogni esecuzione dà lo stesso progetto.
+  2. `build('polo')`, `build('software')`, `build('convegno')` costruiscono progetto e dati comuni (calendari, risorse, codici, elenco prezzi) come descritto nelle sezioni 3, 4, 5, con lessico, curve, rischi, varianti, baseline, aggiornamenti storicizzati, sospensioni, Focus e progetti di studio indicati. Gli aggiornamenti si costruiscono come farebbe l'app (date reali, percentuali, storicizzazione del periodo), non scrivendo i risultati a mano.
+  3. `build('riferimento')` usa la definizione di T-94; `build('grande')` usa `M.Demo.big(3000)`.
+  4. In Amministrazione › Dati e installazione il pulsante "Carica i progetti di collaudo" (solo in modalità Esperto) aggiunge i cinque progetti in un ramo EPS "Collaudo"; un secondo pulsante li toglie.
+  5. `T.carica(id)` in `tools/test/assert.js` usa `M.Collaudo.build`.
+  6. Test: ogni progetto si schedula senza errori di ciclo; due esecuzioni di `build` danno lo stesso JSON; numeri di attività nei limiti della tabella (con una tolleranza del 10%).
+- **Verifica**: test superati; i progetti caricati dall'app si aprono in tutte le pagine senza errori.
+- **Commit**: `Aggiunge i generatori dei progetti di collaudo`.
+
+## T-96 Scenari completi automatici
+
+- **Backlog**: QUA-07.
+- **Obiettivo**: cinque scenari usano l'app come una persona (clic, tastiera, trascinamenti) e controllano i risultati.
+- **Prima leggi**: `tools/verifica.js` (struttura degli script); [progetti-collaudo.md](../riferimenti/progetti-collaudo.md); `js/learn-paths.js`.
+- **File**: crea `tools/scenari.js` e la cartella `tools/scenari/` con uno script per scenario.
+- **Passi**:
+  1. `tools/scenari.js` avvia il server e il browser ed esegue in ordine gli scenari di `tools/scenari/`; ogni scenario restituisce l'elenco dei controlli con esito; il comando esce con errore se uno fallisce e salva le immagini dei passi in `tools/out/scenari/`.
+  2. **Villetta** (`01-villetta.js`): dati del browser vuoti, benvenuto, "Crea il tuo primo piano"; il percorso guidato si completa con clic, scrittura nella riga rapida e legami trascinati (eventi del mouse simulati con `page.mouse`); poi elenco prezzi, righe di costo, baseline, un aggiornamento mensile. Controlli: 25 attività circa, percorso critico presente, baseline salvata, lessico costruzioni nelle etichette.
+  3. **Giornata tipo** (`02-giornata.js`, Polo scolastico): ricerca con Ctrl+F, cambio di Focus, modifica di celle, collegamento in sequenza con Ctrl+F2, gesto sposta, sospensione, F9 in modalità anteprima e conferma, Annulla e Ripeti, Indietro e Avanti, "Apri in..." da Costi e ricavi. Controlli: Cronologia con un'immissione per azione, fine del progetto cambiata come atteso dall'anteprima.
+  4. **Mese tipo** (`03-mese.js`, Polo scolastico): copia datata, nuova data date, inserimento da campo dal modulo tablet e approvazione dalla campanella, F9, storicizza periodo, lettura di SPI e CPI con l'info rapida, pacchetto "Report mensile di avanzamento" con i dati incorporati, reimportazione del PDF da Scambio dati. Controlli: PDF con il numero di pagine atteso, progetto reimportato con la stessa fine e gli stessi totali.
+  5. **Software** (`04-software.js`, Piattaforma gestionale web): lessico project management nelle etichette, profilo delle risorse per ruolo, curva trapezoidale modificata con i cursori dell'editor, aggiornamento di uno sprint, anteprima what-if con i rischi accesi, progetto di studio. Controlli: il cash flow cambia con la curva e il totale no; il what-if non tocca il programma corrente.
+  6. **Convegno** (`05-convegno.js`): vincoli delle giornate dell'evento, scorrimento negativo dopo un ritardo nell'allestimento, curve acconto e "tutto alla fine" nel cash flow, produzione dalle iscrizioni, rapporto risultato di commessa con il grafico dell'Earned Value. Controlli: acconto del 30% nel periodo di inizio, catering nel periodo dell'evento, risultato con rischi uguale a risultato più opportunità meno rischi e issue.
+- **Verifica**: `node tools/scenari.js` senza errori.
+- **Commit**: `Aggiunge gli scenari completi automatici`.
+
+## T-97 Controlli trasversali, copertura e collaudo unico
+
+- **Backlog**: QUA-08.
+- **Obiettivo**: regole che valgono su tutti i progetti, una tabella che dimostra che ogni voce del backlog è controllata, e un solo comando di collaudo obbligatorio prima del rilascio.
+- **Prima leggi**: [backlog.md](../backlog.md) sezione 2; tutti gli strumenti in `tools/`.
+- **File**: crea `tools/test/casi/30-trasversali.js`, `tools/copertura.js`, `tools/collaudo.js`, `docs/v2/copertura.md`.
+- **Passi**:
+  1. `30-trasversali.js`, per ognuno dei cinque progetti di collaudo:
+     - somma delle righe di costo e delle assegnazioni uguale al BAC; somma delle righe di ricavo più varianti approvate uguale ai ricavi totali; cash flow cumulato uguale al costo a vita intera; SPI = EV / PV e CPI = EV / AC; risultato = ricavi meno costi; riserva = somma dei valori attesi accesi;
+     - esportazione e reimportazione del file di progetto e del PDF con i dati: stessa fine, stessi totali; XER e MSPDI: stessa fine entro un giorno e stesse durate;
+     - 20 modifiche diverse seguite da 20 Annulla: progetto identico (stesso JSON senza `log`); la Cronologia ha 40 immissioni;
+     - cambio delle cinque palette e dei due lessici: nessun numero cambia;
+     - ogni pagina e sottopagina si apre senza errori; ogni voce di menu contestuale e ogni scorciatoia si esegue almeno una volta senza errori; ogni pacchetto di stampa produce un PDF con almeno una pagina;
+     - il backup della 1.0 salvato da T-02 (`tools/test/dati/backup-1.0.json`) si ripristina e migra con fine, SPI, CPI e BAC uguali a `backup-1.0-attesi.json`.
+  2. `docs/v2/copertura.md`: tabella con ogni codice del backlog (sezione 2) e i controlli che lo coprono: nome del test, passo di scenario o voce della prova a mano di T-90.
+  3. `tools/copertura.js`: legge [backlog.md](../backlog.md) e `docs/v2/copertura.md` ed esce con errore se un codice non ha almeno un controllo o se un controllo citato non esiste.
+  4. `tools/collaudo.js`: esegue in ordine verifica, regole, test, contrasti, palette, prestazioni, scenari, copertura; scrive `docs/v2/collaudo.md` con data, esito di ogni comando, tempi e problemi; esce con errore se uno fallisce.
+- **Verifica**: `node tools/collaudo.js` senza errori e `docs/v2/collaudo.md` tutto positivo.
+- **Commit**: `Aggiunge i controlli trasversali, la copertura e il collaudo unico`.
+
 ## T-89 Rilascio della 2.0
 
 - **Backlog**: QUA-03.
 - **Obiettivo**: numero di versione visibile, registro delle modifiche, documentazione aggiornata, pacchetto portable e pubblicazione.
-- **Prima leggi**: `README.md`, `LEGGIMI-portable.txt`, `tools/build.py`, [backlog.md](../backlog.md). Questo task si esegue per ultimo, dopo T-90 e dopo le eventuali correzioni nate da T-90.
+- **Prima leggi**: `README.md`, `LEGGIMI-portable.txt`, `tools/build.py`, [backlog.md](../backlog.md). Questo task si esegue per ultimo, dopo T-97 e T-90 e dopo le eventuali correzioni nate da questi due.
 - **File**: modifica `js/app.js`, `js/views/impostazioni.js`, `index.html` (splash), `README.md`, `LEGGIMI-portable.txt`, `docs/backlog.md`; crea `docs/changelog.md`; rigenera `sw.js` e `download/meridian-portable.zip`.
 - **Passi**:
   1. Costante `M.VERSION = '2.0'` in `js/app.js`, usata nella barra laterale, nella splash, nei metadati dei PDF e nei file esportati.
@@ -91,7 +159,7 @@ Immediatezza e velocità misurate, accessibilità, test del motore, rilascio del
   3. `docs/changelog.md`: una sezione "2.0" con le novità per area (identità, navigazione, pannelli, Focus, Gantt, tabella, ricavi, rischi, stampe, guida), scritte per chi usa l'app.
   4. `README.md` riscritto per la 2.0: meridian minuscolo, by **nautargo** in grassetto, cosa fa per area, architettura, pubblicazione, versione portable; nessun riferimento ad altri software.
   5. `docs/backlog.md` (quello della 1.0): in testa una nota che rimanda a `docs/v2/backlog.md`; le voci chiuse dalla 2.0 segnate "fatto in 2.0".
-  6. Esegui `python3 tools/build.py`, tutte le verifiche comuni, `node tools/palette.js`, `node tools/contrasti.js`, `node tools/prestazioni.js`.
+  6. Esegui `python3 tools/build.py` e poi `node tools/collaudo.js`: il rilascio si fa solo con esito tutto positivo.
   7. Pubblicazione: come per la 1.0, unione del ramo di sviluppo in `main` con una richiesta di unione; GitHub Pages pubblica `meridian.nautargo.com`.
 - **Verifica**: lo zip portable estratto in una cartella si apre senza connessione e mostra la versione 2.0; un backup JSON della 1.0 ripristinato nella 2.0 si apre migrato.
 - **Commit**: `meridian 2.0`.
@@ -103,7 +171,7 @@ Immediatezza e velocità misurate, accessibilità, test del motore, rilascio del
 - **Prima leggi**: [backlog.md](../backlog.md) sezione 2.
 - **File**: crea `docs/v2/verifiche-reali.md`.
 - **Passi**:
-  1. Prova e annota esito, data, dispositivo e note per:
+  1. Carica i progetti di collaudo (Amministrazione › Dati, T-95) e usali per le prove. Prova e annota esito, data, dispositivo e note per:
      - browser Chrome ed Edge su Windows, Safari su Mac, Firefox: avvio, palette, pannelli, finestra separata, stampe;
      - Safari su iPad: tocco prolungato per i menu, gesti con il dito, modulo da campo, app installata;
      - telefono: sola lettura, splash, logo;

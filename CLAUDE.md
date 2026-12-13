@@ -4,16 +4,16 @@ meridian by **nautargo** è una web app statica (HTML, CSS, JavaScript senza dip
 
 ## All'inizio di ogni sessione
 
-1. Leggi `docs/v2/handoff.md`, `docs/v2/README.md` e `docs/v2/istruzioni/00-come-lavorare.md`.
-2. Leggi `docs/v2/diario.md` per sapere quali task sono già fatti (se non esiste, non ne è stato fatto nessuno: si parte da T-01).
-3. Individua il prossimo task nell'ordine indicato nel README di `docs/v2/`.
+1. Leggi `docs/v2/handoff.md`, `docs/v2/README.md`, `docs/v2/blocchi.md` e `docs/v2/istruzioni/00-come-lavorare.md`.
+2. Leggi `docs/v2/diario.md` per sapere quali blocchi e task sono già fatti (se non esiste, non ne è stato fatto nessuno: si parte dal blocco B01, task T-01).
+3. Individua il prossimo blocco in `docs/v2/blocchi.md` e, dentro il blocco, il primo task non fatto.
 
 ## Come interpretare le richieste
 
-1. **"Prosegui", "continua", "prossimo task"**: esegui il prossimo task.
-2. **"Fai la fase N"**: esegui tutti i task della fase N, in ordine.
-3. **"Fai tutta la 2.0"**: esegui tutte le fasi in ordine, senza fermarti tra un task e l'altro; fermati solo se un task è bloccato (vedi sotto).
-4. **Un task preciso (es. "fai T-27")**: solo quello, dopo aver controllato nel diario che i task da cui dipende siano fatti.
+1. **"Fai il prossimo blocco", "prosegui", "continua"**: esegui tutti i task del prossimo blocco (o quelli rimasti, se era stato interrotto), senza fermarti tra un task e l'altro. È la richiesta normale: una sessione per blocco.
+2. **"Fai il blocco Bnn"** o **"Fai i prossimi due blocchi"**: come sopra, per quei blocchi.
+3. **Un task preciso (es. "fai T-27")**: solo quello, dopo aver controllato nel diario che i task da cui dipende siano fatti.
+4. Ci si ferma prima della fine del blocco solo se un task è bloccato (vedi sotto).
 
 ## Regole
 
@@ -22,4 +22,4 @@ meridian by **nautargo** è una web app statica (HTML, CSS, JavaScript senza dip
 3. Se un passo non è chiaro o una verifica fallisce dopo due tentativi: fermati, descrivi il problema nel diario e chiedi.
 4. Testi: italiano; mai lineetta lunga né punto in mezzo (usa " - "); numeri con la virgola e due decimali; "meridian" sempre minuscolo; "**nautargo**" sempre minuscolo e in grassetto; nessun nome di altri programmi di pianificazione nell'app e nella guida.
 5. Nessun riferimento all'uso di strumenti di intelligenza artificiale in commit, richieste di unione, documenti e file dell'app.
-6. Alla fine di ogni sessione riepiloga: task fatti, esito delle verifiche, prossimo task.
+6. Alla fine del blocco scrivi nel diario "Blocco Bnn completato" e riepiloga: task fatti, esito delle verifiche, prossimo blocco; ricorda di aprire una sessione nuova per il blocco successivo.

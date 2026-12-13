@@ -52,7 +52,7 @@ Da leggere prima di ogni task. Le schede sono scritte per essere eseguite un pas
 
 1. **Server locale**: dalla radice del repository `python3 -m http.server 8765`, poi http://localhost:8765/.
 2. **Browser automatico**: Playwright con Chromium (`require('playwright')`). Gli script di verifica stanno in `tools/` (task T-01, T-02).
-3. **Diario**: ogni task aggiunge in `docs/v2/diario.md` una riga: data, task, esito delle verifiche, note.
+3. **Diario**: ogni task aggiunge in `docs/v2/diario.md` una riga: data, blocco, task, esito delle verifiche, note. I blocchi sono in [blocchi.md](../blocchi.md).
 
 ## 4. Verifiche comuni (prima di ogni commit)
 

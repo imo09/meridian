@@ -33,6 +33,8 @@ Aggiornato al 13/12/2026.
 - **D-25 Palette funzionale**: i colori con un significato nel Gantt non cambiano con la palette; la baseline diventa grigia.
 - **D-26 Curve previsionali**: per risorse, costi e ricavi la distribuzione nel tempo si sceglie tra preset (costante predefinita, lineari, parabolica, iperboliche, a S, trapezoidali e altre realistiche) e si modella a mano con cursori trascinabili, vedendo i valori per periodo cambiare in tempo reale; sul totale finché l'attività non è iniziata, sul residuo quando è in corso.
 - **D-27 Risultato di commessa**: oltre al prospetto, il grafico con le curve dell'Earned Value (PV, EV, AC e previsione a finire).
+- **D-28 Collaudo obbligatorio**: prima del rilascio un collaudo unico controlla tutte le funzioni su cinque progetti (riferimento calcolato a mano, Villetta bifamiliare, Polo scolastico, Piattaforma gestionale web, Convegno nazionale) più quello da 3.000 attività; con un solo controllo fallito non si rilascia.
+- **D-29 Lavoro a blocchi**: lo sviluppo procede per blocchi, uno per sessione, definiti in [blocchi.md](blocchi.md).
 
 ## 2. Voci della 2.0
 
@@ -182,6 +184,10 @@ Aggiornato al 13/12/2026.
 - **QUA-02** Test del motore di calcolo (vecchio 57). Alta. T-88.
 - **QUA-03** Numero di versione, registro delle modifiche, README, build (vecchio 59). Media. T-89.
 - **QUA-04** Verifiche su dispositivi e programmi reali (vecchio 58). Alta. T-90.
+- **QUA-05** Progetto di riferimento con valori calcolati a mano. Alta. T-94.
+- **QUA-06** Generatori dei progetti di collaudo e caricamento nell'app. Alta. T-95.
+- **QUA-07** Scenari completi automatici (villetta, giornata tipo, mese tipo, software, convegno). Alta. T-96.
+- **QUA-08** Controlli trasversali, tabella di copertura del backlog e collaudo unico obbligatorio. Alta. T-97.
 
 ## 3. Rinviate dopo la 2.0
 
