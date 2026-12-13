@@ -12,7 +12,7 @@ const PORT = 8766;
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   await page.goto('http://localhost:' + PORT + '/index.html');
-  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.evaluate(async () => { localStorage.clear(); sessionStorage.clear(); await new Promise((r) => { const q = indexedDB.deleteDatabase('meridian'); q.onsuccess = q.onerror = q.onblocked = () => r(); }); });
   await page.reload();
   await page.waitForFunction(() => window.M && M.App && M.Store && M.Store.db);
   await page.addScriptTag({ path: path.join(__dirname, 'assert.js') });

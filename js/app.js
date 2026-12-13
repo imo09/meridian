@@ -37,6 +37,7 @@
       document.title = (v.title ? v.title + ' - ' : '') + 'Meridian';
       const topEl = root.querySelector('.top'); if (topEl) document.documentElement.style.setProperty('--toph', topEl.offsetHeight + 'px');
       if (v.after) { try { v.after(); } catch (e) { console.error(e); } }
+      if (M.Storage) M.Storage.fillImages(root);
       if (scr) App.restoreScroll(scr);
     },
     saveScroll() { const o = { win: window.scrollY }; U.$$('[data-keep]').forEach((el) => { o[el.getAttribute('data-keep')] = [el.scrollLeft, el.scrollTop]; }); return o; },
@@ -187,7 +188,7 @@
     if (v && v.paste) { const t = ev.clipboardData && ev.clipboardData.getData('text/plain'); if (t) { ev.preventDefault(); v.paste(t); } }
   });
   window.addEventListener('hashchange', () => App.render());
-  window.addEventListener('beforeunload', (ev) => { if (S.inPreview()) { ev.preventDefault(); ev.returnValue = 'Anteprima non confermata'; return 'Anteprima non confermata'; } });
+  window.addEventListener('beforeunload', (ev) => { if (S.db) S.flush(); if (S.inPreview()) { ev.preventDefault(); ev.returnValue = 'Anteprima non confermata'; return 'Anteprima non confermata'; } });
   let lastPhone = null;
   window.addEventListener('resize', U.debounce(() => { const ph = App.isPhone(); if (ph !== lastPhone) { lastPhone = ph; App.render(); } }, 200));
   window.addEventListener('online', () => { if (M.Views.avanzamento && M.Views.avanzamento.syncOutbox) M.Views.avanzamento.syncOutbox(true); });
@@ -199,8 +200,8 @@
   });
 
   /* avvio */
-  window.addEventListener('DOMContentLoaded', () => {
-    S.init();
+  window.addEventListener('DOMContentLoaded', async () => {
+    await S.init();
     lastPhone = App.isPhone();
     if (!location.hash) location.hash = '#/' + (S.ui.route || 'portafoglio');
     App.render();

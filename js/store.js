@@ -13,36 +13,68 @@
   };
 
   const Store = {
-    db: null, preview: null, undo: [], redo: [], listeners: [], conflict: null, phone: false,
+    db: null, preview: null, useIdb: false, remoteVersions: {}, undo: [], redo: [], listeners: [], conflict: null, phone: false,
     ui: { route: 'portafoglio', sel: null, layout: 'ly1', filter: 'all', group: 'wbs', search: '', ganttZoom: 'month', showBL: true, showLinks: false, showProgLine: false, view: 'gantt', detailTab: 'Generale', cols: null, collapsed: {}, trace: { on: false, near: 0, depth: 6, hide: false, toward: '' }, net: { scope: 'crit', depth: 3, zoom: 1, group: false, collapsed: {} }, struttTab: 'wbs', risSel: 'r_carp', costTab: 'sintesi', ctrlA: 'pA_bl', ctrlB: 'pA', ctrlWbs: '', advTab: 'inserimento', scambioTab: 'export', adminTab: 'utenti', sortCol: null, sortDir: 1, guideSeen: false },
 
-    init() {
-      let raw = null;
-      try { raw = localStorage.getItem(KEY); } catch (e) { /* storage non disponibile */ }
-      if (raw) { try { this.db = JSON.parse(raw); } catch (e) { this.db = null; } }
+    async init() {
+      const St = M.Storage;
+      let idbOk = St ? await St.available() : false;
+      if (idbOk) { try { this.db = await St.loadDb(); } catch (e) { this.db = null; idbOk = false; } }
+      if (!this.db || !this.db.projects) {
+        this.db = null;
+        let raw = null;
+        try { raw = localStorage.getItem(KEY); } catch (e) { /* storage non disponibile */ }
+        if (raw) { try { this.db = JSON.parse(raw); } catch (e) { this.db = null; } }
+        if (this.db && this.db.projects && idbOk) {
+          try { localStorage.setItem(KEY + '.backup', raw); } catch (e) { /* spazio esaurito: resta la copia originale */ }
+          try { await St.saveDb(this.db); } catch (e) { /* */ }
+        }
+      }
+      this.useIdb = idbOk;
       if (!this.db || !this.db.projects) { this.db = M.Demo.build(); this.save(); }
       if (M.Migrate.run(this.db)) this.save();
+      if (!idbOk) {
+        let warned = false;
+        try { warned = localStorage.getItem(KEY + '.avviso') === '1'; localStorage.setItem(KEY + '.avviso', '1'); } catch (e) { /* */ }
+        if (!warned) setTimeout(() => { if (M.UI) M.UI.toast('Questo browser non permette l\'archivio IndexedDB: i dati restano nello spazio locale, con un limite di circa 5 MB.', 'warn'); }, 600);
+      }
       try { const u = JSON.parse(localStorage.getItem(UIKEY) || 'null'); if (u) this.ui = Object.assign(this.ui, u, { trace: Object.assign({}, this.ui.trace, u.trace || {}), net: Object.assign({}, this.ui.net, u.net || {}) }); } catch (e) { /* */ }
       try { const pv = JSON.parse(sessionStorage.getItem(PVKEY) || 'null'); if (pv && this.db.projects.some((p) => p.id === pv.projectId)) this.preview = pv; } catch (e) { /* */ }
       if (!this.db.projects.some((p) => p.id === this.db.activeProject)) this.db.activeProject = (this.db.projects.find((p) => p.status === 'CURR') || this.db.projects[0]).id;
-      if (typeof window !== 'undefined') {
-        window.addEventListener('storage', (ev) => {
-          if (ev.key !== KEY || !ev.newValue) return;
+      if (St && St.channel && idbOk) {
+        St.channel.onmessage = async (ev) => {
+          const m = ev.data || {};
+          if (m.type !== 'db-saved') return;
+          this.remoteVersions = m.versions || {};
           try {
-            const fresh = JSON.parse(ev.newValue);
+            const fresh = await St.loadDb();
+            if (!fresh || !fresh.projects) return;
             if (this.preview) {
-              const fp = fresh.projects.find((p) => p.id === this.preview.projectId);
-              if (fp && fp.version !== this.preview.baseVersion) this.conflict = { version: fp.version, by: (fp.versions[fp.versions.length - 1] || {}).by, at: (fp.versions[fp.versions.length - 1] || {}).at };
+              const rv = this.remoteVersions[this.preview.projectId];
+              if (rv && (rv.version || 0) !== this.preview.baseVersion) this.conflict = { version: rv.version, by: rv.by, at: rv.at };
             }
             this.db = fresh;
             this.emit('remote');
           } catch (e) { /* */ }
-        });
+        };
       }
     },
     save() {
-      try { this.db.meta.savedAt = U.nowStamp(); localStorage.setItem(KEY, JSON.stringify(this.db)); return true; }
+      try { this.db.meta.savedAt = U.nowStamp(); } catch (e) { /* */ }
+      if (!this.useIdb) return this.saveLocal();
+      clearTimeout(this._saveT);
+      this._saveT = setTimeout(() => { this.flush(); }, 300);
+      return true;
+    },
+    saveLocal() {
+      try { localStorage.setItem(KEY, JSON.stringify(this.db)); return true; }
       catch (e) { if (M.UI) M.UI.toast('Salvataggio locale non riuscito: spazio del browser esaurito o non disponibile. Esporta un backup da Amministrazione.', 'bad'); return false; }
+    },
+    /* scrive subito, senza attesa (alla chiusura della pagina) */
+    flush() {
+      clearTimeout(this._saveT); this._saveT = null;
+      if (!this.useIdb) return Promise.resolve(this.saveLocal());
+      return M.Storage.saveDb(this.db).then(() => true, () => { if (M.UI) M.UI.toast('Salvataggio non riuscito nell\'archivio del browser. Esporta un backup da Amministrazione.', 'bad'); return false; });
     },
     saveUi() { try { localStorage.setItem(UIKEY, JSON.stringify(this.ui)); } catch (e) { /* */ } },
     on(f) { this.listeners.push(f); },
@@ -164,15 +196,14 @@
     /* conferma: tutto o niente, con controllo dei conflitti */
     confirmPreview(note, force) {
       if (!this.inPreview()) return { ok: false };
-      let fresh = null;
-      try { fresh = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* */ }
-      const fp = fresh && fresh.projects.find((p) => p.id === this.preview.projectId);
-      if (!force && fp && (fp.version || 0) !== this.preview.baseVersion) {
-        const last = (fp.versions || [])[fp.versions.length - 1] || {};
-        this.conflict = { version: fp.version, by: last.by, at: last.at };
+      const fp = this.db.projects.find((p) => p.id === this.preview.projectId);
+      const rv = (this.remoteVersions || {})[this.preview.projectId];
+      const curVersion = rv ? rv.version || 0 : fp ? fp.version || 0 : 0;
+      if (!force && (rv || fp) && curVersion !== this.preview.baseVersion) {
+        const last = rv || (fp && (fp.versions || [])[(fp.versions || []).length - 1]) || {};
+        this.conflict = { version: curVersion, by: last.by, at: last.at };
         return { ok: false, conflict: this.conflict };
       }
-      if (fresh) this.db = fresh;
       const w = this.preview.work;
       if (!w.sched || !w.sched.ok) return { ok: false, error: true };
       w.dirty = false;

@@ -19,7 +19,7 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
   page.on('pageerror', (e) => errori.push(page.url() + ' - ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errori.push(page.url() + ' - ' + m.text()); });
   await page.goto(BASE);
-  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.evaluate(async () => { localStorage.clear(); sessionStorage.clear(); await new Promise((r) => { const q = indexedDB.deleteDatabase('meridian'); q.onsuccess = q.onerror = q.onblocked = () => r(); }); });
   for (const r of pagine) {
     await page.goto(BASE + '#/' + r);
     await page.reload();
