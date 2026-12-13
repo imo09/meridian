@@ -1,0 +1,28 @@
+/* meridian - esegue i test di tools/test/casi nella pagina dell'app */
+const { chromium } = require('playwright');
+const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.resolve(__dirname, '../..');
+const PORT = 8766;
+
+(async () => {
+  const srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: ROOT, stdio: 'ignore' });
+  await new Promise((r) => setTimeout(r, 900));
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  await page.goto('http://localhost:' + PORT + '/index.html');
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.reload();
+  await page.waitForFunction(() => window.M && M.App && M.Store && M.Store.db);
+  await page.addScriptTag({ path: path.join(__dirname, 'assert.js') });
+  const dir = path.join(__dirname, 'casi');
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js')).sort()) await page.addScriptTag({ path: path.join(dir, f) });
+  const esiti = await page.evaluate(() => T.run());
+  await browser.close();
+  srv.kill();
+  const ko = esiti.filter((e) => !e.ok);
+  esiti.forEach((e) => console.log((e.ok ? 'ok   ' : 'NO   ') + e.nome + (e.ok ? '' : ' - ' + e.err)));
+  console.log(esiti.length - ko.length + ' superati, ' + ko.length + ' falliti');
+  process.exit(ko.length ? 1 : 0);
+})();
