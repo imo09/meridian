@@ -28,7 +28,7 @@
       S.ui.route = r; S.saveUi();
       document.body.classList.toggle('expert', !!S.S().expert);
       document.body.classList.toggle('guide-off', !S.S().guideMode);
-      if (phone) { root.innerHTML = M.Views.mobile.render(); if (M.Views.mobile.after) M.Views.mobile.after(); return; }
+      if (phone) { root.innerHTML = M.Views.mobile.render(); if (M.Views.mobile.after) M.Views.mobile.after(); if (M.Storage) M.Storage.fillImages(root); return; }
       const v = M.Views[r] || M.Views.portafoglio;
       const scr = keepScroll ? App.saveScroll() : null;
       let main;
@@ -37,6 +37,7 @@
       document.title = (v.title ? v.title + ' - ' : '') + 'Meridian';
       const topEl = root.querySelector('.top'); if (topEl) document.documentElement.style.setProperty('--toph', topEl.offsetHeight + 'px');
       if (v.after) { try { v.after(); } catch (e) { console.error(e); } }
+      if (M.Storage) M.Storage.fillImages(root);
       if (scr) App.restoreScroll(scr);
     },
     saveScroll() { const o = { win: window.scrollY }; U.$$('[data-keep]').forEach((el) => { o[el.getAttribute('data-keep')] = [el.scrollLeft, el.scrollTop]; }); return o; },
@@ -187,20 +188,21 @@
     if (v && v.paste) { const t = ev.clipboardData && ev.clipboardData.getData('text/plain'); if (t) { ev.preventDefault(); v.paste(t); } }
   });
   window.addEventListener('hashchange', () => App.render());
-  window.addEventListener('beforeunload', (ev) => { if (S.inPreview()) { ev.preventDefault(); ev.returnValue = 'Anteprima non confermata'; return 'Anteprima non confermata'; } });
+  window.addEventListener('beforeunload', (ev) => { if (S.saveTimer) S.flush(); if (S.inPreview()) { ev.preventDefault(); ev.returnValue = 'Anteprima non confermata'; return 'Anteprima non confermata'; } });
   let lastPhone = null;
   window.addEventListener('resize', U.debounce(() => { const ph = App.isPhone(); if (ph !== lastPhone) { lastPhone = ph; App.render(); } }, 200));
   window.addEventListener('online', () => { if (M.Views.avanzamento && M.Views.avanzamento.syncOutbox) M.Views.avanzamento.syncOutbox(true); });
 
   S.on((why) => {
     if (why === 'preview-block') { UI.modal({ title: 'Anteprima aperta', info: 'preview', body: '<p>Hai un\'anteprima non confermata su <b>' + esc(S.confirmed().code) + '</b>. Confermala o annullala prima di cambiare progetto.</p>', foot: '<button type="button" class="btn" data-a="closeModal">Resta qui</button><button type="button" class="btn" data-a="previewCancel">Annulla anteprima</button><button type="button" class="btn-p" data-a="previewConfirm">Conferma</button>' }); App.render(true); return; }
+    if (why === 'prefs') { App.render(true); return; }
     if (why === 'remote') { if (!UI.modalOpen()) App.render(true); if (S.conflict) UI.toast('Un altro utente ha confermato una nuova versione di questo progetto.', 'warn'); return; }
     App.render(true);
   });
 
   /* avvio */
-  window.addEventListener('DOMContentLoaded', () => {
-    S.init();
+  window.addEventListener('DOMContentLoaded', async () => {
+    await S.init();
     lastPhone = App.isPhone();
     if (!location.hash) location.hash = '#/' + (S.ui.route || 'portafoglio');
     App.render();
