@@ -1,0 +1,12 @@
+# Diario dello sviluppo 2.0
+
+| Data | Blocco | Task | Verifiche | Note |
+|---|---|---|---|---|
+| 13/12/2026 | B01 | T-01 | verifica.js: 0 errori, 12 immagini in tools/out | Verifica automatica delle pagine |
+| 13/12/2026 | B01 | T-02 | run.js: 2 superati, 0 falliti; backup 1.0 salvato (fine 14/10/27, SPI 0,80, CPI 0,87, BAC 4.800.000,00) | Test nel browser |
+| 13/12/2026 | B01 | T-03 | regole.js: 0 violazioni; prova con minuscole accesa: violazioni in README.md, poi rispenta | Controllo delle regole |
+| 13/12/2026 | B01 | T-04 | verifica.js 0 errori; run.js 4 superati; regole.js 0 violazioni; meta.schema = 2 in console | Migrazione allo schema 2 |
+| 13/12/2026 | B01 | T-05 | verifica.js 0 errori; run.js 6 superati; regole.js 0 violazioni; due schede: la conferma nella prima mostra l'avviso e blocca la conferma nella seconda; riavvio conserva i dati; dati 1.0 da localStorage portati in IndexedDB con copia in meridian.db.v1.backup; foto nuova salvata come photoId e mostrata | Il passo 9 (foto) richiede di modificare anche js/views/avanzamento.js, non elencato nella scheda. In confirmPreview il conflitto scatta se la versione ricevuta è maggiore di quella di partenza, per non segnalare versioni ormai superate da questa stessa scheda. La scheda Amministrazione mostra ancora la dimensione di localStorage (file non elencato) |
+| 13/12/2026 | B01 | T-06 | verifica.js 0 errori; run.js 9 superati; regole.js 0 violazioni | Preferenze per utente: S.prefs, S.pref, S.setPref ed evento 'prefs' |
+| 13/12/2026 | B01 | T-07 | grep dei codici colore in css/app.css: solo righe di :root; verifica.js 0 errori; run.js 9 superati; regole.js 0 violazioni; immagini controllate (cambia solo il tono: palette Meridiana) | Righe selezionate con --sel, barre della baseline con --g-baseline, barre riassuntive con --summary, data date con --dd (ruoli di palette.md). I vecchi nomi (--navy, --pri, --gold...) sono stati sostituiti nelle regole e gli alias tolti; resta --sky per il logo fino a T-16. Restano 6 valori rgba() per ombre e velature |
+| 13/12/2026 | B01 | - | Blocco B01 completato | Task fatti: T-01 ... T-07. Verifiche finali: verifica.js 0 errori, run.js 9 superati e 0 falliti, regole.js 0 violazioni. Eseguito python3 tools/build.py per i nuovi file js/migrate.js e js/storage.js (sw.js e zip portable aggiornati). I commit non sono ancora stati fatti: l'ambiente ha negato il permesso. Prossimo blocco: B02 (T-08 ... T-11), in una sessione nuova |
