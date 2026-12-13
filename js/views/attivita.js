@@ -308,7 +308,7 @@
     toggleGroup(el, ev) { ev.stopPropagation(); const k = el.getAttribute('data-id'); S.ui.collapsed[k] = !S.ui.collapsed[k]; S.saveUi(); M.App.render(true); },
     sortBy(el) { const k = el.getAttribute('data-k'); if (S.ui.sortCol === k) { if (S.ui.sortDir > 0) S.ui.sortDir = -1; else { S.ui.sortCol = null; S.ui.sortDir = 1; } } else { S.ui.sortCol = k; S.ui.sortDir = 1; } S.saveUi(); M.App.render(true); },
     tgl(el) { const k = el.getAttribute('data-k'); S.ui[k] = !S.ui[k]; S.saveUi(); M.App.render(true); },
-    viewSel(el) { S.ui.view = el.getAttribute('data-v'); S.saveUi(); M.App.render(true); },
+    viewSel(el) { M.App.go('programma', el.getAttribute('data-v') === 'net' ? 'reticolo' : 'gantt'); },
     filterPath(el) { const f = 'path:' + el.getAttribute('data-n'); S.ui.filter = S.ui.filter === f ? 'all' : f; S.saveUi(); M.App.render(true); },
     traceToggle() { S.ui.trace.on = !S.ui.trace.on; if (S.ui.trace.on && !S.ui.sel) { const c = S.P().sched; const crit = c && c.paths && c.paths[0]; if (crit) S.ui.sel = crit.members[crit.members.length - 1]; } S.saveUi(); M.App.render(true); },
     addAct() {

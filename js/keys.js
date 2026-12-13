@@ -106,7 +106,7 @@
   /* azioni che hanno già una funzione nell'app; le altre le registra il task che le crea */
   const UI = () => M.UI;
   const App = () => M.App;
-  const onGantt = () => App() && App().route() === 'attivita';
+  const onGantt = () => { if (!App()) return false; const r = App().route(); return r.mod === 'programma' && r.sub !== 'schedulazione'; };
   const moveRow = (d) => {
     const VH = M.VH, V = M.Views.attivita;
     const ctx = VH.ctx(); const rows = V.buildRows(ctx, V.traceInfo(ctx)).filter((r) => !r.g);
