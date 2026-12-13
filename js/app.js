@@ -9,14 +9,37 @@
 
   const NAV = [
     ['Enterprise', [['portafoglio', 'Portafoglio', 'grid'], ['struttura', 'Struttura', 'tree']]],
-    ['Progetto aperto', [['attivita', 'Attività e Gantt', 'bars'], ['schedula', 'Schedulazione', 'clock'], ['risorse', 'Risorse', 'users'], ['costi', 'Costi', 'euro']]],
+    ['Progetto aperto', [['programma/gantt', 'Attività e Gantt', 'bars'], ['programma/schedulazione', 'Schedulazione', 'clock'], ['risorse', 'Risorse', 'users'], ['costi', 'Costi', 'euro']]],
     ['Controllo', [['avanzamento', 'Avanzamento', 'refresh'], ['controllo', 'Baseline ed EV', 'gauge']]],
-    ['Altro', [['scambio', 'Scambio dati', 'exchange'], ['admin', 'Amministrazione', 'cog'], ['catalogo', 'Catalogo info', 'info']]]
+    ['Altro', [['scambio', 'Scambio dati', 'exchange'], ['amministrazione', 'Amministrazione', 'cog'], ['amministrazione/catalogo', 'Catalogo info', 'info']]]
   ];
 
   const App = {
-    route() { const h = (location.hash || '').replace(/^#\/?/, '').split('/')[0]; return h || S.ui.route || 'portafoglio'; },
-    go(r) { if (location.hash !== '#/' + r) location.hash = '#/' + r; else App.render(); },
+    /* indirizzo corrente: { mod, sub, params } */
+    route() { return M.Router.parse(location.hash && location.hash.length > 2 ? location.hash : '#/' + (S.ui.route || 'portafoglio')); },
+    /* nome della vista che disegna l'indirizzo corrente */
+    view() { return M.Router.view(App.route()); },
+    /* go('programma', 'gantt', { att: 'A1020' }) oppure go('attivita') con un indirizzo intero o un vecchio nome */
+    go(mod, sub, params) {
+      const r = sub === undefined && params === undefined ? M.Router.parse('#/' + mod) : M.Router.parse(M.Router.build({ mod, sub, params }));
+      const h = M.Router.build(r);
+      if (location.hash !== h) location.hash = h; else App.render();
+    },
+    /* voce della barra laterale accesa per l'indirizzo */
+    navKey(r) {
+      if (r.mod === 'programma') return r.sub === 'schedulazione' ? 'programma/schedulazione' : 'programma/gantt';
+      if (r.mod === 'amministrazione') return r.sub === 'catalogo' ? 'amministrazione/catalogo' : 'amministrazione';
+      return r.mod;
+    },
+    /* parametri dell'indirizzo, applicati una volta quando l'indirizzo cambia */
+    applyParams(r) {
+      if (location.hash === App._lastHash) return;
+      App._lastHash = location.hash;
+      if (r.params.att) {
+        const p = S.P(); const a = p && p.activities.find((x) => x.code === r.params.att || x.id === r.params.att);
+        if (a) { S.ui.sel = a.id; M.Views.attivita._scrollToSel = true; }
+      }
+    },
     isPhone() { return S.ui.forcePhone || (window.matchMedia && window.matchMedia('(max-width: 640px)').matches); },
 
     render(keepScroll) {
@@ -25,11 +48,13 @@
       S.phone = phone;
       const root = document.getElementById('app');
       const r = App.route();
-      S.ui.route = r; S.saveUi();
+      if (r.mod === 'programma' && r.sub !== 'schedulazione') S.ui.view = r.sub === 'reticolo' ? 'net' : 'gantt';
+      App.applyParams(r);
+      S.ui.route = M.Router.build(r).slice(2); S.saveUi();
       document.body.classList.toggle('expert', !!S.S().expert);
       document.body.classList.toggle('guide-off', !S.S().guideMode);
       if (phone) { root.innerHTML = M.Views.mobile.render(); if (M.Views.mobile.after) M.Views.mobile.after(); return; }
-      const v = M.Views[r] || M.Views.portafoglio;
+      const v = M.Views[M.Router.view(r)] || M.Views.portafoglio;
       const scr = keepScroll ? App.saveScroll() : null;
       let main;
       try { main = v.render(); } catch (e) { console.error(e); main = '<div class="card"><h2>Errore nella vista</h2><p>' + esc(e.message) + '</p><pre class="mono small">' + esc(e.stack || '') + '</pre></div>'; }
@@ -76,8 +101,9 @@
 
     rail(r) {
       const c = S.confirmed();
+      const k = App.navKey(r);
       const pendingField = (c.progress || []).filter((x) => x.status === 'Inviato').length + (c.proposals || []).filter((x) => x.status === 'Inviata').length;
-      return '<nav class="rail" aria-label="Moduli"><div class="nav">' + NAV.map(([lab, items]) => '<div class="lab">' + lab + '</div>' + items.map(([id, name, ic]) => '<a href="#/' + id + '" class="' + (r === id ? 'on' : '') + '"' + (r === id ? ' aria-current="page"' : '') + '>' + UI.ic(ic) + '<span>' + name + '</span>' + (id === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '') + '</a>').join('')).join('') +
+      return '<nav class="rail" aria-label="Moduli"><div class="nav">' + NAV.map(([lab, items]) => '<div class="lab">' + lab + '</div>' + items.map(([id, name, ic]) => '<a href="#/' + id + '" class="' + (k === id ? 'on' : '') + '"' + (k === id ? ' aria-current="page"' : '') + '>' + UI.ic(ic) + '<span>' + name + '</span>' + (id === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '') + '</a>').join('')).join('') +
         '<a href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book') + '<span>Guida P6</span></a></div>' +
         '<div class="railf"><div class="rl"><label class="sw"><input type="checkbox" data-c="guideMode"' + (S.S().guideMode ? ' checked' : '') + '> Modalità guida</label>' + UI.i('guideMode', true) + '</div>' +
         '<div class="rl"><label class="sw"><input type="checkbox" data-c="expert"' + (S.S().expert ? ' checked' : '') + '> Esperto</label>' + UI.i('expert', true) + '</div>' +
@@ -176,7 +202,7 @@
   document.addEventListener('paste', (ev) => {
     const inField = /INPUT|TEXTAREA|SELECT/.test((ev.target.tagName || ''));
     if (inField || UI.modalOpen()) return;
-    const v = M.Views[App.route()];
+    const v = M.Views[App.view()];
     if (v && v.paste) { const t = ev.clipboardData && ev.clipboardData.getData('text/plain'); if (t) { ev.preventDefault(); v.paste(t); } }
   });
   window.addEventListener('hashchange', () => App.render());

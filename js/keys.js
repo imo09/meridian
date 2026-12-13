@@ -97,14 +97,14 @@
 
   /* azioni che hanno già una funzione nell'app; le altre le registra il task che le crea */
   const App = () => M.App;
-  const onGantt = () => !App().isPhone() && App().route() === 'attivita' && (S.ui.view || 'gantt') !== 'net';
+  const onGantt = () => !App().isPhone() && App().view() === 'attivita' && (S.ui.view || 'gantt') !== 'net';
   Keys.register({ id: 'schedule', group: 'Generale', label: 'Schedula o conferma l\'anteprima', keys: ['F9'], inField: true, inModal: true, when: () => !App().isPhone(), run: () => M.A.f9() });
   Keys.register({ id: 'close', group: 'Generale', label: 'Chiudi menu, riquadro o finestra', keys: ['Escape'], inField: true, inModal: true, when: () => !!document.querySelector('.pop') || UI.modalOpen(), run: () => { if (document.querySelector('.pop')) UI.closePop(); else UI.closeModal(); } });
   Keys.register({ id: 'print', group: 'Generale', label: 'Centro stampe con la vista corrente', keys: ['Ctrl+p'], inField: true, when: () => !App().isPhone() && !!M.A.printView, run: () => M.A.printView() });
   Keys.register({ id: 'undo', group: 'Modifica', label: 'Annulla', keys: ['Ctrl+z'], run: () => { S.undoLast(); App().render(true); } });
   Keys.register({ id: 'rowUp', group: 'Tabella', label: 'Riga precedente', keys: ['ArrowUp'], when: onGantt, run: () => M.Views.attivita.moveSel(-1) });
   Keys.register({ id: 'rowDown', group: 'Tabella', label: 'Riga successiva', keys: ['ArrowDown'], when: onGantt, run: () => M.Views.attivita.moveSel(1) });
-  Keys.register({ id: 'trace', group: 'Programma', label: 'Traccia dall\'attività', keys: ['t'], when: () => !App().isPhone() && App().route() === 'attivita', run: () => { M.A.traceToggle(); } });
+  Keys.register({ id: 'trace', group: 'Programma', label: 'Traccia dall\'attività', keys: ['t'], when: () => !App().isPhone() && App().view() === 'attivita', run: () => { M.A.traceToggle(); } });
 
   M.Keys = Keys;
 })(window.M = window.M || {});

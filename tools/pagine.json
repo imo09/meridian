@@ -1,1 +1,1 @@
-{ "pagine": ["portafoglio", "struttura", "attivita", "schedula", "risorse", "costi", "avanzamento", "controllo", "scambio", "admin", "catalogo"] }
+{ "pagine": ["portafoglio", "programma/gantt", "programma/reticolo", "programma/schedulazione", "avanzamento", "controllo", "costi", "risorse", "struttura", "scambio", "amministrazione", "amministrazione/catalogo"] }
