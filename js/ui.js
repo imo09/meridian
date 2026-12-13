@@ -126,7 +126,7 @@
   };
   UI.prompt = function (title, label, value, cb, o) {
     o = o || {};
-    UI.modal({ title, body: '<label class="fld">' + esc(label) + (o.area ? '<textarea class="inp" rows="3" id="pr-v">' + esc(value || '') + '</textarea>' : '<input class="inp" id="pr-v" value="' + esc(value || '') + '">') + '</label>' + (o.help ? '<p class="help">' + o.help + '</p>' : ''), foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="modalOk">' + esc(o.ok || 'Conferma') + '</button>', after: (w) => { const go = () => { const v = w.querySelector('#pr-v').value; UI.closeModal(); cb(v); }; w.querySelector('[data-a="modalOk"]').addEventListener('click', (e) => { e.stopPropagation(); go(); }); if (!o.area) w.querySelector('#pr-v').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); } });
+    UI.modal({ title, body: '<form id="pr-f" onsubmit="return false"><label class="fld">' + esc(label) + (o.area ? '<textarea class="inp" rows="3" id="pr-v">' + esc(value || '') + '</textarea>' : '<input class="inp" id="pr-v" value="' + esc(value || '') + '">') + '</label>' + (o.help ? '<p class="help">' + o.help + '</p>' : '') + '</form>', foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="modalOk">' + esc(o.ok || 'Conferma') + '</button>', after: (w) => { const go = () => { const v = w.querySelector('#pr-v').value; UI.closeModal(); cb(v); }; w.querySelector('[data-a="modalOk"]').addEventListener('click', (e) => { e.stopPropagation(); go(); }); w.querySelector('#pr-f').addEventListener('submit', (e) => { e.preventDefault(); go(); }); } });
   };
 
   /* avvisi */

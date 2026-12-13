@@ -297,13 +297,6 @@
       }
       if (S.ui.view === 'net' && M.Views.reticolo.after) M.Views.reticolo.after();
     },
-    key(ev) {
-      if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
-      const ctx = VH.ctx(); const rows = buildRows(ctx, traceInfo(ctx)).filter((r) => !r.g);
-      const i = rows.findIndex((r) => r.a.id === S.ui.sel);
-      const n = rows[Math.max(0, Math.min(rows.length - 1, i + (ev.key === 'ArrowDown' ? 1 : -1)))];
-      if (n) { ev.preventDefault(); S.ui.sel = n.a.id; S.saveUi(); M.Views.attivita._scrollToSel = true; M.App.render(true); }
-    },
     paste(text) { if (S.can('schedule')) M.Paste.open(text, 'activities'); },
     buildRows, cols, traceInfo, layout,
     ganttSvg() { const ctx = VH.ctx(); const tr = traceInfo(ctx); return ganttHtml(ctx, buildRows(ctx, tr), tr); }
