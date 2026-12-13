@@ -7,7 +7,7 @@ Aggiornato al 13/12/2026.
 ## Come sono organizzati
 
 1. **[backlog.md](backlog.md)**: decisioni prese, voci della 2.0 per area con priorità e task collegati, voci rinviate.
-2. **[istruzioni/](istruzioni/)**: i task, numerati da T-01 a T-97, divisi in fasi e raggruppati in 44 blocchi ([blocchi.md](blocchi.md)), uno per sessione. Ogni task è una scheda autonoma: si esegue da solo, in una sessione, e si chiude con un commit.
+2. **[istruzioni/](istruzioni/)**: i task, numerati da T-01 a T-97, divisi in fasi e raggruppati in 21 blocchi ([blocchi.md](blocchi.md)), uno per sessione. Ogni task è una scheda autonoma: si esegue da solo, in una sessione, e si chiude con un commit.
 3. **[riferimenti/](riferimenti/)**: tabelle da usare durante lo sviluppo (palette, lessico, scorciatoie, menu contestuali, modello dei dati, stampe, progetti di collaudo).
 4. **Materiale visivo**: [mock-prossima-versione.html](../mock-prossima-versione.html) per l'aspetto, [identita/](../identita/) per i file del logo.
 

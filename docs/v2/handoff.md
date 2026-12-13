@@ -6,7 +6,7 @@ Aggiornato al 13/12/2026.
 
 ## 1. Stato
 
-1. **Documentazione**: completa e decisa. Backlog, 97 task in 10 fasi raggruppati in 44 blocchi, riferimenti, progetti di collaudo, mock e file del logo.
+1. **Documentazione**: completa e decisa. Backlog, 97 task in 10 fasi raggruppati in 21 blocchi, riferimenti, progetti di collaudo, mock e file del logo.
 2. **Codice dell'app**: ancora la 1.0. Nessun task è stato eseguito.
 3. **Avanzamento**: si legge in `docs/v2/diario.md`, che nasce con T-01 e si aggiorna a ogni task.
 4. **Decisioni aperte**: solo la verifica dei marchi (P-03 del backlog), che non blocca lo sviluppo.
@@ -20,7 +20,7 @@ Aggiornato al 13/12/2026.
 
 ## 3. Come procedere
 
-1. **Una sessione per blocco**: il lavoro è diviso in 44 blocchi in [blocchi.md](blocchi.md), dimensionati per stare in una sessione senza riassunti automatici del contesto.
+1. **Una sessione per blocco**: il lavoro è diviso in 21 blocchi in [blocchi.md](blocchi.md), dimensionati per stare in una sessione senza riassunti automatici del contesto.
 2. **Ogni task finisce** con le verifiche, la riga nel diario, un commit e il push: se la sessione si interrompe, non si perde nulla.
 3. **A fine fase**: `python3 tools/build.py` e commit di fase, dentro il blocco che chiude la fase. È il momento consigliato per dare un'occhiata all'app.
 4. **Ripresa**: la sessione successiva legge il diario e continua dal primo task non fatto.
