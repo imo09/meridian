@@ -1,4 +1,4 @@
-/* meridian - motore di schedulazione CPM (logica Primavera P6).
+/* meridian - motore di schedulazione CPM.
    Passaggio in avanti (Early), all'indietro (Late), float, Longest Path, percorsi critici multipli,
    driver di ogni attività (cosa la tiene ferma dov'è), margini sul secondo vincolo (leve), log, controlli DCMA. */
 (function (M) {

@@ -105,7 +105,7 @@
       const t = S.ui.struttTab || 'wbs';
       const body = { eps: tabEps, wbs: tabWbs, cal: tabCal, res: tabRes, codes: tabCodes, curves: tabCurves, fp: tabFp, draw: tabDraw }[t]();
       const p = S.P();
-      return '<div class="head"><div><p class="ey">Enterprise › ' + esc(p.work || '') + ' › ' + esc(p.status) + '</p><h1>Struttura del progetto</h1><p class="sub">Si imposta nell\'ordine di P6: EPS e OBS, anagrafiche comuni, poi progetto e WBS.</p></div><div class="acts"><a class="btn" href="#/scambio">Importa XER o XML</a><a class="btn-p" href="#/attivita">Vai alle attività</a></div></div>' +
+      return '<div class="head"><div><p class="ey">Enterprise › ' + esc(p.work || '') + ' › ' + esc(p.status) + '</p><h1>Struttura del progetto</h1><p class="sub">Si imposta in quest\'ordine: EPS e OBS, anagrafiche comuni, poi progetto e WBS.</p></div><div class="acts"><a class="btn" href="#/scambio">Importa XER o XML</a><a class="btn-p" href="#/attivita">Vai alle attività</a></div></div>' +
         '<div class="tabs" role="tablist" aria-label="Sezioni della struttura">' + TABS.map(([k, l]) => '<button type="button" class="tab' + (k === t ? ' on' : '') + '" role="tab" aria-selected="' + (k === t) + '" data-a="struttTab" data-t="' + k + '">' + l + '</button>').join('') + '</div>' + body;
     }
   };

@@ -121,7 +121,7 @@
       const c = S.confirmed();
       const pendingField = (c.progress || []).filter((x) => x.status === 'Inviato').length + (c.proposals || []).filter((x) => x.status === 'Inviata').length;
       return '<nav class="rail" aria-label="Moduli" data-region="rail"><div class="nav">' + NAV.map(([lab, items]) => '<div class="lab">' + lab + '</div>' + items.map(([id, name, ic]) => '<a href="#/' + id + '" class="' + (r === id ? 'on' : '') + '"' + (r === id ? ' aria-current="page"' : '') + '>' + UI.ic(ic) + '<span>' + name + '</span>' + (id === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '') + '</a>').join('')).join('') +
-        '<a href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book') + '<span>Guida P6</span></a></div>' +
+        '<a href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book') + '<span>Guida</span></a></div>' +
         '<div class="railf"><div class="rl"><label class="sw"><input type="checkbox" data-c="guideMode"' + (S.S().guideMode ? ' checked' : '') + '> Modalità guida</label>' + UI.i('guideMode', true) + '</div>' +
         '<div class="rl"><label class="sw"><input type="checkbox" data-c="expert"' + (S.S().expert ? ' checked' : '') + '> Esperto</label>' + UI.i('expert', true) + '</div>' +
         '<button type="button" class="lnk" data-a="phonePreview">' + UI.ic('phone', 16) + ' Vista telefono</button><span class="ver">meridian 1.0 - dati nel browser</span></div></nav>';

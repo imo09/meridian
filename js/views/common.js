@@ -20,7 +20,7 @@
   };
   VH.wbsPath = function (ctx, wid) { const out = []; let w = ctx.wbsMap.get(wid); while (w) { out.unshift(w.code); w = ctx.wbsMap.get(w.parent); } return out.join('.'); };
 
-  /* date di visualizzazione come in P6: inizio reale (A) o previsto, fine reale o prevista */
+  /* date di visualizzazione: inizio reale (A) o previsto, fine reale o prevista */
   VH.dates = function (ctx, a) {
     const r = ctx.s.acts[a.id];
     const out = { start: null, finish: null, sA: false, fA: false };

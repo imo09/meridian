@@ -1,4 +1,4 @@
-/* meridian - pannello dettagli dell'attività (parte bassa come in P6) */
+/* meridian - pannello dettagli dell'attività (parte bassa della pagina) */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, CPM = M.CPM, esc = U.esc;

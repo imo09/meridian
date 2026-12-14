@@ -68,7 +68,7 @@
     const ev = M.Info.EVI[id];
     let html = '';
     if (e) {
-      html = '<b class="pt">' + esc(e.t) + '</b><dl><dt>Cosa fa</dt><dd>' + esc(e.cosa) + '</dd><dt>Cosa impatta</dt><dd>' + esc(e.impatta) + '</dd><dt>Quando usarlo</dt><dd>' + esc(e.quando) + '</dd></dl>' + (e.guida ? '<a class="more" href="guida/index.html#' + e.guida + '" target="_blank" rel="noopener">Approfondisci nella Guida ' + e.guida.replace('s', '').replace('-', '.') + '</a>' : '<span class="more muted">Funzione propria di meridian, non presente nella Guida P6.</span>');
+      html = '<b class="pt">' + esc(e.t) + '</b><dl><dt>Cosa fa</dt><dd>' + esc(e.cosa) + '</dd><dt>Cosa impatta</dt><dd>' + esc(e.impatta) + '</dd><dt>Quando usarlo</dt><dd>' + esc(e.quando) + '</dd></dl>' + (e.guida ? '<a class="more" href="guida/index.html#' + e.guida + '" target="_blank" rel="noopener">Approfondisci nella Guida ' + e.guida.replace('s', '').replace('-', '.') + '</a>' : '<span class="more muted">Funzione propria di meridian, non ancora descritta nella Guida.</span>');
     } else if (ev) {
       const v = M.VH && M.VH.lastEV ? M.VH.lastEV : null;
       const light = v ? ev.light(v) : null;

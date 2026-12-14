@@ -1,7 +1,7 @@
 {
   "name": "meridian - pianificazione e controllo progetti",
   "short_name": "meridian",
-  "description": "Pianificazione e controllo progetti con la logica di Primavera P6, by nautargo.",
+  "description": "Pianificazione e controllo progetti, by nautargo.",
   "lang": "it",
   "start_url": "./index.html",
   "scope": "./",

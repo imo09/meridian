@@ -1,7 +1,7 @@
 {
   "caratteri": true,
   "minuscole": true,
-  "software": false,
+  "software": true,
   "colori": true,
   "tasti": true
 }

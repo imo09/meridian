@@ -3,7 +3,9 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const R = JSON.parse(fs.readFileSync(path.join(__dirname, 'regole.json'), 'utf8'));
-const SALTA = ['js/vendor/', 'tools/out/', 'node_modules/', '.git/', 'download/', 'docs/identita-visiva.html', 'docs/mock-prossima-versione.html', 'docs/proposte-interfaccia-e-uso.md', 'docs/prossima-versione.md', 'docs/v2/', 'Lesson '];
+const SALTA = ['js/vendor/', 'tools/out/', 'node_modules/', '.git/', 'download/', 'docs/identita-visiva.html', 'docs/mock-prossima-versione.html', 'docs/proposte-interfaccia-e-uso.md', 'docs/prossima-versione.md', 'docs/v2/', 'Lesson ',
+  'guida/' // fino a T-78
+];
 const ESTENSIONI = ['.js', '.css', '.html', '.md', '.json', '.webmanifest'];
 
 function elenco(dir) {
