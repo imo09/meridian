@@ -1,4 +1,4 @@
-/* Meridian - Costi: sintesi per dimensione, curve economiche, curve dei materiali, cash flow, contratto e varianti */
+/* meridian - Costi: sintesi per dimensione, curve economiche, curve dei materiali, cash flow, contratto e varianti */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;

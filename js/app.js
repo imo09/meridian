@@ -1,4 +1,4 @@
-/* Meridian - guscio dell'applicazione: navigazione, barra superiore, banda anteprima, eventi globali */
+/* meridian - guscio dell'applicazione: navigazione, barra superiore, banda anteprima, eventi globali */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, esc = U.esc;
@@ -61,7 +61,7 @@
       let main;
       try { main = v.render(); } catch (e) { console.error(e); main = '<div class="card"><h2>Errore nella vista</h2><p>' + esc(e.message) + '</p><pre class="mono small">' + esc(e.stack || '') + '</pre></div>'; }
       root.innerHTML = '<div class="app">' + App.top() + App.band() + '<div class="body">' + App.rail(App.navKey(r)) + '<main class="main" id="main" tabindex="-1" data-region="main">' + main + '</main></div></div>';
-      document.title = (v.title ? v.title + ' - ' : '') + 'Meridian';
+      document.title = (v.title ? v.title + ' - ' : '') + 'meridian';
       const topEl = root.querySelector('.top'); if (topEl) document.documentElement.style.setProperty('--toph', topEl.offsetHeight + 'px');
       if (v.after) { try { v.after(); } catch (e) { console.error(e); } }
       if (M.Storage) M.Storage.fillImages(root);
@@ -97,7 +97,7 @@
       else if (c.dirty) status = '<button type="button" class="chip warn big btnchip" data-a="f9">Da ricalcolare</button>' + UI.i('dirty');
       if (c.status === 'BASE') status += '<span class="chip info big">Baseline: sola lettura</span>';
       const u = S.user();
-      return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="Meridian, torna al portafoglio">' + UI.logo(34) + '<span class="bt"><b>Meridian</b><small>by nautargo</small></span></a>' +
+      return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="meridian, torna al portafoglio">' + UI.logo(34) + '<span class="bt"><b>meridian</b><small>by <b>nautargo</b></small></span></a>' +
         '<label class="pill">Progetto aperto ' + sel + '</label>' +
         '<span class="pill">Data date <span class="mono">' + U.fd(p.dataDate) + '</span>' + UI.i('dataDate') + '</span>' +
         '<span class="pill hide-sm">Baseline <span class="mono">' + esc(bl ? bl.code : 'nessuna') + '</span></span>' +
@@ -124,7 +124,7 @@
         '<a href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book') + '<span>Guida P6</span></a></div>' +
         '<div class="railf"><div class="rl"><label class="sw"><input type="checkbox" data-c="guideMode"' + (S.S().guideMode ? ' checked' : '') + '> Modalità guida</label>' + UI.i('guideMode', true) + '</div>' +
         '<div class="rl"><label class="sw"><input type="checkbox" data-c="expert"' + (S.S().expert ? ' checked' : '') + '> Esperto</label>' + UI.i('expert', true) + '</div>' +
-        '<button type="button" class="lnk" data-a="phonePreview">' + UI.ic('phone', 16) + ' Vista telefono</button><span class="ver">Meridian 1.0 - dati nel browser</span></div></nav>';
+        '<button type="button" class="lnk" data-a="phonePreview">' + UI.ic('phone', 16) + ' Vista telefono</button><span class="ver">meridian 1.0 - dati nel browser</span></div></nav>';
     }
   };
   M.App = App;

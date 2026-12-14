@@ -1,4 +1,4 @@
-/* Meridian - 03 Attività: tabella, Gantt, reticolo, Traccia, pannello dettagli */
+/* meridian - 03 Attività: tabella, Gantt, reticolo, Traccia, pannello dettagli */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, CPM = M.CPM, esc = U.esc;

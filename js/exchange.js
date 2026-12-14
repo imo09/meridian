@@ -1,4 +1,4 @@
-/* Meridian - scambio dati con Primavera P6 (XER, XML) e MS Project (XML MSPDI) */
+/* meridian - scambio dati con Primavera P6 (XER, XML) e MS Project (XML MSPDI) */
 (function (M) {
   'use strict';
   const U = M.U, Cal = M.Cal;
@@ -95,8 +95,8 @@
     lines.push('%E');
     notes.push('Calendari: esportati come settimana tipo 08:00-12:00 e 13:00-17:00 più le eccezioni 2025-2030; i dettagli orari non sono rappresentati.');
     notes.push('Righe di costo: esportate come Expenses (PROJCOST) con fornitore, unità, quantità e prezzo; tipo di materiale, natura e conto finiscono nella descrizione.');
-    notes.push('Tavole, note, foto, approvazioni da campo, step e UDF non sono esportati nel formato XER di Meridian.');
-    notes.push('Tipo % "Quantità" (Meridian) esportato come Physical con la percentuale calcolata.');
+    notes.push('Tavole, note, foto, approvazioni da campo, step e UDF non sono esportati nel formato XER di meridian.');
+    notes.push('Tipo % "Quantità" (meridian) esportato come Physical con la percentuale calcolata.');
     notes.push('Gli ID interni sono numerici e generati all\'export: un nuovo import in P6 crea un progetto nuovo, non aggiorna quello esistente.');
     return { blob: new Blob([lines.join('\r\n')], { type: 'text/plain' }), name: p.code + '.xer', notes };
   }
@@ -139,7 +139,7 @@
     return { name: c.clndr_name || 'Calendario importato', week, hoursDay: Number(c.day_hr_cnt) || 8, holidays: hol, recurring: [], workdays: [] };
   }
 
-  /* trasforma un XER in un progetto Meridian (il primo progetto del file o quello scelto) */
+  /* trasforma un XER in un progetto meridian (il primo progetto del file o quello scelto) */
   function xerToProject(tables, projIdx) {
     const P = tables.PROJECT[projIdx || 0];
     const pid = P.proj_id;
@@ -263,7 +263,7 @@
     (kids.get('__') || []).forEach((w) => walk(w, 1));
     out.push('</Tasks></Project>');
     const xml = out.join('\n').replace(/\{\{([^}]+)\}\}/g, (m, id) => String(uidOf.get(id) || 0));
-    return { blob: new Blob([xml], { type: 'application/xml' }), name: p.code + '_MSProject.xml', notes: ['Formato XML di MS Project (MSPDI). Il formato .mpp è proprietario e non è supportato.', 'I nodi WBS diventano attività di riepilogo; l\'ID attività di Meridian va nel campo Testo1.', 'LOE e WBS Summary diventano attività normali con la durata calcolata; vincoli Start On e Finish On diventano Mandatory.', 'Risorse, costi, codici e baseline non sono inclusi.'] };
+    return { blob: new Blob([xml], { type: 'application/xml' }), name: p.code + '_MSProject.xml', notes: ['Formato XML di MS Project (MSPDI). Il formato .mpp è proprietario e non è supportato.', 'I nodi WBS diventano attività di riepilogo; l\'ID attività di meridian va nel campo Testo1.', 'LOE e WBS Summary diventano attività normali con la durata calcolata; vincoli Start On e Finish On diventano Mandatory.', 'Risorse, costi, codici e baseline non sono inclusi.'] };
   }
 
   function parseMsp(text) {

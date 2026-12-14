@@ -1,4 +1,4 @@
-/* Meridian - ZIP (scrittura e lettura), XLSX e CSV senza librerie esterne */
+/* meridian - ZIP (scrittura e lettura), XLSX e CSV senza librerie esterne */
 (function (M) {
   'use strict';
   const U = M.U;

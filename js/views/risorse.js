@@ -1,4 +1,4 @@
-/* Meridian - 05 Risorse: RBS, profilo di utilizzo multiprogetto, sovrallocazioni, assegnazioni, livellamento */
+/* meridian - 05 Risorse: RBS, profilo di utilizzo multiprogetto, sovrallocazioni, assegnazioni, livellamento */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;

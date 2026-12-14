@@ -1,4 +1,4 @@
-/* Meridian - stato dell'applicazione, persistenza locale, anteprima, versioni, permessi */
+/* meridian - stato dell'applicazione, persistenza locale, anteprima, versioni, permessi */
 (function (M) {
   'use strict';
   const U = M.U;

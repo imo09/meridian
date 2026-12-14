@@ -1,4 +1,4 @@
-/* Meridian - 06 Avanzamento: ciclo di aggiornamento, inserimento con validazione, approvazioni da campo, finestra, offline */
+/* meridian - 06 Avanzamento: ciclo di aggiornamento, inserimento con validazione, approvazioni da campo, finestra, offline */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;

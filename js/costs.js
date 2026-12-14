@@ -1,4 +1,4 @@
-/* Meridian - costi, distribuzione nel tempo, Earned Value, profili di risorse e materiali */
+/* meridian - costi, distribuzione nel tempo, Earned Value, profili di risorse e materiali */
 (function (M) {
   'use strict';
   const U = M.U, Cal = M.Cal;

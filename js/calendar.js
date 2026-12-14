@@ -1,4 +1,4 @@
-/* Meridian - calendari lavorativi.
+/* meridian - calendari lavorativi.
    Il tempo è misurato in giorni (dn). Un "punto" p indica l'inizio del giorno p (= fine del giorno p-1).
    Per ogni calendario si costruisce una tabella cumulativa dei giorni lavorativi: le operazioni
    (somma di giorni lavorativi, differenza, aggancio al giorno lavorativo) diventano O(log n). */

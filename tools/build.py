@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Meridian - build: genera sw.js con l'elenco dei file e lo zip della versione portable.
+"""meridian - build: genera sw.js con l'elenco dei file e lo zip della versione portable.
 Uso: python3 tools/build.py (dalla radice del repository)."""
 import hashlib, os, zipfile
 
@@ -25,7 +25,7 @@ def main():
         with open(os.path.join(ROOT, f), 'rb') as fh:
             h.update(f.encode()); h.update(fh.read())
     ver = h.hexdigest()[:10]
-    sw = """/* Meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
+    sw = """/* meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
 const VERSION = 'meridian-%s';
 const ASSETS = %s;
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS.map((a) => './' + a))).then(() => self.skipWaiting())); });

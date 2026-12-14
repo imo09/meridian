@@ -1,4 +1,4 @@
-/* Meridian - funzioni comuni alle viste: contesto di calcolo, registro dei campi (colonne, export, import) */
+/* meridian - funzioni comuni alle viste: contesto di calcolo, registro dei campi (colonne, export, import) */
 (function (M) {
   'use strict';
   const U = M.U, S = M.Store, CPM = M.CPM;

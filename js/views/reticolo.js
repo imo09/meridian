@@ -1,4 +1,4 @@
-/* Meridian - reticolo (network diagram) con zoom semantico, minimappa, raggruppamento WBS */
+/* meridian - reticolo (network diagram) con zoom semantico, minimappa, raggruppamento WBS */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, CPM = M.CPM, esc = U.esc;

@@ -1,4 +1,4 @@
-# Meridian by nautargo
+# meridian by **nautargo**
 
 Pianificazione e controllo progetti con la logica di Oracle Primavera P6, il meglio di MS Project e funzioni proprie. Versione 1.0 (prima versione completa), pubblicata su **meridian.nautargo.com**.
 
@@ -43,4 +43,4 @@ Vedi [docs/backlog.md](docs/backlog.md): decisioni da prendere e aggiunte possib
 
 ## Note
 
-Primavera e MS Project sono marchi dei rispettivi proprietari; Meridian non è affiliato. Il nome è in attesa della verifica dei marchi.
+Primavera e MS Project sono marchi dei rispettivi proprietari; meridian non è affiliato. Il nome è in attesa della verifica dei marchi.

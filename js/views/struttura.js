@@ -1,4 +1,4 @@
-/* Meridian - 02 Struttura: EPS e OBS, progetto e WBS, calendari, risorse, codici e UDF, curve e conti, financial periods, tavole */
+/* meridian - 02 Struttura: EPS e OBS, progetto e WBS, calendari, risorse, codici e UDF, curve e conti, financial periods, tavole */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;

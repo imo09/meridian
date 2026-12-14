@@ -1,4 +1,4 @@
-/* Meridian - 04 Schedulazione: parametri, F9 e Anteprima, log, percorsi critici, DCMA, versioni */
+/* meridian - 04 Schedulazione: parametri, F9 e Anteprima, log, percorsi critici, DCMA, versioni */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;

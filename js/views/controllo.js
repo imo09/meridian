@@ -1,4 +1,4 @@
-/* Meridian - 07 Baseline ed Earned Value: baseline, indici spiegati, curve, andamento, confronti, scostamenti, issue, rischi, soglie */
+/* meridian - 07 Baseline ed Earned Value: baseline, indici spiegati, curve, andamento, confronti, scostamenti, issue, rischi, soglie */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;

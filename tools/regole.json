@@ -1,6 +1,6 @@
 {
   "caratteri": true,
-  "minuscole": false,
+  "minuscole": true,
   "software": false,
   "colori": true,
   "tasti": true
