@@ -37,9 +37,11 @@ kbd { font: 12px var(--f-m); border: 1px solid var(--line); border-bottom-width:
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 20px; background: var(--top); color: var(--top-fg); position: sticky; top: 0; z-index: 40; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--top-fg); text-decoration: none; min-height: 44px; }
 .brand:hover { color: var(--top-fg); }
-.brand .bt { display: flex; flex-direction: column; line-height: 1; }
-.brand b { font: 700 26px var(--f-d); letter-spacing: .02em; }
-.brand small { font-size: 12px; color: var(--top-muted); letter-spacing: .04em; }
+.lockup { display: inline-flex; flex-direction: column; gap: 2px; line-height: 1; }
+.lockup .lk-r { display: inline-flex; align-items: center; }
+.lockup svg { display: block; flex: none; }
+.lockup .lk-by { font: 400 11px var(--f-b); color: var(--top-muted); letter-spacing: .02em; }
+.lockup.light .lk-by { color: var(--muted); }
 .pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--top-line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--top-fg); background: var(--top-2); white-space: nowrap; min-height: 34px; }
 .pill .mono { color: var(--top-fg); }
 .psel { background: transparent; color: var(--top-fg); border: 0; font: 500 13px var(--f-m); max-width: 210px; cursor: pointer; }

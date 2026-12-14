@@ -97,7 +97,7 @@
       else if (c.dirty) status = '<button type="button" class="chip warn big btnchip" data-a="f9">Da ricalcolare</button>' + UI.i('dirty');
       if (c.status === 'BASE') status += '<span class="chip info big">Baseline: sola lettura</span>';
       const u = S.user();
-      return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="meridian, torna al portafoglio">' + UI.logo(34) + '<span class="bt"><b>meridian</b><small>by <b>nautargo</b></small></span></a>' +
+      return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="meridian, torna al portafoglio">' + M.Brand.lockup(17, 'dark', { by: true }) + '</a>' +
         '<label class="pill">Progetto aperto ' + sel + '</label>' +
         '<span class="pill">Data date <span class="mono">' + U.fd(p.dataDate) + '</span>' + UI.i('dataDate') + '</span>' +
         '<span class="pill hide-sm">Baseline <span class="mono">' + esc(bl ? bl.code : 'nessuna') + '</span></span>' +

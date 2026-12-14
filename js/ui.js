@@ -51,8 +51,8 @@
   };
   UI.ic = (n, s, extra) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + (P[n] || '') + '</svg>';
 
-  /* Logo meridian, variante A: M a tre barre in un cerchio-bussola, ago dorato come gamba centrale */
-  UI.logo = (s, light) => '<svg width="' + (s || 32) + '" height="' + (s || 32) + '" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" style="stroke:' + (light ? 'var(--primary)' : 'var(--sky)') + '" stroke-width="2"/><path d="M30 16h-2.6M16 30v-2.6M2 16h2.6" style="stroke:' + (light ? 'var(--primary)' : 'var(--sky)') + '" stroke-width="1.6"/><path d="M8.4 23.2V10.4l5 4.4M23.6 23.2V10.4l-5 4.4" fill="none" style="stroke:' + (light ? 'var(--top)' : 'var(--top-fg)') + '" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 3.2l2.7 11L16 23.4l-2.7-9.2z" style="fill:var(--accent)"/><path d="M16 3.2l2.7 11h-5.4z" style="fill:var(--accent);opacity:.75"/></svg>';
+  /* logo: marchio Meridiana (js/brand.js) */
+  UI.logo = (s, light) => M.Brand.mark(s || 32, light ? 'light' : 'dark');
 
   /* icona info */
   UI.i = function (id, ctx) {
