@@ -175,6 +175,12 @@
   async function importFile(file) {
     const name = file.name.toLowerCase();
     try {
+      if (name.endsWith('.json')) {
+        let dati = null;
+        try { dati = JSON.parse(await U.readFile(file, true)); } catch (e) { throw new Error('il file non contiene dati leggibili'); }
+        if (!dati || dati.format !== 'meridian-progetto') throw new Error('il file .json non è un progetto meridian');
+        return transferImport(dati);
+      }
       if (name.endsWith('.xer')) { const text = await U.readFile(file, true); const t = M.Exchange.parseXer(text); return projectImport(M.Exchange.xerToProject(t, 0), 'XER', t.PROJECT.length); }
       if (name.endsWith('.xml')) { const text = await U.readFile(file, true); if (/APIBusinessObjects/.test(text.slice(0, 600))) { UI.toast('L\'import dell\'XML di P6 non è ancora supportato: usa il formato XER.', 'warn'); return; } return projectImport(M.Exchange.parseMsp(text), 'XML di MS Project', 1); }
       if (name.endsWith('.xlsx')) {
@@ -185,6 +191,18 @@
       }
       const text = await U.readFile(file, true); return Paste.open(text, 'activities');
     } catch (e) { console.error(e); UI.toast('Import non riuscito: ' + e.message, 'bad'); }
+  }
+  /* progetto meridian (.json): importa come copia e mostra cosa è stato aggiunto e cosa saltato */
+  async function transferImport(dati) {
+    if (!S.can('exchange')) { UI.toast('Il tuo ruolo non permette di importare.', 'warn'); return; }
+    const r = await M.Transfer.importProject(dati);
+    const NAMES = { calendars: 'Calendari', resources: 'Risorse', codeTypes: 'Tipi di codice', udfTypes: 'Campi personalizzati', curves: 'Curve', costAccounts: 'Conti di costo' };
+    const group = (list) => (list.length ? '<ul>' + Object.keys(NAMES).map((k) => { const xs = list.filter((x) => x.kind === k); return xs.length ? '<li><b>' + NAMES[k] + '</b>: ' + xs.map((x) => esc(x.name)).join(', ') + '</li>' : ''; }).join('') + '</ul>' : '<p class="muted">nessuno</p>');
+    UI.modal({ title: 'Progetto importato: ' + r.project.code, info: 'import', wide: true,
+      body: '<p>Il progetto è stato importato come copia nel nodo BKG, con ' + r.project.activities.length + ' attività e fine prevista ' + (r.project.sched && r.project.sched.finishDay !== undefined ? U.fd(r.project.sched.finishDay) : '-') + '.</p>' +
+        '<h3>Dati comuni aggiunti</h3>' + group(r.added) + '<h3>Dati comuni già presenti, non sovrascritti</h3>' + group(r.skipped),
+      foot: '<button type="button" class="btn" data-a="closeModal">Chiudi</button><button type="button" class="btn-p" data-a="transferOpen" data-id="' + esc(r.project.id) + '" data-r="programma/gantt">Apri il progetto</button>' });
+    M.App.render(true);
   }
   function guessKind(name, header) {
     const n = norm(name); const h = (header || []).map(norm).join(' ');
@@ -205,9 +223,10 @@
       const p = S.P(); const t = S.ui.scambioTab || 'export';
       const can = S.can('exchange');
       const exp = '<div class="row">' + UI.card('Excel e CSV', '<ul class="actions"><li><span><b>Vista attività corrente</b>: colonne, filtri e raggruppamenti come a schermo</span><button type="button" class="btn sm" data-a="exportView">Excel</button></li><li><span><b>Modello completo</b>: attività, legami, assegnazioni, righe di costo, avanzamento (reimportabile)</span><button type="button" class="btn sm" data-a="exportTemplate">Excel</button></li><li><span><b>Attività in CSV</b> (separatore punto e virgola)</span><button type="button" class="btn sm" data-a="exportCsv">CSV</button></li><li><span><b>Righe di costo</b></span><button type="button" class="btn sm" data-a="costExport">Excel</button></li></ul>', { info: 'export', style: 'flex:1 1 420px' }) +
+        UI.card('Progetto meridian', '<ul class="actions"><li><span><b>Progetto meridian (.json)</b>: il progetto con i calendari, le risorse, i codici, le curve e i conti di costo che usa; si reimporta come copia</span><button type="button" class="btn sm" data-a="exportJson">JSON</button></li></ul>', { style: 'flex:1 1 320px' }) +
         UI.card('Primavera P6 e MS Project', '<ul class="actions"><li><span><b>XER</b> di Primavera P6: progetto, calendari, WBS, attività, legami, risorse, assegnazioni, expenses, codici</span><button type="button" class="btn sm" data-a="exportXer">XER</button></li><li><span><b>XML di P6</b> (PMXML semplificato)</span><button type="button" class="btn sm" data-a="exportP6xml">XML</button></li><li><span><b>XML di MS Project</b> (MSPDI). Il formato .mpp è proprietario e non è supportato.</span><button type="button" class="btn sm" data-a="exportMsp">XML</button></li></ul><p class="help">Ogni export segnala cosa non è rappresentabile. Nessuna promessa di round trip perfetto con XER.</p>', { info: 'export', style: 'flex:1 1 420px' }) +
         UI.card('PDF e immagini', '<ul class="actions"><li><span><b>PDF della vista</b>: stampa del Gantt o di qualsiasi pagina con il layout di stampa</span><button type="button" class="btn sm" data-a="printView">PDF</button></li><li><span><b>Immagine del Gantt</b> (PNG)</span><button type="button" class="btn sm" data-a="ganttPng">PNG</button></li><li><span><b>Immagine del reticolo</b>: dal Reticolo, pulsante Immagine</span><a class="btn sm" href="#/programma/reticolo">Apri</a></li></ul>', { style: 'flex:1 1 320px' }) + '</div>';
-      const imp = UI.card('Import guidato', '<div class="drop" id="drop"><p>' + UI.ic('up', 28) + '</p><p><b>Trascina qui un file</b> oppure scegli</p><input type="file" id="imp-file" accept=".xer,.xml,.xlsx,.csv,.txt" aria-label="Scegli il file da importare"' + (can ? '' : ' disabled') + '><p class="help">XER di Primavera P6, XML di MS Project, Excel (.xlsx) e CSV. Mappatura delle colonne, anteprima, errori per cella, simulazione a vuoto, unione per ID attività o nuovo progetto, report finale di ciò che non è stato importato.</p></div><div class="acts"><button type="button" class="btn" data-a="pasteOpen"' + (can ? '' : ' disabled') + '>' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') + '</div>', { info: 'import' }) +
+      const imp = UI.card('Import guidato', '<div class="drop" id="drop"><p>' + UI.ic('up', 28) + '</p><p><b>Trascina qui un file</b> oppure scegli</p><input type="file" id="imp-file" accept=".xer,.xml,.xlsx,.csv,.txt,.json" aria-label="Scegli il file da importare"' + (can ? '' : ' disabled') + '><p class="help">XER di Primavera P6, XML di MS Project, Excel (.xlsx), CSV e progetto meridian (.json). Mappatura delle colonne, anteprima, errori per cella, simulazione a vuoto, unione per ID attività o nuovo progetto, report finale di ciò che non è stato importato.</p></div><div class="acts"><button type="button" class="btn" data-a="pasteOpen"' + (can ? '' : ' disabled') + '>' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') + '</div>', { info: 'import' }) +
         UI.card('Ritorno da Excel', '<p>Esporta una vista o il modello, modifica i campi in Excel e reimporta: Meridian abbina le righe per ID attività e aggiorna solo i campi presenti. I campi calcolati (date Early e Late, float) vengono ignorati, come in P6.</p><p class="help">Per eliminare attività usa Meridian: l\'import aggiorna o aggiunge, non cancella.</p>');
       return '<div class="head"><div><p class="ey">' + esc(p.code) + '</p><h1>Scambio dati</h1><p class="sub">Import, export e copia-incolla con Excel, Primavera P6 e MS Project.</p></div></div><div class="tabs" role="tablist">' + [['export', 'Export'], ['import', 'Import e incolla']].map(([k, l]) => '<button type="button" class="tab' + (k === t ? ' on' : '') + '" role="tab" aria-selected="' + (k === t) + '" data-a="scTab" data-t="' + k + '">' + l + '</button>').join('') + '</div>' + (t === 'export' ? exp : imp);
     },
@@ -226,6 +245,12 @@
     reportCsv() { const r = Paste._lastRep; if (!r) return; const rows = [['Riga', 'Esito', 'Dettaglio']].concat(r.errors.map((e) => [e.row + 2, 'celle non importate', Object.entries(e.cols).map(([k, v]) => k + ': ' + v).join('; ')])).concat(r.skipped.map((e) => [e.row + 2, 'scartata', e.msg])); U.download('Report_import.csv', M.Zip.toCsv(rows)); },
     exportTemplate() { fullTemplate(); },
     exportCsv() { const ctx = VH.ctx(); const f = VH.fieldsAll(); const ks = ['code', 'name', 'wbs', 'od', 'rd', 'start', 'finish', 'as', 'af', 'pct', 'tf', 'preds']; const rows = [ks.map((k) => f[k].label)].concat(ctx.p.activities.map((a) => ks.map((k) => VH.cellValueForExcel(f[k], ctx, a)))); U.download(U.slug(ctx.p.code) + '_attivita.csv', M.Zip.toCsv(rows), 'text/csv'); },
+    transferOpen(el) { UI.closeModal(); M.A.openProject(el); },
+    async exportJson() {
+      const p = S.P();
+      try { const dati = await M.Transfer.exportProject(p); U.download(U.slug(p.code) + '.meridian.json', new Blob([JSON.stringify(dati)], { type: 'application/json' })); UI.toast('Progetto esportato con i dati comuni che usa.', 'ok'); }
+      catch (e) { UI.toast('Esportazione non riuscita: ' + e.message, 'bad'); }
+    },
     exportXer() { const r = M.Exchange.toXer(S.P(), S.db); U.download(r.name, r.blob); fidelity(r); },
     exportP6xml() { const r = M.Exchange.toP6Xml(S.P(), S.db); U.download(r.name, r.blob); fidelity(r); },
     exportMsp() { const r = M.Exchange.toMspXml(S.P(), S.db); U.download(r.name, r.blob); fidelity(r); },
