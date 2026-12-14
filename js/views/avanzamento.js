@@ -225,7 +225,7 @@
     },
     peApprove(el) {
       const id = el.getAttribute('data-id'); const c = S.confirmed(); const e = c.progress.find((x) => x.id === id); if (!e) return;
-      S.mutate((w) => { const a = w.activities.find((x) => x.id === e.actId); if (a) { applyValues(a, e.values); if (e.note) { a.notes = a.notes || []; a.notes.push({ at: e.at, by: (S.db.users.find((u) => u.id === e.by) || {}).name || e.by, text: e.note }); } } const ee = w.progress.find((x) => x.id === id); ee.status = 'Approvato'; ee.approvedBy = S.user().name; ee.approvedAt = U.nowStamp(); }, { cap: 'approve' });
+      S.mutate((w) => { const a = w.activities.find((x) => x.id === e.actId); if (a) { applyValues(a, e.values); if (e.note) { a.notes = a.notes || []; a.notes.push({ at: e.at, by: (S.db.users.find((u) => u.id === e.by) || {}).name || e.by, text: e.note }); } } const ee = w.progress.find((x) => x.id === id); ee.status = 'Approvato'; ee.approvedBy = S.user().name; ee.approvedAt = U.nowStamp(); }, { cap: 'approve', origin: 'campo' });
       UI.toast('Inserimento approvato e applicato al programma.', 'ok');
     },
     peReject(el) { const id = el.getAttribute('data-id'); UI.prompt('Respingi inserimento', 'Motivo (obbligatorio)', '', (reason) => { if (!reason) { UI.toast('Il motivo è obbligatorio.', 'warn'); return; } S.mutate((w) => { const e = w.progress.find((x) => x.id === id); e.status = 'Respinto'; e.reason = reason; }, { cap: 'approve', affects: false }); }); },
@@ -233,10 +233,10 @@
       const c = S.confirmed(); const DD = U.dnOf(c.dataDate);
       const ok = (c.progress || []).filter((e) => { if (e.status !== 'Inviato') return false; const a = c.activities.find((x) => x.id === e.actId); if (!a) return false; return !validate(c, a, Object.assign(curVals(a), e.values, { finished: !!e.values.af }), DD).some((x) => x.lvl === 'bad'); });
       if (!ok.length) { UI.toast('Nessun inserimento coerente da approvare.', 'info'); return; }
-      S.mutate((w) => { ok.forEach((e0) => { const e = w.progress.find((x) => x.id === e0.id); const a = w.activities.find((x) => x.id === e.actId); applyValues(a, e.values); if (e.note) { a.notes = a.notes || []; a.notes.push({ at: e.at, by: (S.db.users.find((u) => u.id === e.by) || {}).name || e.by, text: e.note }); } e.status = 'Approvato'; e.approvedBy = S.user().name; }); }, { cap: 'approve' });
+      S.mutate((w) => { ok.forEach((e0) => { const e = w.progress.find((x) => x.id === e0.id); const a = w.activities.find((x) => x.id === e.actId); applyValues(a, e.values); if (e.note) { a.notes = a.notes || []; a.notes.push({ at: e.at, by: (S.db.users.find((u) => u.id === e.by) || {}).name || e.by, text: e.note }); } e.status = 'Approvato'; e.approvedBy = S.user().name; }); }, { cap: 'approve', origin: 'campo' });
       UI.toast(ok.length + ' inserimenti approvati in blocco.', 'ok');
     },
-    propApprove(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const x = w.proposals.find((y) => y.id === id); x.status = 'Approvata'; if (x.kind === 'durata' && x.payload) { const a = w.activities.find((y) => y.id === x.actId); if (a) Object.assign(a, x.payload); } }); UI.toast('Proposta approvata.', 'ok'); },
+    propApprove(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const x = w.proposals.find((y) => y.id === id); x.status = 'Approvata'; if (x.kind === 'durata' && x.payload) { const a = w.activities.find((y) => y.id === x.actId); if (a) Object.assign(a, x.payload); } }, { origin: 'campo' }); UI.toast('Proposta approvata.', 'ok'); },
     propReject(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const x = w.proposals.find((y) => y.id === id); x.status = 'Respinta'; }, { affects: false }); },
     syncOutbox() { M.Views.avanzamento.syncOutbox(false); },
     feDraft(el) { saveEntry(el.closest('form'), 'Bozza'); },

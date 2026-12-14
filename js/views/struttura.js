@@ -110,8 +110,12 @@
     }
   };
 
-  const sv = () => { S.save(); M.App.render(true); };
-  const guard = () => { if (!can()) { UI.toast('Il tuo ruolo non permette di modificare la struttura.', 'warn'); return false; } return true; };
+  /* le modifiche ai dati comuni entrano nel registro del progetto aperto */
+  let snap = null;
+  const logShared = () => { if (!snap) return; const ch = M.Diff.db(snap, S.db); snap = null; S.logDb(null, ch); };
+  const sv = () => { logShared(); S.save(); M.App.render(true); };
+  const svq = () => { logShared(); S.save(); };
+  const guard = () => { if (!can()) { UI.toast('Il tuo ruolo non permette di modificare la struttura.', 'warn'); return false; } snap = M.Diff.snapDb(S.db); return true; };
   const touchCal = (id) => { M.Cal.invalidate(id); S.db.projects.forEach((p) => { if (p.status === 'CURR') p.dirty = true; }); };
   Object.assign(M.A, {
     struttTab(el) { S.ui.struttTab = el.getAttribute('data-t'); S.saveUi(); M.App.render(); },
@@ -171,18 +175,18 @@
     }
   });
   Object.assign(M.C, {
-    obsName(el) { if (!guard()) return; const o = S.db.obs.find((x) => x.id === el.getAttribute('data-id')); if (o) o.name = el.value; S.save(); },
+    obsName(el) { if (!guard()) return; const o = S.db.obs.find((x) => x.id === el.getAttribute('data-id')); if (o) o.name = el.value; svq(); },
     wbsName(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const n = w.wbs.find((x) => x.id === id); if (n) n.name = el.value; }, { affects: false }); },
     wbsCode(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const n = w.wbs.find((x) => x.id === id); if (n) n.code = el.value.trim(); }, { affects: false }); },
     projF(el) { const k = el.getAttribute('data-k'); const affects = ['plannedStart', 'mustFinish', 'calId'].includes(k); S.mutate((w) => { w[k] = k === 'contractValue' ? Number(el.value) || 0 : el.value; }, { affects, cap: k === 'contractValue' ? 'cost' : 'schedule' }); },
     projDef(el) { const k = el.getAttribute('data-k'); S.mutate((w) => { w.defaults = w.defaults || {}; w.defaults[k] = el.value; }, { affects: false }); },
-    calF(el) { if (!guard()) return; const c = S.cal(S.ui.calSel); c[el.getAttribute('data-k')] = el.value; S.save(); M.App.render(true); },
+    calF(el) { if (!guard()) return; const c = S.cal(S.ui.calSel); c[el.getAttribute('data-k')] = el.value; svq(); M.App.render(true); },
     calWeek(el) { if (!guard()) return; const c = S.cal(S.ui.calSel); c.week = (c.week || [0, 0, 0, 0, 0, 0, 0]).slice(); c.week[Number(el.getAttribute('data-i'))] = U.clamp(Number(el.value) || 0, 0, 24); c.hoursDay = c.week.find((h) => h > 0) || 8; touchCal(c.id); sv(); },
     calRec(el) { if (!guard()) return; const c = S.cal(S.ui.calSel); c.recurring = el.checked ? M.Cal.italianRecurring.slice() : []; touchCal(c.id); sv(); },
-    resF(el) { if (!guard()) return; const r = S.db.resources[Number(el.getAttribute('data-i'))]; const k = el.getAttribute('data-k'); r[k] = ['price', 'defUpd', 'maxUpd'].includes(k) ? Number(el.value) || 0 : el.value; S.save(); M.App.render(true); },
-    udfF(el) { if (!guard()) return; const u = S.db.udfTypes[Number(el.getAttribute('data-i'))]; u[el.getAttribute('data-k')] = el.value; S.save(); },
+    resF(el) { if (!guard()) return; const r = S.db.resources[Number(el.getAttribute('data-i'))]; const k = el.getAttribute('data-k'); r[k] = ['price', 'defUpd', 'maxUpd'].includes(k) ? Number(el.value) || 0 : el.value; svq(); M.App.render(true); },
+    udfF(el) { if (!guard()) return; const u = S.db.udfTypes[Number(el.getAttribute('data-i'))]; u[el.getAttribute('data-k')] = el.value; svq(); },
     curveW(el) { if (!guard()) return; const c = S.db.curves.find((x) => x.id === el.getAttribute('data-id')); c.w[Number(el.getAttribute('data-i'))] = Math.max(0, Number(el.value) || 0); sv(); },
-    cbsF(el) { if (!guard()) return; const c = S.db.costAccounts[Number(el.getAttribute('data-i'))]; c[el.getAttribute('data-k')] = el.value; S.save(); },
+    cbsF(el) { if (!guard()) return; const c = S.db.costAccounts[Number(el.getAttribute('data-i'))]; c[el.getAttribute('data-k')] = el.value; svq(); },
     drawF(el) { const i = Number(el.getAttribute('data-i')), k = el.getAttribute('data-k'); S.mutate((w) => { w.drawings[i][k] = el.value; }, { affects: false }); }
   });
 })(window.M = window.M || {});

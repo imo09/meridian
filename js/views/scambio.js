@@ -124,7 +124,7 @@
       const cap = st.kind === 'costs' ? 'cost' : st.kind === 'progress' ? 'progress' : 'schedule';
       let rep = null;
       const affects = st.kind !== 'costs';
-      const ok = S.mutate((w) => { rep = applyTable(w, st.kind, objs, { addNew: st.addNew }); }, { cap, affects });
+      const ok = S.mutate((w) => { rep = applyTable(w, st.kind, objs, { addNew: st.addNew }); }, { cap, affects, origin: 'incolla' });
       UI.closeModal();
       if (!ok) return;
       Paste.report(rep, KINDS[st.kind].label);
@@ -251,7 +251,7 @@
           const idMap = {};
           res.project.activities.forEach((ia) => { const a = by.get(ia.code); if (a) { ['name', 'od', 'rd', 'as', 'af', 'pct', 'cstr', 'type'].forEach((k) => { if (ia[k] !== undefined) a[k] = ia[k]; }); idMap[ia.id] = a.id; rep.ok++; } else { const n = Object.assign({}, ia, { id: U.uid('a'), wbsId: (w.wbs.find((x) => !x.parent) || {}).id }); w.activities.push(n); idMap[ia.id] = n.id; rep.created++; } });
           res.project.rels.forEach((r) => { const pr = idMap[r.pred], su = idMap[r.succ]; if (!pr || !su) return; if (!w.rels.some((x) => x.pred === pr && x.succ === su)) w.rels.push({ id: U.uid('r'), pred: pr, succ: su, type: r.type, lag: r.lag }); });
-        });
+        }, { origin: 'import' });
         Paste.report(rep, 'unione per ID');
         return;
       }

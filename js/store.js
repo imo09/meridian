@@ -163,19 +163,42 @@
       if (wantPreview) {
         if (!this.inPreview()) this.startPreview();
         const w = this.preview.work;
+        const before = U.clone(w);
         fn(w);
+        this.record(w, before, o);
         this.schedule(w);
         this.preview.changes = (this.preview.changes || 0) + 1;
         this.persistPreview();
         this.emit('change');
         return true;
       }
-      this.undo.push(JSON.stringify(c)); if (this.undo.length > 40) this.undo.shift(); this.redo = [];
+      const snap = JSON.stringify(c);
+      this.undo.push(snap); if (this.undo.length > 40) this.undo.shift(); this.redo = [];
       fn(c);
+      this.record(c, JSON.parse(snap), o);
       if (affects) c.dirty = true;
       this.save();
       this.emit('change');
       return true;
+    },
+    /* registro delle immissioni: chi, quando, cosa, prima e dopo, origine */
+    record(p, before, o) {
+      const changes = M.Diff.project(before, p);
+      if (!changes.length) return null;
+      return this.addLog(p, { label: (o && o.label) || M.Diff.label(changes, p), origin: (o && o.origin) || 'manuale', changes });
+    },
+    addLog(p, e) {
+      p.log = p.log || [];
+      const entry = Object.assign({ id: U.uid('lg'), at: U.nowStamp(), by: this.user().name, version: p.version || 0, label: '', origin: 'manuale', changes: [] }, e);
+      p.log.push(entry);
+      if (p.log.length > 5000) p.log.splice(0, p.log.length - 5000);
+      return entry;
+    },
+    /* modifiche ai dati comuni (calendari, risorse, codici...): immissione nel progetto aperto */
+    logDb(label, changes, origin) {
+      if (!changes || !changes.length) return null;
+      const p = this.confirmed(); if (!p) return null;
+      return this.addLog(p, { label: label || M.Diff.label(changes, p), origin: origin || 'manuale', changes });
     },
     undoLast() {
       if (this.inPreview()) { this.cancelPreview(); return; }
