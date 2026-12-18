@@ -524,7 +524,7 @@
     const list = M.Focus.list(p);
     const chip = (f, i) => {
       const on = f.id === act.id;
-      return '<span class="fchip' + (on ? ' on' : '') + '" draggable="true" data-fid="' + esc(f.id) + '"><button type="button" class="lz' + (on ? ' on' : '') + '" data-a="focusPick" data-id="' + esc(f.id) + '" aria-pressed="' + on + '" title="' + esc(f.name) + (i < 9 ? ' (' + esc(M.Keys.label('focus' + (i + 1))) + ')' : '') + '"><i style="background:' + esc(f.color || 'var(--c-1)') + '"></i>' + esc(f.name) + (on && draft ? '<b class="fdot" title="Modifiche non salvate" aria-label="modifiche non salvate"></b>' : '') + '</button>' +
+      return '<span class="fchip' + (on ? ' on' : '') + '" draggable="true" data-ctx="focus" data-id="' + esc(f.id) + '" data-fid="' + esc(f.id) + '"><button type="button" class="lz' + (on ? ' on' : '') + '" data-a="focusPick" data-id="' + esc(f.id) + '" aria-pressed="' + on + '" title="' + esc(f.name) + (i < 9 ? ' (' + esc(M.Keys.label('focus' + (i + 1))) + ')' : '') + '"><i style="background:' + esc(f.color || 'var(--c-1)') + '"></i>' + esc(f.name) + (on && draft ? '<b class="fdot" title="Modifiche non salvate" aria-label="modifiche non salvate"></b>' : '') + '</button>' +
         '<button type="button" class="fmore" data-a="focusMenu" data-id="' + esc(f.id) + '" aria-haspopup="menu" aria-label="Menu del Focus ' + esc(f.name) + '">' + UI.ic('more', 14) + '</button></span>' +
         (on && draft ? '<button type="button" class="btn sm" data-a="focusSaveDraft">Salva</button><button type="button" class="btn sm" data-a="focusRevert">Ripristina</button>' : '');
     };
@@ -655,6 +655,17 @@
   Object.assign(M.C, {
     edCond(el) { const c = ed.filter.conds[Number(el.getAttribute('data-i'))]; const k = el.getAttribute('data-k'); c[k] = k === 'value' && c.op === 'tra' ? el.value.split(/\s*;\s*/) : el.value; if (k === 'op') edRefresh('conds'); },
     edCol(el) { const k = el.value; ed.cols = ed.cols.filter((x) => x !== k); if (el.checked) { const order = [...document.querySelectorAll('#fe-cols input')].map((x) => x.value); ed.cols = order.filter((x) => x === k || ed.cols.includes(x)); } }
+  });
+  /* clic destro su un pulsante dei Focus: le voci del menu con i tre puntini */
+  M.Ctx.register('focus', (el) => {
+    const f = M.Focus.get(el.getAttribute('data-id')); if (!f) return [];
+    const call = (a, v) => () => M.A[a]({ getAttribute: (k) => (k === 'data-v' ? v : f.id) });
+    const ro = f.builtIn ? 'Focus predefinito: duplicalo per cambiarlo' : !M.Focus.canScope(f.scope) ? 'Il tuo ruolo non permette di cambiarlo' : '';
+    return [{ label: 'Attiva', icon: 'check', run: () => M.Focus.apply(f.id) }, { sep: true },
+      { label: f.builtIn ? 'Modifica una copia' : 'Modifica', icon: 'edit', run: call('focusEdit') }, { label: 'Duplica', icon: 'copy', run: call('focusDup') },
+      { label: 'Rinomina', disabled: !!ro, reason: ro, run: call('focusRename') },
+      { label: 'Ambito', disabled: !!ro, reason: ro, sub: M.Focus.SCOPES.map(([k, t]) => ({ label: t, checked: f.scope === k, disabled: !M.Focus.canScope(k), reason: 'Il tuo ruolo non lo permette', run: call('focusScope', k) })) },
+      { sep: true }, { label: 'Elimina', icon: 'trash', disabled: !!ro, reason: ro, run: call('focusDel') }];
   });
   /* riordino dei pulsanti dei Focus trascinandoli */
   let fdrag = null;

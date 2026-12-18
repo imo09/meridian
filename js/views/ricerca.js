@@ -102,8 +102,8 @@
 
   const open = () => !!box;
   M.Keys.register({ id: 'search', group: 'Generale', label: 'Cerca attività, Focus, pagine e comandi', keys: ['Ctrl+f'], inField: true, when: () => !M.App.isPhone() && !!input(), run: () => { const i = input(); i.focus(); i.select(); show(i.value); } });
-  M.Keys.register({ id: 'searchDown', hidden: true, group: 'Ricerca', label: 'Risultato successivo', keys: ['ArrowDown'], inField: true, when: open, run: () => { if (items.length) { cur = (cur + 1) % items.length; mark(); } } });
-  M.Keys.register({ id: 'searchUp', hidden: true, group: 'Ricerca', label: 'Risultato precedente', keys: ['ArrowUp'], inField: true, when: open, run: () => { if (items.length) { cur = (cur - 1 + items.length) % items.length; mark(); } } });
-  M.Keys.register({ id: 'searchGo', hidden: true, group: 'Ricerca', label: 'Apri il risultato', keys: ['Enter'], inField: true, when: open, run: () => exec(cur) });
-  M.Keys.register({ id: 'searchClose', hidden: true, group: 'Ricerca', label: 'Chiudi la ricerca', keys: ['Escape'], inField: true, when: open, run: () => { close(); const i = input(); if (i) i.blur(); } });
+  M.Keys.register({ id: 'searchDown', hidden: true, first: true, group: 'Ricerca', label: 'Risultato successivo', keys: ['ArrowDown'], inField: true, when: open, run: () => { if (items.length) { cur = (cur + 1) % items.length; mark(); } } });
+  M.Keys.register({ id: 'searchUp', hidden: true, first: true, group: 'Ricerca', label: 'Risultato precedente', keys: ['ArrowUp'], inField: true, when: open, run: () => { if (items.length) { cur = (cur - 1 + items.length) % items.length; mark(); } } });
+  M.Keys.register({ id: 'searchGo', hidden: true, first: true, group: 'Ricerca', label: 'Apri il risultato', keys: ['Enter'], inField: true, when: open, run: () => exec(cur) });
+  M.Keys.register({ id: 'searchClose', hidden: true, first: true, group: 'Ricerca', label: 'Chiudi la ricerca', keys: ['Escape'], inField: true, when: open, run: () => { close(); const i = input(); if (i) i.blur(); } });
 })(window.M = window.M || {});

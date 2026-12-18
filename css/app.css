@@ -748,3 +748,14 @@ body.compatta .card { padding-top: 12px; padding-bottom: 12px; }
 .fsc { margin: 8px 0 2px; }
 .rowc .gt td, .rowc .gt tr.grp td { height: 24px; }
 @media (max-width: 900px) { .fed { grid-template-columns: 1fr; } }
+
+/* menu contestuale */
+.ctxm { position: fixed; z-index: 120; min-width: 220px; max-width: 340px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 32px rgba(15, 42, 64, .22); padding: 4px; display: flex; flex-direction: column; }
+.ctxi { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; color: var(--fg); font-size: 14px; }
+.ctxi:hover, .ctxi:focus { background: var(--on-bg); color: var(--on-fg); outline: none; }
+.ctxi[aria-disabled] { color: var(--muted); opacity: .6; cursor: default; }
+.ctxi[aria-disabled]:hover, .ctxi[aria-disabled]:focus { background: var(--head); color: var(--muted); }
+.ctxi .ctxic { width: 18px; display: inline-flex; justify-content: center; flex: none; }
+.ctxi .ctxl { flex: 1; }
+.ctxi kbd { font-size: 11px; color: var(--muted); }
+.ctxsep { height: 1px; background: var(--line-2); margin: 4px 6px; }

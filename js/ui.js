@@ -116,6 +116,74 @@
   UI.closePop = function () { if (popEl) { popEl.remove(); popEl = null; popFor = null; } };
   UI.popOpenFor = (el) => popFor === el;
 
+  /* menu contestuale: voci { label, icon, action (codice di M.Keys), run, disabled, reason, sub, sep } */
+  let ctxEl = null, ctxStack = [];
+  function ctxBuild(items, level) {
+    const m = document.createElement('div');
+    m.className = 'ctxm'; m.setAttribute('role', 'menu'); m.setAttribute('data-level', level);
+    m.innerHTML = items.map((it, i) => {
+      if (it.sep) return '<div class="ctxsep" role="separator"></div>';
+      const k = it.action && M.Keys ? M.Keys.label(it.action) : '';
+      return '<button type="button" class="ctxi' + (it.sub ? ' hsub' : '') + '" role="menuitem" data-i="' + i + '"' + (it.sub ? ' aria-haspopup="menu"' : '') + (it.disabled ? ' aria-disabled="true"' : '') + (it.disabled && it.reason ? ' title="' + esc(it.reason) + '"' : it.title ? ' title="' + esc(it.title) + '"' : '') + ' tabindex="-1">' +
+        '<span class="ctxic">' + (it.icon ? UI.ic(it.icon, 15) : it.checked ? UI.ic('check', 15) : '') + '</span><span class="ctxl">' + esc(it.label) + '</span>' + (k ? '<kbd>' + esc(k) + '</kbd>' : '') + (it.sub ? UI.ic('chevR', 13) : '') + '</button>';
+    }).join('');
+    document.body.appendChild(m);
+    m.addEventListener('click', (e) => {
+      const b = e.target.closest('.ctxi'); if (!b) return;
+      e.stopPropagation();
+      const it = items[Number(b.getAttribute('data-i'))];
+      if (!it || it.disabled) return;
+      if (it.sub) { ctxOpenSub(m, b, it.sub); return; }
+      UI.closeContext();
+      try { it.run(e); } catch (er) { console.error(er); UI.toast('Errore: ' + er.message, 'bad'); }
+    });
+    m.addEventListener('pointerover', (e) => { const b = e.target.closest('.ctxi'); if (!b) return; b.focus(); const it = items[Number(b.getAttribute('data-i'))]; ctxTrim(level); if (it && it.sub && !it.disabled) ctxOpenSub(m, b, it.sub); });
+    return m;
+  }
+  function ctxPlace(m, x, y) {
+    const w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(4, Math.min(x, window.innerWidth - w - 4)) + 'px';
+    m.style.top = Math.max(4, Math.min(y, window.innerHeight - h - 4)) + 'px';
+  }
+  function ctxTrim(level) { while (ctxStack.length > level + 1) ctxStack.pop().el.remove(); }
+  function ctxOpenSub(m, b, sub) {
+    const level = Number(m.getAttribute('data-level'));
+    ctxTrim(level);
+    const s = ctxBuild(sub, level + 1);
+    const r = b.getBoundingClientRect();
+    ctxPlace(s, r.right - 2, r.top - 4);
+    if (s.getBoundingClientRect().left < r.right - 4) ctxPlace(s, r.left - s.offsetWidth + 2, r.top - 4);
+    ctxStack.push({ el: s, items: sub, opener: b });
+    b.setAttribute('aria-expanded', 'true');
+    return s;
+  }
+  UI.contextMenu = function (x, y, items) {
+    UI.closeContext(); UI.closePop();
+    if (!items || !items.length) return null;
+    ctxEl = ctxBuild(items, 0);
+    ctxStack = [{ el: ctxEl, items }];
+    ctxPlace(ctxEl, x, y);
+    const first = ctxEl.querySelector('.ctxi:not([aria-disabled])'); if (first) first.focus();
+    return ctxEl;
+  };
+  UI.closeContext = function () { ctxStack.forEach((m) => m.el.remove()); ctxStack = []; ctxEl = null; };
+  UI.contextOpen = () => !!ctxEl;
+  /* tastiera: d = 1 o -1 (giù, su), 'in' (freccia destra), 'out' (freccia sinistra), 'go' (Invio) */
+  UI.contextKey = function (d) {
+    const top = ctxStack[ctxStack.length - 1]; if (!top) return;
+    const btns = [...top.el.querySelectorAll('.ctxi')];
+    let i = btns.indexOf(document.activeElement);
+    if (d === 1 || d === -1) { for (let n = 0; n < btns.length; n++) { i = (i + d + btns.length) % btns.length; if (!btns[i].hasAttribute('aria-disabled')) break; } if (btns[i]) btns[i].focus(); return; }
+    const b = btns[i]; const it = b ? top.items[Number(b.getAttribute('data-i'))] : null;
+    if (d === 'out') { if (ctxStack.length > 1) { const o = ctxStack.pop(); o.el.remove(); if (o.opener) { o.opener.removeAttribute('aria-expanded'); o.opener.focus(); } } return; }
+    if (!it || it.disabled) return;
+    if (it.sub) { const s = ctxOpenSub(top.el, b, it.sub); const f = s.querySelector('.ctxi:not([aria-disabled])'); if (f) f.focus(); return; }
+    if (d === 'go') b.click();
+  };
+  document.addEventListener('pointerdown', (e) => { if (ctxEl && !(e.target.closest && e.target.closest('.ctxm'))) UI.closeContext(); }, true);
+  document.addEventListener('scroll', (e) => { if (ctxEl && !(e.target.closest && e.target.closest('.ctxm'))) UI.closeContext(); }, true);
+  window.addEventListener('resize', () => UI.closeContext());
+
   /* finestra modale */
   let modalStack = [];
   UI.modal = function (o) {

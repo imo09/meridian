@@ -15,7 +15,7 @@
 
     register(a) {
       /* hidden: tasto di servizio di un componente (es. frecce della ricerca), non compare negli elenchi */
-      const o = Object.assign({ group: 'Generale', keys: [], inField: false, inModal: false, hidden: false, when: () => true }, a);
+      const o = Object.assign({ group: 'Generale', keys: [], inField: false, inModal: false, hidden: false, first: false, when: () => true }, a);
       const i = actions.findIndex((x) => x.id === o.id);
       if (i >= 0) actions[i] = o; else actions.push(o);
       return o;
@@ -103,7 +103,9 @@
     const b = Keys.bindings();
     const c = Keys.combo(ev);
     if (!c) return;
-    const a = actions.find((x) => b[x.id].includes(c) && (!inField || x.inField) && (!inModal || x.inModal) && x.when());
+    /* first: tasti di un componente aperto sopra la pagina (menu, ricerca), che vincono sugli altri */
+    const cand = actions.filter((x) => b[x.id].includes(c) && (!inField || x.inField) && (!inModal || x.inModal) && x.when());
+    const a = cand.find((x) => x.first) || cand[0];
     if (!a) return;
     ev.preventDefault();
     a.run(ev);

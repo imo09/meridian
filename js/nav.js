@@ -121,5 +121,23 @@
     M.Keys.register({ id: 'moveDown', group: 'Programma', label: 'Sposta voce o nodo giù', keys: ['Alt+Maiusc+ArrowDown'], when: () => !!focusedItem(), run: () => keyMove(1) });
   }
 
+  /* menu contestuale delle voci: Preferiti, Sposta su e giù, Apri nella finestra separata */
+  if (M.Ctx) M.Ctx.register('nav', (el) => {
+    const path = el.getAttribute('data-path'); if (!path) return [];
+    const [mod, sub] = path.split('/');
+    let box = el.getAttribute('data-box'); const key = el.getAttribute('data-key') || path;
+    if (!box && !sub) { const b = BOXES.find((x) => x.items.some(([m]) => m === mod)); box = b ? b.id : ''; }
+    const list = box === 'preferiti' ? favorites() : box ? items(BOXES.find((b) => b.id === box)).map((x) => x.mod) : [];
+    const i = list.indexOf(key), movable = !!box && i >= 0;
+    const fav = isFav(path);
+    return [
+      { label: fav ? 'Togli dai Preferiti' : 'Aggiungi ai Preferiti', icon: 'star', run: () => { const added = toggleFav(path); redraw(); M.UI.toast(added ? 'Aggiunta ai Preferiti.' : 'Tolta dai Preferiti.', 'info'); } },
+      { label: 'Sposta su', action: 'moveUp', disabled: !movable || i === 0, reason: movable ? 'È già la prima' : 'Le sottopagine seguono il loro modulo', run: () => { if (move(box, key, null, -1)) redraw(); } },
+      { label: 'Sposta giù', action: 'moveDown', disabled: !movable || i === list.length - 1, reason: movable ? 'È già l\'ultima' : 'Le sottopagine seguono il loro modulo', run: () => { if (move(box, key, null, 1)) redraw(); } },
+      { sep: true },
+      { label: 'Apri nella finestra separata', icon: 'win', run: () => { const w = window.open(location.pathname + '#/' + path, 'meridian-2'); if (!w) M.UI.toast('Il browser ha bloccato la finestra: consenti le finestre a comparsa per questo sito.', 'warn'); } }
+    ];
+  });
+
   M.Nav = { BOXES, items, iconOf, favorites, isFav, toggleFav, addFav, move };
 })(window.M = window.M || {});

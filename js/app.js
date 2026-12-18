@@ -101,7 +101,7 @@
     isPhone() { return S.ui.forcePhone || (window.matchMedia && window.matchMedia('(max-width: 640px)').matches); },
 
     render(keepScroll) {
-      UI.closePop();
+      UI.closePop(); UI.closeContext();
       if (M.Views.ricerca) M.Views.ricerca.close();
       const phone = App.isPhone();
       S.phone = phone;
@@ -249,14 +249,14 @@
         const cnt = it.mod === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '';
         const link = '<a href="#/' + it.mod + (has ? '/' + subs[0] : '') + '" class="nv' + (r === it.mod ? ' on' : '') + (isOpen ? ' open' : '') + '"' + (r === it.mod && !has ? ' aria-current="page"' : '') + (has ? ' data-a="navMod" data-mod="' + it.mod + '"' : '') + '>' + UI.ic(it.icon, 17) + '<span>' + esc(it.label) + '</span>' + cnt + '</a>';
         const arrow = has ? '<button type="button" class="nchv" data-a="navSec" data-mod="' + it.mod + '" aria-expanded="' + isOpen + '" aria-label="' + (isOpen ? 'Chiudi' : 'Apri') + ' ' + esc(it.label) + '">' + UI.ic(isOpen ? 'chevD' : 'chevR', 14) + '</button>' : '';
-        const sec = isOpen ? '<div class="nsubs">' + subs.map((sb) => { const on = rt.mod === it.mod && rt.sub === sb; const lab = M.Router.label(it.mod, sb); return '<div class="nsrow"><a href="#/' + it.mod + '/' + sb + '" class="nsub' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(lab) + '</a>' + star(it.mod + '/' + sb, lab) + '</div>'; }).join('') + '</div>' : '';
-        return '<div class="nitem" data-box="' + boxId + '" data-key="' + it.mod + '"><div class="nrow">' + grip + link + star(it.mod, it.label) + arrow + '</div>' + sec + '</div>';
+        const sec = isOpen ? '<div class="nsubs">' + subs.map((sb) => { const on = rt.mod === it.mod && rt.sub === sb; const lab = M.Router.label(it.mod, sb); return '<div class="nsrow" data-ctx="nav" data-path="' + it.mod + '/' + sb + '"><a href="#/' + it.mod + '/' + sb + '" class="nsub' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(lab) + '</a>' + star(it.mod + '/' + sb, lab) + '</div>'; }).join('') + '</div>' : '';
+        return '<div class="nitem" data-ctx="nav" data-path="' + it.mod + '" data-box="' + boxId + '" data-key="' + it.mod + '"><div class="nrow">' + grip + link + star(it.mod, it.label) + arrow + '</div>' + sec + '</div>';
       };
       const favItem = (path) => {
         const [mod, sub] = path.split('/');
         const on = rt.mod === mod && (!sub || rt.sub === sub);
         const lab = sub ? M.Router.label(mod, sub) : M.Router.label(mod);
-        return '<div class="nitem" data-box="preferiti" data-key="' + path + '"><div class="nrow">' + grip + '<a href="#/' + path + '" class="nv' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + UI.ic(M.Nav.iconOf(mod), 17) + '<span>' + esc(lab) + '</span>' + (sub ? '<small class="nmod">' + esc(M.Router.label(mod)) + '</small>' : '') + '</a>' + star(path, lab) + '</div></div>';
+        return '<div class="nitem" data-ctx="nav" data-path="' + path + '" data-box="preferiti" data-key="' + path + '"><div class="nrow">' + grip + '<a href="#/' + path + '" class="nv' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + UI.ic(M.Nav.iconOf(mod), 17) + '<span>' + esc(lab) + '</span>' + (sub ? '<small class="nmod">' + esc(M.Router.label(mod)) + '</small>' : '') + '</a>' + star(path, lab) + '</div></div>';
       };
       const box = (id, title, body) => {
         const shut = !!closed[id];
@@ -267,7 +267,7 @@
       const col = !!S.pref('sidebar.collapsed');
       if (col) {
         /* barra chiusa a tendina: solo icone; i moduli con sottopagine e i Preferiti aprono un piccolo menu */
-        const ic = (it) => { const has = M.Router.subsReady(it.mod).length > 1; const cnt = it.mod === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : ''; return '<a class="nv' + (r === it.mod ? ' on' : '') + '"' + (has ? ' data-a="navMenu" data-mod="' + it.mod + '" role="button" aria-haspopup="menu"' : ' href="#/' + it.mod + '"') + (r === it.mod ? ' aria-current="page"' : '') + ' title="' + esc(it.label) + '" aria-label="' + esc(it.label) + '" tabindex="0">' + UI.ic(it.icon, 18) + cnt + '<span class="ntip">' + esc(it.label) + '</span></a>'; };
+        const ic = (it) => { const has = M.Router.subsReady(it.mod).length > 1; const cnt = it.mod === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : ''; return '<a data-ctx="nav" data-path="' + it.mod + '" data-key="' + it.mod + '" class="nv' + (r === it.mod ? ' on' : '') + '"' + (has ? ' data-a="navMenu" data-mod="' + it.mod + '" role="button" aria-haspopup="menu"' : ' href="#/' + it.mod + '"') + (r === it.mod ? ' aria-current="page"' : '') + ' title="' + esc(it.label) + '" aria-label="' + esc(it.label) + '" tabindex="0">' + UI.ic(it.icon, 18) + cnt + '<span class="ntip">' + esc(it.label) + '</span></a>'; };
         const cboxes = (favs.length ? '<div class="nbox" data-box="preferiti"><a class="nv" data-a="navFavMenu" role="button" aria-haspopup="menu" title="Preferiti" aria-label="Preferiti" tabindex="0">' + UI.ic('star', 18) + '<span class="ntip">Preferiti</span></a></div>' : '') +
           M.Nav.BOXES.map((bx) => '<div class="nbox" data-box="' + bx.id + '">' + M.Nav.items(bx).map(ic).join('') + '</div>').join('');
         return '<nav class="rail col" aria-label="Moduli" data-region="rail"><div class="nav">' + cboxes + '</div><div class="railf"><button type="button" class="nv" data-a="toggleSidebar" title="Espandi la barra (' + M.Keys.label('toggleSidebar') + ')" aria-label="Espandi la barra laterale">' + UI.ic('chevR', 18) + '</button></div></nav>';
