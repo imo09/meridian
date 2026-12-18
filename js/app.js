@@ -161,12 +161,21 @@
           (shut ? '' : '<div class="nboxb">' + body + '</div>') + '</div>';
       };
       const favs = M.Nav.favorites();
+      const col = !!S.pref('sidebar.collapsed');
+      if (col) {
+        /* barra chiusa a tendina: solo icone; i moduli con sottopagine e i Preferiti aprono un piccolo menu */
+        const ic = (it) => { const has = M.Router.subsReady(it.mod).length > 1; const cnt = it.mod === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : ''; return '<a class="nv' + (r === it.mod ? ' on' : '') + '"' + (has ? ' data-a="navMenu" data-mod="' + it.mod + '" role="button" aria-haspopup="menu"' : ' href="#/' + it.mod + '"') + (r === it.mod ? ' aria-current="page"' : '') + ' title="' + esc(it.label) + '" aria-label="' + esc(it.label) + '" tabindex="0">' + UI.ic(it.icon, 18) + cnt + '<span class="ntip">' + esc(it.label) + '</span></a>'; };
+        const cboxes = (favs.length ? '<div class="nbox" data-box="preferiti"><a class="nv" data-a="navFavMenu" role="button" aria-haspopup="menu" title="Preferiti" aria-label="Preferiti" tabindex="0">' + UI.ic('star', 18) + '<span class="ntip">Preferiti</span></a></div>' : '') +
+          M.Nav.BOXES.map((bx) => '<div class="nbox" data-box="' + bx.id + '">' + M.Nav.items(bx).map(ic).join('') + '</div>').join('');
+        return '<nav class="rail col" aria-label="Moduli" data-region="rail"><div class="nav">' + cboxes + '</div><div class="railf"><button type="button" class="nv" data-a="toggleSidebar" title="Espandi la barra (' + M.Keys.label('toggleSidebar') + ')" aria-label="Espandi la barra laterale">' + UI.ic('chevR', 18) + '</button></div></nav>';
+      }
       const boxes = (favs.length ? box('preferiti', 'Preferiti', favs.map(favItem).join('')) : '') + M.Nav.BOXES.map((bx) => box(bx.id, bx.title, M.Nav.items(bx).map((it) => item(it, bx.id)).join(''))).join('');
-      return '<nav class="rail" aria-label="Moduli" data-region="rail"><div class="nav">' + boxes + '</div>' +
+      const w = Math.max(180, Math.min(360, Number(S.pref('sidebar.width')) || 232));
+      return '<nav class="rail" aria-label="Moduli" data-region="rail" style="--rw:' + w + 'px"><div class="redge" title="Trascina per allargare, doppio clic per chiudere" aria-hidden="true"><i></i></div><div class="nav">' + boxes + '</div>' +
         '<div class="railf"><a class="nv" href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book', 17) + '<span>Guida</span></a>' +
         '<div class="rl"><label class="sw"><input type="checkbox" data-c="guideMode"' + (S.S().guideMode ? ' checked' : '') + '> Modalità guida</label>' + UI.i('guideMode', true) + '</div>' +
         '<div class="rl"><label class="sw"><input type="checkbox" data-c="expert"' + (S.S().expert ? ' checked' : '') + '> Esperto</label>' + UI.i('expert', true) + '</div>' +
-        '<button type="button" class="lnk" data-a="phonePreview">' + UI.ic('phone', 16) + ' Vista telefono</button><span class="ver">meridian 2.0 - dati nel browser</span></div></nav>';
+        '<button type="button" class="lnk" data-a="phonePreview">' + UI.ic('phone', 16) + ' Vista telefono</button><button type="button" class="lnk ncomp" data-a="toggleSidebar">' + UI.ic('chevL', 15) + ' Comprimi <kbd>' + esc(M.Keys.label('toggleSidebar')) + '</kbd></button><span class="ver">meridian 2.0 - dati nel browser</span></div></nav>';
     }
   };
   M.App = App;
@@ -236,6 +245,16 @@
       App.renderRegion('rail');
     },
     navFav(el) { const added = M.Nav.toggleFav(el.getAttribute('data-path')); App.renderRegion('rail'); UI.toast(added ? 'Aggiunta ai Preferiti.' : 'Tolta dai Preferiti.', 'info'); },
+    toggleSidebar() { UI.closePop(); S.setPref('sidebar.collapsed', !S.pref('sidebar.collapsed'), { render: false }); App.renderRegion('rail'); },
+    navMenu(el) {
+      const mod = el.getAttribute('data-mod'), rt = App.route();
+      if (UI.popOpenFor && UI.popOpenFor(el)) { UI.closePop(); return; }
+      UI.popover(el, '<b class="pt">' + esc(M.Router.label(mod)) + '</b>' + M.Router.subsReady(mod).map((sb) => '<a class="menuit' + (rt.mod === mod && rt.sub === sb ? ' on' : '') + '" href="#/' + mod + '/' + sb + '">' + esc(M.Router.label(mod, sb)) + '</a>').join(''));
+    },
+    navFavMenu(el) {
+      if (UI.popOpenFor && UI.popOpenFor(el)) { UI.closePop(); return; }
+      UI.popover(el, '<b class="pt">Preferiti</b>' + M.Nav.favorites().map((f) => { const [m, sb] = f.split('/'); return '<a class="menuit" href="#/' + f + '">' + esc(sb ? M.Router.label(m, sb) : M.Router.label(m)) + (sb ? ' <small>' + esc(M.Router.label(m)) + '</small>' : '') + '</a>'; }).join(''));
+    },
     navBox(el) { const id = el.getAttribute('data-box'); const cl = Object.assign({}, S.pref('sidebar.boxClosed') || {}); cl[id] = !cl[id]; S.setPref('sidebar.boxClosed', cl, { render: false }); App.renderRegion('rail'); },
     selAct(el) { S.ui.sel = el.getAttribute('data-id'); S.saveUi(); if (el.getAttribute('data-r')) App.go(el.getAttribute('data-r')); else App.render(true); }
   });
@@ -279,6 +298,32 @@
     if (v && v.paste) { const t = ev.clipboardData && ev.clipboardData.getData('text/plain'); if (t) { ev.preventDefault(); v.paste(t); } }
   });
   window.addEventListener('hashchange', () => App.render());
+
+  /* bordo della barra laterale: trascinando cambia la larghezza (180-360 px) senza ridisegnare; doppio clic chiude a tendina */
+  let edge = null;
+  document.addEventListener('pointerdown', (ev) => {
+    const e = ev.target.closest && ev.target.closest('.rail .redge');
+    if (!e || ev.button !== 0) return;
+    const rail = e.closest('.rail');
+    edge = { rail, x: ev.clientX, w: rail.getBoundingClientRect().width };
+    document.body.classList.add('resizing');
+    ev.preventDefault();
+  });
+  document.addEventListener('pointermove', (ev) => {
+    if (!edge) return;
+    edge.cur = Math.round(Math.max(180, Math.min(360, edge.w + ev.clientX - edge.x)));
+    edge.rail.style.setProperty('--rw', edge.cur + 'px');
+  });
+  const edgeEnd = () => {
+    if (!edge) return;
+    const e = edge; edge = null;
+    document.body.classList.remove('resizing');
+    if (e.cur) S.setPref('sidebar.width', e.cur, { render: false });
+  };
+  document.addEventListener('pointerup', edgeEnd);
+  document.addEventListener('pointercancel', edgeEnd);
+  document.addEventListener('dblclick', (ev) => { if (ev.target.closest && ev.target.closest('.rail .redge')) M.A.toggleSidebar(); });
+  M.Keys.register({ id: 'toggleSidebar', group: 'Navigazione', label: 'Barra laterale', keys: ['Ctrl+b'], when: () => !App.isPhone(), run: () => M.A.toggleSidebar() });
   window.addEventListener('beforeunload', (ev) => { if (S.saveTimer) S.flush(); if (S.inPreview()) { ev.preventDefault(); ev.returnValue = 'Anteprima non confermata'; return 'Anteprima non confermata'; } });
   let lastPhone = null;
   window.addEventListener('resize', U.debounce(() => { const ph = App.isPhone(); if (ph !== lastPhone) { lastPhone = ph; App.render(); } }, 200));
