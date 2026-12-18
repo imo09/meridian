@@ -109,7 +109,7 @@
     remotePreview: false,
     on(f) { this.listeners.push(f); },
     emit(why) { this.listeners.forEach((f) => f(why)); },
-    reset() { this.db = M.Demo.build(); M.Migrate.run(this.db); this.preview = null; this.undo = []; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.save(); },
+    reset() { this.db = M.Demo.build(); M.Migrate.run(this.db); this.preview = null; this.undo = []; this.redo = []; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.save(); },
 
     /* accesso */
     S() { return this.db.settings; },
@@ -142,6 +142,7 @@
     schedOpt() { const s = this.S(); return { criticalMode: s.criticalMode, tfThreshold: Number(s.tfThreshold) || 0, subOn: !!s.subOn, subThreshold: Number(s.subThreshold) || 0, lagCal: s.lagCal, oos: s.oos }; },
     setActive(id) {
       if (this.preview && this.preview.projectId !== id) { this.emit('preview-block'); return false; }
+      if (id !== this.db.activeProject) { this.undo = []; this.redo = []; }
       this.db.activeProject = id; this.save(); this.ui.sel = null; this.saveUi(); this.emit('project'); return true;
     },
 
@@ -154,6 +155,7 @@
       const r = this.schedule(p);
       if (!r.ok) { this.save(); this.emit('sched'); return { ok: false, sched: r }; }
       p.dirty = false;
+      this.undo = []; this.redo = [];
       p.version = (p.version || 0) + 1;
       p.versions = p.versions || [];
       p.versions.push({ n: p.version, at: U.nowStamp(), by: this.user().name, note: note || 'Schedulazione F9', finish: U.isoOf(r.finishDay), snap: M.Demo.snapOf(p) });
@@ -174,9 +176,10 @@
       if (wantPreview) {
         if (!this.inPreview()) this.startPreview();
         const w = this.preview.work;
-        const before = U.clone(w);
+        const snap = JSON.stringify(w);
+        const before = JSON.parse(snap);
         fn(w);
-        this.record(w, before, o);
+        this.pushUndo(w, snap, this.record(w, before, o), o);
         this.schedule(w);
         this.preview.changes = (this.preview.changes || 0) + 1;
         this.persistPreview();
@@ -184,13 +187,56 @@
         return true;
       }
       const snap = JSON.stringify(c);
-      this.undo.push(snap); if (this.undo.length > 40) this.undo.shift(); this.redo = [];
       fn(c);
-      this.record(c, JSON.parse(snap), o);
+      this.pushUndo(c, snap, this.record(c, JSON.parse(snap), o), o);
       if (affects) c.dirty = true;
       this.save();
       this.emit('change');
       return true;
+    },
+    /* pile di Annulla e Ripeti: { label, logId, snap } con snap il progetto prima della modifica (massimo 40 voci) */
+    pushUndo(p, snap, entry, o) {
+      if (!entry && JSON.stringify(p) === snap) return;
+      this.undo.push({ label: entry ? entry.label : ((o && o.label) || 'Modifica'), logId: entry ? entry.id : null, snap });
+      if (this.undo.length > 40) this.undo.shift();
+      this.redo = [];
+    },
+    /* progetto su cui lavorano le pile: la copia in anteprima se aperta */
+    stackTarget() { return this.inPreview() ? this.preview.work : this.confirmed(); },
+    /* rimette al suo posto una copia del progetto, conservando il registro */
+    restoreSnap(p, log) {
+      p.log = log;
+      if (this.inPreview()) { this.preview.work = p; this.schedule(p); this.persistPreview(); return p; }
+      const i = this.db.projects.findIndex((x) => x.id === p.id); this.db.projects[i] = p; this.save(); return p;
+    },
+    /* annulla o ripete l'ultima voce di una pila; restituisce la voce o null */
+    swapStack(from, to, origin) {
+      const e = this[from].pop();
+      if (!e) return null;
+      const cur = this.stackTarget();
+      const curSnap = JSON.stringify(cur);
+      const p = this.restoreSnap(JSON.parse(e.snap), cur.log || []);
+      const changes = M.Diff.project(JSON.parse(curSnap), p);
+      const lg = changes.length ? this.addLog(p, { label: (origin === 'annulla' ? 'Annullato: ' : 'Ripetuto: ') + e.label, origin, changes }) : null;
+      if (this.inPreview()) { this.preview.changes = Math.max(0, (this.preview.changes || 0) + (origin === 'annulla' ? -1 : 1)); this.persistPreview(); }
+      else this.save();
+      this[to].push({ label: e.label, logId: lg ? lg.id : e.logId, snap: curSnap });
+      if (this[to].length > 40) this[to].shift();
+      return e;
+    },
+    undoLast(o) {
+      const e = this.swapStack('undo', 'redo', 'annulla');
+      if (!e) { if (M.UI && !(o && o.quiet)) M.UI.toast('Niente da annullare.', 'info'); return null; }
+      this.emit('change');
+      if (M.UI && !(o && o.quiet)) M.UI.toast('Annullato: ' + e.label, 'info', { action: { label: 'Ripeti', run: () => this.redoLast() } });
+      return e;
+    },
+    redoLast(o) {
+      const e = this.swapStack('redo', 'undo', 'ripeti');
+      if (!e) { if (M.UI && !(o && o.quiet)) M.UI.toast('Niente da ripetere.', 'info'); return null; }
+      this.emit('change');
+      if (M.UI && !(o && o.quiet)) M.UI.toast('Ripetuto: ' + e.label, 'info', { action: { label: 'Annulla', run: () => this.undoLast() } });
+      return e;
     },
     /* registro delle immissioni: chi, quando, cosa, prima e dopo, origine */
     record(p, before, o) {
@@ -211,21 +257,15 @@
       const p = this.confirmed(); if (!p) return null;
       return this.addLog(p, { label: label || M.Diff.label(changes, p), origin: origin || 'manuale', changes });
     },
-    undoLast() {
-      if (this.inPreview()) { this.cancelPreview(); return; }
-      const s = this.undo.pop(); if (!s) { if (M.UI) M.UI.toast('Niente da annullare.', 'info'); return; }
-      const c = this.confirmed(); this.redo.push(JSON.stringify(c));
-      const p = JSON.parse(s); const i = this.db.projects.findIndex((x) => x.id === p.id); this.db.projects[i] = p;
-      this.save(); this.emit('change'); if (M.UI) M.UI.toast('Modifica annullata.', 'info');
-    },
     startPreview() {
       const c = this.confirmed();
       this.preview = { projectId: c.id, baseVersion: c.version || 0, startedAt: U.nowStamp(), work: U.clone(c), changes: 0 };
+      this.undo = []; this.redo = [];
       this.conflict = null;
       this.persistPreview();
     },
     persistPreview() { try { sessionStorage.setItem(PVKEY, JSON.stringify(this.preview)); } catch (e) { /* */ } },
-    cancelPreview() { this.preview = null; this.conflict = null; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.emit('preview-end'); },
+    cancelPreview() { this.preview = null; this.conflict = null; this.undo = []; this.redo = []; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.emit('preview-end'); },
     /* differenze tra anteprima e ultimo schedule confermato */
     previewDiff() {
       if (!this.inPreview()) return null;
@@ -265,7 +305,7 @@
       this.db.projects[i] = w;
       this.preview = null; this.conflict = null;
       try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ }
-      this.undo = [];
+      this.undo = []; this.redo = [];
       this.save();
       this.emit('preview-end');
       return { ok: true };

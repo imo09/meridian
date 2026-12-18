@@ -179,7 +179,13 @@
       S.setPref('recent.projects', [id].concat(rec.filter((x) => x !== id)).slice(0, 10), { render: false });
     },
     /* elementi della barra superiore dopo lo spazio, nell'ordine: ricerca, Annulla e Ripeti, Cronologia (aggiunti dai task successivi) */
-    topTools() { return ''; },
+    topTools() { return App.topUndo(); },
+    /* Annulla e Ripeti con il nome dell'immissione */
+    topUndo() {
+      const u = S.undo[S.undo.length - 1], r = S.redo[S.redo.length - 1];
+      const b = (id, ic, e, label) => '<button type="button" class="tib" data-a="' + id + '"' + (e ? ' title="' + label + ': ' + esc(e.label) + ' (' + esc(M.Keys.label(id)) + ')" aria-label="' + label + ': ' + esc(e.label) + '"' : ' disabled title="' + (id === 'undo' ? 'Niente da annullare' : 'Niente da ripetere') + '" aria-label="' + label + '"') + '>' + UI.ic(ic, 17) + '</button>';
+      return '<span class="tgrp">' + b('undo', 'undo', u, 'Annulla') + b('redo', 'redo', r, 'Ripeti') + '</span>';
+    },
     top() {
       const c = S.confirmed(), p = S.P();
       const bl = S.baseline(p);
@@ -372,6 +378,8 @@
     phonePreview() { S.ui.forcePhone = true; S.saveUi(); App.render(); },
     exitPhone() { S.ui.forcePhone = false; S.saveUi(); App.render(); },
     go(el) { App.go(el.getAttribute('data-r')); },
+    undo() { S.undoLast(); },
+    redo() { S.redoLast(); },
     back() { App.saveState(); if ((App._idx || 0) > 0) history.back(); },
     forward() { App.saveState(); if (App.navList()[(App._idx || 0) + 1]) history.forward(); },
     /* clic sul nome di un modulo con sottopagine: apre la sua sezione (con la fisarmonica chiude le altre), il collegamento porta alla prima sottopagina */
@@ -449,6 +457,7 @@
   /* lo stato si aggiorna mentre si lavora: scorrimento, clic, prima di lasciare la pagina */
   document.addEventListener('scroll', U.debounce(() => App.saveState(), 150), true);
   document.addEventListener('pointerdown', (ev) => { if (ev.target.closest && ev.target.closest('a[href^="#"]')) App.saveState(); }, true);
+  M.Keys.register({ id: 'redo', group: 'Modifica', label: 'Ripeti', keys: ['Ctrl+y', 'Ctrl+Maiusc+z'], run: () => S.redoLast() });
   M.Keys.register({ id: 'back', group: 'Navigazione', label: 'Indietro', keys: ['Alt+ArrowLeft'], inField: true, when: () => !App.isPhone(), run: () => M.A.back() });
   M.Keys.register({ id: 'forward', group: 'Navigazione', label: 'Avanti', keys: ['Alt+ArrowRight'], inField: true, when: () => !App.isPhone(), run: () => M.A.forward() });
 
