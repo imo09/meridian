@@ -7,13 +7,6 @@
   M.C = M.C || {};
   M.I = M.I || {};
 
-  const NAV = [
-    ['Enterprise', [['portafoglio', 'Portafoglio', 'grid'], ['struttura', 'Struttura', 'tree']]],
-    ['Progetto aperto', [['programma/gantt', 'Attività e Gantt', 'bars'], ['programma/schedulazione', 'Schedulazione', 'clock'], ['risorse', 'Risorse', 'users'], ['costi', 'Costi', 'euro']]],
-    ['Controllo', [['avanzamento', 'Avanzamento', 'refresh'], ['controllo', 'Baseline ed EV', 'gauge']]],
-    ['Altro', [['scambio', 'Scambio dati', 'exchange'], ['amministrazione', 'Amministrazione', 'cog'], ['amministrazione/catalogo', 'Catalogo info', 'info']]]
-  ];
-
   const App = {
     /* indirizzo attuale: { mod, sub, params } */
     route() { return M.Router.parse(location.hash || '#/' + (S.ui.route || 'portafoglio')); },
@@ -25,12 +18,8 @@
       if (location.hash !== h) location.hash = h; else App.render();
     },
     viewName(r) { return M.Router.view(r || App.route()); },
-    /* voce della barra laterale che corrisponde all'indirizzo */
-    navKey(r) {
-      if (r.mod === 'programma') return r.sub === 'schedulazione' ? 'programma/schedulazione' : 'programma/gantt';
-      if (r.mod === 'amministrazione') return r.sub === 'catalogo' ? 'amministrazione/catalogo' : 'amministrazione';
-      return r.mod;
-    },
+    /* voce della barra laterale che corrisponde all'indirizzo: il modulo */
+    navKey(r) { return r.mod; },
     /* parametri dell'indirizzo, applicati una volta per indirizzo */
     applyParams(r) {
       if (location.hash === App._lastHash) return;
@@ -127,11 +116,18 @@
     rail(r) {
       const c = S.confirmed();
       const pendingField = (c.progress || []).filter((x) => x.status === 'Inviato').length + (c.proposals || []).filter((x) => x.status === 'Inviata').length;
-      return '<nav class="rail" aria-label="Moduli" data-region="rail"><div class="nav">' + NAV.map(([lab, items]) => '<div class="lab">' + lab + '</div>' + items.map(([id, name, ic]) => '<a href="#/' + id + '" class="' + (r === id ? 'on' : '') + '"' + (r === id ? ' aria-current="page"' : '') + '>' + UI.ic(ic) + '<span>' + name + '</span>' + (id === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '') + '</a>').join('')).join('') +
-        '<a href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book') + '<span>Guida</span></a></div>' +
-        '<div class="railf"><div class="rl"><label class="sw"><input type="checkbox" data-c="guideMode"' + (S.S().guideMode ? ' checked' : '') + '> Modalità guida</label>' + UI.i('guideMode', true) + '</div>' +
+      const closed = S.pref('sidebar.boxClosed') || {};
+      const item = (it) => '<a href="#/' + it.mod + '" class="nv' + (r === it.mod ? ' on' : '') + '"' + (r === it.mod ? ' aria-current="page"' : '') + '>' + UI.ic(it.icon, 17) + '<span>' + esc(it.label) + '</span>' + (it.mod === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '') + '</a>';
+      const boxes = M.Nav.BOXES.map((bx) => {
+        const shut = !!closed[bx.id];
+        return '<div class="nbox' + (shut ? ' shut' : '') + '" data-box="' + bx.id + '"><button type="button" class="nboxh" data-a="navBox" data-box="' + bx.id + '" aria-expanded="' + !shut + '"><span>' + esc(bx.title) + '</span>' + UI.ic(shut ? 'chevR' : 'chevD', 13) + '</button>' +
+          (shut ? '' : '<div class="nboxb">' + M.Nav.items(bx).map(item).join('') + '</div>') + '</div>';
+      }).join('');
+      return '<nav class="rail" aria-label="Moduli" data-region="rail"><div class="nav">' + boxes + '</div>' +
+        '<div class="railf"><a class="nv" href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book', 17) + '<span>Guida</span></a>' +
+        '<div class="rl"><label class="sw"><input type="checkbox" data-c="guideMode"' + (S.S().guideMode ? ' checked' : '') + '> Modalità guida</label>' + UI.i('guideMode', true) + '</div>' +
         '<div class="rl"><label class="sw"><input type="checkbox" data-c="expert"' + (S.S().expert ? ' checked' : '') + '> Esperto</label>' + UI.i('expert', true) + '</div>' +
-        '<button type="button" class="lnk" data-a="phonePreview">' + UI.ic('phone', 16) + ' Vista telefono</button><span class="ver">meridian 1.0 - dati nel browser</span></div></nav>';
+        '<button type="button" class="lnk" data-a="phonePreview">' + UI.ic('phone', 16) + ' Vista telefono</button><span class="ver">meridian 2.0 - dati nel browser</span></div></nav>';
     }
   };
   M.App = App;
@@ -188,6 +184,7 @@
     phonePreview() { S.ui.forcePhone = true; S.saveUi(); App.render(); },
     exitPhone() { S.ui.forcePhone = false; S.saveUi(); App.render(); },
     go(el) { App.go(el.getAttribute('data-r')); },
+    navBox(el) { const id = el.getAttribute('data-box'); const cl = Object.assign({}, S.pref('sidebar.boxClosed') || {}); cl[id] = !cl[id]; S.setPref('sidebar.boxClosed', cl, { render: false }); App.renderRegion('rail'); },
     selAct(el) { S.ui.sel = el.getAttribute('data-id'); S.saveUi(); if (el.getAttribute('data-r')) App.go(el.getAttribute('data-r')); else App.render(true); }
   });
   Object.assign(M.C, {
