@@ -75,6 +75,7 @@
       App.applyParams(r);
       if (App._lastMod !== r.mod) { if (M.Router.subsReady(r.mod).length > 1 && !App.navOpen(r.mod)) App.openSection(r.mod); App._lastMod = r.mod; }
       S.ui.route = r.mod + (r.sub ? '/' + r.sub : ''); S.saveUi();
+      App.noteRecent();
       App.sendPreview();
       document.body.classList.toggle('expert', !!S.S().expert);
       document.body.classList.toggle('guide-off', !S.S().guideMode);
@@ -129,26 +130,38 @@
     saveScroll() { const o = { win: window.scrollY }; U.$$('[data-keep]').forEach((el) => { o[el.getAttribute('data-keep')] = [el.scrollLeft, el.scrollTop]; }); return o; },
     restoreScroll(o) { window.scrollTo(0, o.win); U.$$('[data-keep]').forEach((el) => { const v = o[el.getAttribute('data-keep')]; if (v) { el.scrollLeft = v[0]; el.scrollTop = v[1]; } }); },
 
+    /* ultimo progetto aperto in cima a S.pref('recent.projects') */
+    noteRecent() {
+      const id = S.db.activeProject;
+      const rec = S.pref('recent.projects') || [];
+      if (rec[0] === id) return;
+      S.setPref('recent.projects', [id].concat(rec.filter((x) => x !== id)).slice(0, 10), { render: false });
+    },
+    /* elementi della barra superiore dopo lo spazio, nell'ordine: ricerca, Annulla e Ripeti, Cronologia (aggiunti dai task successivi) */
+    topTools() { return ''; },
     top() {
       const c = S.confirmed(), p = S.P();
       const bl = S.baseline(p);
-      const projs = S.projects();
-      const groups = [['CURR', 'Programmi correnti'], ['BKG', 'Copie e scenari (BKG)'], ['BASE', 'Baseline (BASE)']];
-      const sel = '<select class="psel" data-c="project" aria-label="Progetto aperto">' + groups.map(([k, l]) => { const list = projs.filter((x) => x.status === k); return list.length ? '<optgroup label="' + l + '">' + list.map((x) => '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.code) + '</option>').join('') + '</optgroup>' : ''; }).join('') + '</select>';
       let status = '';
       if (S.inPreview()) status = '<span class="chip warn big">Anteprima non confermata</span>';
       else if (c.dirty) status = '<button type="button" class="chip warn big btnchip" data-a="schedPanel" title="Apri il pannello Schedulazione">Da ricalcolare</button>' + UI.i('dirty');
+      if (S.S().recalcMode === 'preview') status += '<span class="chip info big hide-sm">Ricalcolo in anteprima</span>';
       if (c.status === 'BASE') status += '<span class="chip info big">Baseline: sola lettura</span>';
       const u = S.user();
+      const proj = '<span class="psw"><button type="button" class="prjb" data-a="projMenu" aria-haspopup="menu" aria-label="Progetto aperto: ' + esc(c.code) + '. Cambia progetto" title="Cambia progetto">' + esc(c.code) + UI.ic('chevD', 13) + '</button>' +
+        '<small><a href="#/avanzamento/ciclo" title="Apri il ciclo del mese">Data date ' + U.fd(p.dataDate) + '</a> - Baseline ' + esc(bl ? bl.code : 'nessuna') + '</small></span>' + UI.i('dataDate');
+      const ini = u.name.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
       return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="meridian, torna al portafoglio">' + M.Brand.lockup(17, 'dark', { by: true }) + '</a>' +
-        '<label class="pill">Progetto aperto ' + sel + '</label>' +
-        '<span class="pill">Data date <span class="mono">' + U.fd(p.dataDate) + '</span>' + UI.i('dataDate') + '</span>' +
-        '<span class="pill hide-sm">Baseline <span class="mono">' + esc(bl ? bl.code : 'nessuna') + '</span></span>' +
-        status + '<span class="sp"></span>' +
-        (S.S().recalcMode === 'preview' ? '<span class="pill hide-sm">Ricalcolo: anteprima</span>' : '') +
-        '<span class="schedb"><button type="button" class="btn-w" data-a="f9" title="Schedula (F9)">' + UI.ic('clock') + (S.inPreview() ? 'Conferma' : 'Schedula') + ' <kbd>F9</kbd></button><button type="button" class="btn-w schedarr" data-a="schedPanel" title="Risultato, log e parametri della schedulazione" aria-label="Apri il pannello Schedulazione">' + UI.ic('chevD', 16) + '</button></span>' + UI.i('f9') +
-        '<button type="button" class="ib" data-a="userMenu" aria-label="Utente: ' + esc(u.name) + ', ' + esc(S.role().name) + '" title="' + esc(u.name + ' - ' + S.role().name) + '"><span class="ini">' + esc(u.name.slice(0, 1).toUpperCase()) + '</span></button></header>';
+        proj + status + '<span class="sp"></span>' + App.topTools() +
+        '<span class="schedb"><button type="button" class="sbtn" data-a="f9" title="' + (S.inPreview() ? 'Conferma l\'anteprima' : 'Schedula') + ' (' + esc(M.Keys.label('schedule') || 'F9') + ')">' + UI.ic('clock', 16) + (S.inPreview() ? 'Conferma' : 'Schedula') + ' <kbd>' + esc(M.Keys.label('schedule') || 'F9') + '</kbd></button><button type="button" class="sbtn schedarr" data-a="schedPanel" title="Risultato, log e parametri della schedulazione" aria-label="Apri il pannello Schedulazione">' + UI.ic('chevD', 16) + '</button></span>' + UI.i('f9') +
+        App.topBell() +
+        '<a class="tib" href="guida/index.html" target="_blank" rel="noopener" title="Guida" aria-label="Guida (si apre in una nuova scheda)"><b aria-hidden="true">?</b></a>' +
+        App.topCog() +
+        '<button type="button" class="tav" data-a="userMenu" aria-label="Utente: ' + esc(u.name) + ', ' + esc(S.role().name) + '" title="' + esc(u.name + ' - ' + S.role().name) + '">' + esc(ini) + '</button></header>';
     },
+    /* campanella (T-31) e Impostazioni (T-32) */
+    topBell() { return ''; },
+    topCog() { return ''; },
 
     band() {
       if (!S.inPreview()) return '';
@@ -246,6 +259,18 @@
     previewForce() { UI.closeModal(); M.A.previewDoConfirm(null, null, true); },
     previewCancelNow() { UI.closeModal(); S.cancelPreview(); },
     previewDetails() { const d = S.previewDiff(); UI.modal({ title: 'Cosa cambia rispetto allo schedule confermato', wide: true, info: 'preview', body: M.Views.previewSummary(d, true) }); },
+    /* selettore del progetto: ultimi tre aperti, poi correnti, copie e baseline */
+    projMenu(el) {
+      if (UI.popOpenFor(el)) { UI.closePop(); return; }
+      const c = S.confirmed();
+      const projs = S.projects();
+      const it = (x) => '<button type="button" class="menuit' + (x.id === c.id ? ' on' : '') + '" data-a="projPick" data-id="' + x.id + '"><span class="mono">' + esc(x.code) + '</span> <small>' + esc(x.name || '') + '</small></button>';
+      const rec = (S.pref('recent.projects') || []).map((id) => projs.find((x) => x.id === id)).filter(Boolean).slice(0, 3);
+      const groups = [['CURR', 'Programmi correnti'], ['BKG', 'Copie e scenari (BKG)'], ['BASE', 'Baseline (BASE)']];
+      UI.popover(el, (rec.length ? '<b class="pt">Aperti di recente</b>' + rec.map(it).join('') : '') +
+        groups.map(([k, l]) => { const list = projs.filter((x) => x.status === k); return list.length ? '<b class="pt">' + l + '</b>' + list.map(it).join('') : ''; }).join(''));
+    },
+    projPick(el) { UI.closePop(); const id = el.getAttribute('data-id'); if (id !== S.db.activeProject) S.setActive(id); },
     userMenu(el) {
       const u = S.user();
       const html = '<b class="pt">Utente attivo</b><p class="small">I permessi dipendono dal ruolo e dal ramo OBS. Cambia utente per provare i ruoli.</p>' + S.db.users.map((x) => '<button type="button" class="menuit' + (x.id === u.id ? ' on' : '') + '" data-a="switchUser" data-id="' + x.id + '">' + esc(x.name) + ' <small>' + esc((S.ROLES[x.role] || {}).name || x.role) + '</small></button>').join('') + '<hr><a class="menuit" href="#/admin">Amministrazione e preferenze</a>';
@@ -289,7 +314,6 @@
     selAct(el) { S.ui.sel = el.getAttribute('data-id'); S.saveUi(); if (el.getAttribute('data-r')) App.go(el.getAttribute('data-r')); else App.render(true); }
   });
   Object.assign(M.C, {
-    project(el) { if (!S.setActive(el.value)) { el.value = S.confirmed().id; } },
     guideMode(el) { S.db.settings.guideMode = el.checked; S.save(); App.render(true); },
     expert(el) { S.db.settings.expert = el.checked; S.save(); App.render(true); }
   });

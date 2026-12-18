@@ -41,21 +41,31 @@ kbd { font: 12px var(--f-m); border: 1px solid var(--line); border-bottom-width:
 .lockup svg { display: block; flex: none; }
 .lockup .lk-by { font: 400 11px var(--f-b); color: var(--top-muted); letter-spacing: .02em; }
 .lockup.light .lk-by { color: var(--muted); }
-.pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--top-line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--top-fg); background: var(--top-2); white-space: nowrap; min-height: 34px; }
-.pill .mono { color: var(--top-fg); }
-.psel { background: transparent; color: var(--top-fg); border: 0; font: 500 13px var(--f-m); max-width: 210px; cursor: pointer; }
-.psel option, .psel optgroup { color: var(--fg); background: var(--surface); }
-.top .ii { border-color: var(--top-line); color: var(--top-fg); background: transparent; }
-.btn-w { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 6px; background: var(--surface); color: var(--top); border: 0; font: 700 14px var(--f-b); cursor: pointer; }
+.top { min-height: 56px; }
+.psw { flex: none; display: inline-flex; flex-direction: column; justify-content: center; border: 1px solid var(--top-line); background: var(--top-2); border-radius: 8px; padding: 2px 11px; min-height: 40px; line-height: 1.2; }
+.prjb { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border: 0; background: none; padding: 0; color: var(--top-fg); font: 600 13px var(--f-m); cursor: pointer; text-align: left; }
+.psw small { font-size: 11px; color: var(--top-muted); white-space: nowrap; }
+.psw small a { color: var(--top-muted); text-decoration: none; }
+.psw small a:hover { color: var(--top-fg); text-decoration: underline; }
 .schedb { display: inline-flex; gap: 1px; }
-.schedb .btn-w:first-child { border-radius: 6px 0 0 6px; }
-.schedb .schedarr { border-radius: 0 6px 6px 0; padding: 0 8px; }
+.sbtn { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 12px; border: 0; background: var(--accent); color: var(--accent-fg); font: 700 14px var(--f-b); cursor: pointer; }
+.sbtn kbd { border-color: currentColor; color: inherit; opacity: .8; font-size: 11px; }
+.schedb .sbtn:first-child { border-radius: 8px 0 0 8px; }
+.schedb .schedarr { border-radius: 0 8px 8px 0; padding: 0 8px; }
+.sbtn:hover { filter: brightness(1.08); }
+.tib { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--top-line); background: transparent; color: var(--top-fg); cursor: pointer; text-decoration: none; }
+.tib:hover { background: var(--top-2); color: var(--top-fg); }
+.tib b { font: 700 16px var(--f-d); }
+.tib:disabled { opacity: .45; cursor: default; }
+.tib em { position: absolute; top: -6px; right: -6px; font: 700 11px var(--f-b); font-style: normal; background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 0 5px; min-width: 18px; text-align: center; }
+.tgrp { display: inline-flex; border: 1px solid var(--top-line); border-radius: 8px; }
+.tgrp .tib { border: 0; border-radius: 0; }
+.tgrp .tib + .tib { border-left: 1px solid var(--top-line); }
+.tav { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--top-line); background: var(--top-2); color: var(--top-fg); font: 700 13px var(--f-d); cursor: pointer; }
+.top .ii { border-color: var(--top-line); color: var(--top-fg); background: transparent; }
 .schedp .kpis.inline { flex-wrap: wrap; gap: 10px 16px; }
 .schedp .big { font-size: 22px; }
 .schedlog { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
-.btn-w:hover { background: var(--on-bg); color: var(--on-fg); }
-.ib { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--top-line); background: var(--top-2); color: var(--top-fg); cursor: pointer; }
-.ib .ini { font: 700 16px var(--f-d); }
 .chip.big { font-size: 13px; padding: 5px 12px; }
 .btnchip { border: 0; cursor: pointer; }
 

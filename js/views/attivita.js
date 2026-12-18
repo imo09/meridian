@@ -255,7 +255,7 @@
       const cks = cols();
       const l = layout();
       const canEdit = S.can('schedule');
-      const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : p.dirty ? '<button type="button" class="chip warn btnchip" data-a="f9">Modifiche non ancora schedulate</button>' : '';
+      const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : '';
       const codeGroups = (S.db.codeTypes || []).map((t) => ['code_' + t.id, 'Codice ' + t.name]);
       const view = S.ui.view || 'gantt';
       let content;
@@ -267,7 +267,7 @@
       }
       return '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Attività e Gantt</h1></div><div class="acts">' + changes +
         (canEdit ? '<button type="button" class="btn" data-a="addAct">' + UI.ic('plus') + 'Attività</button><button type="button" class="btn" data-a="pasteOpen">' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') : '') +
-        '<button type="button" class="btn" data-a="exportView">' + UI.ic('down') + 'Esporta la vista</button>' + UI.i('export') + '<button type="button" class="btn-p" data-a="f9">' + (S.inPreview() ? 'Conferma anteprima' : 'Schedula F9') + '</button></div></div>' +
+        '<button type="button" class="btn" data-a="exportView">' + UI.ic('down') + 'Esporta la vista</button>' + UI.i('export') + '</div></div>' +
         '<section class="card pad0"><div class="tool">' +
         '<label class="lbl">Layout ' + UI.i('layout') + '<select class="inp sm" data-c="layoutSel">' + (p.layouts || []).map((x) => '<option value="' + x.id + '"' + (x.id === l.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' +
         '<button type="button" class="btn sm" data-a="colsOpen">Colonne</button>' +
