@@ -79,6 +79,7 @@
     applyParams(r) {
       if (location.hash === App._lastHash) return;
       App._lastHash = location.hash;
+      if (r.params.rv && M.Links) M.Links.fromParam(r.params.rv);
       if (r.params.att) {
         const a = S.P().activities.find((x) => x.code === r.params.att || x.id === r.params.att);
         if (a) { S.ui.sel = a.id; if (M.Views.attivita) M.Views.attivita._scrollToSel = true; }
@@ -135,6 +136,7 @@
       if (M.Storage) M.Storage.fillImages(root);
       if (scr) App.restoreScroll(scr);
       App.saveState();
+      if (M.Links) M.Links.flush();
       if (App._bellKeep) { App._bellKeep = false; const b = root.querySelector('[data-a="bellMenu"]'); if (b) M.A.bellMenu(b, null, true); }
     },
     /* finestra separata (#/finestra/<id>): solo il pannello, senza barra superiore né barra laterale */
@@ -416,7 +418,8 @@
       UI.popover(el, '<b class="pt">Preferiti</b>' + M.Nav.favorites().map((f) => { const [m, sb] = f.split('/'); return '<a class="menuit" href="#/' + f + '">' + esc(sb ? M.Router.label(m, sb) : M.Router.label(m)) + (sb ? ' <small>' + esc(M.Router.label(m)) + '</small>' : '') + '</a>'; }).join(''));
     },
     navBox(el) { const id = el.getAttribute('data-box'); const cl = Object.assign({}, S.pref('sidebar.boxClosed') || {}); cl[id] = !cl[id]; S.setPref('sidebar.boxClosed', cl, { render: false }); App.renderRegion('rail'); },
-    selAct(el) { S.ui.sel = el.getAttribute('data-id'); S.saveUi(); if (el.getAttribute('data-r')) App.go(el.getAttribute('data-r')); else App.render(true); }
+    /* collegamento a un'attività: con data-r apre il Gantt con l'attività al centro ed evidenziata */
+    selAct(el) { const id = el.getAttribute('data-id'); if (el.getAttribute('data-r') && M.Links) { M.Links.open('act', id, 'gantt'); return; } S.ui.sel = id; S.saveUi(); App.render(true); }
   });
 
   /* riepilogo dell'anteprima (usato da banda e conferma) */

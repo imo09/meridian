@@ -88,9 +88,7 @@
     histAct() { const f = flt(); f.act = !f.act; S.saveUi(); refresh(); },
     histGo(el) {
       const id = el.getAttribute('data-id'), a = S.P().activities.find((x) => x.id === id); if (!a) return;
-      const r = M.App.route();
-      if (r.mod === 'programma' && r.sub === 'gantt' && M.Views.attivita && M.Views.attivita.select) { M.Views.attivita._scrollToSel = true; M.Views.attivita.select(id); refresh(); }
-      else M.App.go('programma', 'gantt', { att: a.code });
+      M.Links.open('act', id, 'gantt');
     },
     histUndo(el) {
       const n = undoDepth(el.getAttribute('data-id'));

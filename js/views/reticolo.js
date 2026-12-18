@@ -80,7 +80,7 @@
     const col = tcol || (r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : a.af ? 'var(--g-actual)' : 'var(--muted)');
     const sel = a.id === S.ui.sel;
     const fill = a.af ? 'var(--head)' : r.crit ? 'var(--bad-bg)' : 'var(--surface)';
-    let g = '<g class="nb" data-a="netSel" data-id="' + esc(a.id) + '" transform="translate(' + x + ',' + y + ')"><rect width="' + BW + '" height="' + BH + '" rx="6" style="fill:' + fill + ';stroke:' + col + '" stroke-width="' + (r.crit || tcol ? 2.5 : 1.2) + '"/>' + (sel ? '<rect x="-4" y="-4" width="' + (BW + 8) + '" height="' + (BH + 8) + '" rx="8" fill="none" style="stroke:var(--primary)" stroke-width="2" stroke-dasharray="4 3"/>' : '');
+    let g = '<g class="nb" data-a="netSel" data-ctx="act" data-id="' + esc(a.id) + '" transform="translate(' + x + ',' + y + ')"><rect width="' + BW + '" height="' + BH + '" rx="6" style="fill:' + fill + ';stroke:' + col + '" stroke-width="' + (r.crit || tcol ? 2.5 : 1.2) + '"/>' + (sel ? '<rect x="-4" y="-4" width="' + (BW + 8) + '" height="' + (BH + 8) + '" rx="8" fill="none" style="stroke:var(--primary)" stroke-width="2" stroke-dasharray="4 3"/>' : '');
     if (zoomed) {
       g += '<text x="' + BW / 2 + '" y="' + (BH / 2 + 9) + '" class="nid big" text-anchor="middle">' + esc(a.code) + '</text>';
     } else {

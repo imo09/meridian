@@ -715,8 +715,15 @@ body.compatta .card { padding-top: 12px; padding-bottom: 12px; }
 @media (max-width: 1400px) { .gsrch { width: 220px; } }
 
 /* Vai a e Trova e sostituisci */
-.gt tr.flash td { animation: flash 1.6s ease-out; }
-@keyframes flash { 0%, 40% { background: var(--on-bg); box-shadow: inset 0 0 0 2px var(--accent); } 100% { background: transparent; box-shadow: none; } }
+/* evidenziazione di un oggetto aperto da un collegamento (2 secondi) */
+.flash { outline: 2px solid var(--bar); outline-offset: -2px; animation: flashbg 2s ease-out; }
+tr.flash { outline: 0; }
+tr.flash td { animation: flashbg 2s ease-out; box-shadow: inset 0 2px var(--bar), inset 0 -2px var(--bar); }
+tr.flash td:first-child { box-shadow: inset 2px 2px var(--bar), inset 0 -2px var(--bar); }
+tr.flash td:last-child { box-shadow: inset -2px 2px var(--bar), inset 0 -2px var(--bar); }
+g.flash { outline: 0; animation: none; }
+g.flash rect { stroke: var(--bar); stroke-width: 3; }
+@keyframes flashbg { 0%, 50% { background-color: var(--sel); } 100% { background-color: transparent; } }
 .rpopt { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
 .rpopt .fs { display: flex; flex-direction: column; gap: 4px; }
 #rp-prev .tw { max-height: 42vh; overflow: auto; }

@@ -43,6 +43,9 @@
     if (k === 'moved') { const d = S.inPreview() ? S.previewDiff() : null; return !!(d && d.moved && d.moved.some((m) => m.act.id === a.id)); }
     if (k === 'drawchg') { const lastF9 = ctx.s.ranAt ? ctx.s.ranAt.slice(0, 10) : ''; return (a.drawings || []).some((id) => { const dw = (ctx.p.drawings || []).find((x) => x.id === id); return dw && (dw.changedAt || dw.date) > lastF9; }); }
     if (k.startsWith('path:')) return (r.paths || []).includes(Number(k.slice(5)));
+    if (k.startsWith('wbs:')) { const root = k.slice(4); let w = a.wbsId; const byId = new Map((ctx.p.wbs || []).map((x) => [x.id, x])); while (w) { if (w === root) return true; w = (byId.get(w) || {}).parent; } return false; }
+    if (k.startsWith('res:')) return (a.assign || []).some((x) => x.resId === k.slice(4));
+    if (k.startsWith('ids:')) return k.slice(4).split(',').includes(a.id);
     if (k.startsWith('dw:')) return (a.drawings || []).includes(k.slice(3));
     return true;
   }

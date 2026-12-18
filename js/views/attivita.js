@@ -104,7 +104,7 @@
     const body = rows.map((row) => {
       if (row.g) {
         const sm = groupSummary(ctx, row.members);
-        return '<tr class="grp l' + Math.min(row.lvl, 4) + '"><td colspan="' + Math.min(2, cks.length) + '" style="padding-left:' + (6 + row.lvl * 14) + 'px"><button type="button" class="tg" data-a="toggleGroup" data-id="' + esc(row.id) + '" aria-expanded="' + !row.col + '" aria-label="' + (row.col ? 'Espandi' : 'Comprimi') + ' ' + esc(row.label) + '">' + UI.ic(row.col ? 'chevR' : 'chevD', 13) + '</button>' + esc(row.label) + ' <span class="cntg">' + row.members.length + '</span></td>' + cks.slice(2).map((k) => {
+        return '<tr class="grp l' + Math.min(row.lvl, 4) + '"' + (row.id.startsWith('w:') && row.id !== 'w:none' ? ' data-ctx="wbs" data-id="' + esc(row.id.slice(2)) + '"' : '') + '><td colspan="' + Math.min(2, cks.length) + '" style="padding-left:' + (6 + row.lvl * 14) + 'px"><button type="button" class="tg" data-a="toggleGroup" data-id="' + esc(row.id) + '" aria-expanded="' + !row.col + '" aria-label="' + (row.col ? 'Espandi' : 'Comprimi') + ' ' + esc(row.label) + '">' + UI.ic(row.col ? 'chevR' : 'chevD', 13) + '</button>' + esc(row.label) + ' <span class="cntg">' + row.members.length + '</span></td>' + cks.slice(2).map((k) => {
           const f = fields[k];
           let v = '';
           if (k === 'start') v = U.fd(sm.start); else if (k === 'finish') v = U.fd(sm.finish); else if (k === 'tf') v = sm.tf === null ? '' : U.int(sm.tf); else if (k === 'od') v = sm.start !== null && sm.finish !== null ? U.int(M.Cal.between(ctx.pcal, sm.start, sm.finish + 1)) : ''; else if (k === 'pct') v = sm.pct === null ? '' : U.pct(sm.pct); else if (k === 'budget') v = U.num(sm.bud); else if (k === 'ev') v = U.num(sm.ev); else if (k === 'ac') v = U.num(sm.ac); else if (k === 'pv') v = U.num(sm.pv); else if (k === 'etc') v = U.num(sm.rem);
@@ -114,7 +114,7 @@
       const a = row.a;
       const lvl = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null;
       const cls = (a.id === S.ui.sel ? 'sel ' : '') + (tr ? (lvl === null ? 'dim' : lvl < 0 ? 'tback' : lvl > 0 ? 'tfwd' : 'tsel') : '');
-      return '<tr class="ar ' + cls + '" data-a="selRow" data-id="' + esc(a.id) + '" tabindex="-1" aria-selected="' + (a.id === S.ui.sel) + '">' + cks.map((k, i) => { let c = cellHtml(k, fields[k], ctx, a, tr); if (i === 1 && k === 'name') c = c.replace('<td class="nm"', '<td class="nm" style="padding-left:' + (8 + row.lvl * 14) + 'px"'); return c; }).join('') + '</tr>';
+      return '<tr class="ar ' + cls + '" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" tabindex="-1" aria-selected="' + (a.id === S.ui.sel) + '">' + cks.map((k, i) => { let c = cellHtml(k, fields[k], ctx, a, tr); if (i === 1 && k === 'name') c = c.replace('<td class="nm"', '<td class="nm" style="padding-left:' + (8 + row.lvl * 14) + 'px"'); return c; }).join('') + '</tr>';
     }).join('');
     return '<table class="gt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
   }
@@ -164,7 +164,7 @@
       const r = ctx.s.acts[a.id];
       const lvl = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null;
       const dim = tr && lvl === null ? ' op' : '';
-      g += '<g class="gb' + dim + '" data-a="selRow" data-id="' + esc(a.id) + '" data-y="' + y + '">';
+      g += '<g class="gb' + dim + '" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" data-y="' + y + '">';
       const bl = GO.baseline ? VH.blDates(ctx, a) : {};
       if (bl.start !== undefined || bl.finish !== undefined) { const bs = bl.start !== null && bl.start !== undefined ? bl.start : bl.finish, bf = bl.finish !== null && bl.finish !== undefined ? bl.finish : bl.start; if (CPM.isMile(a)) g += '<path d="M' + X(bs + (a.type === 'finish' ? 1 : 0)) + ' ' + (y + 19) + 'l4 4 -4 4 -4 -4z" class="gbl"/>'; else g += '<rect x="' + X(bs) + '" y="' + (y + 21) + '" width="' + Math.max(2, X(bf + 1) - X(bs)) + '" height="4" class="gbl"/>'; }
       if (!r) { g += '</g>'; return; }
@@ -410,7 +410,7 @@
     if (!shown()) { M.Focus.setDraft({ filter: { logic: 'E', conds: [] } }, { render: false }); S.ui.collapsed = {}; if (S.ui.trace.on) S.ui.trace.hide = false; S.saveUi(); }
     M.App.render(true);
     const tr = shown(); if (!tr) return;
-    tr.classList.add('flash'); setTimeout(() => tr.classList.remove('flash'), 1600);
+    tr.classList.add('flash'); setTimeout(() => tr.classList.remove('flash'), 2000);
     const gr = document.getElementById('gr'), gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"] rect');
     if (gr && gb) { const x = Number(gb.getAttribute('x')) || 0; gr.scrollLeft = Math.max(0, x - gr.clientWidth * 0.3); }
   }

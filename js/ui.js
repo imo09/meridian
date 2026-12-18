@@ -117,7 +117,7 @@
   UI.popOpenFor = (el) => popFor === el;
 
   /* menu contestuale: voci { label, icon, action (codice di M.Keys), run, disabled, reason, sub, sep } */
-  let ctxEl = null, ctxStack = [];
+  let ctxEl = null, ctxStack = [], ctxAt = 0;
   function ctxBuild(items, level) {
     const m = document.createElement('div');
     m.className = 'ctxm'; m.setAttribute('role', 'menu'); m.setAttribute('data-level', level);
@@ -160,7 +160,7 @@
   UI.contextMenu = function (x, y, items) {
     UI.closeContext(); UI.closePop();
     if (!items || !items.length) return null;
-    ctxEl = ctxBuild(items, 0);
+    ctxEl = ctxBuild(items, 0); ctxAt = Date.now();
     ctxStack = [{ el: ctxEl, items }];
     ctxPlace(ctxEl, x, y);
     const first = ctxEl.querySelector('.ctxi:not([aria-disabled])'); if (first) first.focus();
@@ -181,7 +181,8 @@
     if (d === 'go') b.click();
   };
   document.addEventListener('pointerdown', (e) => { if (ctxEl && !(e.target.closest && e.target.closest('.ctxm'))) UI.closeContext(); }, true);
-  document.addEventListener('scroll', (e) => { if (ctxEl && !(e.target.closest && e.target.closest('.ctxm'))) UI.closeContext(); }, true);
+  /* lo scorrimento chiude il menu, tranne quello arrivato subito dopo l'apertura (scorrimento già in corso) */
+  document.addEventListener('scroll', (e) => { if (ctxEl && Date.now() - ctxAt > 250 && !(e.target.closest && e.target.closest('.ctxm'))) UI.closeContext(); }, true);
   window.addEventListener('resize', () => UI.closeContext());
 
   /* finestra modale */
