@@ -1,0 +1,180 @@
+/* meridian - pagina Impostazioni: preferenze personali (aspetto, interfaccia, scorciatoie) e collegamenti all'Amministrazione */
+(function (M) {
+  'use strict';
+  const U = M.U, UI = M.UI, S = M.Store, esc = U.esc;
+
+  const ICONS = { aspetto: 'image', interfaccia: 'dockR', scorciatoie: 'grid', gesti: 'edit', guida: 'book', lessico: 'note' };
+  const DESC = {
+    aspetto: 'La palette cambia barra superiore, pulsanti, marchio, splash e linea della data date. I colori del Gantt con un significato restano uguali.',
+    interfaccia: 'Disposizione di barre e pannelli. Quasi tutto si cambia anche trascinando; qui si ritrovano le scelte e si torna al predefinito.',
+    scorciatoie: 'Clic su una combinazione per cambiarla. Le combinazioni riservate dal browser non si possono assegnare.'
+  };
+  /* gruppi nell'ordine di docs/v2/riferimenti/scorciatoie.md */
+  const GROUPS = ['Generale', 'Navigazione', 'Modifica', 'Tabella', 'Programma'];
+  /* registrazione di una nuova combinazione: { id, combo, other, msg } */
+  let rec = null;
+
+  /* elementi ricorrenti: scelta a pulsanti, interruttore, riga di opzione */
+  const seg = (k, opts, val, act) => '<span class="seg" role="radiogroup">' + opts.map(([v, t, dis]) => {
+    const on = String(v) === String(val);
+    return '<button type="button" role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-a="' + (act || 'setChoice') + '" data-k="' + k + '" data-v="' + esc(String(v)) + '"' + (dis ? ' disabled' : '') + '>' + esc(t) + '</button>';
+  }).join('') + '</span>';
+  const tog = (k, on, label) => '<label class="sw"><input type="checkbox" data-c="setToggle" data-k="' + k + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(label) + '"></label>';
+  const opt = (t, d, ctl) => '<div class="opt"><span class="ol">' + esc(t) + (d ? '<small>' + esc(d) + '</small>' : '') + '</span><span class="oc">' + ctl + '</span></div>';
+  const box = (t, body, cls) => '<section class="sbox' + (cls ? ' ' + cls : '') + '">' + (t ? '<p class="bt">' + esc(t) + '</p>' : '') + body + '</section>';
+
+  /* ---------- Aspetto ---------- */
+  function aspetto() {
+    const cur = S.pref('palette') || 'meridiana';
+    const L = M.Palettes.list;
+    const cards = Object.keys(L).map((k) => {
+      const q = L[k];
+      const vars = Object.keys(q.vars).map((n) => '--' + n + ':' + q.vars[n]).join(';');
+      return '<button type="button" class="palc' + (k === cur ? ' on' : '') + '" data-a="setPalette" data-k="' + k + '" aria-pressed="' + (k === cur) + '" style="' + vars + '">' +
+        '<span class="pv"><span class="pvt">' + M.Brand.mark(16, 'dark') + '<i class="pvw"></i><i class="pvb"></i></span><span class="pvd"><i class="pv1"></i><i class="pv2"></i><i class="pvdd"></i></span></span>' +
+        '<span class="nm"><b>' + esc(q.name) + (k === 'meridiana' ? ' (predefinita)' : '') + '</b><span>' + esc(q.desc) + '</span></span></button>';
+    }).join('');
+    return box('Palette', '<div class="palg">' + cards + '</div>') +
+      box('', opt('Densità', 'Compatta mostra più righe nel Gantt e nelle tabelle', seg('density', [['comoda', 'Comoda'], ['compatta', 'Compatta']], S.pref('density') || 'comoda')) +
+        opt('Tema', 'Il tema scuro è in arrivo', seg('theme', [['chiaro', 'Chiaro'], ['scuro', 'Scuro', true]], 'chiaro')) +
+        opt('Animazione di avvio', 'Ferma in automatico se il sistema chiede di ridurre le animazioni', tog('splash', S.pref('splash') !== false, 'Animazione di avvio')));
+  }
+
+  /* ---------- Interfaccia ---------- */
+  function interfaccia() {
+    const st = M.Panels.state('detail');
+    const dock = st.dock || 'right';
+    const order = M.Nav.items(M.Nav.BOXES.find((b) => b.id === 'progetto'));
+    const ord = '<ol class="ordl" aria-label="Ordine dei moduli">' + order.map((it, i) => '<li draggable="true" data-key="' + it.mod + '"><span class="og" aria-hidden="true">' + UI.ic('grip', 14) + '</span>' + UI.ic(it.icon, 16) + '<span class="on1">' + esc(it.label) + '</span>' +
+      '<button type="button" class="ibx" data-a="ordMove" data-k="' + it.mod + '" data-d="-1" aria-label="Sposta su: ' + esc(it.label) + '"' + (i ? '' : ' disabled') + '>' + UI.ic('up', 14) + '</button>' +
+      '<button type="button" class="ibx" data-a="ordMove" data-k="' + it.mod + '" data-d="1" aria-label="Sposta giù: ' + esc(it.label) + '"' + (i < order.length - 1 ? '' : ' disabled') + '>' + UI.ic('down', 14) + '</button></li>').join('') + '</ol>';
+    return '<div class="sgrid">' + box('Pannelli e barre',
+      opt('Pannello dettagli', 'In basso le schede si affiancano in colonne', seg('dock', [['right', 'A destra'], ['bottom', 'In basso'], ['float', 'Finestra nella pagina']], dock, 'setDock')) +
+      opt('Finestra separata del browser', 'Per un secondo monitor, sincronizzata con la selezione', dock === 'window' ? '<button type="button" class="btn sm" data-a="setDockBack">Riporta nella finestra principale</button>' : '<button type="button" class="btn sm" data-a="setDockWin">' + UI.ic('win', 15) + 'Apri il pannello dettagli</button>') +
+      opt('Barra laterale', 'Il bordo si trascina; ' + M.Keys.label('toggleSidebar') + ' la chiude a icone', seg('sidebar.collapsed', [['false', 'Espansa'], ['true', 'Solo icone']], String(!!S.pref('sidebar.collapsed')))) +
+      opt('Sottopagine a fisarmonica', 'Una sezione aperta alla volta nella barra laterale', tog('sidebar.accordion', S.pref('sidebar.accordion') !== false, 'Sottopagine a fisarmonica')) +
+      opt('Livello', 'Base nasconde i campi avanzati: tipo di durata, tipo di percentuale, curve, Leve, colonne e parametri avanzati', seg('expert', [['false', 'Base'], ['true', 'Esperto']], String(!!S.pref('expert')))) +
+      opt('Vista telefono', 'Prova l\'app come sul telefono, in sola lettura', '<button type="button" class="btn sm" data-a="phonePreview">' + UI.ic('phone', 15) + 'Vista telefono</button>')) +
+      box('Ordine dei moduli', ord + '<p class="help">Trascina per riordinare, anche direttamente nella barra laterale.</p><div class="acts"><button type="button" class="btn sm" data-a="resetLayout">Ripristina disposizione predefinita</button></div>') + '</div>';
+  }
+
+  /* ---------- Scorciatoie ---------- */
+  function keysOf(id) { return (M.Keys.bindings()[id] || []); }
+  function keyHtml(id) { const k = keysOf(id); return k.length ? k.map((x) => '<kbd>' + esc(M.Keys.labelOf(x)) + '</kbd>').join(' ') : '<span class="muted">nessuna</span>'; }
+  function groups(q) {
+    q = (q || '').toLowerCase().trim();
+    const all = M.Keys.list().filter((a) => !q || a.label.toLowerCase().includes(q) || keysOf(a.id).some((k) => k.toLowerCase().includes(q) || M.Keys.labelOf(k).toLowerCase().includes(q)));
+    const names = GROUPS.concat(all.map((a) => a.group).filter((g, i, x) => !GROUPS.includes(g) && x.indexOf(g) === i));
+    return names.map((g) => [g, all.filter((a) => a.group === g)]).filter(([, l]) => l.length);
+  }
+  function keyTables(list, edit) {
+    return list.map(([g, acts]) => box(g, '<table class="kt">' + acts.map((a) => {
+      let k = keyHtml(a.id);
+      if (edit) {
+        if (rec && rec.id === a.id) k = '<span class="krec" role="status">Premi la combinazione... <small>Esc annulla</small></span>';
+        else k = '<button type="button" class="kbtn" data-a="keyRec" data-id="' + a.id + '" title="Cambia la combinazione" aria-label="' + esc(a.label) + ': cambia la combinazione">' + k + '</button>';
+      }
+      let msg = '';
+      if (edit && rec && rec.id === a.id && rec.other) msg = '<tr><td colspan="2"><p class="kwarn">' + esc(M.Keys.labelOf(rec.combo)) + ' è già usata da "' + esc((M.Keys.get(rec.other) || {}).label || rec.other) + '". <button type="button" class="btn sm" data-a="keyForce">Sostituisci</button> <button type="button" class="btn sm" data-a="keyCancel">Annulla</button></p></td></tr>';
+      else if (edit && rec && rec.id === a.id && rec.msg) msg = '<tr><td colspan="2"><p class="kwarn">' + esc(rec.msg) + '</p></td></tr>';
+      return '<tr><td>' + esc(a.label) + '</td><td class="k">' + k + '</td></tr>' + msg;
+    }).join('') + '</table>', 'kbox')).join('');
+  }
+  function scorciatoie() {
+    const list = groups(S.ui.keyQ);
+    return '<div class="acts kbar"><input class="inp" type="search" placeholder="Cerca un comando o una combinazione" value="' + esc(S.ui.keyQ || '') + '" data-i="keyQ" aria-label="Cerca un comando o una combinazione"><button type="button" class="btn sm" data-a="keyPrint">' + UI.ic('print', 15) + 'Stampa elenco</button><button type="button" class="btn sm" data-a="keyReset">Ripristina predefinite</button></div>' +
+      '<div class="kgrid">' + (list.length ? keyTables(list, true) : '<p class="muted">Nessun comando trovato.</p>') + '</div>';
+  }
+
+  /* ---------- pagina ---------- */
+  M.Views.impostazioni = {
+    title: 'Impostazioni',
+    render() {
+      const sub = M.App.route().sub;
+      const subs = M.Router.subsReady('impostazioni');
+      const sec = subs.includes(sub) ? sub : subs[0];
+      const adm = S.role().caps.includes('admin');
+      const nav = '<nav class="setnav" aria-label="Sezioni delle impostazioni"><p class="hint">Personali: valgono per te e vanno nel backup.</p>' +
+        subs.map((k) => '<a href="#/impostazioni/' + k + '" class="' + (k === sec ? 'on' : '') + '"' + (k === sec ? ' aria-current="page"' : '') + '>' + UI.ic(ICONS[k] || 'cog', 16) + esc(M.Router.label('impostazioni', k)) + '</a>').join('') +
+        (adm ? '<p class="sgl">Amministrazione</p>' + [['calcolo', 'clock'], ['utenti', 'users'], ['dati', 'exchange']].map(([k, ic]) => '<a href="#/amministrazione/' + k + '">' + UI.ic(ic, 16) + esc(M.Router.label('amministrazione', k)) + '<span class="ext">' + UI.ic('chevR', 12) + '</span></a>').join('') : '') + '</nav>';
+      const body = ({ aspetto, interfaccia, scorciatoie }[sec] || aspetto)();
+      return '<div class="head"><div><h1>Impostazioni</h1><p class="sub">' + esc(DESC[sec] || '') + '</p></div></div><div class="setw">' + nav + '<div class="setm"><h2 class="h3">' + esc(M.Router.label('impostazioni', sec)) + '</h2>' + body + '</div></div>';
+    },
+    after() {
+      /* ordine dei moduli: trascinamento nell'elenco */
+      const ol = document.querySelector('.ordl'); if (!ol) return;
+      let drag = null;
+      ol.addEventListener('dragstart', (e) => { const li = e.target.closest('li'); if (!li) return; drag = li.getAttribute('data-key'); li.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', drag); } catch (er) { /* */ } });
+      ol.addEventListener('dragover', (e) => { if (drag) e.preventDefault(); });
+      ol.addEventListener('drop', (e) => {
+        e.preventDefault(); const li = e.target.closest('li'); if (!drag || !li) return;
+        const keys = [...ol.querySelectorAll('li')].map((x) => x.getAttribute('data-key'));
+        const to = keys.indexOf(li.getAttribute('data-key'));
+        if (M.Nav.move('progetto', drag, to)) M.App.render(true);
+        drag = null;
+      });
+      ol.addEventListener('dragend', () => { drag = null; ol.querySelectorAll('.drag').forEach((x) => x.classList.remove('drag')); });
+    }
+  };
+
+  /* elenco in sola lettura (tasto ?) e pagina stampabile */
+  function listModal() { UI.modal({ title: 'Scorciatoie', wide: true, body: '<div class="kgrid">' + keyTables(groups(''), false) + '</div>', foot: '<a class="btn" href="#/impostazioni/scorciatoie" data-a="closeModal">Cambia le combinazioni</a><button type="button" class="btn-p" data-a="closeModal">Chiudi</button>' }); }
+  function printList() {
+    const w = window.open('', '_blank');
+    if (!w) { UI.toast('Il browser ha bloccato la finestra: consenti le finestre a comparsa per questo sito.', 'warn'); return; }
+    const rows = groups('').map(([g, acts]) => '<h2>' + esc(g) + '</h2><table>' + acts.map((a) => '<tr><td>' + esc(a.label) + '</td><td>' + (keysOf(a.id).map((k) => esc(M.Keys.labelOf(k))).join(', ') || 'nessuna') + '</td></tr>').join('') + '</table>').join('');
+    w.document.write('<!doctype html><html lang="it"><head><meta charset="utf-8"><title>meridian - scorciatoie</title><style>body{font:14px/1.4 system-ui,sans-serif;margin:24px}h1{font-size:20px}h2{font-size:15px;margin:18px 0 6px}table{border-collapse:collapse;width:100%;max-width:640px}td{border-bottom:1px solid;padding:4px 8px}td:last-child{font-family:monospace;width:200px}</style></head><body><h1>meridian - scorciatoie di ' + esc(S.user().name) + '</h1>' + rows + '</body></html>');
+    w.document.close();
+    setTimeout(() => { try { w.print(); } catch (e) { /* */ } }, 300);
+  }
+
+  /* registrazione: il gestore unico dei tasti passa ogni tasto qui finché rec è attivo */
+  function onKey(ev) {
+    if (!rec || rec.other) return;
+    ev.preventDefault();
+    if (ev.key === 'Escape') { stop(); M.App.render(true); return; }
+    const combo = M.Keys.combo(ev);
+    if (!combo) return;
+    const r = M.Keys.setBinding(rec.id, combo);
+    if (r.ok) { const lab = (M.Keys.get(rec.id) || {}).label; stop(); M.App.render(true); UI.toast(lab + ': ' + M.Keys.labelOf(combo) + '.', 'ok'); return; }
+    if (r.reserved) rec = { id: rec.id, msg: M.Keys.labelOf(combo) + ' è riservata dal browser e non si può assegnare. Premi un\'altra combinazione o Esc.' };
+    else if (r.conflict) { rec = { id: rec.id, combo, other: r.conflict }; M.Keys.capture(null); }
+    M.App.render(true);
+  }
+  function start(id) { rec = { id }; M.Keys.capture(onKey); window.addEventListener('hashchange', stop, { once: true }); }
+  function stop() { rec = null; M.Keys.capture(null); }
+
+  Object.assign(M.A, {
+    setPalette(el) { S.setPref('palette', el.getAttribute('data-k')); },
+    setChoice(el) {
+      const k = el.getAttribute('data-k'); let v = el.getAttribute('data-v');
+      if (v === 'true') v = true; else if (v === 'false') v = false;
+      S.setPref(k, v);
+    },
+    setDock(el) { el.setAttribute('data-id', 'detail'); el.setAttribute('data-dock', el.getAttribute('data-v')); if (M.Panels.state('detail').dock === 'window') M.Panels.back('detail', true); M.A.panelDock(el); M.Panels.set('detail', { open: true }, { render: false }); M.App.render(true); },
+    setDockWin(el) { el.setAttribute('data-id', 'detail'); M.A.panelWin(el); M.App.render(true); },
+    setDockBack() { M.Panels.back('detail', true); M.App.render(true); },
+    ordMove(el) { if (M.Nav.move('progetto', el.getAttribute('data-k'), undefined, Number(el.getAttribute('data-d')))) M.App.render(true); },
+    resetLayout() {
+      UI.confirm('Ripristinare la disposizione predefinita?', 'Barra laterale (larghezza, ordine, Preferiti, sezioni aperte), pannelli e larghezza della tabella del Gantt tornano ai valori iniziali.', 'Ripristina', () => {
+        const d = M.Migrate.defaultPrefs(S.S());
+        S.setPref('sidebar', U.clone(d.sidebar), { render: false });
+        S.setPref('panels', U.clone(d.panels), { render: false });
+        S.setPref('tableWidth', d.tableWidth);
+        UI.toast('Disposizione predefinita ripristinata.', 'ok');
+      });
+    },
+    keyRec(el) { start(el.getAttribute('data-id')); M.App.render(true); },
+    keyForce() { if (!rec || !rec.other) return; const id = rec.id, combo = rec.combo; M.Keys.setBinding(id, combo, { force: true }); stop(); M.App.render(true); UI.toast((M.Keys.get(id) || {}).label + ': ' + M.Keys.labelOf(combo) + '.', 'ok'); },
+    keyCancel() { stop(); M.App.render(true); },
+    keyReset() { UI.confirm('Ripristinare le combinazioni predefinite?', 'Tutte le combinazioni cambiate tornano a quelle iniziali.', 'Ripristina', () => { M.Keys.reset(); stop(); M.App.render(true); UI.toast('Combinazioni predefinite ripristinate.', 'ok'); }); },
+    keyPrint() { printList(); }
+  });
+  Object.assign(M.C, {
+    setToggle(el) { S.setPref(el.getAttribute('data-k'), !!el.checked); }
+  });
+  M.I.keyQ = function (el) { S.ui.keyQ = el.value; S.saveUi(); M.App.render(true); const i = U.$('[data-i="keyQ"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } };
+
+  M.Keys.register({ id: 'settings', group: 'Generale', label: 'Impostazioni', keys: ['Ctrl+,'], inField: true, run: () => M.App.go('impostazioni') });
+  M.Keys.register({ id: 'shortcuts', group: 'Generale', label: 'Elenco delle scorciatoie', keys: ['?'], when: () => !M.App.isPhone(), run: () => listModal() });
+})(window.M = window.M || {});

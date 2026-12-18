@@ -2,12 +2,15 @@
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, CPM = M.CPM, esc = U.esc;
-  const ROWH = 28;
+  /* altezza delle righe: 28 px, 24 px con la densità Compatta */
+  let ROWH = 28;
   const ZOOM = { week: { px: 16, label: 'Settimane' }, month: { px: 3.4, label: 'Mesi' }, quarter: { px: 1.3, label: 'Trimestri' }, year: { px: 0.55, label: 'Anni' } };
   const FILTERS = [['all', 'Tutte le attività'], ['crit', 'Critiche'], ['critsub', 'Critiche e sub-critiche'], ['active', 'In corso'], ['next60', 'Prossimi 60 giorni'], ['todo', 'Non iniziate'], ['done', 'Completate'], ['drawchg', 'Con tavole revisionate dopo l\'ultimo F9']];
 
   function layout() { const p = S.P(); return (p.layouts || []).find((l) => l.id === S.ui.layout) || (p.layouts || [])[0] || { id: 'def', name: 'Predefinito', cols: ['code', 'name', 'od', 'start', 'finish', 'tf', 'pct', 'driverPred', 'driverType', 'drivenCount'], group: 'wbs' }; }
-  function cols() { const l = layout(); const c = (S.ui.cols && S.ui.cols[l.id]) || l.cols; const f = VH.fieldsAll(); const out = c.filter((k) => f[k]); if (S.ui.trace.on && !out.includes('level')) out.unshift('level'); return out; }
+  /* colonne nascoste in Base */
+  const ADV_COLS = ['driverType', 'drivenCount'];
+  function cols() { const l = layout(); const c = (S.ui.cols && S.ui.cols[l.id]) || l.cols; const f = VH.fieldsAll(); const xp = !!S.pref('expert'); const out = c.filter((k) => f[k] && (xp || !ADV_COLS.includes(k))); if (S.ui.trace.on && !out.includes('level')) out.unshift('level'); return out; }
 
   /* traccia corrente */
   function traceInfo(ctx) {
@@ -137,6 +140,7 @@
     const k0 = U.monthKey(lo) - 1, k1 = U.monthKey(hi) + 1;
     const t0 = U.monthStart(k0), t1 = U.lastOfMonth(U.monthStart(k1)) + 1;
     const X = (d) => Math.round((d - t0) * z.px * 10) / 10;
+    ROWH = S.pref('density') === 'compatta' ? 24 : 28;
     const W = X(t1) + 2, HH = 44, H = HH + rows.length * ROWH;
     let g = '', hd = '';
     /* intestazione temporale (svg separato e fisso in alto) */
@@ -243,7 +247,7 @@
       '<label class="lbl">Quasi spingenti fino a <input class="inp xs" type="number" min="0" max="60" value="' + t.near + '" data-c="traceOpt" data-k="near"> g</label>' + UI.i('nearDriving') +
       '<label class="lbl">Verso <select class="inp sm" data-c="traceOpt" data-k="toward"><option value="">tutte</option>' + miles.map((m) => '<option value="' + m.id + '"' + (t.toward === m.id ? ' selected' : '') + '>' + esc(m.code + ' ' + m.name) + '</option>').join('') + '</select></label>' +
       '<label class="sw"><input type="checkbox" data-c="traceOpt" data-k="hide"' + (t.hide ? ' checked' : '') + '> Nascondi il resto</label><label class="sw"><input type="checkbox" data-c="traceOpt" data-k="sortLevel"' + (t.sortLevel ? ' checked' : '') + '> Ordina per livello</label>' +
-      '<span class="sp"></span><button type="button" class="btn sm" data-a="leversOpen"' + (a ? '' : ' disabled') + '>Leve</button>' + UI.i('levers') + '<button type="button" class="btn sm" data-a="traceExport"' + (a ? '' : ' disabled') + '>' + UI.ic('down', 16) + 'Esporta catena</button></div>';
+      '<span class="sp"></span><span class="adv"><button type="button" class="btn sm" data-a="leversOpen"' + (a ? '' : ' disabled') + '>Leve</button>' + UI.i('levers') + '</span>' + '<button type="button" class="btn sm" data-a="traceExport"' + (a ? '' : ' disabled') + '>' + UI.ic('down', 16) + 'Esporta catena</button></div>';
   }
 
   M.Views.attivita = {
@@ -341,7 +345,7 @@
     },
     colsOpen() {
       const l = layout(); const cur = cols().filter((k) => k !== 'level'); const all = VH.fieldsAll();
-      UI.modal({ title: 'Colonne della vista "' + l.name + '"', info: 'layout', wide: true, body: '<p class="help">Ogni campo, standard o personalizzato (UDF e codici), può diventare una colonna ed è esportabile in Excel. L\'ordine segue la selezione.</p><div class="colpick">' + Object.entries(all).map(([k, f]) => '<label class="ck"><input type="checkbox" value="' + k + '"' + (cur.includes(k) ? ' checked' : '') + '> ' + esc(f.label) + '</label>').join('') + '</div>', foot: '<button type="button" class="btn" data-a="colsSaveAs">Salva come nuovo layout</button><button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="colsApply">Applica</button>' });
+      UI.modal({ title: 'Colonne della vista "' + l.name + '"', info: 'layout', wide: true, body: '<p class="help">Ogni campo, standard o personalizzato (UDF e codici), può diventare una colonna ed è esportabile in Excel. L\'ordine segue la selezione.</p><div class="colpick">' + Object.entries(all).map(([k, f]) => '<label class="ck' + (ADV_COLS.includes(k) ? ' adv' : '') + '"><input type="checkbox" value="' + k + '"' + (cur.includes(k) ? ' checked' : '') + '> ' + esc(f.label) + '</label>').join('') + '</div>', foot: '<button type="button" class="btn" data-a="colsSaveAs">Salva come nuovo layout</button><button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="colsApply">Applica</button>' });
     },
     colsApply() {
       const l = layout(); const sel = U.$$('.colpick input:checked').map((x) => x.value); const cur = cols().filter((k) => k !== 'level');

@@ -67,8 +67,7 @@
   UI.i = function (id, ctx) {
     const e = M.Info.I[id] || M.Info.EVI[id];
     if (!e) return '';
-    const S = M.Store.S();
-    if (!S.guideMode && !e.ess && !ctx) return '';
+    if (M.Store.pref('guide.level') !== 'completa' && !e.ess && !ctx) return '';
     return '<button type="button" class="ii" data-a="info" data-id="' + esc(id) + '" aria-label="Informazioni: ' + esc(e.t) + '">i</button>';
   };
   UI.popInfo = function (btn) {

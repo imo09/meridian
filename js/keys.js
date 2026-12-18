@@ -85,12 +85,17 @@
       return { ok: true };
     },
 
-    reset() { S.setPref('shortcuts', {}, { render: false }); }
+    reset() { S.setPref('shortcuts', {}, { render: false }); },
+
+    /* registrazione di una nuova combinazione: fn riceve ogni tasto al posto delle azioni; null la toglie */
+    capture(fn) { capturer = fn || null; }
   };
+  let capturer = null;
 
   /* un solo ascoltatore dei tasti per tutta l'app */
   document.addEventListener('keydown', (ev) => {
     if (ev.defaultPrevented || !S.db) return;
+    if (capturer) { capturer(ev); return; }
     const t = ev.target || {};
     const inField = /INPUT|TEXTAREA|SELECT/.test(t.tagName || '') || !!t.isContentEditable;
     const inModal = !!(M.UI && M.UI.modalOpen());

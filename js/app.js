@@ -77,8 +77,9 @@
       S.ui.route = r.mod + (r.sub ? '/' + r.sub : ''); S.saveUi();
       App.noteRecent();
       App.sendPreview();
-      document.body.classList.toggle('expert', !!S.S().expert);
-      document.body.classList.toggle('guide-off', !S.S().guideMode);
+      document.body.classList.toggle('expert', !!S.pref('expert'));
+      document.body.classList.toggle('guide-off', S.pref('guide.level') !== 'completa');
+      document.body.classList.toggle('compatta', S.pref('density') === 'compatta');
       if (phone) { root.innerHTML = M.Views.mobile.render(); if (M.Views.mobile.after) M.Views.mobile.after(); if (M.Storage) M.Storage.fillImages(root); return; }
       const v = M.Views[App.viewName(r)] || M.Views.portafoglio;
       const scr = keepScroll ? App.saveScroll() : null;
@@ -174,7 +175,7 @@
       const issues = (p.issues || []).filter((x) => x.source === 'soglia' && x.status !== 'Chiuso' && !seen.includes(x.id));
       return { entries, props, issues, count: entries.length + props.length + issues.length };
     },
-    topCog() { return ''; },
+    topCog() { const on = App.route().mod === 'impostazioni'; return '<a class="tib' + (on ? ' on' : '') + '" href="#/impostazioni" title="Impostazioni (' + esc(M.Keys.label('settings')) + ')" aria-label="Impostazioni"' + (on ? ' aria-current="page"' : '') + '>' + UI.ic('cog', 17) + '</a>'; },
 
     band() {
       if (!S.inPreview()) return '';
@@ -227,9 +228,7 @@
       const w = Math.max(180, Math.min(360, Number(S.pref('sidebar.width')) || 232));
       return '<nav class="rail" aria-label="Moduli" data-region="rail" style="--rw:' + w + 'px"><div class="redge" title="Trascina per allargare, doppio clic per chiudere" aria-hidden="true"><i></i></div><div class="nav">' + boxes + '</div>' +
         '<div class="railf"><a class="nv" href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book', 17) + '<span>Guida</span></a>' +
-        '<div class="rl"><label class="sw"><input type="checkbox" data-c="guideMode"' + (S.S().guideMode ? ' checked' : '') + '> Modalità guida</label>' + UI.i('guideMode', true) + '</div>' +
-        '<div class="rl"><label class="sw"><input type="checkbox" data-c="expert"' + (S.S().expert ? ' checked' : '') + '> Esperto</label>' + UI.i('expert', true) + '</div>' +
-        '<button type="button" class="lnk" data-a="phonePreview">' + UI.ic('phone', 16) + ' Vista telefono</button><button type="button" class="lnk ncomp" data-a="toggleSidebar">' + UI.ic('chevL', 15) + ' Comprimi <kbd>' + esc(M.Keys.label('toggleSidebar')) + '</kbd></button><span class="ver">meridian 2.0 - dati nel browser</span></div></nav>';
+        '<button type="button" class="lnk ncomp" data-a="toggleSidebar">' + UI.ic('chevL', 15) + ' Comprimi <kbd>' + esc(M.Keys.label('toggleSidebar')) + '</kbd></button><span class="ver">meridian 2.0 - dati nel browser</span></div></nav>';
     }
   };
   M.App = App;
@@ -317,13 +316,17 @@
     bellOpen(el) { UI.closePop(); App.go('avanzamento', 'inserimento', { att: el.getAttribute('data-att') }); },
     userMenu(el) {
       const u = S.user();
-      const html = '<b class="pt">Utente attivo</b><p class="small">I permessi dipendono dal ruolo e dal ramo OBS. Cambia utente per provare i ruoli.</p>' + S.db.users.map((x) => '<button type="button" class="menuit' + (x.id === u.id ? ' on' : '') + '" data-a="switchUser" data-id="' + x.id + '">' + esc(x.name) + ' <small>' + esc((S.ROLES[x.role] || {}).name || x.role) + '</small></button>').join('') + '<hr><a class="menuit" href="#/admin">Amministrazione e preferenze</a>';
+      const html = '<b class="pt">Utente attivo</b><p class="small">I permessi dipendono dal ruolo e dal ramo OBS. Cambia utente per provare i ruoli.</p>' + S.db.users.map((x) => '<button type="button" class="menuit' + (x.id === u.id ? ' on' : '') + '" data-a="switchUser" data-id="' + x.id + '">' + esc(x.name) + ' <small>' + esc((S.ROLES[x.role] || {}).name || x.role) + '</small></button>').join('') + '<hr>' +
+        '<button type="button" class="menuit" data-a="guideLevel" role="menuitemcheckbox" aria-checked="' + (S.pref('guide.level') === 'completa') + '">Modalità guida <small>' + (S.pref('guide.level') === 'completa' ? 'completa' : 'essenziale') + '</small></button>' + UI.i('guideMode', true) +
+        '<a class="menuit" href="#/impostazioni">Impostazioni <small>' + esc(M.Keys.label('settings')) + '</small></a><a class="menuit" href="#/amministrazione">Amministrazione</a>';
       UI.popover(el, html);
     },
+    guideLevel() { UI.closePop(); S.setPref('guide.level', S.pref('guide.level') === 'completa' ? 'essenziale' : 'completa'); },
     switchUser(el) {
       if (S.inPreview()) { UI.toast('Conferma o annulla l\'anteprima prima di cambiare utente.', 'warn'); return; }
       S.db.currentUser = el.getAttribute('data-id'); S.save(); UI.closePop();
       if (!S.obsAllows(S.confirmed())) { const first = S.projects((p) => p.status === 'CURR')[0]; if (first) S.db.activeProject = first.id; }
+      M.Palettes.apply(S.pref('palette'));
       UI.toast('Ora sei ' + S.user().name + ' (' + S.role().name + ').', 'info');
       App.render();
     },
@@ -356,10 +359,6 @@
     },
     navBox(el) { const id = el.getAttribute('data-box'); const cl = Object.assign({}, S.pref('sidebar.boxClosed') || {}); cl[id] = !cl[id]; S.setPref('sidebar.boxClosed', cl, { render: false }); App.renderRegion('rail'); },
     selAct(el) { S.ui.sel = el.getAttribute('data-id'); S.saveUi(); if (el.getAttribute('data-r')) App.go(el.getAttribute('data-r')); else App.render(true); }
-  });
-  Object.assign(M.C, {
-    guideMode(el) { S.db.settings.guideMode = el.checked; S.save(); App.render(true); },
-    expert(el) { S.db.settings.expert = el.checked; S.save(); App.render(true); }
   });
 
   /* riepilogo dell'anteprima (usato da banda e conferma) */
