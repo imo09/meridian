@@ -230,7 +230,7 @@
 
   S.on((why) => {
     if (why === 'preview-block') { UI.modal({ title: 'Anteprima aperta', info: 'preview', body: '<p>Hai un\'anteprima non confermata su <b>' + esc(S.confirmed().code) + '</b>. Confermala o annullala prima di cambiare progetto.</p>', foot: '<button type="button" class="btn" data-a="closeModal">Resta qui</button><button type="button" class="btn" data-a="previewCancel">Annulla anteprima</button><button type="button" class="btn-p" data-a="previewConfirm">Conferma</button>' }); App.render(true); return; }
-    if (why === 'prefs') { App.render(true); return; }
+    if (why === 'prefs') { M.Palettes.apply(S.pref('palette')); App.render(true); return; }
     if (why === 'remote') { if (!UI.modalOpen()) App.render(true); if (S.conflict) UI.toast('Un altro utente ha confermato una nuova versione di questo progetto.', 'warn'); return; }
     App.render(true);
   });
@@ -238,6 +238,7 @@
   /* avvio */
   window.addEventListener('DOMContentLoaded', async () => {
     await S.init();
+    M.Palettes.apply(S.pref('palette'));
     lastPhone = App.isPhone();
     if (!location.hash) location.hash = '#/' + (S.ui.route || 'portafoglio');
     App.render();
