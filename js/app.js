@@ -15,7 +15,7 @@
       const r = M.Router.parse('#/' + String(mod || 'portafoglio') + (sub ? '/' + sub : ''));
       r.params = params || {};
       const h = M.Router.build(r);
-      if (location.hash !== h) location.hash = h; else App.render();
+      if (location.hash !== h) { App.saveState(); location.hash = h; } else App.render();
     },
     viewName(r) { return M.Router.view(r || App.route()); },
     /* voce della barra laterale che corrisponde all'indirizzo: il modulo */
@@ -30,12 +30,50 @@
       open[mod] = true;
       S.setPref('sidebar.open', open, { render: false });
     },
-    /* percorso piccolo sopra il titolo: riquadro, modulo e sottopagina */
+    /* titolo di un indirizzo per i suggerimenti di Indietro e Avanti */
+    titleOf(r) { return M.Router.label(r.mod) + (r.sub && M.Router.subsReady(r.mod).length > 1 ? ' › ' + M.Router.label(r.mod, r.sub) : ''); },
+    /* frecce Indietro e Avanti e percorso cliccabile sopra il titolo: riquadro, modulo e sottopagina */
     crumb(r) {
       const bx = M.Nav.BOXES.find((b) => b.items.some(([m]) => m === r.mod));
-      const parts = [bx ? bx.title : '', M.Router.label(r.mod)].filter(Boolean);
-      if (r.sub && M.Router.subsReady(r.mod).length > 1) parts.push(M.Router.label(r.mod, r.sub));
-      return '<p class="crumb">' + parts.map((x, i) => (i === parts.length - 1 ? '<b>' + esc(x) + '</b>' : esc(x))).join(' › ') + '</p>';
+      const parts = [];
+      if (bx) { const first = M.Nav.items(bx)[0]; parts.push([bx.title, first ? '#/' + first.mod : '']); }
+      if (r.mod === 'impostazioni') parts.push(['Impostazioni', '#/impostazioni']);
+      else parts.push([M.Router.label(r.mod), '#/' + r.mod]);
+      if (r.sub && M.Router.subsReady(r.mod).length > 1 && r.mod !== 'impostazioni') parts.push([M.Router.label(r.mod, r.sub), '']);
+      else if (r.mod === 'impostazioni' && r.sub) parts.push([M.Router.label(r.mod, r.sub), '']);
+      const nav = App.navList(), i = App._idx || 0;
+      const prev = i > 0 ? nav[i - 1] : null, next = nav[i + 1] || null;
+      const kb = (id, d) => M.Keys.label(id) || d;
+      const arrow = (dir, e, id, label) => '<button type="button" class="navb" data-a="' + id + '"' + (e ? ' title="' + label + ': ' + esc(e.title) + ' (' + esc(kb(id, '')) + ')" aria-label="' + label + ': ' + esc(e.title) + '"' : ' disabled title="' + label + ': nessuna pagina" aria-label="' + label + '"') + '>' + UI.ic(dir, 15) + '</button>';
+      return '<nav class="crumb" aria-label="Percorso">' + arrow('left', prev, 'back', 'Indietro') + arrow('right', next, 'forward', 'Avanti') +
+        '<span class="cpath">' + parts.map(([t, h], k) => (k === parts.length - 1 || !h ? '<b aria-current="page">' + esc(t) + '</b>' : '<a href="' + h + '">' + esc(t) + '</a>')).join(' › ') + '</span></nav>';
+    },
+    /* cronologia della scheda: elenco { idx, title } in sessionStorage, indice corrente in App._idx */
+    navList() { try { return JSON.parse(sessionStorage.getItem('meridian.nav') || '[]'); } catch (e) { return []; } },
+    setNavList(l) { try { sessionStorage.setItem('meridian.nav', JSON.stringify(l)); } catch (e) { /* */ } },
+    /* stato della schermata corrente nella voce della cronologia del browser */
+    saveState() {
+      if (!S.db || App.isSolo() || !history.replaceState) return;
+      const r = App.route();
+      try { history.replaceState({ idx: App._idx || 0, sel: S.ui.sel || null, focusId: S.ui.focusId || null, scroll: App.saveScroll(), title: App.titleOf(r) }, '', location.hash); } catch (e) { /* */ }
+    },
+    /* nuova voce (link, App.go) o voce già vista (Indietro, Avanti): restituisce lo stato da ripristinare */
+    navEnter() {
+      const st = history.state;
+      const r = App.route();
+      const list = App.navList();
+      if (st && st.idx !== undefined && st.idx !== null) {
+        App._idx = st.idx;
+        if (!list[st.idx]) { list[st.idx] = { idx: st.idx, title: App.titleOf(r) }; App.setNavList(list); }
+        return st;
+      }
+      const idx = App._idx === undefined ? 0 : App._idx + 1;
+      App._idx = idx;
+      list.length = Math.min(list.length, idx);
+      list[idx] = { idx, title: App.titleOf(r) };
+      App.setNavList(list);
+      App.saveState();
+      return null;
     },
     /* parametri dell'indirizzo, applicati una volta per indirizzo */
     applyParams(r) {
@@ -69,7 +107,7 @@
       const root = document.getElementById('app');
       const r = App.route();
       const first = (location.hash || '').replace(/^#\/?/, '').split(/[/?]/)[0];
-      if (first && first !== r.mod && history.replaceState) { history.replaceState(null, '', M.Router.build(r)); App._lastHash = null; }
+      if (first && first !== r.mod && history.replaceState) { history.replaceState(history.state, '', M.Router.build(r)); App._lastHash = null; }
       if (r.mod === 'programma' && r.sub !== 'schedulazione') S.ui.view = r.sub === 'reticolo' ? 'net' : 'gantt';
       if (r.mod === 'finestra') { App.renderSolo(root, r.sub); return; }
       App.applyParams(r);
@@ -95,6 +133,7 @@
       M.Panels.after();
       if (M.Storage) M.Storage.fillImages(root);
       if (scr) App.restoreScroll(scr);
+      App.saveState();
       if (App._bellKeep) { App._bellKeep = false; const b = root.querySelector('[data-a="bellMenu"]'); if (b) M.A.bellMenu(b, null, true); }
     },
     /* finestra separata (#/finestra/<id>): solo il pannello, senza barra superiore né barra laterale */
@@ -333,6 +372,8 @@
     phonePreview() { S.ui.forcePhone = true; S.saveUi(); App.render(); },
     exitPhone() { S.ui.forcePhone = false; S.saveUi(); App.render(); },
     go(el) { App.go(el.getAttribute('data-r')); },
+    back() { App.saveState(); if ((App._idx || 0) > 0) history.back(); },
+    forward() { App.saveState(); if (App.navList()[(App._idx || 0) + 1]) history.forward(); },
     /* clic sul nome di un modulo con sottopagine: apre la sua sezione (con la fisarmonica chiude le altre), il collegamento porta alla prima sottopagina */
     navMod(el) {
       App.openSection(el.getAttribute('data-mod'));
@@ -381,6 +422,7 @@
       if (el.tagName === 'A' && !el.getAttribute('href')) ev.preventDefault();
       if (el.tagName === 'TR' && ev.target.closest('input, select, button, a, textarea, label')) return;
       dispatch(M.A, el.getAttribute('data-a'), el, ev);
+      if (S.db) App.saveState();
       return;
     }
     if (!ev.target.closest('.pop') && !ev.target.closest('[data-a="info"]')) UI.closePop();
@@ -394,7 +436,21 @@
     const v = M.Views[App.viewName()];
     if (v && v.paste) { const t = ev.clipboardData && ev.clipboardData.getData('text/plain'); if (t) { ev.preventDefault(); v.paste(t); } }
   });
-  window.addEventListener('hashchange', () => App.render());
+  window.addEventListener('hashchange', () => {
+    if (!S.db || App.isSolo()) { App.render(); return; }
+    const st = App.navEnter();
+    if (!st) { App.render(); return; }
+    /* Indietro o Avanti: selezione, Focus e scorrimento della schermata, senza riapplicare i parametri dell'indirizzo */
+    App._lastHash = location.hash;
+    S.ui.sel = st.sel; if (st.focusId !== undefined) S.ui.focusId = st.focusId; S.saveUi();
+    App.render();
+    if (st.scroll) { App.restoreScroll(st.scroll); requestAnimationFrame(() => App.restoreScroll(st.scroll)); }
+  });
+  /* lo stato si aggiorna mentre si lavora: scorrimento, clic, prima di lasciare la pagina */
+  document.addEventListener('scroll', U.debounce(() => App.saveState(), 150), true);
+  document.addEventListener('pointerdown', (ev) => { if (ev.target.closest && ev.target.closest('a[href^="#"]')) App.saveState(); }, true);
+  M.Keys.register({ id: 'back', group: 'Navigazione', label: 'Indietro', keys: ['Alt+ArrowLeft'], inField: true, when: () => !App.isPhone(), run: () => M.A.back() });
+  M.Keys.register({ id: 'forward', group: 'Navigazione', label: 'Avanti', keys: ['Alt+ArrowRight'], inField: true, when: () => !App.isPhone(), run: () => M.A.forward() });
 
   /* bordo della barra laterale: trascinando cambia la larghezza (180-360 px) senza ridisegnare; doppio clic chiude a tendina */
   let edge = null;
@@ -460,8 +516,11 @@
     await S.init();
     M.Palettes.apply(S.pref('palette'));
     lastPhone = App.isPhone();
-    if (!location.hash) location.hash = '#/' + (S.ui.route || 'portafoglio');
+    if (!location.hash) history.replaceState(null, '', '#/' + (S.ui.route || 'portafoglio'));
+    const st0 = App.isSolo() ? null : App.navEnter();
+    if (st0) { App._lastHash = location.hash; S.ui.sel = st0.sel; S.saveUi(); }
     App.render();
+    if (st0 && st0.scroll) App.restoreScroll(st0.scroll);
     App.hideSplash();
     if (App.isSolo() && M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'hello' }); } catch (e) { /* */ } }
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

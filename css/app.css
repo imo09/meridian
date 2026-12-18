@@ -135,8 +135,14 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .rail.col .nv:hover .ntip, .rail.col .nv:focus-visible .ntip { display: block; position: fixed; left: 66px; transform: translateY(0); background: var(--top); color: var(--top-fg); font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 6px; white-space: nowrap; z-index: 60; pointer-events: none; }
 .nfavdrop { position: absolute; left: 0; right: 0; top: 0; z-index: 4; box-shadow: 0 4px 12px rgba(0, 0, 0, .12); display: flex; align-items: center; gap: 6px; justify-content: center; min-height: 44px; font-size: 13px; color: var(--muted); border-style: dashed; }
 .nbox.over { border-color: var(--bar); background: var(--on-bg); color: var(--on-fg); }
-.crumb { margin: -6px 0 -8px; font-size: 12.5px; color: var(--muted); }
+.crumb { display: flex; align-items: center; gap: 4px; margin: -8px 0 -6px; font-size: 12.5px; color: var(--muted); }
 .crumb b { color: var(--fg); font-weight: 600; }
+.crumb .cpath { margin-left: 8px; }
+.crumb .cpath a { color: var(--muted); text-decoration: none; }
+.crumb .cpath a:hover { color: var(--fg); text-decoration: underline; }
+.navb { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); cursor: pointer; }
+.navb:hover { background: var(--head); }
+.navb:disabled { color: var(--muted); opacity: .45; cursor: default; }
 .nav .cnt, .tab .cnt { font-style: normal; margin-left: auto; background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 0 7px; font-size: 12px; font-weight: 700; }
 .tab .cnt { margin-left: 6px; background: var(--line-2); color: var(--muted); }
 .railf { margin-top: auto; border-top: 1px solid var(--line); padding: 10px 4px 0; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
