@@ -61,7 +61,7 @@
       '<button type="button" class="lz' + (f.act ? ' on' : '') + '" data-a="histAct" aria-pressed="' + !!f.act + '"' + (S.ui.sel ? '' : ' disabled title="Seleziona un\'attività"') + '>Solo l\'attività selezionata</button>' +
       '<input class="inp sm" type="search" placeholder="Cerca nel testo" value="' + esc(f.q || '') + '" data-i="histQ" aria-label="Cerca nelle immissioni"></div>';
     const rows = items.map((it) => {
-      if (it.v) { const d = new Date(it.v.at); return '<div class="hver">Versione ' + it.v.n + ' confermata da ' + esc(it.v.by || '') + ' alle ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + (sameDay(it.v.at) ? '' : ' del ' + U.fts(it.v.at).slice(0, 8)) + (it.v.note ? ' - ' + esc(it.v.note) : '') + '</div>'; }
+      if (it.v) { const d = new Date(it.v.at); return '<div class="hver">Versione ' + it.v.n + ' confermata da ' + esc(it.v.by || '') + ' alle ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + (sameDay(it.v.at) ? '' : ' del ' + U.fts(it.v.at).slice(0, 8)) + (it.v.note ? ' - ' + esc(it.v.note) : '') + '<span class="ha"><button type="button" class="btn sm" data-a="verRestore" data-n="' + it.v.n + '"' + (it.v.full ? '' : ' disabled title="Versione senza copia completa: c\'è solo la sintesi delle date"') + '>Ripristina come copia</button></span></div>'; }
       const e = it.e, a = (e.changes || []).map((c) => actOf(p, c)).find(Boolean);
       const dep = undoDepth(e.id);
       return '<div class="hrow"><span class="ht">' + when(e.at) + '</span><span class="hu" title="' + esc(e.by || '') + '">' + esc(initials(e.by)) + '</span><div class="hb"><div class="ho">' + objHtml(p, e) + '</div><div class="hd">' + changeHtml(p, e) + '</div><span class="hs">' + esc(ORIGINS[e.origin] || e.origin || '') + '</span></div>' +

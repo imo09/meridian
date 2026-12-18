@@ -158,7 +158,7 @@
       this.undo = []; this.redo = [];
       p.version = (p.version || 0) + 1;
       p.versions = p.versions || [];
-      p.versions.push({ n: p.version, at: U.nowStamp(), by: this.user().name, note: note || 'Schedulazione F9', finish: U.isoOf(r.finishDay), snap: M.Demo.snapOf(p) });
+      p.versions.push({ n: p.version, at: U.nowStamp(), by: this.user().name, note: note || 'Schedulazione F9', finish: U.isoOf(r.finishDay), snap: M.Demo.snapOf(p), full: this.stripForVersion(p) });
       if (p.versions.length > 60) p.versions.splice(1, p.versions.length - 60);
       this.save();
       this.emit('sched');
@@ -300,7 +300,7 @@
       w.dirty = false;
       w.version = Math.max(this.preview.baseVersion, fp ? fp.version || 0 : 0) + 1;
       w.versions = (fp ? fp.versions : w.versions) || [];
-      w.versions.push({ n: w.version, at: U.nowStamp(), by: this.user().name, note: note || 'Conferma anteprima', finish: U.isoOf(w.sched.finishDay), snap: M.Demo.snapOf(w) });
+      w.versions.push({ n: w.version, at: U.nowStamp(), by: this.user().name, note: note || 'Conferma anteprima', finish: U.isoOf(w.sched.finishDay), snap: M.Demo.snapOf(w), full: this.stripForVersion(w) });
       const i = this.db.projects.findIndex((p) => p.id === w.id);
       this.db.projects[i] = w;
       this.preview = null; this.conflict = null;
@@ -309,6 +309,21 @@
       this.save();
       this.emit('preview-end');
       return { ok: true };
+    },
+
+    /* copia completa del progetto per una versione: senza risultati del calcolo, versioni e registro */
+    stripForVersion(p) {
+      const o = {};
+      Object.keys(p).forEach((k) => { if (k !== 'sched' && k !== 'versions' && k !== 'log') o[k] = p[k]; });
+      return U.clone(o);
+    },
+    /* riapre una versione passata come copia nel nodo BKG; restituisce la copia o null se la versione non è completa */
+    restoreVersion(n) {
+      const c = this.confirmed();
+      const v = (c.versions || []).find((x) => x.n === n);
+      if (!v || !v.full) return null;
+      const p = this.copyProject(v.full, { code: c.code + ' - versione ' + n, name: (c.workName || c.name || '') + ' - versione ' + n, status: 'BKG', epsId: this.epsNodeFor(c.work, 'BKG') || c.epsId, savedAt: U.isoOf(U.todayDn()), log: [], dirty: false });
+      return p;
     },
 
     /* copie, baseline, eliminazione */

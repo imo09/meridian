@@ -285,12 +285,17 @@
     info(el) { if (UI.popOpenFor(el)) UI.closePop(); else UI.popInfo(el); },
     closePop() { UI.closePop(); },
     closeModal() { UI.closeModal(); },
-    f9() {
+    /* el.note: nota già chiesta (nota obbligatoria) */
+    f9(el) {
       if (S.inPreview()) return M.A.previewConfirm();
       const c = S.confirmed();
       if (!S.can('schedule', c)) { UI.toast('Il tuo ruolo non permette di schedulare.', 'warn'); return; }
+      if (S.S().noteRequired && !(el && el.note)) {
+        UI.prompt('Nota della versione', 'Cosa cambia in questa versione (obbligatoria)', '', (note) => { if (!String(note || '').trim()) { UI.toast('La nota della versione è obbligatoria.', 'warn'); return; } M.A.f9({ note: String(note).trim() }); }, { ok: 'Schedula' });
+        return;
+      }
       const before = c.sched && c.sched.finishDay;
-      const r = S.f9();
+      const r = S.f9(el && el.note);
       if (!r.ok) { UI.toast('Schedulazione non riuscita: ' + r.sched.errors + ' errori (loop). Apri il log.', 'bad'); App.go('schedula'); return; }
       const d = before ? M.Cal.between(S.cal(c.calId) || M.CPM.DEFAULT_CAL, before + 1, r.sched.finish) : 0;
       UI.toast('Schedulato: fine ' + U.fd(r.sched.finishDay) + (d ? ' (' + U.signed(d) + ' g)' : '') + ', ' + r.sched.errors + ' errori, ' + r.sched.warnings + ' avvisi, ' + r.sched.paths.length + ' percorsi critici.', 'ok');
@@ -304,6 +309,7 @@
     previewDoConfirm(el, ev, force) {
       const noteEl = document.getElementById('pv-note');
       const note = noteEl ? noteEl.value : '';
+      if (S.S().noteRequired && !note.trim() && force !== true) { UI.toast('La nota della versione è obbligatoria.', 'warn'); if (noteEl) noteEl.focus(); return; }
       const r = S.confirmPreview(note, force === true);
       if (r.conflict) {
         UI.closeModal();
