@@ -1,5 +1,5 @@
 /* meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
-const VERSION = 'meridian-c81fbeaa03';
+const VERSION = 'meridian-73c6116cac';
 const ASSETS = [
   'index.html',
   'css/app.css',
@@ -15,10 +15,13 @@ const ASSETS = [
   'fonts/IBMPlexMono-500-latin.woff2',
   'fonts/IBMPlexMono-600-latin-ext.woff2',
   'fonts/IBMPlexMono-600-latin.woff2',
+  'fonts/OFL-SpaceGrotesk.txt',
   'fonts/SourceSans3-400-latin-ext.woff2',
   'fonts/SourceSans3-400-latin.woff2',
   'fonts/SourceSans3-400i-latin-ext.woff2',
   'fonts/SourceSans3-400i-latin.woff2',
+  'fonts/SpaceGrotesk-var-latin-ext.woff2',
+  'fonts/SpaceGrotesk-var-latin.woff2',
   'fonts/fonts.css',
   'guida/index.html',
   'img/apple-touch-icon.png',
@@ -40,6 +43,7 @@ const ASSETS = [
   'js/info.js',
   'js/keys.js',
   'js/migrate.js',
+  'js/palettes.js',
   'js/router.js',
   'js/storage.js',
   'js/store.js',
