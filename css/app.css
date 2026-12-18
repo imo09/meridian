@@ -698,3 +698,18 @@ body.compatta .card { padding-top: 12px; padding-bottom: 12px; }
 .hver { position: relative; padding: 6px 8px; margin: 4px 0; border-radius: 6px; background: var(--on-bg); color: var(--on-fg); font-size: 12.5px; font-weight: 600; }
 .hf { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line-2); padding-top: 6px; }
 .hnone { padding: 12px 4px; }
+
+/* ricerca unica */
+.gsrch { display: inline-flex; align-items: center; gap: 8px; width: 320px; max-width: 32vw; height: 38px; border-radius: 8px; background: var(--top-2); border: 1px solid var(--top-line); color: var(--top-muted); padding: 0 10px; }
+.gsrch input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--top-fg); font: 14px var(--f-b); outline: none; }
+.gsrch input::placeholder { color: var(--top-muted); }
+.gsrch:focus-within { border-color: var(--accent); }
+.gsrch kbd { border-color: var(--top-line); color: var(--top-muted); font-size: 11px; }
+.sres { position: fixed; z-index: 95; width: 480px; max-width: calc(100vw - 16px); max-height: min(70vh, 620px); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(15, 42, 64, .22); padding: 6px; }
+.sres .sg { font: 600 12px var(--f-c); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 8px 8px 2px; }
+.sri { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 4px 10px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; color: var(--fg); }
+.sri .sl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sri small { color: var(--muted); }
+.sri.on, .sri:hover { background: var(--on-bg); color: var(--on-fg); }
+.sempty { margin: 10px; color: var(--muted); }
+@media (max-width: 1400px) { .gsrch { width: 220px; } }

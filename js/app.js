@@ -102,6 +102,7 @@
 
     render(keepScroll) {
       UI.closePop();
+      if (M.Views.ricerca) M.Views.ricerca.close();
       const phone = App.isPhone();
       S.phone = phone;
       const root = document.getElementById('app');
@@ -179,7 +180,7 @@
       S.setPref('recent.projects', [id].concat(rec.filter((x) => x !== id)).slice(0, 10), { render: false });
     },
     /* elementi della barra superiore dopo lo spazio, nell'ordine: ricerca, Annulla e Ripeti, Cronologia (aggiunti dai task successivi) */
-    topTools() { return App.topUndo(); },
+    topTools() { return (M.Views.ricerca ? M.Views.ricerca.field() : '') + App.topUndo(); },
     /* Annulla e Ripeti con il nome dell'immissione */
     topUndo() {
       const u = S.undo[S.undo.length - 1], r = S.redo[S.redo.length - 1];

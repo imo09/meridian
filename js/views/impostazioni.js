@@ -63,7 +63,7 @@
   function keyHtml(id) { const k = keysOf(id); return k.length ? k.map((x) => '<kbd>' + esc(M.Keys.labelOf(x)) + '</kbd>').join(' ') : '<span class="muted">nessuna</span>'; }
   function groups(q) {
     q = (q || '').toLowerCase().trim();
-    const all = M.Keys.list().filter((a) => !q || a.label.toLowerCase().includes(q) || keysOf(a.id).some((k) => k.toLowerCase().includes(q) || M.Keys.labelOf(k).toLowerCase().includes(q)));
+    const all = M.Keys.list().filter((a) => !a.hidden).filter((a) => !q || a.label.toLowerCase().includes(q) || keysOf(a.id).some((k) => k.toLowerCase().includes(q) || M.Keys.labelOf(k).toLowerCase().includes(q)));
     const names = GROUPS.concat(all.map((a) => a.group).filter((g, i, x) => !GROUPS.includes(g) && x.indexOf(g) === i));
     return names.map((g) => [g, all.filter((a) => a.group === g)]).filter(([, l]) => l.length);
   }

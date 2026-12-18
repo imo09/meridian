@@ -14,7 +14,8 @@
     RESERVED,
 
     register(a) {
-      const o = Object.assign({ group: 'Generale', keys: [], inField: false, inModal: false, when: () => true }, a);
+      /* hidden: tasto di servizio di un componente (es. frecce della ricerca), non compare negli elenchi */
+      const o = Object.assign({ group: 'Generale', keys: [], inField: false, inModal: false, hidden: false, when: () => true }, a);
       const i = actions.findIndex((x) => x.id === o.id);
       if (i >= 0) actions[i] = o; else actions.push(o);
       return o;
