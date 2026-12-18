@@ -131,6 +131,50 @@
       const fields = M.VH.fieldsAll();
       return fl.logic === 'O' ? conds.some((c) => test(c, ctx, a, fields)) : conds.every((c) => test(c, ctx, a, fields));
     },
+    COLORS: ['var(--c-1)', 'var(--c-2)', 'var(--c-3)', 'var(--c-4)', 'var(--c-5)', 'var(--c-6)', 'var(--accent)'],
+    SCOPES: [['personale', 'Personale'], ['progetto', 'Di progetto'], ['globale', 'Globale']],
+    /* può salvare in quell'ambito? progetto e globale chiedono il permesso schedule */
+    canScope(scope) { return scope === 'personale' || S.can('schedule'); },
+    /* salva (aggiunge o sostituisce) un Focus nel suo ambito; se l'ambito cambia lo toglie dal vecchio */
+    save(f) {
+      if (!f || !f.id || f.builtIn) return false;
+      const scope = f.scope || 'personale';
+      if (!Focus.canScope(scope)) { if (M.UI) M.UI.toast('Il tuo ruolo non permette di salvare Focus di progetto o globali.', 'warn'); return false; }
+      const clean = U.clone(Object.assign({}, f, { scope, builtIn: false }));
+      const old = Focus.get(f.id);
+      if (old && old.scope !== scope) Focus.remove(f.id, { quiet: true });
+      const put = (list) => { const l = (list || []).slice(); const i = l.findIndex((x) => x.id === f.id); if (i >= 0) l[i] = clean; else l.push(clean); return l; };
+      if (scope === 'personale') S.setPref('focusPersonal', put(S.pref('focusPersonal')), { render: false });
+      else if (scope === 'globale') { S.db.focusGlobal = put(S.db.focusGlobal); S.save(); }
+      else S.mutate((w) => { w.focus = put(w.focus); }, { affects: false, cap: 'schedule', label: 'Focus "' + clean.name + '" salvato' });
+      return true;
+    },
+    /* toglie un Focus non predefinito; restituisce la copia tolta (per Annulla) */
+    remove(id, o) {
+      const f = Focus.get(id);
+      if (!f || f.builtIn) return null;
+      if (f.scope !== 'personale' && !Focus.canScope(f.scope)) { if (M.UI) M.UI.toast('Il tuo ruolo non permette di eliminare questo Focus.', 'warn'); return null; }
+      if (f.scope === 'personale') S.setPref('focusPersonal', (S.pref('focusPersonal') || []).filter((x) => x.id !== id), { render: false });
+      else if (f.scope === 'globale') { S.db.focusGlobal = (S.db.focusGlobal || []).filter((x) => x.id !== id); S.save(); }
+      else S.mutate((w) => { w.focus = (w.focus || []).filter((x) => x.id !== id); }, { affects: false, cap: 'schedule', label: 'Focus "' + f.name + '" eliminato' });
+      if (S.ui.focusId === id && !(o && o.quiet)) Focus.apply('full', { render: false });
+      return f;
+    },
+    /* copia personale di un Focus (anche predefinito), con le modifiche non salvate se è quello attivo */
+    duplicate(id, name) {
+      const src = id === S.ui.focusId ? Focus.effective() : Focus.get(id);
+      if (!src) return null;
+      const f = Object.assign(U.clone(src), { id: U.uid('fo'), name: name || src.name + ' (copia)', scope: 'personale', builtIn: false });
+      return Focus.save(f) ? f : null;
+    },
+    /* ordine dei pulsanti: sposta id alla posizione to */
+    move(id, to) {
+      const ids = Focus.list().map((f) => f.id);
+      const i = ids.indexOf(id); if (i < 0) return false;
+      ids.splice(i, 1); ids.splice(Math.max(0, Math.min(ids.length, to)), 0, id);
+      S.setPref('focusOrder', ids, { render: false });
+      return i !== to;
+    },
     /* i layout della 1.0 diventano Focus di progetto (una volta per progetto) */
     convertLayouts(p) {
       if (!p || !(p.layouts || []).length) return false;

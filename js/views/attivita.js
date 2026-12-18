@@ -130,7 +130,7 @@
     const k0 = U.monthKey(lo) - 1, k1 = U.monthKey(hi) + 1;
     const t0 = U.monthStart(k0), t1 = U.lastOfMonth(U.monthStart(k1)) + 1;
     const X = (d) => Math.round((d - t0) * z.px * 10) / 10;
-    ROWH = S.pref('density') === 'compatta' ? 24 : 28;
+    ROWH = S.pref('density') === 'compatta' || GO.rowH === 'compatta' ? 24 : 28;
     const W = X(t1) + 2, HH = 44, H = HH + rows.length * ROWH;
     let g = '', hd = '';
     /* intestazione temporale (svg separato e fisso in alto) */
@@ -139,7 +139,7 @@
     if (FZ === 'week') {
       for (let k = k0; k <= k1; k++) { const s = U.monthStart(k); hd += '<text x="' + (X(s) + 4) + '" y="15" class="ght">' + U.MONTHS[k % 12] + ' ' + Math.floor(k / 12) + '</text>'; vl(X(s), 0, 'gml'); }
       for (let d = t0; d < t1; d++) if (U.weekday(d) === 0) { hd += '<text x="' + (X(d) + 2) + '" y="36" class="ghs">' + U.ymd(d)[2] + '</text>'; vl(X(d), 22, 'gwl'); }
-      for (let d = t0; d < t1; d++) if (!M.Cal.isWork(ctx.pcal, d)) g += '<rect x="' + X(d) + '" y="' + HH + '" width="' + z.px + '" height="' + (H - HH) + '" class="nwd"/>';
+      if (GO.nonWork !== false) for (let d = t0; d < t1; d++) if (!M.Cal.isWork(ctx.pcal, d)) g += '<rect x="' + X(d) + '" y="' + HH + '" width="' + z.px + '" height="' + (H - HH) + '" class="nwd"/>';
     } else {
       let lastY = null;
       for (let k = k0; k <= k1; k++) {
@@ -184,7 +184,7 @@
         }
         if (!a.af) { const rs = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (r.ef > rs) g += '<rect x="' + X(rs) + '" y="' + (y + 6) + '" width="' + Math.max(2, X(r.ef) - X(rs)) + '" height="13" style="fill:' + remCol + '" rx="1"/>'; }
         const endX = X(a.af ? U.dnOf(a.af) + 1 : r.ef);
-        if (FZ !== 'year') g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(a.code) + '</text>';
+        if (FZ !== 'year' && GO.labels !== 'none') g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(GO.labels === 'name' ? a.name : a.code) + '</text>';
       }
       g += '<title>' + esc(a.code + ' ' + a.name + (r.why ? '\n' + r.why : '')) + '</title></g>';
     });
@@ -250,10 +250,9 @@
       const tr = traceInfo(ctx);
       const rows = buildRows(ctx, tr);
       const cks = cols();
-      const l = layout(); const fc = M.Focus.effective(); const fsp = (fc.filter || {}).special || 'all';
+      const fc = M.Focus.effective();
       const canEdit = S.can('schedule');
       const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : '';
-      const codeGroups = (S.db.codeTypes || []).map((t) => ['code_' + t.id, 'Codice ' + t.name]);
       const view = S.ui.view || 'gantt';
       let content;
       if (view === 'net') content = M.Views.reticolo.render(ctx, tr);
@@ -265,16 +264,9 @@
       return '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Attività e Gantt</h1></div><div class="acts">' + changes +
         (canEdit ? '<button type="button" class="btn" data-a="addAct">' + UI.ic('plus') + 'Attività</button><button type="button" class="btn" data-a="pasteOpen">' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') : '') +
         '<button type="button" class="btn" data-a="exportView">' + UI.ic('down') + 'Esporta la vista</button>' + UI.i('export') + '</div></div>' +
-        '<section class="card pad0"><div class="tool">' +
-        '<label class="lbl">Focus ' + UI.i('layout') + '<select class="inp sm" data-c="layoutSel">' + M.Focus.list(p).map((x) => '<option value="' + esc(x.id) + '"' + (x.id === M.Focus.active().id ? ' selected' : '') + '>' + esc(x.name) + (x.id === M.Focus.active().id && M.Focus.hasDraft() ? ' (modificato)' : '') + '</option>').join('') + '</select></label>' +
-        '<button type="button" class="btn sm" data-a="colsOpen">Colonne</button>' +
-        '<label class="lbl">Filtro ' + UI.i('filters') + '<select class="inp sm" data-c="filterSel">' + FILTERS.map(([k, v]) => '<option value="' + k + '"' + (fsp === k ? ' selected' : '') + '>' + v + '</option>').join('') + (ctx.s.paths || []).map((x) => '<option value="path:' + x.n + '"' + (fsp === 'path:' + x.n ? ' selected' : '') + '>Percorso critico ' + x.n + '</option>').join('') + (p.drawings || []).map((d) => '<option value="dw:' + d.id + '"' + (fsp === 'dw:' + d.id ? ' selected' : '') + '>Tavola ' + esc(d.code) + '</option>').join('') + '</select></label>' +
-        '<label class="lbl">Raggruppa ' + UI.i('group') + '<select class="inp sm" data-c="groupSel">' + [['wbs', 'WBS'], ['none', 'Nessuno'], ['path', 'Percorso critico'], ['driverType', 'Tipo di driver'], ['status', 'Stato']].concat(codeGroups).map(([k, v]) => '<option value="' + k + '"' + (fc.group === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
+        '<section class="card pad0' + (fc.gantt.rowH === 'compatta' ? ' rowc' : '') + '">' + (view === 'gantt' ? focusBar(p) : '') + '<div class="tool">' +
         '<label class="lbl srch">' + UI.ic('search', 16) + '<input class="inp sm" type="search" placeholder="Cerca ID o nome" value="' + esc(S.ui.search || '') + '" data-i="search" aria-label="Cerca attività"></label>' +
-        '<span class="sp"></span>' +
-        (view === 'gantt' ? '<button type="button" class="btn sm' + (fc.gantt.baseline ? ' on' : '') + '" aria-pressed="' + !!fc.gantt.baseline + '" data-a="tgl" data-k="showBL">Baseline</button><button type="button" class="btn sm' + (fc.gantt.links ? ' on' : '') + '" aria-pressed="' + !!fc.gantt.links + '" data-a="tgl" data-k="showLinks">Legami</button><button type="button" class="btn sm' + (fc.gantt.progLine ? ' on' : '') + '" aria-pressed="' + !!fc.gantt.progLine + '" data-a="tgl" data-k="showProgLine">Linea di avanzamento</button>' + UI.i('progressLine') + '<select class="inp sm" data-c="zoomSel" aria-label="Scala del tempo">' + Object.entries(ZOOM).map(([k, v]) => '<option value="' + k + '"' + (fc.zoom === k ? ' selected' : '') + '>' + v.label + '</option>').join('') + '</select>' : '') +
-        '<button type="button" class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '" aria-pressed="' + !!S.ui.trace.on + '" data-a="traceToggle">' + UI.ic('trace', 16) + 'Traccia</button>' +
-        '<div class="seg"><button type="button" class="btn sm' + (view === 'gantt' ? ' on' : '') + '" aria-pressed="' + (view === 'gantt') + '" data-a="viewSel" data-v="gantt">' + UI.ic('gantt', 16) + 'Gantt</button><button type="button" class="btn sm' + (view === 'net' ? ' on' : '') + '" aria-pressed="' + (view === 'net') + '" data-a="viewSel" data-v="net">' + UI.ic('network', 16) + 'Reticolo</button></div>' + (view === 'net' ? UI.i('network') : UI.i('gantt')) +
+        '<span class="sp"></span>' + (view === 'net' ? traceBtn() + UI.i('network') : '') +
         '</div>' + (S.ui.trace.on ? traceBar(ctx, tr) : '') + pathsBar(ctx) + content + '</section>';
     },
     /* seleziona un'attività senza ridisegnare la pagina */
@@ -521,4 +513,162 @@
   M.Views.attivita.replaceRows = rCompute;
   M.Keys.register({ id: 'goto', group: 'Navigazione', label: 'Vai a un\'attività', keys: ['Ctrl+g'], inField: true, when: () => !M.App.isPhone(), run: gotoOpen });
   M.Keys.register({ id: 'replace', group: 'Generale', label: 'Trova e sostituisci', keys: ['Ctrl+h'], inField: true, when: () => !M.App.isPhone(), run: replaceOpen });
+
+  /* ---------- barra dei Focus ---------- */
+  const GROUPS = () => [['wbs', 'WBS'], ['none', 'Nessuno'], ['path', 'Percorso critico'], ['driverType', 'Tipo di driver'], ['status', 'Stato']].concat((S.db.codeTypes || []).map((t) => ['code_' + t.id, 'Codice ' + t.name]));
+  const SPECIALS = (p) => [['', 'Nessuno']].concat(FILTERS.filter(([k]) => k !== 'all')).concat([['la14', 'Look-ahead 2 settimane'], ['la28', 'Look-ahead 4 settimane'], ['warnings', 'Con avvisi del log'], ['mine', 'Modificate da me'], ['moved', 'Spostate dall\'anteprima']])
+    .concat(((p.sched || {}).paths || []).map((x) => ['path:' + x.n, 'Percorso critico ' + x.n])).concat((p.drawings || []).map((d) => ['dw:' + d.id, 'Tavola ' + d.code]));
+  function traceBtn() { return '<button type="button" class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '" aria-pressed="' + !!S.ui.trace.on + '" data-a="traceToggle">' + UI.ic('trace', 16) + 'Traccia</button>'; }
+  function focusBar(p) {
+    const act = M.Focus.active(), draft = M.Focus.hasDraft();
+    const list = M.Focus.list(p);
+    const chip = (f, i) => {
+      const on = f.id === act.id;
+      return '<span class="fchip' + (on ? ' on' : '') + '" draggable="true" data-fid="' + esc(f.id) + '"><button type="button" class="lz' + (on ? ' on' : '') + '" data-a="focusPick" data-id="' + esc(f.id) + '" aria-pressed="' + on + '" title="' + esc(f.name) + (i < 9 ? ' (' + esc(M.Keys.label('focus' + (i + 1))) + ')' : '') + '"><i style="background:' + esc(f.color || 'var(--c-1)') + '"></i>' + esc(f.name) + (on && draft ? '<b class="fdot" title="Modifiche non salvate" aria-label="modifiche non salvate"></b>' : '') + '</button>' +
+        '<button type="button" class="fmore" data-a="focusMenu" data-id="' + esc(f.id) + '" aria-haspopup="menu" aria-label="Menu del Focus ' + esc(f.name) + '">' + UI.ic('more', 14) + '</button></span>' +
+        (on && draft ? '<button type="button" class="btn sm" data-a="focusSaveDraft">Salva</button><button type="button" class="btn sm" data-a="focusRevert">Ripristina</button>' : '');
+    };
+    return '<div class="fbar" role="toolbar" aria-label="Focus"><span class="flab">Focus ' + UI.i('layout') + '</span><div class="flist">' + list.map(chip).join('') +
+      '<button type="button" class="lz add" data-a="focusSaveNew">' + UI.ic('plus', 13) + 'Salva focus</button></div>' +
+      '<span class="fright">' + traceBtn() + '<button type="button" class="btn sm" data-a="viewMenu" aria-haspopup="menu">' + UI.ic('eye', 16) + 'Visualizza ' + UI.ic('chevD', 13) + '</button></span></div>';
+  }
+  function viewMenu(el) {
+    const fc = M.Focus.effective(), g = fc.gantt || {};
+    const tg = (k, t) => '<button type="button" class="menuit' + (g[k] ? ' on' : '') + '" role="menuitemcheckbox" aria-checked="' + !!g[k] + '" data-a="viewOpt" data-k="' + k + '">' + t + (g[k] ? UI.ic('check', 15) : '') + '</button>';
+    UI.popover(el, '<b class="pt">Visualizza</b>' + tg('baseline', 'Baseline') + tg('links', 'Legami') + tg('progLine', 'Linea di avanzamento') + tg('nonWork', 'Giorni non lavorativi') +
+      '<label class="fld">Scala del tempo<select class="inp sm" data-c="zoomSel">' + Object.entries(ZOOM).map(([k, v]) => '<option value="' + k + '"' + (fc.zoom === k ? ' selected' : '') + '>' + v.label + '</option>').join('') + '</select></label>' +
+      '<label class="fld">Raggruppa<select class="inp sm" data-c="groupSel">' + GROUPS().map(([k, v]) => '<option value="' + k + '"' + (fc.group === k ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label>' +
+      '<button type="button" class="menuit" data-a="colsOpen">Colonne...</button><p class="help">Le scelte cambiano il Focus attivo: Salva le rende stabili.</p>');
+  }
+  function focusMenu(el) {
+    const f = M.Focus.get(el.getAttribute('data-id')); if (!f) return;
+    const dis = f.builtIn ? ' disabled title="Focus predefinito: duplicalo per cambiarlo"' : (!M.Focus.canScope(f.scope) ? ' disabled title="Il tuo ruolo non permette di cambiarlo"' : '');
+    const it = (a, t, d) => '<button type="button" class="menuit" data-a="' + a + '" data-id="' + esc(f.id) + '"' + (d || '') + '>' + t + '</button>';
+    UI.popover(el, '<b class="pt">' + esc(f.name) + '</b><p class="small muted">' + esc(f.builtIn ? 'Predefinito' : (M.Focus.SCOPES.find(([k]) => k === f.scope) || [0, ''])[1]) + '</p>' +
+      it('focusEdit', f.builtIn ? 'Modifica una copia' : 'Modifica') + it('focusDup', 'Duplica') + it('focusRename', 'Rinomina', dis) +
+      (f.builtIn ? '' : '<p class="small muted fsc">Ambito</p>' + M.Focus.SCOPES.map(([k, t]) => '<button type="button" class="menuit' + (f.scope === k ? ' on' : '') + '" data-a="focusScope" data-id="' + esc(f.id) + '" data-v="' + k + '"' + (M.Focus.canScope(k) && M.Focus.canScope(f.scope) ? '' : ' disabled') + '>' + t + '</button>').join('')) +
+      it('focusDel', 'Elimina', dis));
+  }
+  /* finestra: nome, colore, ambito (Salva focus) */
+  function saveDialog(title, cb, o) {
+    o = o || {};
+    UI.modal({ title, body: '<label class="fld">Nome<input class="inp" id="fs-n" value="' + esc(o.name || '') + '"></label><p class="lbl">Colore</p><div class="fcols">' + M.Focus.COLORS.map((c, i) => '<label class="fcol"><input type="radio" name="fs-c" value="' + esc(c) + '"' + ((o.color || M.Focus.COLORS[0]) === c ? ' checked' : '') + '><i style="background:' + esc(c) + '" aria-label="Colore ' + (i + 1) + '"></i></label>').join('') + '</div>' +
+      '<label class="fld">Ambito<select class="inp" id="fs-s">' + M.Focus.SCOPES.map(([k, t]) => '<option value="' + k + '"' + ((o.scope || 'personale') === k ? ' selected' : '') + (M.Focus.canScope(k) ? '' : ' disabled') + '>' + t + '</option>').join('') + '</select></label>',
+      foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="modalOk">Salva</button>',
+      after: (w) => { w.querySelector('[data-a="modalOk"]').addEventListener('click', (e) => { e.stopPropagation(); const name = w.querySelector('#fs-n').value.trim(); if (!name) { UI.toast('Il nome è obbligatorio.', 'warn'); return; } const color = (w.querySelector('input[name="fs-c"]:checked') || {}).value; const scope = w.querySelector('#fs-s').value; UI.closeModal(); cb({ name, color, scope }); }); } });
+  }
+
+  /* editor del Focus */
+  let ed = null;
+  function edConds() {
+    const fields = VH.fieldsAll();
+    const fopt = (v) => Object.entries(fields).map(([k, f]) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(f.label) + '</option>').join('');
+    return (ed.filter.conds || []).map((c, i) => '<div class="fcond"><select class="inp sm" data-c="edCond" data-i="' + i + '" data-k="field" aria-label="Campo">' + fopt(c.field) + '</select><select class="inp sm" data-c="edCond" data-i="' + i + '" data-k="op" aria-label="Operatore">' + M.Focus.OPS.map((o) => '<option' + (o === c.op ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>' +
+      (['vuoto', 'non vuoto'].includes(c.op) ? '<span></span>' : '<input class="inp sm" data-c="edCond" data-i="' + i + '" data-k="value" value="' + esc(Array.isArray(c.value) ? c.value.join('; ') : c.value === undefined ? '' : c.value) + '" aria-label="Valore" placeholder="' + (c.op === 'tra' ? 'gg/mm/aa; gg/mm/aa' : 'valore') + '">') +
+      '<button type="button" class="ibx" data-a="edCondDel" data-i="' + i + '" aria-label="Togli la condizione">' + UI.ic('x', 15) + '</button></div>').join('') || '<p class="help">Nessuna condizione: tutte le attività.</p>';
+  }
+  function edCols() {
+    const all = VH.fieldsAll();
+    const order = ed.cols.concat(Object.keys(all).filter((k) => !ed.cols.includes(k) && k !== 'level'));
+    return order.filter((k) => all[k]).map((k) => '<li draggable="true" data-k="' + k + '"><span class="og" aria-hidden="true">' + UI.ic('grip', 13) + '</span><label class="ck"><input type="checkbox" data-c="edCol" value="' + k + '"' + (ed.cols.includes(k) ? ' checked' : '') + '> ' + esc(all[k].label) + '</label></li>').join('');
+  }
+  function edRefresh(part) {
+    const el = document.getElementById(part === 'cols' ? 'fe-cols' : 'fe-conds');
+    if (el) el.innerHTML = part === 'cols' ? edCols() : edConds();
+  }
+  function editorOpen(f) {
+    ed = U.clone(f);
+    ed.filter = Object.assign({ logic: 'E', conds: [], special: '' }, ed.filter || {});
+    const p = S.P(), all = VH.fieldsAll(), g = ed.gantt || {};
+    const sel = (id, opts, v) => '<select class="inp sm" id="' + id + '">' + opts.map(([k, t]) => '<option value="' + esc(k) + '"' + (String(k) === String(v) ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select>';
+    const ck = (k, t) => '<label class="ck"><input type="checkbox" id="fe-g-' + k + '"' + (g[k] ? ' checked' : '') + '> ' + t + '</label>';
+    UI.modal({ title: 'Focus: ' + ed.name, xwide: true, sticky: true,
+      body: '<div class="fed"><div class="fedc"><label class="fld">Nome<input class="inp" id="fe-n" value="' + esc(ed.name) + '"></label><p class="lbl">Colore</p><div class="fcols">' + M.Focus.COLORS.map((c) => '<label class="fcol"><input type="radio" name="fe-c" value="' + esc(c) + '"' + (ed.color === c ? ' checked' : '') + '><i style="background:' + esc(c) + '"></i></label>').join('') + '</div>' +
+        '<fieldset class="fs"><legend>Condizioni</legend><div class="seg2"><label class="ck"><input type="radio" name="fe-l" value="E"' + (ed.filter.logic !== 'O' ? ' checked' : '') + '> Tutte (E)</label><label class="ck"><input type="radio" name="fe-l" value="O"' + (ed.filter.logic === 'O' ? ' checked' : '') + '> Almeno una (O)</label></div><div id="fe-conds">' + edConds() + '</div><button type="button" class="btn sm" data-a="edCondAdd">' + UI.ic('plus', 14) + 'Condizione</button>' +
+        '<label class="fld">Filtro rapido' + sel('fe-sp', SPECIALS(p), ed.filter.special || '') + '</label></fieldset>' +
+        '<div class="grid2"><label class="fld">Raggruppa per' + sel('fe-g', GROUPS(), ed.group) + '</label><label class="fld">Ordina per' + sel('fe-sc', [['', 'Data di inizio']].concat(Object.entries(all).map(([k, x]) => [k, x.label])), (ed.sort || {}).col || '') + sel('fe-sd', [['1', 'Crescente'], ['-1', 'Decrescente']], (ed.sort || {}).dir || 1) + '</label></div>' +
+        '<fieldset class="fs"><legend>Gantt</legend><label class="fld">Scala del tempo' + sel('fe-z', Object.entries(ZOOM).map(([k, v]) => [k, v.label]), ed.zoom) + '</label>' + ck('baseline', 'Baseline') + ck('links', 'Legami') + ck('progLine', 'Linea di avanzamento') + ck('nonWork', 'Giorni non lavorativi') +
+        '<label class="fld">Etichette delle barre' + sel('fe-lb', [['code', 'Codice'], ['name', 'Nome'], ['none', 'Nessuna']], g.labels || 'code') + '</label><label class="fld">Altezza delle righe' + sel('fe-rh', [['normale', 'Normale'], ['compatta', 'Compatta']], g.rowH || 'normale') + '</label></fieldset></div>' +
+        '<div class="fedc"><p class="lbl">Colonne (trascina per l\'ordine)</p><ol class="ordl fecl" id="fe-cols">' + edCols() + '</ol></div></div>',
+      foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="edSave">Salva e applica</button>',
+      after: (w) => {
+        const ol = w.querySelector('#fe-cols'); let drag = null;
+        ol.addEventListener('dragstart', (e) => { const li = e.target.closest('li'); if (li) { drag = li; li.classList.add('drag'); } });
+        ol.addEventListener('dragover', (e) => { if (!drag) return; e.preventDefault(); const li = e.target.closest('li'); if (li && li !== drag) { const r = li.getBoundingClientRect(); ol.insertBefore(drag, e.clientY > r.top + r.height / 2 ? li.nextSibling : li); } });
+        ol.addEventListener('dragend', () => { if (drag) drag.classList.remove('drag'); drag = null; ed.cols = [...ol.querySelectorAll('input:checked')].map((x) => x.value); });
+      } });
+  }
+  function edSave() {
+    const v = (id) => (document.getElementById(id) || {}).value;
+    const c = (id) => !!(document.getElementById(id) || {}).checked;
+    const name = (v('fe-n') || '').trim(); if (!name) { UI.toast('Il nome è obbligatorio.', 'warn'); return; }
+    ed.name = name;
+    ed.color = (document.querySelector('input[name="fe-c"]:checked') || {}).value || ed.color;
+    ed.filter.logic = (document.querySelector('input[name="fe-l"]:checked') || {}).value || 'E';
+    ed.filter.special = v('fe-sp') || '';
+    ed.group = v('fe-g'); ed.sort = { col: v('fe-sc') || null, dir: Number(v('fe-sd')) || 1 }; ed.zoom = v('fe-z');
+    ed.cols = [...document.querySelectorAll('#fe-cols input:checked')].map((x) => x.value);
+    ed.gantt = Object.assign({}, ed.gantt, { baseline: c('fe-g-baseline'), links: c('fe-g-links'), progLine: c('fe-g-progLine'), nonWork: c('fe-g-nonWork'), labels: v('fe-lb'), rowH: v('fe-rh') });
+    if (ed.builtIn) Object.assign(ed, { id: U.uid('fo'), scope: 'personale', builtIn: false });
+    if (!M.Focus.save(ed)) return;
+    const id = ed.id; ed = null;
+    UI.closeModal();
+    M.Focus.apply(id);
+    UI.toast('Focus salvato.', 'ok');
+  }
+
+  Object.assign(M.A, {
+    focusPick(el) { M.Focus.apply(el.getAttribute('data-id')); },
+    focusMenu(el) { if (UI.popOpenFor(el)) { UI.closePop(); return; } focusMenu(el); },
+    viewMenu(el) { if (UI.popOpenFor(el)) { UI.closePop(); return; } viewMenu(el); },
+    viewOpt(el) { const k = el.getAttribute('data-k'); const g = M.Focus.effective().gantt || {}; M.Focus.setDraft({ gantt: { [k]: !g[k] } }); },
+    focusRevert() { M.Focus.clearDraft(); },
+    focusSaveNew() {
+      const f0 = M.Focus.effective();
+      saveDialog('Salva focus', (o) => { const f = Object.assign(U.clone(f0), { id: U.uid('fo'), builtIn: false }, o); if (M.Focus.save(f)) { M.Focus.apply(f.id); UI.toast('Focus "' + f.name + '" salvato.', 'ok'); } }, { name: f0.builtIn ? f0.name + ' (mio)' : f0.name + ' (copia)', color: f0.color });
+    },
+    focusSaveDraft() {
+      const act = M.Focus.active();
+      if (act.builtIn) { M.A.focusSaveNew(); return; }
+      const f = Object.assign(U.clone(M.Focus.effective()), { id: act.id, scope: act.scope, name: act.name, color: act.color });
+      if (M.Focus.save(f)) { M.Focus.clearDraft(); UI.toast('Focus "' + f.name + '" aggiornato.', 'ok'); }
+    },
+    focusEdit(el) {
+      UI.closePop();
+      const id = el.getAttribute('data-id'), f = M.Focus.get(id); if (!f) return;
+      if (f.builtIn) { const c = M.Focus.duplicate(id); if (!c) return; M.Focus.apply(c.id, { render: false }); M.App.render(true); editorOpen(M.Focus.get(c.id)); UI.toast('Creata la copia personale "' + c.name + '".', 'info'); return; }
+      editorOpen(id === S.ui.focusId ? Object.assign(U.clone(M.Focus.effective()), { id: f.id, scope: f.scope }) : f);
+    },
+    focusDup(el) { UI.closePop(); const c = M.Focus.duplicate(el.getAttribute('data-id')); if (c) { M.Focus.apply(c.id); UI.toast('Creato "' + c.name + '".', 'ok'); } },
+    focusRename(el) { UI.closePop(); const f = M.Focus.get(el.getAttribute('data-id')); if (!f || f.builtIn) return; UI.prompt('Rinomina il Focus', 'Nome', f.name, (n) => { if (!n || !n.trim()) return; if (M.Focus.save(Object.assign(U.clone(f), { name: n.trim() }))) M.App.render(true); }); },
+    focusScope(el) { UI.closePop(); const f = M.Focus.get(el.getAttribute('data-id')); if (!f || f.builtIn) return; if (M.Focus.save(Object.assign(U.clone(f), { scope: el.getAttribute('data-v') }))) M.App.render(true); },
+    focusDel(el) {
+      UI.closePop();
+      const f = M.Focus.remove(el.getAttribute('data-id')); if (!f) return;
+      M.App.render(true);
+      UI.toast('Focus "' + f.name + '" eliminato.', 'info', { action: { label: 'Annulla', run: () => { if (M.Focus.save(f)) M.App.render(true); } } });
+    },
+    edCondAdd() { ed.filter.conds.push({ field: 'tf', op: '<=', value: 0 }); edRefresh('conds'); },
+    edCondDel(el) { ed.filter.conds.splice(Number(el.getAttribute('data-i')), 1); edRefresh('conds'); },
+    edSave() { edSave(); }
+  });
+  Object.assign(M.C, {
+    edCond(el) { const c = ed.filter.conds[Number(el.getAttribute('data-i'))]; const k = el.getAttribute('data-k'); c[k] = k === 'value' && c.op === 'tra' ? el.value.split(/\s*;\s*/) : el.value; if (k === 'op') edRefresh('conds'); },
+    edCol(el) { const k = el.value; ed.cols = ed.cols.filter((x) => x !== k); if (el.checked) { const order = [...document.querySelectorAll('#fe-cols input')].map((x) => x.value); ed.cols = order.filter((x) => x === k || ed.cols.includes(x)); } }
+  });
+  /* riordino dei pulsanti dei Focus trascinandoli */
+  let fdrag = null;
+  document.addEventListener('dragstart', (e) => { const c = e.target.closest && e.target.closest('.fchip'); if (!c) return; fdrag = c.getAttribute('data-fid'); c.classList.add('drag'); try { e.dataTransfer.setData('text/plain', fdrag); e.dataTransfer.effectAllowed = 'move'; } catch (er) { /* */ } });
+  document.addEventListener('dragover', (e) => { if (fdrag && e.target.closest && e.target.closest('.fchip')) e.preventDefault(); });
+  document.addEventListener('drop', (e) => {
+    const c = fdrag && e.target.closest && e.target.closest('.fchip'); if (!c) return;
+    e.preventDefault();
+    const to = M.Focus.list().findIndex((f) => f.id === c.getAttribute('data-fid'));
+    const id = fdrag; fdrag = null;
+    if (M.Focus.move(id, to)) M.App.render(true);
+  });
+  document.addEventListener('dragend', () => { if (fdrag) { fdrag = null; document.querySelectorAll('.fchip.drag').forEach((x) => x.classList.remove('drag')); } });
+  /* Alt+1 ... Alt+9: i primi nove Focus */
+  const onGantt = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub === 'gantt'; };
+  for (let n = 1; n <= 9; n++) M.Keys.register({ id: 'focus' + n, group: 'Navigazione', label: 'Focus ' + n, keys: ['Alt+' + n], inField: true, when: onGantt, run: () => { const f = M.Focus.list()[n - 1]; if (f) M.Focus.apply(f.id); } });
 })(window.M = window.M || {});
