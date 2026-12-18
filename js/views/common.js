@@ -1,4 +1,4 @@
-/* Meridian - funzioni comuni alle viste: contesto di calcolo, registro dei campi (colonne, export, import) */
+/* meridian - funzioni comuni alle viste: contesto di calcolo, registro dei campi (colonne, export, import) */
 (function (M) {
   'use strict';
   const U = M.U, S = M.Store, CPM = M.CPM;
@@ -20,7 +20,7 @@
   };
   VH.wbsPath = function (ctx, wid) { const out = []; let w = ctx.wbsMap.get(wid); while (w) { out.unshift(w.code); w = ctx.wbsMap.get(w.parent); } return out.join('.'); };
 
-  /* date di visualizzazione come in P6: inizio reale (A) o previsto, fine reale o prevista */
+  /* date di visualizzazione: inizio reale (A) o previsto, fine reale o prevista */
   VH.dates = function (ctx, a) {
     const r = ctx.s.acts[a.id];
     const out = { start: null, finish: null, sA: false, fA: false };
@@ -39,8 +39,8 @@
   VH.status = (a) => (a.af ? 'Completata' : a.as ? 'In corso' : 'Non iniziata');
   VH.statusChip = (a, r) => (a.af ? '<span class="chip ok">Completata</span>' : a.as ? '<span class="chip info">In corso</span>' : '<span class="chip neutral">Non iniziata</span>') + (r && r.crit ? ' <span class="chip bad">Critica</span>' : r && r.sub ? ' <span class="chip warn">Sub-critica</span>' : '');
   VH.relText = (r, ctx) => { const p = ctx.byId.get(r.pred); return (p ? p.code : r.pred) + ' ' + CPM.lagText(r); };
-  VH.pathColor = function (n) { return ['#cf3a3a', '#8e44ad', '#c2185b', '#a0522d', '#d35400', '#7b1fa2'][(n - 1) % 6]; };
-  VH.SUBCOLOR = '#e39b2e';
+  VH.pathColor = function (n) { return 'var(--g-crit-' + (((n - 1) % 6) + 1) + ')'; };
+  VH.SUBCOLOR = 'var(--g-sub)';
 
   /* parser dei legami scritti come testo: "A1020 FS+2; A1015 SS" */
   VH.parseRels = function (text, p, succId) {

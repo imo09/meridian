@@ -1,8 +1,11 @@
-/* Meridian - pannello dettagli dell'attività (parte bassa come in P6) */
+/* meridian - pannello dettagli dell'attività, nel gestore dei pannelli (cinque schede) */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, CPM = M.CPM, esc = U.esc;
-  const TABS = ['Generale', 'Stato', 'Risorse', 'Legami', 'Costi', 'Codici', 'Passi', 'Tavole', 'Note'];
+  /* schede del pannello; in basso Stato, Legami e Costi e ricavi stanno affiancate */
+  const TABS = [['stato', 'Stato'], ['generale', 'Generale'], ['legami', 'Legami'], ['costi', 'Costi e ricavi'], ['note', 'Note e tavole']];
+  const COLS = ['stato', 'legami', 'costi'];
+  const MODS = ['programma', 'avanzamento', 'costi', 'risorse', 'controllo'];
   const DT = { FDU: 'Fixed Duration and Units/Time', FDQ: 'Fixed Duration and Units', FR: 'Fixed Units/Time', FQ: 'Fixed Units' };
   const PT = { phys: 'Physical', dur: 'Duration', units: 'Units', qty: 'Quantità (righe di costo)' };
 
@@ -48,7 +51,7 @@
       const atc = (x.act || 0) + (x.rem || 0);
       return '<tr><td><select class="inp sm" data-c="asg" data-i="' + i + '" data-k="resId"' + dis() + '>' + opt(res.map((y) => [y.id, y.name]), x.resId) + '</select></td><td>' + esc(r.type || '') + '</td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.upd || 0) + '" data-c="asg" data-i="' + i + '" data-k="upd"' + dis() + '> ' + esc(r.unit || 'h') + '/g</td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.bud || 0) + '" data-c="asg" data-i="' + i + '" data-k="bud"' + dis() + '></td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.act || 0) + '" data-c="asg" data-i="' + i + '" data-k="act"' + dis('progress') + '></td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.rem || 0) + '" data-c="asg" data-i="' + i + '" data-k="rem"' + dis('progress') + '></td><td class="n ' + (atc > (x.bud || 0) + 0.01 ? 'neg' : '') + '">' + U.num(atc, 0) + '</td><td class="n">' + U.eur(pr) + '</td><td class="n">' + U.eur((x.bud || 0) * pr) + '</td><td><select class="inp sm" data-c="asg" data-i="' + i + '" data-k="curve"' + dis() + '>' + opt(Object.entries(M.Costs.CURVES).map(([k, v]) => [k, v.name]).concat((S.db.curves || []).map((c) => [c.id, c.name])), x.curve || 'uniform') + '</select></td><td>' + (S.can('schedule') ? '<button type="button" class="ibx" data-a="asgDel" data-i="' + i + '" aria-label="Rimuovi assegnazione">' + UI.ic('trash', 16) + '</button>' : '') + '</td></tr>';
     });
-    return '<div class="pane col">' + UI.table(['Risorsa', 'Tipo', { t: 'Units/Time', n: 1 }, { t: 'Budgeted', n: 1 }, { t: 'Actual', n: 1 }, { t: 'Remaining', n: 1 }, { t: 'At completion', n: 1 }, { t: 'Prezzo', n: 1 }, { t: 'Costo budget', n: 1 }, 'Curva', ''], rows, { empty: 'Nessuna risorsa assegnata' }) + '<div class="acts">' + (S.can('schedule') ? '<button type="button" class="btn sm" data-a="asgAdd">' + UI.ic('plus', 16) + 'Assegna risorsa</button>' : '') + '<a class="btn sm" href="#/risorse">Apri in Risorse</a>' + UI.i('assignments') + '<span class="help">Tipo di durata: <b>' + DT[a.durType || 'FDU'] + '</b>. Cambiando durata, unità o ritmo Meridian ricalcola la grandezza non fissa.</span></div></div>';
+    return '<div class="pane col">' + UI.table(['Risorsa', 'Tipo', { t: 'Units/Time', n: 1 }, { t: 'Budgeted', n: 1 }, { t: 'Actual', n: 1 }, { t: 'Remaining', n: 1 }, { t: 'At completion', n: 1 }, { t: 'Prezzo', n: 1 }, { t: 'Costo budget', n: 1 }, 'Curva', ''], rows, { empty: 'Nessuna risorsa assegnata' }) + '<div class="acts">' + (S.can('schedule') ? '<button type="button" class="btn sm" data-a="asgAdd">' + UI.ic('plus', 16) + 'Assegna risorsa</button>' : '') + '<a class="btn sm" href="#/risorse">Apri in Risorse</a>' + UI.i('assignments') + '<span class="help">Tipo di durata: <b>' + DT[a.durType || 'FDU'] + '</b>. Cambiando durata, unità o ritmo meridian ricalcola la grandezza non fissa.</span></div></div>';
   }
 
   function relTable(ctx, a, dir) {
@@ -103,16 +106,58 @@
     return '<div class="pane col"><div class="notes">' + (list.length ? list.map((n) => '<div class="note"><b>' + esc(n.by || '') + '</b> <span class="muted small">' + U.fts(n.at) + (n.period ? ' - periodo ' + esc(((S.db.periods || []).find((p) => p.id === n.period) || {}).name || '') : '') + '</span><p>' + esc(n.text) + '</p></div>').join('') : '<p class="muted">Nessuna nota.</p>') + '</div>' + (S.can('progress') || S.can('schedule') ? '<label class="fld">Nuova nota ' + UI.i('notesAct') + '<textarea class="inp" rows="2" id="note-new" placeholder="Es. getto rinviato per maltempo"></textarea></label><div class="acts"><button type="button" class="btn sm" data-a="noteAdd">Aggiungi nota</button></div>' : '') + '</div>';
   }
 
+  /* contenuto di ogni scheda */
+  const PANES = {
+    stato: (ctx, a) => tabStato(ctx, a) + '<div class="dsec"><p class="ey">Step</p>' + tabPassi(ctx, a) + '</div>',
+    generale: (ctx, a) => tabGenerale(ctx, a) + '<details class="dsec"' + (S.ui.detCodesOpen ? ' open' : '') + ' data-k="detCodesOpen"><summary>Codici e campi personalizzati</summary>' + tabCodici(ctx, a) + '</details>',
+    legami: (ctx, a) => tabLegami(ctx, a),
+    costi: (ctx, a) => '<div class="dsec"><p class="ey">Risorse assegnate</p>' + tabRisorse(ctx, a) + '</div><div class="dsec"><p class="ey">Righe di costo</p>' + tabCosti(ctx, a) + '</div>',
+    note: (ctx, a) => tabNote(ctx, a) + '<div class="dsec"><p class="ey">Tavole</p>' + tabTavole(ctx, a) + '</div>'
+  };
+  const tabOf = () => { const t = S.pref('panels.detail.tab'); return TABS.some(([k]) => k === t) ? t : 'stato'; };
+
   M.Views.detail = {
-    render(ctx) {
-      const a = cur(ctx.p);
-      if (!a) return '<section class="card"><p class="muted">Seleziona un\'attività per vederne i dettagli.</p></section>';
+    TABS,
+    /* intestazione sempre visibile: codice e nome, stato, criticità, da ricalcolare, perché è qui */
+    head(ctx, a) {
       const r = ctx.s.acts[a.id];
-      const tab = TABS.includes(S.ui.detailTab) ? S.ui.detailTab : 'Generale';
-      const fn = { Generale: tabGenerale, Stato: tabStato, Risorse: tabRisorse, Legami: tabLegami, Costi: tabCosti, Codici: tabCodici, Passi: tabPassi, Tavole: tabTavole, Note: tabNote }[tab];
-      return '<section class="card pad0 detail" aria-labelledby="det-t"><div class="det-h"><h2 id="det-t"><span class="mono acc">' + esc(a.code) + '</span> ' + esc(a.name) + '</h2>' + VH.statusChip(a, r) + (r && r.why ? '<span class="muted small why1">' + esc(r.why) + '</span>' : '') + '</div><div class="tabs" role="tablist" aria-label="Dettagli attività">' + TABS.map((t) => '<button type="button" class="tab' + (t === tab ? ' on' : '') + '" role="tab" aria-selected="' + (t === tab) + '" data-a="detTab" data-t="' + t + '">' + t + (t === 'Risorse' && (a.assign || []).length ? ' <em class="cnt">' + a.assign.length + '</em>' : t === 'Costi' && (a.costs || []).length ? ' <em class="cnt">' + a.costs.length + '</em>' : t === 'Note' && (a.notes || []).length ? ' <em class="cnt">' + a.notes.length + '</em>' : t === 'Tavole' && (a.drawings || []).length ? ' <em class="cnt">' + a.drawings.length + '</em>' : '') + '</button>').join('') + '</div>' + fn(ctx, a) + '</section>';
+      return '<div class="dhead"><h3><span class="mono acc">' + esc(a.code) + '</span> ' + esc(a.name) + '</h3><div class="chips">' + VH.statusChip(a, r) + (r && r.crit ? ' <span class="chip bad">Percorso ' + (r.path || 1) + '</span>' : '') + (S.confirmed().dirty ? ' <span class="chip warn">Da ricalcolare</span>' : '') + '</div>' +
+        (r && r.why ? '<p class="dwhy">' + esc(r.why) + '</p>' : '') + '</div>';
+    },
+    render(ctx) {
+      ctx = ctx || VH.ctx();
+      const a = cur(ctx.p);
+      if (!a) return '<p class="muted">Seleziona un\'attività per vederne i dettagli.</p>';
+      const tab = tabOf();
+      const bottom = M.Panels.state('detail').dock === 'bottom';
+      const tabBtn = (k, l, on) => '<button type="button" class="tab' + (on ? ' on' : '') + '" role="tab" aria-selected="' + on + '" data-a="detTab" data-t="' + k + '">' + l + cnt(a, k) + '</button>';
+      if (bottom) {
+        const side = COLS.includes(tab) ? 'cols' : tab;
+        const tabs = '<div class="tabs dtabs" role="tablist" aria-label="Dettagli attività">' + tabBtn('stato', 'Stato, legami, costi', side === 'cols') + tabBtn('generale', 'Generale', side === 'generale') + tabBtn('note', 'Note e tavole', side === 'note') + '</div>';
+        const body = side === 'cols' ? '<div class="dcols">' + COLS.map((k) => '<div class="dcol"><p class="ct">' + TABS.find((x) => x[0] === k)[1] + '</p>' + PANES[k](ctx, a) + '</div>').join('') + '</div>' : PANES[side](ctx, a);
+        return '<div class="detail dpanel bottom"><div class="dtop">' + M.Views.detail.head(ctx, a) + tabs + '</div>' + body + '</div>';
+      }
+      return '<div class="detail dpanel">' + M.Views.detail.head(ctx, a) + '<div class="tabs dtabs" role="tablist" aria-label="Dettagli attività">' + TABS.map(([k, l]) => tabBtn(k, l, k === tab)).join('') + '</div>' + PANES[tab](ctx, a) + '</div>';
     }
   };
+  function cnt(a, k) {
+    const n = k === 'costi' ? (a.assign || []).length + (a.costs || []).length : k === 'note' ? (a.notes || []).length + (a.drawings || []).length : 0;
+    return n ? ' <em class="cnt">' + n + '</em>' : '';
+  }
+
+  /* il pannello: disponibile nei moduli con le attività quando ce n'è una selezionata */
+  M.Panels.register({
+    id: 'detail', title: 'Dettagli', icon: 'info',
+    def: { dock: 'right', pinned: true, size: 320, open: true },
+    when: (r) => MODS.includes(r.mod) && !!S.ui.sel && !!cur(S.P()),
+    render: () => M.Views.detail.render(VH.ctx()),
+    after: (el) => { el.querySelectorAll('details[data-k]').forEach((d) => d.addEventListener('toggle', () => { S.ui[d.getAttribute('data-k')] = d.open; S.saveUi(); })); }
+  });
+  /* aggiorna il pannello dopo un cambio di selezione: solo il contenuto se è già nella pagina */
+  M.Views.detail.refresh = function () { if (document.querySelector('[data-pbody="detail"]')) M.Panels.refresh('detail'); else M.Panels.refresh(); };
+
+  M.Keys.register({ id: 'toggleDetail', group: 'Navigazione', label: 'Pannello dettagli', keys: ['Ctrl+j'], when: () => !M.App.isPhone(), run: () => M.Panels.toggle('detail') });
+  M.Keys.register({ id: 'info', group: 'Programma', label: 'Informazioni attività (pannello dettagli)', keys: ['Maiusc+F2'], when: () => !M.App.isPhone() && !!S.ui.sel, run: () => { S.setPref('panels.detail.tab', 'stato', { render: false }); M.Panels.open('detail'); } });
 
   /* applica una modifica all'attività selezionata */
   function edit(fn, o) {
@@ -129,7 +174,7 @@
   }
 
   Object.assign(M.A, {
-    detTab(el) { S.ui.detailTab = el.getAttribute('data-t'); S.saveUi(); M.App.render(true); },
+    detTab(el) { S.setPref('panels.detail.tab', el.getAttribute('data-t'), { render: false }); M.Panels.refresh('detail'); },
     actDel() {
       const a = cur(S.P()); if (!a) return;
       UI.confirm('Eliminare ' + a.code + '?', 'L\'attività e i suoi legami verranno eliminati. ' + (S.S().recalcMode === 'preview' ? 'La modifica va in anteprima.' : 'Puoi annullare con Ctrl+Z.'), 'Elimina', () => {

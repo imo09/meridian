@@ -1,4 +1,4 @@
-# Meridian - decisioni aperte e sviluppi possibili
+# meridian - decisioni aperte e sviluppi possibili
 
 Elenco per categoria delle cose da decidere e delle aggiunte o modifiche possibili dopo la versione 1.0. Per ogni voce: cosa c'è oggi, cosa si propone, priorità indicativa (Alta, Media, Bassa).
 
@@ -8,15 +8,15 @@ Aggiornato al 01/11/2026.
 
 1. **Pubblicazione**: si pubblica unendo il ramo di sviluppo in `main` tramite PR; GitHub Pages serve `meridian.nautargo.com`.
 2. **Dati condivisi tra persone**: per ora restano locali, nel browser di ogni dispositivo, con backup e ripristino JSON. Il server di sincronizzazione è rinviato (vedi sezione H).
-3. **Scelte già applicate nella 1.0**: nome Meridian, logo variante A (M a tre barre con ago dorato), Tavola come registro con revisioni, web app installabile, import ed export anche in XML di MS Project.
+3. **Scelte già applicate nella 1.0**: nome meridian, logo variante A (M a tre barre con ago dorato), Tavola come registro con revisioni, web app installabile, import ed export anche in XML di MS Project.
 
 ## B. Decisioni da prendere
 
 4. **Codice voce da elenco prezzi o computo nelle righe di costo**: oggi non esiste. Opzioni: (a) campo codice voce con descrizione e prezzo presi da un elenco prezzi importabile, (b) nessun campo.
-5. **Nome e marchio**: "Meridian" è da verificare su TMview/EUIPO e UIBM, classi 9 e 42. Opzioni: (a) Meridian, (b) Meridian con qualificatore (es. Meridian Plan), (c) Diana, (d) altro.
+5. **Nome e marchio**: "meridian" è da verificare su TMview/EUIPO e UIBM, classi 9 e 42. Opzioni: (a) meridian, (b) meridian con qualificatore (es. meridian Plan), (c) Diana, (d) altro.
 6. **Uso previsto**: (a) interno, (b) prodotto commerciale. Cambia il peso della verifica marchi, della sicurezza e del server.
 7. **Logo**: variante A applicata. Da confermare o rivedere: (a) A, (b) B, (c) C, (d) mix.
-8. **Roadmap di chiusura dell'handover**: step 1 confronto P6 / MS Project / Meridian, step 2 semplificazione (Base ed Esperto), step 3 check PMBOK. Da decidere: (a) matrice come foglio di calcolo, (b) prima la struttura in chat; edizione PMBOK (a) 6a a 10 knowledge areas, (b) recente a domini di performance.
+8. **Roadmap di chiusura dell'handover**: step 1 confronto P6 / MS Project / meridian, step 2 semplificazione (Base ed Esperto), step 3 check PMBOK. Da decidere: (a) matrice come foglio di calcolo, (b) prima la struttura in chat; edizione PMBOK (a) 6a a 10 knowledge areas, (b) recente a domini di performance.
 9. **Quando passare al server**: decidere la soglia (numero di utenti, primo progetto reale condiviso, richiesta di login) oltre la quale il locale non basta più.
 
 ## C. Storico, versioni e tracciabilità
@@ -52,7 +52,7 @@ Aggiornato al 01/11/2026.
 32. **Legami tra progetti** (Media): predecessori esterni e vista multiprogetto con percorso critico comune.
 33. **Calendari orari e turni** (Bassa): fasce orarie, durate in ore, calendari delle risorse usati dalle attività Resource Dependent.
 34. **Vincolo secondario ed Expected finish** (Bassa): come in P6.
-35. **Analisi dei rischi sui tempi** (Bassa): durate a tre punti e simulazione Monte Carlo (P50, P80); la Guida la indica come prodotto dedicato, va deciso se farla dentro Meridian.
+35. **Analisi dei rischi sui tempi** (Bassa): durate a tre punti e simulazione Monte Carlo (P50, P80); la Guida la indica come prodotto dedicato, va deciso se farla dentro meridian.
 
 ## F. Costi e controllo
 

@@ -1,4 +1,4 @@
-/* Meridian - 03 Attività: tabella, Gantt, reticolo, Traccia, pannello dettagli */
+/* meridian - 03 Attività: tabella, Gantt, reticolo, Traccia, pannello dettagli */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, CPM = M.CPM, esc = U.esc;
@@ -156,6 +156,8 @@
     }
     /* righe */
     const ypos = new Map();
+    const selIdx = rows.findIndex((row) => !row.g && row.a.id === S.ui.sel);
+    g += '<rect id="gsel" x="0" y="' + (selIdx >= 0 ? HH + selIdx * ROWH : -ROWH) + '" width="' + W + '" height="' + ROWH + '" class="gsel"' + (selIdx >= 0 ? '' : ' visibility="hidden"') + '/>';
     rows.forEach((row, i) => {
       const y = HH + i * ROWH;
       if (row.g) {
@@ -168,26 +170,25 @@
       const r = ctx.s.acts[a.id];
       const lvl = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null;
       const dim = tr && lvl === null ? ' op' : '';
-      if (a.id === S.ui.sel) g += '<rect x="0" y="' + y + '" width="' + W + '" height="' + ROWH + '" class="gsel"/>';
-      g += '<g class="gb' + dim + '" data-a="selRow" data-id="' + esc(a.id) + '">';
+      g += '<g class="gb' + dim + '" data-a="selRow" data-id="' + esc(a.id) + '" data-y="' + y + '">';
       const bl = S.ui.showBL ? VH.blDates(ctx, a) : {};
       if (bl.start !== undefined || bl.finish !== undefined) { const bs = bl.start !== null && bl.start !== undefined ? bl.start : bl.finish, bf = bl.finish !== null && bl.finish !== undefined ? bl.finish : bl.start; if (CPM.isMile(a)) g += '<path d="M' + X(bs + (a.type === 'finish' ? 1 : 0)) + ' ' + (y + 19) + 'l4 4 -4 4 -4 -4z" class="gbl"/>'; else g += '<rect x="' + X(bs) + '" y="' + (y + 21) + '" width="' + Math.max(2, X(bf + 1) - X(bs)) + '" height="4" class="gbl"/>'; }
       if (!r) { g += '</g>'; return; }
-      const tcol = lvl === null ? null : lvl < 0 ? S.S().traceColors.back : lvl > 0 ? S.S().traceColors.fwd : '#1c5a8a';
-      const remCol = tcol || (a.type === 'loe' ? '#a9d3b6' : r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : '#2f9455');
-      const actCol = tcol ? tcol : '#2b6fd6';
+      const tcol = lvl === null ? null : lvl < 0 ? 'var(--g-trace-back)' : lvl > 0 ? 'var(--g-trace-fwd)' : 'var(--primary)';
+      const remCol = tcol || (a.type === 'loe' ? 'var(--g-loe)' : r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : 'var(--g-remaining)');
+      const actCol = tcol ? tcol : 'var(--g-actual)';
       if (CPM.isMile(a)) {
         const x = a.type === 'start' ? X(a.as ? U.dnOf(a.as) : r.es) : X(a.af ? U.dnOf(a.af) + 1 : r.ef);
-        g += '<path d="M' + x + ' ' + (y + 6) + 'l7 7 -7 7 -7 -7z" fill="' + (a.af || (a.type === 'start' && a.as) ? actCol : remCol) + '"/>';
+        g += '<path d="M' + x + ' ' + (y + 6) + 'l7 7 -7 7 -7 -7z" style="fill:' + (a.af || (a.type === 'start' && a.as) ? actCol : remCol) + '"/>';
         g += '<text x="' + (x + 10) + '" y="' + (y + 18) + '" class="gtx">' + esc(U.fd(a.type === 'start' ? (a.as ? U.dnOf(a.as) : r.es) : (a.af ? U.dnOf(a.af) : r.ef - 1))) + '</text>';
       } else if (a.type === 'wbs') {
-        g += '<rect x="' + X(r.es) + '" y="' + (y + 9) + '" width="' + Math.max(2, X(r.ef) - X(r.es)) + '" height="8" fill="' + (tcol || '#2a3340') + '"/>';
+        g += '<rect x="' + X(r.es) + '" y="' + (y + 9) + '" width="' + Math.max(2, X(r.ef) - X(r.es)) + '" height="8" style="fill:' + (tcol || 'var(--summary)') + '"/>';
       } else {
         if (a.as) {
           const ae = a.af ? U.dnOf(a.af) + 1 : Math.max(U.dnOf(a.as), DD + 1);
-          g += '<rect x="' + X(U.dnOf(a.as)) + '" y="' + (y + 6) + '" width="' + Math.max(2, X(ae) - X(U.dnOf(a.as))) + '" height="13" fill="' + (a.type === 'loe' && !tcol ? '#7fb38f' : actCol) + '" rx="1"/>';
+          g += '<rect x="' + X(U.dnOf(a.as)) + '" y="' + (y + 6) + '" width="' + Math.max(2, X(ae) - X(U.dnOf(a.as))) + '" height="13" style="' + (a.type === 'loe' && !tcol ? 'fill:var(--g-loe);filter:brightness(.85)' : 'fill:' + actCol) + '" rx="1"/>';
         }
-        if (!a.af) { const rs = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (r.ef > rs) g += '<rect x="' + X(rs) + '" y="' + (y + 6) + '" width="' + Math.max(2, X(r.ef) - X(rs)) + '" height="13" fill="' + remCol + '" rx="1"/>'; }
+        if (!a.af) { const rs = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (r.ef > rs) g += '<rect x="' + X(rs) + '" y="' + (y + 6) + '" width="' + Math.max(2, X(r.ef) - X(rs)) + '" height="13" style="fill:' + remCol + '" rx="1"/>'; }
         const endX = X(a.af ? U.dnOf(a.af) + 1 : r.ef);
         if (S.ui.ganttZoom !== 'year') g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(a.code) + '</text>';
       }
@@ -205,7 +206,7 @@
         const mx = rel.type === 'FF' || rel.type === 'SF' ? Math.max(x1, x2) + 8 : Math.max(x1 + 6, Math.min(x2 - 6, x1 + 10));
         g += '<path d="M' + x1 + ' ' + y1 + 'H' + mx + 'V' + y2 + 'H' + x2 + '" class="glk' + (drv ? ' drv' : '') + '" marker-end="url(#arr)"/>';
       });
-      g += '<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5d6877"/></marker></defs>';
+      g += '<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--muted)"/></marker></defs>';
     }
     /* linea di avanzamento */
     if (S.ui.showProgLine && ctx.bls) {
@@ -219,7 +220,7 @@
       g += '<path d="' + d + '" class="gprog"/>';
     }
     g += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="' + HH + '" y2="' + H + '" class="gdd"/>';
-    hd += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="22" y2="' + HH + '" class="gdd"/><rect x="' + (X(DD + 1) + 2) + '" y="24" width="64" height="12" fill="#f3f5f8"/><text x="' + (X(DD + 1) + 4) + '" y="33" class="gddt">DD ' + U.fd(DD) + '</text>';
+    hd += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="22" y2="' + HH + '" class="gdd"/><rect x="' + (X(DD + 1) + 2) + '" y="24" width="64" height="12" rx="2" style="fill:var(--dd-label)"/><text x="' + (X(DD + 1) + 4) + '" y="33" class="gddt">DD ' + U.fd(DD) + '</text>';
     const full = '<svg class="gantt" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Diagramma di Gantt">' + hd + g + '</svg>';
     const head = '<svg class="gantt" width="' + W + '" height="' + HH + '" viewBox="0 0 ' + W + ' ' + HH + '" aria-hidden="true">' + hd + '</svg>';
     const body = '<svg class="gantt" width="' + W + '" height="' + Math.max(1, H - HH) + '" viewBox="0 ' + HH + ' ' + W + ' ' + Math.max(1, H - HH) + '" role="img" aria-label="Diagramma di Gantt">' + g + '</svg>';
@@ -261,8 +262,8 @@
       if (view === 'net') content = M.Views.reticolo.render(ctx, tr);
       else {
         const gh = ganttHtml(ctx, rows, tr);
-        content = '<div class="gw" id="gw"><div class="gl" id="gl" data-keep="gl">' + tableHtml(ctx, rows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
-          UI.legend([['Consuntivo', '#2b6fd6'], ['Rimanente', '#2f9455']].concat((ctx.s.paths || []).map((x) => ['Percorso critico ' + x.n, VH.pathColor(x.n)])).concat([['Sub-critico', VH.SUBCOLOR], ['Baseline ' + (ctx.bl ? ctx.bl.code : ''), '#e0ad00', 'height:5px'], ['Level of Effort', '#a9d3b6'], ['Data date ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed #1c5a8a;width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', S.S().traceColors.back], ['Traccia avanti', S.S().traceColors.fwd]] : []));
+        content = '<div class="gw" id="gw"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, rows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
+          UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => ['Percorso critico ' + x.n, VH.pathColor(x.n)])).concat([['Sub-critico', VH.SUBCOLOR], ['Baseline ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], ['Level of Effort', 'var(--g-loe)'], ['Data date ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
       }
       return '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Attività e Gantt</h1></div><div class="acts">' + changes +
         (canEdit ? '<button type="button" class="btn" data-a="addAct">' + UI.ic('plus') + 'Attività</button><button type="button" class="btn" data-a="pasteOpen">' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') : '') +
@@ -277,8 +278,16 @@
         (view === 'gantt' ? '<button type="button" class="btn sm' + (S.ui.showBL ? ' on' : '') + '" aria-pressed="' + !!S.ui.showBL + '" data-a="tgl" data-k="showBL">Baseline</button><button type="button" class="btn sm' + (S.ui.showLinks ? ' on' : '') + '" aria-pressed="' + !!S.ui.showLinks + '" data-a="tgl" data-k="showLinks">Legami</button><button type="button" class="btn sm' + (S.ui.showProgLine ? ' on' : '') + '" aria-pressed="' + !!S.ui.showProgLine + '" data-a="tgl" data-k="showProgLine">Linea di avanzamento</button>' + UI.i('progressLine') + '<select class="inp sm" data-c="zoomSel" aria-label="Scala del tempo">' + Object.entries(ZOOM).map(([k, v]) => '<option value="' + k + '"' + (S.ui.ganttZoom === k ? ' selected' : '') + '>' + v.label + '</option>').join('') + '</select>' : '') +
         '<button type="button" class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '" aria-pressed="' + !!S.ui.trace.on + '" data-a="traceToggle">' + UI.ic('trace', 16) + 'Traccia</button>' +
         '<div class="seg"><button type="button" class="btn sm' + (view === 'gantt' ? ' on' : '') + '" aria-pressed="' + (view === 'gantt') + '" data-a="viewSel" data-v="gantt">' + UI.ic('gantt', 16) + 'Gantt</button><button type="button" class="btn sm' + (view === 'net' ? ' on' : '') + '" aria-pressed="' + (view === 'net') + '" data-a="viewSel" data-v="net">' + UI.ic('network', 16) + 'Reticolo</button></div>' + (view === 'net' ? UI.i('network') : UI.i('gantt')) +
-        '</div>' + (S.ui.trace.on ? traceBar(ctx, tr) : '') + pathsBar(ctx) + content + '</section>' +
-        M.Views.detail.render(ctx);
+        '</div>' + (S.ui.trace.on ? traceBar(ctx, tr) : '') + pathsBar(ctx) + content + '</section>';
+    },
+    /* seleziona un'attività senza ridisegnare la pagina */
+    select(id) {
+      S.ui.sel = id; S.saveUi();
+      if (S.ui.trace.on || S.ui.view === 'net' || !document.getElementById('gl')) { M.App.render(true); return; }
+      U.$$('#gl tr[data-id]').forEach((tr) => { const on = tr.getAttribute('data-id') === id; tr.classList.toggle('sel', on); tr.setAttribute('aria-selected', on); });
+      const gs = document.getElementById('gsel'), gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+      if (gs) { if (gb) { gs.setAttribute('y', gb.getAttribute('data-y')); gs.removeAttribute('visibility'); } else gs.setAttribute('visibility', 'hidden'); }
+      M.Views.detail.refresh();
     },
     after() {
       const gl = document.getElementById('gl'), gr = document.getElementById('gr');
@@ -295,14 +304,14 @@
         const sel = gl.querySelector('tr.sel');
         if (sel && M.Views.attivita._scrollToSel) { M.Views.attivita._scrollToSel = false; const top = sel.offsetTop - gl.clientHeight / 2; gl.scrollTop = top; gr.scrollTop = top; }
       }
+      if (gl && window.ResizeObserver) {
+        /* la larghezza scelta trascinando il bordo si ricorda */
+        let pressed = false, last = Math.round(gl.getBoundingClientRect().width);
+        gl.addEventListener('pointerdown', () => { pressed = true; });
+        const save = U.debounce((w) => { pressed = false; if (w !== Number(S.pref('tableWidth'))) { S.setPref('tableWidth', w, { render: false }); gl.style.setProperty('--glw', w + 'px'); } }, 300);
+        new ResizeObserver(() => { const w = Math.round(gl.getBoundingClientRect().width); if (w === last) return; last = w; if (pressed) save(w); }).observe(gl);
+      }
       if (S.ui.view === 'net' && M.Views.reticolo.after) M.Views.reticolo.after();
-    },
-    key(ev) {
-      if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
-      const ctx = VH.ctx(); const rows = buildRows(ctx, traceInfo(ctx)).filter((r) => !r.g);
-      const i = rows.findIndex((r) => r.a.id === S.ui.sel);
-      const n = rows[Math.max(0, Math.min(rows.length - 1, i + (ev.key === 'ArrowDown' ? 1 : -1)))];
-      if (n) { ev.preventDefault(); S.ui.sel = n.a.id; S.saveUi(); M.Views.attivita._scrollToSel = true; M.App.render(true); }
     },
     paste(text) { if (S.can('schedule')) M.Paste.open(text, 'activities'); },
     buildRows, cols, traceInfo, layout,
@@ -311,11 +320,11 @@
 
   /* ---------- azioni ---------- */
   Object.assign(M.A, {
-    selRow(el) { const id = el.getAttribute('data-id'); if (S.ui.sel === id && !S.ui.trace.on) return; S.ui.sel = id; S.saveUi(); M.App.render(true); },
+    selRow(el) { const id = el.getAttribute('data-id'); if (S.ui.sel === id && !S.ui.trace.on) return; M.Views.attivita.select(id); },
     toggleGroup(el, ev) { ev.stopPropagation(); const k = el.getAttribute('data-id'); S.ui.collapsed[k] = !S.ui.collapsed[k]; S.saveUi(); M.App.render(true); },
     sortBy(el) { const k = el.getAttribute('data-k'); if (S.ui.sortCol === k) { if (S.ui.sortDir > 0) S.ui.sortDir = -1; else { S.ui.sortCol = null; S.ui.sortDir = 1; } } else { S.ui.sortCol = k; S.ui.sortDir = 1; } S.saveUi(); M.App.render(true); },
     tgl(el) { const k = el.getAttribute('data-k'); S.ui[k] = !S.ui[k]; S.saveUi(); M.App.render(true); },
-    viewSel(el) { S.ui.view = el.getAttribute('data-v'); S.saveUi(); M.App.render(true); },
+    viewSel(el) { M.App.go('programma', el.getAttribute('data-v') === 'net' ? 'reticolo' : 'gantt'); },
     filterPath(el) { const f = 'path:' + el.getAttribute('data-n'); S.ui.filter = S.ui.filter === f ? 'all' : f; S.saveUi(); M.App.render(true); },
     traceToggle() { S.ui.trace.on = !S.ui.trace.on; if (S.ui.trace.on && !S.ui.sel) { const c = S.P().sched; const crit = c && c.paths && c.paths[0]; if (crit) S.ui.sel = crit.members[crit.members.length - 1]; } S.saveUi(); M.App.render(true); },
     addAct() {
@@ -326,9 +335,9 @@
         a.id = U.uid('a');
         w.activities.push(a);
         if (sel) w.rels.push({ id: U.uid('r'), pred: sel.id, succ: a.id, type: 'FS', lag: 0 });
-        S.ui.sel = a.id; S.ui.detailTab = 'Generale';
+        S.ui.sel = a.id; S.setPref('panels.detail.tab', 'generale', { render: false });
       });
-      UI.toast('Attività aggiunta' + (sel ? ' dopo ' + sel.code + ' (FS)' : '') + '. Completa i dati nel pannello sotto.', 'ok');
+      UI.toast('Attività aggiunta' + (sel ? ' dopo ' + sel.code + ' (FS)' : '') + '. Completa i dati nel pannello dettagli.', 'ok');
     },
     colsOpen() {
       const l = layout(); const cur = cols().filter((k) => k !== 'level'); const all = VH.fieldsAll();

@@ -1,8 +1,9 @@
-/* Meridian - 02 Struttura: EPS e OBS, progetto e WBS, calendari, risorse, codici e UDF, curve e conti, financial periods, tavole */
+/* meridian - 02 Struttura: EPS e OBS, progetto e WBS, calendari, risorse, codici e UDF, curve e conti, financial periods, tavole */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;
-  const TABS = [['eps', 'EPS e OBS'], ['wbs', 'Progetto e WBS'], ['cal', 'Calendari'], ['res', 'Risorse e ruoli'], ['codes', 'Codici e UDF'], ['curves', 'Curve e conti'], ['fp', 'Financial periods'], ['draw', 'Registro tavole']];
+  /* sottopagina dell'indirizzo -> sezione della struttura */
+  const SUBS = { eps: 'eps', wbs: 'wbs', calendari: 'cal', risorse: 'res', codici: 'codes', curve: 'curves', periodi: 'fp', tavole: 'draw' };
   const can = () => S.can('structure');
   const dis = () => (can() ? '' : ' disabled');
   const DAYS = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
@@ -57,7 +58,7 @@
       UI.card(cal.name, '<div class="grid2"><label class="fld">Nome<input class="inp" value="' + esc(cal.name) + '" data-c="calF" data-k="name"' + dis() + '></label><label class="fld">Tipo' + UI.sel('calF', [['global', 'Global'], ['project', 'Project'], ['resource', 'Resource']], cal.type, 'data-k="type"' + dis()) + '</label></div><p class="ey">Settimana lavorativa (ore)</p><div class="ww">' + DAYS.map((d, i) => '<label><span>' + d + '</span><input class="inp xs" type="number" min="0" max="24" value="' + ((cal.week || [])[i] || 0) + '" data-c="calWeek" data-i="' + i + '"' + dis() + ' aria-label="Ore ' + d + '"></label>').join('') + '</div>' +
         '<label class="sw"><input type="checkbox" data-c="calRec"' + ((cal.recurring || []).length ? ' checked' : '') + dis() + '> Festività nazionali italiane ricorrenti (1/1, 6/1, 25/4, 1/5, 2/6, 15/8, 1/11, 8/12, 25 e 26/12)</label>' +
         '<div class="calnav"><button type="button" class="btn sm" data-a="calMonth" data-d="-1" aria-label="Mese precedente">' + UI.ic('chevL', 16) + '</button><b>' + U.MONTHS_L[mk % 12] + ' ' + Math.floor(mk / 12) + '</b><button type="button" class="btn sm" data-a="calMonth" data-d="1" aria-label="Mese successivo">' + UI.ic('chevR', 16) + '</button><span class="muted small">Clic su un giorno: lavorativo / non lavorativo</span></div><div class="cal">' + DAYS.map((d) => '<div class="hd">' + d + '</div>').join('') + cells.join('') + '</div>' +
-        UI.legend([['Festivo o non lavorativo', '#fbe3e3'], ['Fine settimana', '#e2e6eb'], ['Lavorativo straordinario', '#dff0e5']]) +
+        UI.legend([['Festivo o non lavorativo', 'var(--bad-bg)'], ['Fine settimana', 'var(--line-2)'], ['Lavorativo straordinario', 'var(--ok-bg)']]) +
         '<h3 class="h3">Giorni non lavorativi specifici</h3><div class="tags">' + (cal.holidays || []).map((h, i) => '<span class="tag">' + esc(h.includes('..') ? U.fd(h.split('..')[0]) + ' - ' + U.fd(h.split('..')[1]) : U.fd(h)) + (can() ? '<button type="button" class="ibx" data-a="calHolDel" data-i="' + i + '" aria-label="Rimuovi">' + UI.ic('x', 12) + '</button>' : '') + '</span>').join('') + '</div>' + (can() ? '<div class="acts"><input class="inp sm" type="date" id="hol-a" aria-label="Dal"><input class="inp sm" type="date" id="hol-b" aria-label="Al (facoltativo)"><button type="button" class="btn sm" data-a="calHolAdd">Aggiungi periodo non lavorativo</button></div>' : ''), { style: 'flex:2 1 460px' }) +
       UI.card('Conversioni', '<dl class="kv"><dt>Ore al giorno</dt><dd>' + U.num(cal.hoursDay || 8, 2) + '</dd><dt>Ore a settimana</dt><dd>' + U.num(hpw, 2) + '</dd><dt>Ore all\'anno (52 sett.)</dt><dd>' + U.num(hpw * 52, 2) + '</dd><dt>Giorni lavorativi ' + Math.floor(mk / 12) + '</dt><dd>' + yearWork + '</dd><dt>Giorni lavorativi nel mese</dt><dd>' + M.Cal.workDaysIn(cal, s0, e0) + '</dd></dl>' + (cal.note ? '<p>' + UI.chip(cal.note, 'info') + '</p>' : '') + '<p class="help">Le festività e la chiusura estiva nel calendario Global vengono ereditate da tutti i progetti.</p>', { style: 'flex:1 1 240px' }) + '</div>';
   }
@@ -75,7 +76,7 @@
 
   function tabCurves() {
     const all = Object.entries(M.Costs.CURVES).map(([id, c]) => ({ id, name: c.name, w: c.w, std: true })).concat((S.db.curves || []).map((c) => Object.assign({ std: false }, c)));
-    const spark = (w) => { const mx = Math.max.apply(null, w); return '<svg class="spark" viewBox="0 0 100 30" aria-hidden="true">' + w.map((v, i) => '<rect x="' + (i * 10 + 1) + '" y="' + (30 - (v / mx) * 28) + '" width="8" height="' + ((v / mx) * 28) + '" fill="#1c5a8a"/>').join('') + '</svg>'; };
+    const spark = (w) => { const mx = Math.max.apply(null, w); return '<svg class="spark" viewBox="0 0 100 30" aria-hidden="true">' + w.map((v, i) => '<rect x="' + (i * 10 + 1) + '" y="' + (30 - (v / mx) * 28) + '" width="8" height="' + ((v / mx) * 28) + '" style="fill:var(--primary)"/>').join('') + '</svg>'; };
     const curves = UI.table(['Curva', 'Profilo (10 tratti, %)', ''], all.map((c) => '<tr><td>' + esc(c.name) + (c.std ? ' <span class="muted small">standard</span>' : '') + '</td><td>' + (c.std ? c.w.join(' - ') : c.w.map((v, i) => '<input class="inp xxs" type="number" value="' + v + '" data-c="curveW" data-id="' + c.id + '" data-i="' + i + '"' + dis() + ' aria-label="Tratto ' + (i + 1) + '">').join('')) + '</td><td>' + spark(c.w) + '</td></tr>'));
     const cbs = UI.table(['Codice', 'Nome', ''], (S.db.costAccounts || []).map((c, i) => '<tr><td><input class="inp xs mono" value="' + esc(c.code) + '" data-c="cbsF" data-i="' + i + '" data-k="code"' + dis() + '></td><td><input class="inp" value="' + esc(c.name) + '" data-c="cbsF" data-i="' + i + '" data-k="name"' + dis() + '></td><td>' + (can() ? '<button type="button" class="ibx" data-a="cbsDel" data-i="' + i + '" aria-label="Elimina">' + UI.ic('trash', 15) + '</button>' : '') + '</td></tr>'));
     return '<div class="row">' + UI.card('Curve di distribuzione', curves + (can() ? '<div class="acts"><button type="button" class="btn sm" data-a="curveAdd">+ Curva personalizzata</button></div>' : ''), { info: 'curves', style: 'flex:1 1 480px' }) + UI.card('Conti di costo (CBS)', cbs + (can() ? '<div class="acts"><button type="button" class="btn sm" data-a="cbsAdd">+ Conto</button></div>' : ''), { info: 'cbs', style: 'flex:1 1 380px' }) + '</div>';
@@ -102,19 +103,21 @@
   M.Views.struttura = {
     title: 'Struttura',
     render() {
-      const t = S.ui.struttTab || 'wbs';
+      const t = SUBS[M.App.route().sub] || 'wbs';
       const body = { eps: tabEps, wbs: tabWbs, cal: tabCal, res: tabRes, codes: tabCodes, curves: tabCurves, fp: tabFp, draw: tabDraw }[t]();
       const p = S.P();
-      return '<div class="head"><div><p class="ey">Enterprise › ' + esc(p.work || '') + ' › ' + esc(p.status) + '</p><h1>Struttura del progetto</h1><p class="sub">Si imposta nell\'ordine di P6: EPS e OBS, anagrafiche comuni, poi progetto e WBS.</p></div><div class="acts"><a class="btn" href="#/scambio">Importa XER o XML</a><a class="btn-p" href="#/attivita">Vai alle attività</a></div></div>' +
-        '<div class="tabs" role="tablist" aria-label="Sezioni della struttura">' + TABS.map(([k, l]) => '<button type="button" class="tab' + (k === t ? ' on' : '') + '" role="tab" aria-selected="' + (k === t) + '" data-a="struttTab" data-t="' + k + '">' + l + '</button>').join('') + '</div>' + body;
+      return '<div class="head"><div><p class="ey">Enterprise › ' + esc(p.work || '') + ' › ' + esc(p.status) + '</p><h1>Struttura</h1><p class="sub">Si imposta in quest\'ordine: EPS e OBS, anagrafiche comuni, poi progetto e WBS.</p></div><div class="acts"><a class="btn" href="#/scambio">Importa XER o XML</a><a class="btn-p" href="#/attivita">Vai alle attività</a></div></div>' + body;
     }
   };
 
-  const sv = () => { S.save(); M.App.render(true); };
-  const guard = () => { if (!can()) { UI.toast('Il tuo ruolo non permette di modificare la struttura.', 'warn'); return false; } return true; };
+  /* le modifiche ai dati comuni entrano nel registro del progetto aperto */
+  let snap = null;
+  const logShared = () => { if (!snap) return; const ch = M.Diff.db(snap, S.db); snap = null; S.logDb(null, ch); };
+  const sv = () => { logShared(); S.save(); M.App.render(true); };
+  const svq = () => { logShared(); S.save(); };
+  const guard = () => { if (!can()) { UI.toast('Il tuo ruolo non permette di modificare la struttura.', 'warn'); return false; } snap = M.Diff.snapDb(S.db); return true; };
   const touchCal = (id) => { M.Cal.invalidate(id); S.db.projects.forEach((p) => { if (p.status === 'CURR') p.dirty = true; }); };
   Object.assign(M.A, {
-    struttTab(el) { S.ui.struttTab = el.getAttribute('data-t'); S.saveUi(); M.App.render(); },
     obsAdd(el) { if (!guard()) return; S.db.obs.push({ id: U.uid('o'), name: 'Nuovo nodo', parent: el.getAttribute('data-id') }); sv(); },
     obsDel(el) { if (!guard()) return; const id = el.getAttribute('data-id'); if (S.db.obs.some((o) => o.parent === id) || S.db.users.some((u) => u.obs === id)) { UI.toast('Il nodo ha figli o utenti: spostali prima.', 'warn'); return; } S.db.obs = S.db.obs.filter((o) => o.id !== id); sv(); },
     wbsPick(el) { S.ui.wbsSel = el.getAttribute('data-id'); S.saveUi(); M.App.render(true); },
@@ -171,18 +174,18 @@
     }
   });
   Object.assign(M.C, {
-    obsName(el) { if (!guard()) return; const o = S.db.obs.find((x) => x.id === el.getAttribute('data-id')); if (o) o.name = el.value; S.save(); },
+    obsName(el) { if (!guard()) return; const o = S.db.obs.find((x) => x.id === el.getAttribute('data-id')); if (o) o.name = el.value; svq(); },
     wbsName(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const n = w.wbs.find((x) => x.id === id); if (n) n.name = el.value; }, { affects: false }); },
     wbsCode(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const n = w.wbs.find((x) => x.id === id); if (n) n.code = el.value.trim(); }, { affects: false }); },
     projF(el) { const k = el.getAttribute('data-k'); const affects = ['plannedStart', 'mustFinish', 'calId'].includes(k); S.mutate((w) => { w[k] = k === 'contractValue' ? Number(el.value) || 0 : el.value; }, { affects, cap: k === 'contractValue' ? 'cost' : 'schedule' }); },
     projDef(el) { const k = el.getAttribute('data-k'); S.mutate((w) => { w.defaults = w.defaults || {}; w.defaults[k] = el.value; }, { affects: false }); },
-    calF(el) { if (!guard()) return; const c = S.cal(S.ui.calSel); c[el.getAttribute('data-k')] = el.value; S.save(); M.App.render(true); },
+    calF(el) { if (!guard()) return; const c = S.cal(S.ui.calSel); c[el.getAttribute('data-k')] = el.value; svq(); M.App.render(true); },
     calWeek(el) { if (!guard()) return; const c = S.cal(S.ui.calSel); c.week = (c.week || [0, 0, 0, 0, 0, 0, 0]).slice(); c.week[Number(el.getAttribute('data-i'))] = U.clamp(Number(el.value) || 0, 0, 24); c.hoursDay = c.week.find((h) => h > 0) || 8; touchCal(c.id); sv(); },
     calRec(el) { if (!guard()) return; const c = S.cal(S.ui.calSel); c.recurring = el.checked ? M.Cal.italianRecurring.slice() : []; touchCal(c.id); sv(); },
-    resF(el) { if (!guard()) return; const r = S.db.resources[Number(el.getAttribute('data-i'))]; const k = el.getAttribute('data-k'); r[k] = ['price', 'defUpd', 'maxUpd'].includes(k) ? Number(el.value) || 0 : el.value; S.save(); M.App.render(true); },
-    udfF(el) { if (!guard()) return; const u = S.db.udfTypes[Number(el.getAttribute('data-i'))]; u[el.getAttribute('data-k')] = el.value; S.save(); },
+    resF(el) { if (!guard()) return; const r = S.db.resources[Number(el.getAttribute('data-i'))]; const k = el.getAttribute('data-k'); r[k] = ['price', 'defUpd', 'maxUpd'].includes(k) ? Number(el.value) || 0 : el.value; svq(); M.App.render(true); },
+    udfF(el) { if (!guard()) return; const u = S.db.udfTypes[Number(el.getAttribute('data-i'))]; u[el.getAttribute('data-k')] = el.value; svq(); },
     curveW(el) { if (!guard()) return; const c = S.db.curves.find((x) => x.id === el.getAttribute('data-id')); c.w[Number(el.getAttribute('data-i'))] = Math.max(0, Number(el.value) || 0); sv(); },
-    cbsF(el) { if (!guard()) return; const c = S.db.costAccounts[Number(el.getAttribute('data-i'))]; c[el.getAttribute('data-k')] = el.value; S.save(); },
+    cbsF(el) { if (!guard()) return; const c = S.db.costAccounts[Number(el.getAttribute('data-i'))]; c[el.getAttribute('data-k')] = el.value; svq(); },
     drawF(el) { const i = Number(el.getAttribute('data-i')), k = el.getAttribute('data-k'); S.mutate((w) => { w.drawings[i][k] = el.value; }, { affects: false }); }
   });
 })(window.M = window.M || {});

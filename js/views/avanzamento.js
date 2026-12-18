@@ -1,4 +1,4 @@
-/* Meridian - 06 Avanzamento: ciclo di aggiornamento, inserimento con validazione, approvazioni da campo, finestra, offline */
+/* meridian - 06 Avanzamento: ciclo di aggiornamento, inserimento con validazione, approvazioni da campo, finestra, offline */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;
@@ -99,7 +99,7 @@
       const iss = validate(p, a, v, DD);
       const u = S.db.users.find((x) => x.id === e.by) || { name: e.by };
       const w = windowInfo(p, e.at);
-      return '<tr><td><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '</td><td>' + esc(u.name) + '<br><span class="small muted">' + U.fts(e.at) + '</span></td><td class="small">' + (v.as ? 'inizio ' + U.fd(v.as) + '<br>' : '') + (v.af ? 'fine ' + U.fd(v.af) + '<br>' : '') + '% ' + U.num(v.pct) + ', rim. ' + (v.rd || 0) + ' g</td><td class="small">' + esc(e.note || '') + (e.photos && e.photos.length ? '<div class="thumbs">' + e.photos.map((ph) => '<img src="' + ph.src + '" alt="Foto del ' + U.fd(ph.date) + '" title="Foto del ' + U.fd(ph.date) + '">').join('') + '</div>' : '') + '</td><td>' + (w.open ? '' : UI.chip('fuori finestra: proposta', 'warn') + ' ') + (iss.length ? iss.map((x) => UI.chip(x.t, x.lvl)).join(' ') : UI.chip('Coerente', 'ok')) + '</td><td>' + UI.chip(e.status, e.status === 'Approvato' ? 'ok' : e.status === 'Respinto' ? 'bad' : e.status === 'Bozza' ? 'neutral' : 'info') + (e.reason ? '<br><span class="small">' + esc(e.reason) + '</span>' : '') + '</td><td>' + (e.status === 'Inviato' && can ? '<button type="button" class="btn sm" data-a="peApprove" data-id="' + e.id + '"' + (iss.some((x) => x.lvl === 'bad') ? ' disabled title="Correggi gli errori prima di approvare"' : '') + '>Approva</button><button type="button" class="btn sm" data-a="peReject" data-id="' + e.id + '">Respingi</button>' : '') + '</td></tr>';
+      return '<tr><td><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '</td><td>' + esc(u.name) + '<br><span class="small muted">' + U.fts(e.at) + '</span></td><td class="small">' + (v.as ? 'inizio ' + U.fd(v.as) + '<br>' : '') + (v.af ? 'fine ' + U.fd(v.af) + '<br>' : '') + '% ' + U.num(v.pct) + ', rim. ' + (v.rd || 0) + ' g</td><td class="small">' + esc(e.note || '') + (e.photos && e.photos.length ? '<div class="thumbs">' + e.photos.map((ph) => '<img ' + (ph.photoId ? 'data-asset="' + esc(ph.photoId) + '"' : 'src="' + ph.src + '"') + ' alt="Foto del ' + U.fd(ph.date) + '" title="Foto del ' + U.fd(ph.date) + '">').join('') + '</div>' : '') + '</td><td>' + (w.open ? '' : UI.chip('fuori finestra: proposta', 'warn') + ' ') + (iss.length ? iss.map((x) => UI.chip(x.t, x.lvl)).join(' ') : UI.chip('Coerente', 'ok')) + '</td><td>' + UI.chip(e.status, e.status === 'Approvato' ? 'ok' : e.status === 'Respinto' ? 'bad' : e.status === 'Bozza' ? 'neutral' : 'info') + (e.reason ? '<br><span class="small">' + esc(e.reason) + '</span>' : '') + '</td><td>' + (e.status === 'Inviato' && can ? '<button type="button" class="btn sm" data-a="peApprove" data-id="' + e.id + '"' + (iss.some((x) => x.lvl === 'bad') ? ' disabled title="Correggi gli errori prima di approvare"' : '') + '>Approva</button><button type="button" class="btn sm" data-a="peReject" data-id="' + e.id + '">Respingi</button>' : '') + '</td></tr>';
     });
     const props = (p.proposals || []).map((x) => { const u = S.db.users.find((y) => y.id === x.by) || { name: x.by }; return '<tr><td>' + esc(x.kind) + '</td><td>' + esc(x.text) + '</td><td>' + esc(u.name) + '<br><span class="small muted">' + U.fts(x.at) + '</span></td><td>' + UI.chip(x.status, x.status === 'Approvata' ? 'ok' : x.status === 'Respinta' ? 'bad' : 'info') + '</td><td>' + (x.status === 'Inviata' && S.can('schedule') ? '<button type="button" class="btn sm" data-a="propApprove" data-id="' + x.id + '">Approva</button><button type="button" class="btn sm" data-a="propReject" data-id="' + x.id + '">Respingi</button>' : '') + '</td></tr>'; });
     return UI.card('Inserimenti da campo', UI.table(['Attività', 'Da', 'Valori', 'Note e foto', 'Controlli', 'Stato', ''], rows, { empty: 'Nessun inserimento da campo' }) + '<div class="acts">' + (can ? '<button type="button" class="btn-p sm" data-a="peApproveAll">Approva in blocco i coerenti</button>' : '') + (outbox.length ? '<span class="chip warn">' + outbox.length + ' in coda offline su questo dispositivo</span><button type="button" class="btn sm" data-a="syncOutbox">Sincronizza</button>' + UI.i('offline') : '') + '</div>', { info: 'approvals' }) +
@@ -127,8 +127,9 @@
     title: 'Avanzamento',
     render() {
       const ctx = VH.ctx(); const p = ctx.p;
-      const field = S.user().role === 'field' || S.ui.advTab === 'campo';
-      const tab = field ? 'campo' : S.ui.advTab || 'inserimento';
+      const sub = M.App.route().sub;
+      const field = S.user().role === 'field' || sub === 'campo';
+      const tab = field ? 'campo' : sub;
       const DD = U.dnOf(p.dataDate);
       const et = entryTable(ctx);
       const per = et.per;
@@ -140,12 +141,11 @@
       const autoOn = S.db.resources.some((r) => r.autoActuals);
       const checks = [[bkg || (p.cycleStep || 1) > 1, 'Copia datata nel nodo BKG con le baseline incluse'], [!after.length, after.length ? '<b>Date reali oltre la data date:</b> ' + after.map((l) => esc((ctx.byId.get(l.actId) || {}).code)).join(', ') : 'Date reali entro la data date'], [!remBefore, 'Date rimanenti dopo la data date'], [p.activities.filter((a) => a.as && !a.af).every((a) => (a.pctType || 'phys') !== 'dur'), 'Percentuali stimate in cantiere, non dal tempo trascorso'], [!autoOn, 'Auto Compute Actuals spento: con i Financial periods le ore del periodo si inseriscono a mano'], [!pend, pend ? '<b>' + pend + ' inserimenti da campo</b> in attesa di approvazione' : 'Nessun inserimento da campo in attesa']];
       const perH = U.sum(p.activities, (a) => laborAct(a) - laborStored(a));
-      const tabs = '<div class="tabs" role="tablist">' + [['inserimento', 'Inserimento e approvazioni'], ['campo', 'Modulo da campo (tablet)']].map(([k, l]) => '<button type="button" class="tab' + (k === tab ? ' on' : '') + '" role="tab" aria-selected="' + (k === tab) + '" data-a="advTab" data-t="' + k + '"' + (S.user().role === 'field' && k !== 'campo' ? ' disabled' : '') + '>' + l + '</button>').join('') + '</div>';
       const head = '<div class="head"><div><p class="ey">' + esc(p.code) + ' - aggiornamento ' + (per ? esc(per.name) : '') + '</p><h1>Avanzamento ' + UI.i('cycle') + '</h1><p class="sub">Il ciclo di aggiornamento guidato: gli stessi passi a ogni cut-off, nello stesso ordine.</p></div><div class="acts"><button type="button" class="btn" data-a="pasteProgress">' + UI.ic('paste') + 'Importa foglio di cantiere</button></div></div>';
-      if (tab === 'campo') return head + stepper(p) + tabs + UI.card('Inserimento da campo', fieldForm(ctx), { info: 'progressEntry' });
-      return head + stepper(p) + UI.card('Passo ' + (p.cycleStep || 1) + ': ' + STEPS[(p.cycleStep || 1) - 1], stepPanel(ctx)) + tabs +
-        UI.card('Attività da aggiornare nel periodo ' + (per ? U.fd(per.start) + ' - ' + U.fd(per.end) : ''), et.html + '<p class="help">Ordine di inserimento: spunta, data, percentuale, durata rimanente, ore. Actual e Questo periodo si aggiornano a vicenda. ' + (S.S().recalcMode === 'preview' ? 'In modalità Anteprima ogni inserimento ricalcola subito.' : 'Le date cambiano con F9.') + '</p>', { info: 'progressEntry', tools: UI.chip('In corso o previste entro 30 g dalla data date', 'info') + (et.errs ? UI.chip(et.errs + (et.errs === 1 ? ' errore' : ' errori'), 'bad') : UI.chip('nessun errore', 'ok')) }) +
-        fieldEntries(ctx) +
+      if (tab === 'campo') return head + UI.card('Inserimento da campo', fieldForm(ctx), { info: 'progressEntry' });
+      if (tab === 'inserimento') return head + UI.card('Attività da aggiornare nel periodo ' + (per ? U.fd(per.start) + ' - ' + U.fd(per.end) : ''), et.html + '<p class="help">Ordine di inserimento: spunta, data, percentuale, durata rimanente, ore. Actual e Questo periodo si aggiornano a vicenda. ' + (S.S().recalcMode === 'preview' ? 'In modalità Anteprima ogni inserimento ricalcola subito.' : 'Le date cambiano con F9.') + '</p>', { info: 'progressEntry', tools: UI.chip('In corso o previste entro 30 g dalla data date', 'info') + (et.errs ? UI.chip(et.errs + (et.errs === 1 ? ' errore' : ' errori'), 'bad') : UI.chip('nessun errore', 'ok')) }) +
+        fieldEntries(ctx);
+      return head + stepper(p) + UI.card('Passo ' + (p.cycleStep || 1) + ': ' + STEPS[(p.cycleStep || 1) - 1], stepPanel(ctx)) +
         '<div class="row">' + UI.card('Controlli prima di F9', '<ul class="checks">' + checks.map(([ok, t]) => '<li class="' + (ok ? 'ok' : 'bad') + '">' + UI.ic(ok ? 'check' : 'alert', 16) + '<span>' + t + '</span></li>').join('') + '</ul><div class="acts"><button type="button" class="btn-p" data-a="f9">Schedula F9</button><button type="button" class="btn" data-a="storePeriod"' + (per && U.dnOf(per.end) === DD && !p.dirty && S.can('approve') && !per.stored ? '' : ' disabled') + '>Storicizza ' + esc(per ? per.name : '') + '</button></div><p class="help">Storicizza si attiva dopo F9, quando data date e fine periodo coincidono.</p>', { style: 'flex:1 1 360px' }) +
         UI.card('Financial period', '<dl class="kv"><dt>Calendario</dt><dd>' + esc(p.periodsCal || 'Mensile') + '</dd><dt>Periodo</dt><dd>' + (per ? esc(per.name) + ' (' + U.fd(per.start) + ' - ' + U.fd(per.end) + ')' : '-') + '</dd><dt>Stato</dt><dd>' + (per ? UI.chip(per.stored ? 'Storicizzato' : 'Da storicizzare', per.stored ? 'ok' : 'warn') : '-') + '</dd><dt>Ore del periodo</dt><dd>' + U.num(perH, 0) + ' h</dd><dt>Coincide con la data date</dt><dd>' + (per && U.dnOf(per.end) === DD ? 'sì' : 'no') + '</dd></dl><p class="help">Storicizza periodo salva i parziali e li azzera per il periodo successivo. Un periodo già usato non si può più dividere.</p>', { info: 'storePeriod', style: 'flex:1 1 300px' }) +
         UI.card('Fuori sequenza', (oos.length ? '<ul class="plain">' + oos.map((l) => '<li>' + esc(l.text) + '</li>').join('') + '</ul>' : '<p>Nessuna attività iniziata prima della fine del suo predecessore.</p>') + '<dl class="kv"><dt>Regola di calcolo</dt><dd>' + ({ retained: 'Retained Logic', override: 'Progress Override', actual: 'Actual Dates' })[S.S().oos] + '</dd></dl><a class="btn sm" href="#/schedula">Cambia nelle opzioni</a>', { info: 'oos', style: 'flex:1 1 280px' }) +
@@ -172,14 +172,15 @@
     return new Promise((res) => {
       if (!file) { res(null); return; }
       const img = new Image(); const url = URL.createObjectURL(file);
-      img.onload = () => { const k = Math.min(1, 640 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.6)); };
+      img.onload = () => { const k = Math.min(1, 640 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); if (M.Storage && S.useIdb && c.toBlob) c.toBlob((b) => res(b ? { blob: b } : { src: c.toDataURL('image/jpeg', 0.6) }), 'image/jpeg', 0.6); else res({ src: c.toDataURL('image/jpeg', 0.6) }); };
       img.onerror = () => res(null); img.src = url;
     });
   }
   function saveEntry(form, status) {
     const id = form.getAttribute('data-id'); const r = readForm(form);
-    return shrink(r.file).then((src) => {
-      const entry = { id: U.uid('pg'), actId: id, by: S.user().id, at: U.nowStamp(), status, values: r.v, note: r.note, photos: src ? [{ src, date: U.isoOf(U.todayDn()) }] : [] };
+    /* foto nuove nell'archivio delle immagini: nei dati resta solo photoId */
+    return shrink(r.file).then((ph) => (ph && ph.blob ? M.Storage.putAsset(ph.blob, { kind: 'foto', actId: id }).then((photoId) => ({ photoId })).catch(() => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res({ src: fr.result }); fr.onerror = () => res(null); fr.readAsDataURL(ph.blob); })) : ph)).then((ph) => {
+      const entry = { id: U.uid('pg'), actId: id, by: S.user().id, at: U.nowStamp(), status, values: r.v, note: r.note, photos: ph ? [Object.assign(ph, { date: U.isoOf(U.todayDn()) })] : [] };
       const p = S.confirmed();
       if (!navigator.onLine && status === 'Inviato') { const ob = S.outbox(); ob.push({ projectId: p.id, at: entry.at, entry }); S.setOutbox(ob); UI.toast('Sei offline: inserimento messo in coda. Verrà validato alla sincronizzazione.', 'warn'); M.App.render(true); return; }
       p.progress = (p.progress || []).filter((x) => !(x.status === 'Bozza' && x.actId === id && x.by === entry.by));
@@ -197,7 +198,6 @@
   }
 
   Object.assign(M.A, {
-    advTab(el) { S.ui.advTab = el.getAttribute('data-t'); S.saveUi(); M.App.render(); },
     cycleGo(el) { if (!S.can('approve')) return; const n = Number(el.getAttribute('data-n')); S.mutate((w) => { w.cycleStep = n; }, { affects: false, cap: 'approve' }); },
     cycleNext() { S.mutate((w) => { w.cycleStep = Math.min(6, (w.cycleStep || 1) + 1); }, { affects: false, cap: S.can('approve') ? 'approve' : 'progress' }); },
     cycleRestart() { S.mutate((w) => { w.cycleStep = 1; }, { affects: false, cap: 'approve' }); },
@@ -224,7 +224,7 @@
     },
     peApprove(el) {
       const id = el.getAttribute('data-id'); const c = S.confirmed(); const e = c.progress.find((x) => x.id === id); if (!e) return;
-      S.mutate((w) => { const a = w.activities.find((x) => x.id === e.actId); if (a) { applyValues(a, e.values); if (e.note) { a.notes = a.notes || []; a.notes.push({ at: e.at, by: (S.db.users.find((u) => u.id === e.by) || {}).name || e.by, text: e.note }); } } const ee = w.progress.find((x) => x.id === id); ee.status = 'Approvato'; ee.approvedBy = S.user().name; ee.approvedAt = U.nowStamp(); }, { cap: 'approve' });
+      S.mutate((w) => { const a = w.activities.find((x) => x.id === e.actId); if (a) { applyValues(a, e.values); if (e.note) { a.notes = a.notes || []; a.notes.push({ at: e.at, by: (S.db.users.find((u) => u.id === e.by) || {}).name || e.by, text: e.note }); } } const ee = w.progress.find((x) => x.id === id); ee.status = 'Approvato'; ee.approvedBy = S.user().name; ee.approvedAt = U.nowStamp(); }, { cap: 'approve', origin: 'campo' });
       UI.toast('Inserimento approvato e applicato al programma.', 'ok');
     },
     peReject(el) { const id = el.getAttribute('data-id'); UI.prompt('Respingi inserimento', 'Motivo (obbligatorio)', '', (reason) => { if (!reason) { UI.toast('Il motivo è obbligatorio.', 'warn'); return; } S.mutate((w) => { const e = w.progress.find((x) => x.id === id); e.status = 'Respinto'; e.reason = reason; }, { cap: 'approve', affects: false }); }); },
@@ -232,10 +232,10 @@
       const c = S.confirmed(); const DD = U.dnOf(c.dataDate);
       const ok = (c.progress || []).filter((e) => { if (e.status !== 'Inviato') return false; const a = c.activities.find((x) => x.id === e.actId); if (!a) return false; return !validate(c, a, Object.assign(curVals(a), e.values, { finished: !!e.values.af }), DD).some((x) => x.lvl === 'bad'); });
       if (!ok.length) { UI.toast('Nessun inserimento coerente da approvare.', 'info'); return; }
-      S.mutate((w) => { ok.forEach((e0) => { const e = w.progress.find((x) => x.id === e0.id); const a = w.activities.find((x) => x.id === e.actId); applyValues(a, e.values); if (e.note) { a.notes = a.notes || []; a.notes.push({ at: e.at, by: (S.db.users.find((u) => u.id === e.by) || {}).name || e.by, text: e.note }); } e.status = 'Approvato'; e.approvedBy = S.user().name; }); }, { cap: 'approve' });
+      S.mutate((w) => { ok.forEach((e0) => { const e = w.progress.find((x) => x.id === e0.id); const a = w.activities.find((x) => x.id === e.actId); applyValues(a, e.values); if (e.note) { a.notes = a.notes || []; a.notes.push({ at: e.at, by: (S.db.users.find((u) => u.id === e.by) || {}).name || e.by, text: e.note }); } e.status = 'Approvato'; e.approvedBy = S.user().name; }); }, { cap: 'approve', origin: 'campo' });
       UI.toast(ok.length + ' inserimenti approvati in blocco.', 'ok');
     },
-    propApprove(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const x = w.proposals.find((y) => y.id === id); x.status = 'Approvata'; if (x.kind === 'durata' && x.payload) { const a = w.activities.find((y) => y.id === x.actId); if (a) Object.assign(a, x.payload); } }); UI.toast('Proposta approvata.', 'ok'); },
+    propApprove(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const x = w.proposals.find((y) => y.id === id); x.status = 'Approvata'; if (x.kind === 'durata' && x.payload) { const a = w.activities.find((y) => y.id === x.actId); if (a) Object.assign(a, x.payload); } }, { origin: 'campo' }); UI.toast('Proposta approvata.', 'ok'); },
     propReject(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const x = w.proposals.find((y) => y.id === id); x.status = 'Respinta'; }, { affects: false }); },
     syncOutbox() { M.Views.avanzamento.syncOutbox(false); },
     feDraft(el) { saveEntry(el.closest('form'), 'Bozza'); },

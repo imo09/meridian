@@ -1,6 +1,6 @@
-# Meridian by nautargo
+# meridian by **nautargo**
 
-Pianificazione e controllo progetti con la logica di Oracle Primavera P6, il meglio di MS Project e funzioni proprie. Versione 1.0 (prima versione completa), pubblicata su **meridian.nautargo.com**.
+Pianificazione e controllo di progetti e cantieri: programma con motore CPM nel browser, ricalcolo in anteprima da confermare, percorsi critici multipli, Traccia delle catene logiche, costi ed Earned Value, aggiornamento da campo con approvazioni. Versione 1.0 (prima versione completa), pubblicata su **meridian.nautargo.com**.
 
 ## Cosa contiene
 
@@ -15,8 +15,8 @@ Pianificazione e controllo progetti con la logica di Oracle Primavera P6, il meg
 9. **Costi**: righe di costo per attività (impresa, lavoro, materiale, unità di misura, quantità, prezzo), avanzamento a quantità, aggregazioni per WBS, impresa, materiale, conto e natura, curve economiche, curve dei materiali, cash flow per periodo, contratto e varianti, regola anti doppio conteggio.
 10. **Avanzamento**: ciclo in 6 passi, inserimento con validazione, approvazioni da campo (Bozza, Inviato, Approvato, Respinto), finestra temporale, proposte dal tablet, note e foto, coda offline, storicizzazione del periodo.
 11. **Baseline ed EV**: baseline assegnate, 12 indici con formula, frase, semaforo e azione, curve con valori sul grafico, andamento di SPI e CPI per periodo, matrice di lettura, Earned Schedule, confronti A contro B (programmi e periodi), issue, rischi, soglie.
-12. **Scambio dati**: export Excel della vista e modello completo, CSV, XER e XML di P6, XML di MS Project, PDF e immagini; import guidato di XER, XML di MS Project, Excel e CSV con mappatura, errori per cella, simulazione a vuoto e report; incolla da Excel.
-13. **Icone i**: catalogo unico con cosa fa, cosa impatta, quando usarlo e link alla Guida P6 (inclusa in `guida/` con ancore stabili), modalità guida.
+12. **Scambio dati**: export Excel della vista e modello completo, CSV, XER, PMXML (XML), MSPDI (XML), PDF e immagini; import guidato di XER, MSPDI (XML), Excel e CSV con mappatura, errori per cella, simulazione a vuoto e report; incolla da Excel.
+13. **Icone i**: catalogo unico con cosa fa, cosa impatta, quando usarlo e link alla Guida (inclusa in `guida/` con ancore stabili), modalità guida.
 14. **Telefono**: sola lettura con Sintesi, Programma e Controllo. **Tablet**: modulo da campo con controlli prima dell'invio.
 15. **Amministrazione**: utenti, ruoli e permessi via OBS, impostazioni di calcolo, soglie DCMA, finestre di inserimento, backup e ripristino.
 
@@ -43,4 +43,4 @@ Vedi [docs/backlog.md](docs/backlog.md): decisioni da prendere e aggiunte possib
 
 ## Note
 
-Primavera e MS Project sono marchi dei rispettivi proprietari; Meridian non è affiliato. Il nome è in attesa della verifica dei marchi.
+Il nome è in attesa della verifica dei marchi.

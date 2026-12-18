@@ -1,4 +1,4 @@
-/* Meridian - dataset dimostrativo coerente (cantiere ED-A Edificio A, PK-B, VA-C).
+/* meridian - dataset dimostrativo coerente (cantiere ED-A Edificio A, PK-B, VA-C).
    I dati sono di esempio: servono a provare l'app con un caso realistico. */
 (function (M) {
   'use strict';
@@ -144,10 +144,10 @@
       criticalMode: 'LP', tfThreshold: 0, subOn: true, subThreshold: 10, recalcMode: 'manual', lagCal: 'pred', oos: 'retained',
       guideMode: true, expert: true, window: { before: 5, after: 3 }, evTechnique: 'pct', eacMethod: 'cpi', systemDate: '',
       dcma: { logic: 5, leads: 0, lags: 5, fs: 90, hard: 5, highFloat: 44, highFloatPct: 5, negFloat: 0, highDur: 44, highDurPct: 5, invalid: 0, resources: 5, missed: 5, cpli: 0.95, bei: 0.95 },
-      traceColors: { back: '#7a3fc4', fwd: '#0b7f86' }
+      traceColors: { back: 'var(--g-trace-back)', fwd: 'var(--g-trace-fwd)' }
     };
     const db = {
-      meta: { app: 'Meridian', schema: 1, createdAt: U.nowStamp(), demo: true },
+      meta: { app: 'meridian', schema: 1, createdAt: U.nowStamp(), demo: true },
       settings,
       users: [
         { id: 'u1', name: 'Simo', role: 'admin', obs: 'o1', email: '' },

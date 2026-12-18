@@ -1,4 +1,4 @@
-/* Meridian - guscio dell'applicazione: navigazione, barra superiore, banda anteprima, eventi globali */
+/* meridian - guscio dell'applicazione: navigazione, barra superiore, banda anteprima, eventi globali */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, esc = U.esc;
@@ -7,16 +7,59 @@
   M.C = M.C || {};
   M.I = M.I || {};
 
-  const NAV = [
-    ['Enterprise', [['portafoglio', 'Portafoglio', 'grid'], ['struttura', 'Struttura', 'tree']]],
-    ['Progetto aperto', [['attivita', 'Attività e Gantt', 'bars'], ['schedula', 'Schedulazione', 'clock'], ['risorse', 'Risorse', 'users'], ['costi', 'Costi', 'euro']]],
-    ['Controllo', [['avanzamento', 'Avanzamento', 'refresh'], ['controllo', 'Baseline ed EV', 'gauge']]],
-    ['Altro', [['scambio', 'Scambio dati', 'exchange'], ['admin', 'Amministrazione', 'cog'], ['catalogo', 'Catalogo info', 'info']]]
-  ];
-
   const App = {
-    route() { const h = (location.hash || '').replace(/^#\/?/, '').split('/')[0]; return h || S.ui.route || 'portafoglio'; },
-    go(r) { if (location.hash !== '#/' + r) location.hash = '#/' + r; else App.render(); },
+    /* indirizzo attuale: { mod, sub, params } */
+    route() { return M.Router.parse(location.hash || '#/' + (S.ui.route || 'portafoglio')); },
+    /* go('programma', 'gantt', { att: 'A1020' }); accetta anche i vecchi nomi e 'modulo/sottopagina' */
+    go(mod, sub, params) {
+      const r = M.Router.parse('#/' + String(mod || 'portafoglio') + (sub ? '/' + sub : ''));
+      r.params = params || {};
+      const h = M.Router.build(r);
+      if (location.hash !== h) location.hash = h; else App.render();
+    },
+    viewName(r) { return M.Router.view(r || App.route()); },
+    /* voce della barra laterale che corrisponde all'indirizzo: il modulo */
+    navKey(r) { return r.mod; },
+    /* sezione delle sottopagine aperta (S.pref('sidebar.open')) */
+    navOpen(mod, active, open) { open = open || S.pref('sidebar.open') || {}; return !!open[mod]; },
+    /* apre la sezione di un modulo; con la fisarmonica (predefinita) chiude le altre */
+    openSection(mod) {
+      const open = Object.assign({}, S.pref('sidebar.open') || {});
+      /* con la fisarmonica le altre si chiudono con false esplicito: le preferenze predefinite riempiono le chiavi mancanti */
+      if (S.pref('sidebar.accordion') !== false) Object.keys(M.Router.ROUTES).forEach((m) => { open[m] = false; });
+      open[mod] = true;
+      S.setPref('sidebar.open', open, { render: false });
+    },
+    /* percorso piccolo sopra il titolo: riquadro, modulo e sottopagina */
+    crumb(r) {
+      const bx = M.Nav.BOXES.find((b) => b.items.some(([m]) => m === r.mod));
+      const parts = [bx ? bx.title : '', M.Router.label(r.mod)].filter(Boolean);
+      if (r.sub && M.Router.subsReady(r.mod).length > 1) parts.push(M.Router.label(r.mod, r.sub));
+      return '<p class="crumb">' + parts.map((x, i) => (i === parts.length - 1 ? '<b>' + esc(x) + '</b>' : esc(x))).join(' › ') + '</p>';
+    },
+    /* parametri dell'indirizzo, applicati una volta per indirizzo */
+    applyParams(r) {
+      if (location.hash === App._lastHash) return;
+      App._lastHash = location.hash;
+      if (r.params.att) {
+        const a = S.P().activities.find((x) => x.code === r.params.att || x.id === r.params.att);
+        if (a) { S.ui.sel = a.id; if (M.Views.attivita) M.Views.attivita._scrollToSel = true; }
+      }
+    },
+    /* splash di avvio: sfuma in 200 ms dopo il primo disegno, poi esce dal documento */
+    hideSplash() {
+      const sp = document.getElementById('splash');
+      if (!sp) return;
+      sp.classList.add('via');
+      setTimeout(() => sp.remove(), 200);
+    },
+    /* stato dell'anteprima per la finestra separata (solo quando cambia) */
+    sendPreview(force) {
+      const on = S.inPreview();
+      if (!force && on === App._sentPreview) return;
+      App._sentPreview = on;
+      if (M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'preview', on, projectId: S.db.activeProject }); } catch (e) { /* */ } }
+    },
     isPhone() { return S.ui.forcePhone || (window.matchMedia && window.matchMedia('(max-width: 640px)').matches); },
 
     render(keepScroll) {
@@ -25,19 +68,63 @@
       S.phone = phone;
       const root = document.getElementById('app');
       const r = App.route();
-      S.ui.route = r; S.saveUi();
+      const first = (location.hash || '').replace(/^#\/?/, '').split(/[/?]/)[0];
+      if (first && first !== r.mod && history.replaceState) { history.replaceState(null, '', M.Router.build(r)); App._lastHash = null; }
+      if (r.mod === 'programma' && r.sub !== 'schedulazione') S.ui.view = r.sub === 'reticolo' ? 'net' : 'gantt';
+      if (r.mod === 'finestra') { App.renderSolo(root, r.sub); return; }
+      App.applyParams(r);
+      if (App._lastMod !== r.mod) { if (M.Router.subsReady(r.mod).length > 1 && !App.navOpen(r.mod)) App.openSection(r.mod); App._lastMod = r.mod; }
+      S.ui.route = r.mod + (r.sub ? '/' + r.sub : ''); S.saveUi();
+      App.sendPreview();
       document.body.classList.toggle('expert', !!S.S().expert);
       document.body.classList.toggle('guide-off', !S.S().guideMode);
-      if (phone) { root.innerHTML = M.Views.mobile.render(); if (M.Views.mobile.after) M.Views.mobile.after(); return; }
-      const v = M.Views[r] || M.Views.portafoglio;
+      if (phone) { root.innerHTML = M.Views.mobile.render(); if (M.Views.mobile.after) M.Views.mobile.after(); if (M.Storage) M.Storage.fillImages(root); return; }
+      const v = M.Views[App.viewName(r)] || M.Views.portafoglio;
       const scr = keepScroll ? App.saveScroll() : null;
       let main;
       try { main = v.render(); } catch (e) { console.error(e); main = '<div class="card"><h2>Errore nella vista</h2><p>' + esc(e.message) + '</p><pre class="mono small">' + esc(e.stack || '') + '</pre></div>'; }
-      root.innerHTML = '<div class="app">' + App.top() + App.band() + '<div class="body">' + App.rail(r) + '<main class="main" id="main" tabindex="-1">' + main + '</main></div></div>';
-      document.title = (v.title ? v.title + ' - ' : '') + 'Meridian';
+      const pz = M.Panels.render(r);
+      root.innerHTML = '<div class="app">' + App.top() + App.band() + '<div class="body">' + App.rail(App.navKey(r)) +
+        '<div class="work' + (pz.right ? ' has-r' : '') + (pz.bottom ? ' has-b' : '') + '"><main class="main" id="main" tabindex="-1" data-region="main">' + App.crumb(r) + main + '</main>' +
+        '<aside class="dock-r" aria-label="Pannelli a destra">' + pz.right + '</aside><div class="dock-b">' + pz.bottom + '</div><div class="floats">' + pz.float + '</div></div></div></div>';
+      document.title = (v.title ? v.title + ' - ' : '') + 'meridian';
       const topEl = root.querySelector('.top'); if (topEl) document.documentElement.style.setProperty('--toph', topEl.offsetHeight + 'px');
       if (v.after) { try { v.after(); } catch (e) { console.error(e); } }
+      M.Panels.after();
+      if (M.Storage) M.Storage.fillImages(root);
       if (scr) App.restoreScroll(scr);
+    },
+    /* finestra separata (#/finestra/<id>): solo il pannello, senza barra superiore né barra laterale */
+    renderSolo(root, id) {
+      const p = M.Panels.get(id);
+      document.body.classList.add('solo-win');
+      S.phone = false;
+      if (!p) { root.innerHTML = '<div class="solo"><p class="muted" style="padding:16px">Pannello non disponibile.</p></div>'; return; }
+      document.title = 'meridian - ' + p.title;
+      let body = '';
+      try { body = p.render(); } catch (e) { console.error(e); body = '<p class="bad">' + esc(e.message) + '</p>'; }
+      root.innerHTML = '<div class="solo" data-panel="' + id + '"><header class="pnlh"><span class="pnlt">' + UI.ic(p.icon, 15) + '<b>' + esc(p.title) + '</b></span><span class="dockb"><button type="button" class="btn sm" data-a="soloBack" data-id="' + id + '">Riporta nella finestra principale</button></span></header>' +
+        (S.remotePreview ? '<p class="chip warn big ronly">Durante l\'anteprima si modifica dalla finestra principale</p>' : '') +
+        '<div class="pnlb" data-pbody="' + id + '">' + body + '</div></div>';
+      M.Panels.after();
+      if (M.Storage) M.Storage.fillImages(root);
+    },
+    isSolo() { return /^#\/?finestra\//.test(location.hash); },
+    /* ridisegna una sola zona: top, band, rail (di App) o una regione della vista; altrimenti tutta la pagina */
+    renderRegion(nome) {
+      const el = document.querySelector('[data-region="' + nome + '"]');
+      if (!el || App.isPhone()) { App.render(true); return; }
+      if (nome === 'top' || nome === 'band' || nome === 'rail') {
+        const html = nome === 'rail' ? App.rail(App.navKey(App.route())) : App[nome]();
+        if (!html) { App.render(true); return; }
+        UI.closePop(); el.outerHTML = html; return;
+      }
+      const v = M.Views[App.viewName()];
+      if (!v || !v.regions || !v.regions[nome]) { App.render(true); return; }
+      UI.closePop();
+      el.innerHTML = v.regions[nome]();
+      if (v.afterRegion) { try { v.afterRegion(nome); } catch (e) { console.error(e); } }
+      if (M.Storage) M.Storage.fillImages(el);
     },
     saveScroll() { const o = { win: window.scrollY }; U.$$('[data-keep]').forEach((el) => { o[el.getAttribute('data-keep')] = [el.scrollLeft, el.scrollTop]; }); return o; },
     restoreScroll(o) { window.scrollTo(0, o.win); U.$$('[data-keep]').forEach((el) => { const v = o[el.getAttribute('data-keep')]; if (v) { el.scrollLeft = v[0]; el.scrollTop = v[1]; } }); },
@@ -50,16 +137,16 @@
       const sel = '<select class="psel" data-c="project" aria-label="Progetto aperto">' + groups.map(([k, l]) => { const list = projs.filter((x) => x.status === k); return list.length ? '<optgroup label="' + l + '">' + list.map((x) => '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.code) + '</option>').join('') + '</optgroup>' : ''; }).join('') + '</select>';
       let status = '';
       if (S.inPreview()) status = '<span class="chip warn big">Anteprima non confermata</span>';
-      else if (c.dirty) status = '<button type="button" class="chip warn big btnchip" data-a="f9">Da ricalcolare</button>' + UI.i('dirty');
+      else if (c.dirty) status = '<button type="button" class="chip warn big btnchip" data-a="schedPanel" title="Apri il pannello Schedulazione">Da ricalcolare</button>' + UI.i('dirty');
       if (c.status === 'BASE') status += '<span class="chip info big">Baseline: sola lettura</span>';
       const u = S.user();
-      return '<header class="top"><a class="brand" href="#/portafoglio" aria-label="Meridian, torna al portafoglio">' + UI.logo(34) + '<span class="bt"><b>Meridian</b><small>by nautargo</small></span></a>' +
+      return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="meridian, torna al portafoglio">' + M.Brand.lockup(17, 'dark', { by: true }) + '</a>' +
         '<label class="pill">Progetto aperto ' + sel + '</label>' +
         '<span class="pill">Data date <span class="mono">' + U.fd(p.dataDate) + '</span>' + UI.i('dataDate') + '</span>' +
         '<span class="pill hide-sm">Baseline <span class="mono">' + esc(bl ? bl.code : 'nessuna') + '</span></span>' +
         status + '<span class="sp"></span>' +
         (S.S().recalcMode === 'preview' ? '<span class="pill hide-sm">Ricalcolo: anteprima</span>' : '') +
-        '<button type="button" class="btn-w" data-a="f9" title="Schedula (F9)">' + UI.ic('clock') + (S.inPreview() ? 'Conferma' : 'Schedula') + ' <kbd>F9</kbd></button>' + UI.i('f9') +
+        '<span class="schedb"><button type="button" class="btn-w" data-a="f9" title="Schedula (F9)">' + UI.ic('clock') + (S.inPreview() ? 'Conferma' : 'Schedula') + ' <kbd>F9</kbd></button><button type="button" class="btn-w schedarr" data-a="schedPanel" title="Risultato, log e parametri della schedulazione" aria-label="Apri il pannello Schedulazione">' + UI.ic('chevD', 16) + '</button></span>' + UI.i('f9') +
         '<button type="button" class="ib" data-a="userMenu" aria-label="Utente: ' + esc(u.name) + ', ' + esc(S.role().name) + '" title="' + esc(u.name + ' - ' + S.role().name) + '"><span class="ini">' + esc(u.name.slice(0, 1).toUpperCase()) + '</span></button></header>';
     },
 
@@ -70,17 +157,54 @@
       if (!d || d.error) txt = '<b>Anteprima non confermata</b>: il calcolo segnala errori (vedi log).';
       else txt = '<b>Anteprima non confermata</b> - ' + d.moved.length + ' attività spostate, fine ' + (d.dFinish ? '<b class="' + (d.dFinish > 0 ? 'neg' : 'pos') + '">' + U.signed(d.dFinish) + ' g</b>' : 'invariata') + ' (' + U.fd(d.finishTo) + ')' + (d.critChanged ? ', <b>percorso critico cambiato</b>' : '') + '.';
       const conflict = S.conflict ? '<span class="chip bad">Conflitto: versione ' + S.conflict.version + ' confermata da ' + esc(S.conflict.by || 'altro utente') + '</span>' + UI.i('conflict') : '';
-      return '<div class="band" role="status">' + UI.ic('alert') + '<span>' + txt + '</span>' + conflict + UI.i('preview') + '<span class="sp"></span><button type="button" class="btn sm" data-a="previewDetails">Vedi cosa cambia</button><button type="button" class="btn sm" data-a="previewCancel">Annulla</button><button type="button" class="btn-p sm" data-a="previewConfirm">Conferma tutto</button></div>';
+      return '<div class="band" role="status" data-region="band">' + UI.ic('alert') + '<span>' + txt + '</span>' + conflict + UI.i('preview') + '<span class="sp"></span><button type="button" class="btn sm" data-a="previewDetails">Vedi cosa cambia</button><button type="button" class="btn sm" data-a="previewCancel">Annulla</button><button type="button" class="btn-p sm" data-a="previewConfirm">Conferma tutto</button></div>';
     },
 
     rail(r) {
       const c = S.confirmed();
       const pendingField = (c.progress || []).filter((x) => x.status === 'Inviato').length + (c.proposals || []).filter((x) => x.status === 'Inviata').length;
-      return '<nav class="rail" aria-label="Moduli"><div class="nav">' + NAV.map(([lab, items]) => '<div class="lab">' + lab + '</div>' + items.map(([id, name, ic]) => '<a href="#/' + id + '" class="' + (r === id ? 'on' : '') + '"' + (r === id ? ' aria-current="page"' : '') + '>' + UI.ic(ic) + '<span>' + name + '</span>' + (id === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '') + '</a>').join('')).join('') +
-        '<a href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book') + '<span>Guida P6</span></a></div>' +
-        '<div class="railf"><div class="rl"><label class="sw"><input type="checkbox" data-c="guideMode"' + (S.S().guideMode ? ' checked' : '') + '> Modalità guida</label>' + UI.i('guideMode', true) + '</div>' +
+      const closed = S.pref('sidebar.boxClosed') || {};
+      const rt = App.route();
+      const open = S.pref('sidebar.open') || {};
+      const grip = '<span class="ngrip" title="Trascina per riordinare (Alt+Maiusc+↑ e ↓)" aria-hidden="true">' + UI.ic('grip', 14) + '</span>';
+      const star = (path, label) => { const on = M.Nav.isFav(path); return '<button type="button" class="nstar' + (on ? ' on' : '') + '" data-a="navFav" data-path="' + path + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Togli dai Preferiti: ' : 'Aggiungi ai Preferiti: ') + esc(label) + '" title="' + (on ? 'Togli dai Preferiti' : 'Aggiungi ai Preferiti') + '">' + UI.ic('star', 13) + '</button>'; };
+      const item = (it, boxId) => {
+        const subs = M.Router.subsReady(it.mod);
+        const has = subs.length > 1;
+        const isOpen = has && App.navOpen(it.mod, r, open);
+        const cnt = it.mod === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '';
+        const link = '<a href="#/' + it.mod + (has ? '/' + subs[0] : '') + '" class="nv' + (r === it.mod ? ' on' : '') + (isOpen ? ' open' : '') + '"' + (r === it.mod && !has ? ' aria-current="page"' : '') + (has ? ' data-a="navMod" data-mod="' + it.mod + '"' : '') + '>' + UI.ic(it.icon, 17) + '<span>' + esc(it.label) + '</span>' + cnt + '</a>';
+        const arrow = has ? '<button type="button" class="nchv" data-a="navSec" data-mod="' + it.mod + '" aria-expanded="' + isOpen + '" aria-label="' + (isOpen ? 'Chiudi' : 'Apri') + ' ' + esc(it.label) + '">' + UI.ic(isOpen ? 'chevD' : 'chevR', 14) + '</button>' : '';
+        const sec = isOpen ? '<div class="nsubs">' + subs.map((sb) => { const on = rt.mod === it.mod && rt.sub === sb; const lab = M.Router.label(it.mod, sb); return '<div class="nsrow"><a href="#/' + it.mod + '/' + sb + '" class="nsub' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(lab) + '</a>' + star(it.mod + '/' + sb, lab) + '</div>'; }).join('') + '</div>' : '';
+        return '<div class="nitem" data-box="' + boxId + '" data-key="' + it.mod + '"><div class="nrow">' + grip + link + star(it.mod, it.label) + arrow + '</div>' + sec + '</div>';
+      };
+      const favItem = (path) => {
+        const [mod, sub] = path.split('/');
+        const on = rt.mod === mod && (!sub || rt.sub === sub);
+        const lab = sub ? M.Router.label(mod, sub) : M.Router.label(mod);
+        return '<div class="nitem" data-box="preferiti" data-key="' + path + '"><div class="nrow">' + grip + '<a href="#/' + path + '" class="nv' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + UI.ic(M.Nav.iconOf(mod), 17) + '<span>' + esc(lab) + '</span>' + (sub ? '<small class="nmod">' + esc(M.Router.label(mod)) + '</small>' : '') + '</a>' + star(path, lab) + '</div></div>';
+      };
+      const box = (id, title, body) => {
+        const shut = !!closed[id];
+        return '<div class="nbox' + (shut ? ' shut' : '') + '" data-box="' + id + '"><button type="button" class="nboxh" data-a="navBox" data-box="' + id + '" aria-expanded="' + !shut + '"><span>' + esc(title) + '</span>' + UI.ic(shut ? 'chevR' : 'chevD', 13) + '</button>' +
+          (shut ? '' : '<div class="nboxb">' + body + '</div>') + '</div>';
+      };
+      const favs = M.Nav.favorites();
+      const col = !!S.pref('sidebar.collapsed');
+      if (col) {
+        /* barra chiusa a tendina: solo icone; i moduli con sottopagine e i Preferiti aprono un piccolo menu */
+        const ic = (it) => { const has = M.Router.subsReady(it.mod).length > 1; const cnt = it.mod === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : ''; return '<a class="nv' + (r === it.mod ? ' on' : '') + '"' + (has ? ' data-a="navMenu" data-mod="' + it.mod + '" role="button" aria-haspopup="menu"' : ' href="#/' + it.mod + '"') + (r === it.mod ? ' aria-current="page"' : '') + ' title="' + esc(it.label) + '" aria-label="' + esc(it.label) + '" tabindex="0">' + UI.ic(it.icon, 18) + cnt + '<span class="ntip">' + esc(it.label) + '</span></a>'; };
+        const cboxes = (favs.length ? '<div class="nbox" data-box="preferiti"><a class="nv" data-a="navFavMenu" role="button" aria-haspopup="menu" title="Preferiti" aria-label="Preferiti" tabindex="0">' + UI.ic('star', 18) + '<span class="ntip">Preferiti</span></a></div>' : '') +
+          M.Nav.BOXES.map((bx) => '<div class="nbox" data-box="' + bx.id + '">' + M.Nav.items(bx).map(ic).join('') + '</div>').join('');
+        return '<nav class="rail col" aria-label="Moduli" data-region="rail"><div class="nav">' + cboxes + '</div><div class="railf"><button type="button" class="nv" data-a="toggleSidebar" title="Espandi la barra (' + M.Keys.label('toggleSidebar') + ')" aria-label="Espandi la barra laterale">' + UI.ic('chevR', 18) + '</button></div></nav>';
+      }
+      const boxes = (favs.length ? box('preferiti', 'Preferiti', favs.map(favItem).join('')) : '') + M.Nav.BOXES.map((bx) => box(bx.id, bx.title, M.Nav.items(bx).map((it) => item(it, bx.id)).join(''))).join('');
+      const w = Math.max(180, Math.min(360, Number(S.pref('sidebar.width')) || 232));
+      return '<nav class="rail" aria-label="Moduli" data-region="rail" style="--rw:' + w + 'px"><div class="redge" title="Trascina per allargare, doppio clic per chiudere" aria-hidden="true"><i></i></div><div class="nav">' + boxes + '</div>' +
+        '<div class="railf"><a class="nv" href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book', 17) + '<span>Guida</span></a>' +
+        '<div class="rl"><label class="sw"><input type="checkbox" data-c="guideMode"' + (S.S().guideMode ? ' checked' : '') + '> Modalità guida</label>' + UI.i('guideMode', true) + '</div>' +
         '<div class="rl"><label class="sw"><input type="checkbox" data-c="expert"' + (S.S().expert ? ' checked' : '') + '> Esperto</label>' + UI.i('expert', true) + '</div>' +
-        '<button type="button" class="lnk" data-a="phonePreview">' + UI.ic('phone', 16) + ' Vista telefono</button><span class="ver">Meridian 1.0 - dati nel browser</span></div></nav>';
+        '<button type="button" class="lnk" data-a="phonePreview">' + UI.ic('phone', 16) + ' Vista telefono</button><button type="button" class="lnk ncomp" data-a="toggleSidebar">' + UI.ic('chevL', 15) + ' Comprimi <kbd>' + esc(M.Keys.label('toggleSidebar')) + '</kbd></button><span class="ver">meridian 2.0 - dati nel browser</span></div></nav>';
     }
   };
   M.App = App;
@@ -137,6 +261,31 @@
     phonePreview() { S.ui.forcePhone = true; S.saveUi(); App.render(); },
     exitPhone() { S.ui.forcePhone = false; S.saveUi(); App.render(); },
     go(el) { App.go(el.getAttribute('data-r')); },
+    /* clic sul nome di un modulo con sottopagine: apre la sua sezione (con la fisarmonica chiude le altre), il collegamento porta alla prima sottopagina */
+    navMod(el) {
+      App.openSection(el.getAttribute('data-mod'));
+      if (location.hash === el.getAttribute('href')) App.renderRegion('rail');
+    },
+    /* clic sulla freccia: apre o chiude la sezione */
+    navSec(el) {
+      const mod = el.getAttribute('data-mod');
+      if (App.navOpen(mod)) { const open = Object.assign({}, S.pref('sidebar.open') || {}); open[mod] = false; S.setPref('sidebar.open', open, { render: false }); }
+      else App.openSection(mod);
+      App.renderRegion('rail');
+    },
+    navFav(el) { const added = M.Nav.toggleFav(el.getAttribute('data-path')); App.renderRegion('rail'); UI.toast(added ? 'Aggiunta ai Preferiti.' : 'Tolta dai Preferiti.', 'info'); },
+    soloBack(el) { const id = el.getAttribute('data-id'); try { M.Storage.channel.postMessage({ type: 'panel-closed', id }); } catch (e) { /* */ } App._closedSent = true; window.close(); },
+    toggleSidebar() { UI.closePop(); S.setPref('sidebar.collapsed', !S.pref('sidebar.collapsed'), { render: false }); App.renderRegion('rail'); },
+    navMenu(el) {
+      const mod = el.getAttribute('data-mod'), rt = App.route();
+      if (UI.popOpenFor && UI.popOpenFor(el)) { UI.closePop(); return; }
+      UI.popover(el, '<b class="pt">' + esc(M.Router.label(mod)) + '</b>' + M.Router.subsReady(mod).map((sb) => '<a class="menuit' + (rt.mod === mod && rt.sub === sb ? ' on' : '') + '" href="#/' + mod + '/' + sb + '">' + esc(M.Router.label(mod, sb)) + '</a>').join(''));
+    },
+    navFavMenu(el) {
+      if (UI.popOpenFor && UI.popOpenFor(el)) { UI.closePop(); return; }
+      UI.popover(el, '<b class="pt">Preferiti</b>' + M.Nav.favorites().map((f) => { const [m, sb] = f.split('/'); return '<a class="menuit" href="#/' + f + '">' + esc(sb ? M.Router.label(m, sb) : M.Router.label(m)) + (sb ? ' <small>' + esc(M.Router.label(m)) + '</small>' : '') + '</a>'; }).join(''));
+    },
+    navBox(el) { const id = el.getAttribute('data-box'); const cl = Object.assign({}, S.pref('sidebar.boxClosed') || {}); cl[id] = !cl[id]; S.setPref('sidebar.boxClosed', cl, { render: false }); App.renderRegion('rail'); },
     selAct(el) { S.ui.sel = el.getAttribute('data-id'); S.saveUi(); if (el.getAttribute('data-r')) App.go(el.getAttribute('data-r')); else App.render(true); }
   });
   Object.assign(M.C, {
@@ -172,38 +321,82 @@
   document.addEventListener('change', (ev) => { const el = ev.target.closest('[data-c]'); if (el) dispatch(M.C, el.getAttribute('data-c'), el, ev); });
   const inputDeb = U.debounce((el, ev) => dispatch(M.I, el.getAttribute('data-i'), el, ev), 220);
   document.addEventListener('input', (ev) => { const el = ev.target.closest('[data-i]'); if (el) inputDeb(el, ev); });
-  document.addEventListener('keydown', (ev) => {
-    const inField = /INPUT|TEXTAREA|SELECT/.test((ev.target.tagName || '')) || ev.target.isContentEditable;
-    if (ev.key === 'F9') { ev.preventDefault(); if (!App.isPhone()) M.A.f9(); return; }
-    if (ev.key === 'Escape') { if (document.querySelector('.pop')) { UI.closePop(); return; } if (UI.modalOpen()) { UI.closeModal(); return; } }
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !inField && !UI.modalOpen()) { ev.preventDefault(); S.undoLast(); App.render(true); }
-    const v = M.Views[App.route()];
-    if (v && v.key && !inField && !UI.modalOpen()) v.key(ev);
-  });
   document.addEventListener('paste', (ev) => {
     const inField = /INPUT|TEXTAREA|SELECT/.test((ev.target.tagName || ''));
     if (inField || UI.modalOpen()) return;
-    const v = M.Views[App.route()];
+    const v = M.Views[App.viewName()];
     if (v && v.paste) { const t = ev.clipboardData && ev.clipboardData.getData('text/plain'); if (t) { ev.preventDefault(); v.paste(t); } }
   });
   window.addEventListener('hashchange', () => App.render());
-  window.addEventListener('beforeunload', (ev) => { if (S.inPreview()) { ev.preventDefault(); ev.returnValue = 'Anteprima non confermata'; return 'Anteprima non confermata'; } });
+
+  /* bordo della barra laterale: trascinando cambia la larghezza (180-360 px) senza ridisegnare; doppio clic chiude a tendina */
+  let edge = null;
+  document.addEventListener('pointerdown', (ev) => {
+    const e = ev.target.closest && ev.target.closest('.rail .redge');
+    if (!e || ev.button !== 0) return;
+    const rail = e.closest('.rail');
+    edge = { rail, x: ev.clientX, w: rail.getBoundingClientRect().width };
+    document.body.classList.add('resizing');
+    ev.preventDefault();
+  });
+  document.addEventListener('pointermove', (ev) => {
+    if (!edge) return;
+    edge.cur = Math.round(Math.max(180, Math.min(360, edge.w + ev.clientX - edge.x)));
+    edge.rail.style.setProperty('--rw', edge.cur + 'px');
+  });
+  const edgeEnd = () => {
+    if (!edge) return;
+    const e = edge; edge = null;
+    document.body.classList.remove('resizing');
+    if (e.cur) S.setPref('sidebar.width', e.cur, { render: false });
+  };
+  document.addEventListener('pointerup', edgeEnd);
+  document.addEventListener('pointercancel', edgeEnd);
+  document.addEventListener('dblclick', (ev) => { if (ev.target.closest && ev.target.closest('.rail .redge')) M.A.toggleSidebar(); });
+  M.Keys.register({ id: 'toggleSidebar', group: 'Navigazione', label: 'Barra laterale', keys: ['Ctrl+b'], when: () => !App.isPhone(), run: () => M.A.toggleSidebar() });
+  window.addEventListener('beforeunload', (ev) => { if (S.saveTimer) S.flush(); if (S.inPreview()) { ev.preventDefault(); ev.returnValue = 'Anteprima non confermata'; return 'Anteprima non confermata'; } });
   let lastPhone = null;
   window.addEventListener('resize', U.debounce(() => { const ph = App.isPhone(); if (ph !== lastPhone) { lastPhone = ph; App.render(); } }, 200));
   window.addEventListener('online', () => { if (M.Views.avanzamento && M.Views.avanzamento.syncOutbox) M.Views.avanzamento.syncOutbox(true); });
 
   S.on((why) => {
     if (why === 'preview-block') { UI.modal({ title: 'Anteprima aperta', info: 'preview', body: '<p>Hai un\'anteprima non confermata su <b>' + esc(S.confirmed().code) + '</b>. Confermala o annullala prima di cambiare progetto.</p>', foot: '<button type="button" class="btn" data-a="closeModal">Resta qui</button><button type="button" class="btn" data-a="previewCancel">Annulla anteprima</button><button type="button" class="btn-p" data-a="previewConfirm">Conferma</button>' }); App.render(true); return; }
+    if (why === 'prefs') { M.Palettes.apply(S.pref('palette')); App.render(true); return; }
     if (why === 'remote') { if (!UI.modalOpen()) App.render(true); if (S.conflict) UI.toast('Un altro utente ha confermato una nuova versione di questo progetto.', 'warn'); return; }
     App.render(true);
   });
 
+  /* finestra separata: selezione, anteprima e chiusura passano dal canale delle schede; i dati dal salvataggio (db-saved) */
+  if (M.Storage && M.Storage.channel) {
+    M.Storage.channel.addEventListener('message', (ev) => {
+      const m = ev.data || {};
+      if (!S.db) return;
+      const solo = App.isSolo();
+      if (m.type === 'sel') {
+        if (m.projectId !== S.db.activeProject || m.id === S.ui.sel) return;
+        S.ui.sel = m.id; S.sentSel = m.id; S.saveUi();
+        if (solo) { App.render(true); return; }
+        const r = App.route();
+        if (m.id && r.mod === 'programma' && r.sub === 'gantt' && M.Views.attivita) M.Views.attivita.select(m.id); else App.render(true);
+      } else if (m.type === 'hello' && !solo) { S.sendSel(); App.sendPreview(true); }
+      else if (m.type === 'preview' && solo) { S.remotePreview = !!m.on; App.render(true); }
+      else if (m.type === 'panel-closed' && !solo) M.Panels.back(m.id);
+      else if (m.type === 'panel-back' && solo && App.route().sub === m.id) { App._closedSent = true; window.close(); }
+    });
+  }
+  window.addEventListener('beforeunload', () => {
+    if (App.isSolo() && !App._closedSent && M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'panel-closed', id: App.route().sub }); } catch (e) { /* */ } }
+  });
+
   /* avvio */
-  window.addEventListener('DOMContentLoaded', () => {
-    S.init();
+  window.addEventListener('DOMContentLoaded', async () => {
+    await S.init();
+    M.Palettes.apply(S.pref('palette'));
     lastPhone = App.isPhone();
     if (!location.hash) location.hash = '#/' + (S.ui.route || 'portafoglio');
     App.render();
+    App.hideSplash();
+    if (App.isSolo() && M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'hello' }); } catch (e) { /* */ } }
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   });
 })(window.M = window.M || {});

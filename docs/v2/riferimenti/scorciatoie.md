@@ -24,6 +24,7 @@ Scrittura delle combinazioni nel codice: modificatori in ordine `Ctrl+Alt+Maiusc
 | `undo` | Modifica | Annulla | `Ctrl+z` | abituale |
 | `redo` | Modifica | Ripeti | `Ctrl+y` e `Ctrl+Maiusc+z` | abituale |
 | `history` | Modifica | Cronologia delle immissioni | `Ctrl+Maiusc+h` | propria |
+| `rowUp`, `rowDown` | Tabella | Riga precedente, riga successiva (pagina del Gantt) | `ArrowUp`, `ArrowDown` | abituale |
 | `editCell` | Tabella | Modifica la cella | `F2` | abituale |
 | `fillDown` | Tabella | Riempi verso il basso | `Ctrl+d` | abituale |
 | `selectAll` | Tabella | Seleziona tutto | `Ctrl+a` | abituale |

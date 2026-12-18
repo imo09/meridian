@@ -1,4 +1,4 @@
-/* Meridian - 01 Portafoglio */
+/* meridian - 01 Portafoglio */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;
@@ -83,7 +83,7 @@
     },
     newEps() {
       if (!S.can('structure')) { UI.toast('Il tuo ruolo non permette di modificare l\'EPS.', 'warn'); return; }
-      UI.modal({ title: 'Nuovo nodo EPS per un lavoro', info: 'eps', body: '<label class="fld">Codice lavoro<input class="inp" id="ne-code" placeholder="Es. SC-D"></label><label class="fld">Nome<input class="inp" id="ne-name" placeholder="Es. Scuola D"></label><label class="fld">Responsabile (OBS)' + UI.sel('noop', S.db.obs.map((o) => [o.id, o.name]), 'o2', 'id="ne-obs"') + '</label><p class="help">Meridian crea il nodo del lavoro con i tre sottonodi BASE, CURR e BKG.</p>', foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="newEpsOk">Crea</button>' });
+      UI.modal({ title: 'Nuovo nodo EPS per un lavoro', info: 'eps', body: '<label class="fld">Codice lavoro<input class="inp" id="ne-code" placeholder="Es. SC-D"></label><label class="fld">Nome<input class="inp" id="ne-name" placeholder="Es. Scuola D"></label><label class="fld">Responsabile (OBS)' + UI.sel('noop', S.db.obs.map((o) => [o.id, o.name]), 'o2', 'id="ne-obs"') + '</label><p class="help">meridian crea il nodo del lavoro con i tre sottonodi BASE, CURR e BKG.</p>', foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="newEpsOk">Crea</button>' });
     },
     newEpsOk() {
       const code = U.$('#ne-code').value.trim(), name = U.$('#ne-name').value.trim(), obs = U.$('#ne-obs').value;
