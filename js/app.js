@@ -184,7 +184,9 @@
     topUndo() {
       const u = S.undo[S.undo.length - 1], r = S.redo[S.redo.length - 1];
       const b = (id, ic, e, label) => '<button type="button" class="tib" data-a="' + id + '"' + (e ? ' title="' + label + ': ' + esc(e.label) + ' (' + esc(M.Keys.label(id)) + ')" aria-label="' + label + ': ' + esc(e.label) + '"' : ' disabled title="' + (id === 'undo' ? 'Niente da annullare' : 'Niente da ripetere') + '" aria-label="' + label + '"') + '>' + UI.ic(ic, 17) + '</button>';
-      return '<span class="tgrp">' + b('undo', 'undo', u, 'Annulla') + b('redo', 'redo', r, 'Ripeti') + '</span>';
+      const hr = App.route().mod;
+      const hist = ['portafoglio', 'impostazioni'].includes(hr) ? '' : '<button type="button" class="tib' + (M.Panels.isOpen('history') ? ' on' : '') + '" data-a="historyPanel" title="Cronologia delle immissioni (' + esc(M.Keys.label('history')) + ')" aria-label="Cronologia delle immissioni">' + UI.ic('hist', 17) + '</button>';
+      return '<span class="tgrp">' + b('undo', 'undo', u, 'Annulla') + b('redo', 'redo', r, 'Ripeti') + '</span>' + hist;
     },
     top() {
       const c = S.confirmed(), p = S.P();

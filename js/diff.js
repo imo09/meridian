@@ -87,5 +87,5 @@
   function snapDb(db) { const o = {}; SHARED.forEach(([k]) => { o[k] = U.clone(db[k] || []); }); return o; }
   function db(prima, dopo) { let out = []; SHARED.forEach(([k, t]) => { out = out.concat(list(t, prima[k], dopo[k], null, (x) => x.code || x.name || x.id)); }); return out; }
 
-  M.Diff = { project, list, label, snapDb, db };
+  M.Diff = { project, list, label, snapDb, db, fieldName, fmt, one, TYPES };
 })(window.M = window.M || {});
