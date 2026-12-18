@@ -220,7 +220,7 @@
       g += '<path d="' + d + '" class="gprog"/>';
     }
     g += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="' + HH + '" y2="' + H + '" class="gdd"/>';
-    hd += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="22" y2="' + HH + '" class="gdd"/><rect x="' + (X(DD + 1) + 2) + '" y="24" width="64" height="12" style="fill:var(--head)"/><text x="' + (X(DD + 1) + 4) + '" y="33" class="gddt">DD ' + U.fd(DD) + '</text>';
+    hd += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="22" y2="' + HH + '" class="gdd"/><rect x="' + (X(DD + 1) + 2) + '" y="24" width="64" height="12" rx="2" style="fill:var(--dd-label)"/><text x="' + (X(DD + 1) + 4) + '" y="33" class="gddt">DD ' + U.fd(DD) + '</text>';
     const full = '<svg class="gantt" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Diagramma di Gantt">' + hd + g + '</svg>';
     const head = '<svg class="gantt" width="' + W + '" height="' + HH + '" viewBox="0 0 ' + W + ' ' + HH + '" aria-hidden="true">' + hd + '</svg>';
     const body = '<svg class="gantt" width="' + W + '" height="' + Math.max(1, H - HH) + '" viewBox="0 ' + HH + ' ' + W + ' ' + Math.max(1, H - HH) + '" role="img" aria-label="Diagramma di Gantt">' + g + '</svg>';

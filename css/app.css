@@ -244,7 +244,7 @@ svg.gantt { display: block; font-family: var(--f-b); }
 .gml, .gwl { stroke: var(--line-2); } .gyl { stroke: var(--line); } .nwd { fill: var(--head); }
 .ggrp { fill: var(--head); } .gsum { fill: var(--summary); } .gbl { fill: var(--g-baseline); } .gsel { fill: var(--sel); }
 .gtx { font: 400 10px var(--f-m); fill: var(--muted); }
-.gdd { stroke: var(--dd); stroke-dasharray: 5 4; stroke-width: 1.5; } .gddt { font: 600 10px var(--f-b); fill: var(--primary); }
+.gdd { stroke: var(--dd); stroke-dasharray: 5 4; stroke-width: 1.5; } .gddt { font: 600 10px var(--f-b); fill: var(--dd-label-fg); }
 .glk { fill: none; stroke: var(--muted); stroke-width: 1; } .glk.drv { stroke: var(--muted); stroke-width: 1.4; }
 .gprog { fill: none; stroke: var(--g-crit-1); stroke-width: 1.8; }
 .gb { cursor: pointer; } .gb.op { opacity: .22; }

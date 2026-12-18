@@ -27,8 +27,8 @@
     const ddi = rows.findIndex((r) => r.key === ddKey);
     const k = (v) => U.num(v / 1000, 0);
     const chart = UI.lineChart({ w: 980, h: 380, mr: 200, labels, yFmt: (v) => U.num(v / 1000, 0) + ' k€', series: [
-      { name: 'Budget baseline', color: 'var(--c-4)', pts: rows.map((r, i) => [i, r.pv]), endFmt: (v) => k(v) + ' k€' },
-      { name: 'Budget corrente', color: 'var(--g-baseline)', dash: '6 4', pts: rows.map((r, i) => [i, r.plan]), endFmt: (v) => k(v) + ' k€' },
+      { name: 'Budget baseline', color: 'var(--g-baseline)', pts: rows.map((r, i) => [i, r.pv]), endFmt: (v) => k(v) + ' k€' },
+      { name: 'Budget corrente', color: 'var(--c-4)', dash: '6 4', pts: rows.map((r, i) => [i, r.plan]), endFmt: (v) => k(v) + ' k€' },
       { name: 'Consuntivo (AC)', color: 'var(--c-3)', pts: rows.map((r, i) => (r.ac !== undefined ? [i, r.ac] : null)), w: 3, label: false },
       { name: 'EV', color: 'var(--c-2)', pts: rows.map((r, i) => (r.ev !== undefined ? [i, r.ev] : null)), w: 3, label: false },
       { name: 'Previsione (EAC)', color: 'var(--c-3)', dash: '3 4', pts: rows.map((r, i) => (r.fc !== undefined ? [i, r.fc] : null)), endFmt: (v) => k(v) + ' k€' }
