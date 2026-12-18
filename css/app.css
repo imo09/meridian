@@ -713,3 +713,10 @@ body.compatta .card { padding-top: 12px; padding-bottom: 12px; }
 .sri.on, .sri:hover { background: var(--on-bg); color: var(--on-fg); }
 .sempty { margin: 10px; color: var(--muted); }
 @media (max-width: 1400px) { .gsrch { width: 220px; } }
+
+/* Vai a e Trova e sostituisci */
+.gt tr.flash td { animation: flash 1.6s ease-out; }
+@keyframes flash { 0%, 40% { background: var(--on-bg); box-shadow: inset 0 0 0 2px var(--accent); } 100% { background: transparent; box-shadow: none; } }
+.rpopt { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+.rpopt .fs { display: flex; flex-direction: column; gap: 4px; }
+#rp-prev .tw { max-height: 42vh; overflow: auto; }

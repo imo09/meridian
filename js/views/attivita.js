@@ -413,4 +413,117 @@
     });
     UI.modal({ title: 'Leve sulla catena di ' + ctx.byId.get(S.ui.sel).code, info: 'levers', xwide: true, body: '<p class="help">Per ogni attività della catena all\'indietro: chi la spinge e quanto margine c\'è prima che diventi spingente il secondo vincolo. Le modifiche fatte in Traccia vanno sempre in anteprima.</p>' + UI.table(['Liv.', 'ID', 'Attività', 'Driver', 'Spinta da', { t: 'Margine', n: 1 }, 'Poi spinge', 'Leva'], rows) });
   };
+
+  /* ---------- Vai a (Ctrl+G) ---------- */
+  /* seleziona, centra ed evidenzia un'attività nel Gantt; se il filtro o un gruppo chiuso la nascondono, mostra tutto */
+  function focusAct(id) {
+    const V = M.Views.attivita;
+    const shown = () => document.querySelector('#gl tr[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    S.ui.sel = id; S.saveUi(); V._scrollToSel = true;
+    if (!shown()) { S.ui.filter = 'all'; S.ui.collapsed = {}; if (S.ui.trace.on) S.ui.trace.hide = false; S.saveUi(); }
+    M.App.render(true);
+    const tr = shown(); if (!tr) return;
+    tr.classList.add('flash'); setTimeout(() => tr.classList.remove('flash'), 1600);
+    const gr = document.getElementById('gr'), gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"] rect');
+    if (gr && gb) { const x = Number(gb.getAttribute('x')) || 0; gr.scrollLeft = Math.max(0, x - gr.clientWidth * 0.3); }
+  }
+  function gotoDo(v) {
+    const t = String(v || '').trim(); if (!t) return;
+    const code = t.split(' - ')[0].trim().toLowerCase();
+    const a = S.P().activities.find((x) => x.code.toLowerCase() === code) || S.P().activities.find((x) => x.name.toLowerCase() === t.toLowerCase());
+    if (!a) { UI.toast('Nessuna attività con codice ' + t + '.', 'warn'); return; }
+    UI.closeModal();
+    M.Commands.goThen('programma', 'gantt', () => focusAct(a.id));
+  }
+  function gotoOpen() {
+    const acts = S.P().activities;
+    UI.modal({ title: 'Vai a un\'attività', body: '<form id="goto-f" onsubmit="return false"><label class="fld">Codice attività<input class="inp" id="goto-v" list="goto-l" autocomplete="off" placeholder="Es. A1030"></label><datalist id="goto-l">' + acts.map((a) => '<option value="' + esc(a.code + ' - ' + a.name) + '">').join('') + '</datalist></form>',
+      foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="gotoGo">Vai</button>',
+      after: (w) => { w.querySelector('#goto-f').addEventListener('submit', () => gotoDo(w.querySelector('#goto-v').value)); } });
+  }
+
+  /* ---------- Trova e sostituisci (Ctrl+H) ---------- */
+  let rp = null;
+  const WHERE = [['name', 'Nome'], ['code', 'Codice attività'], ['codes', 'Valori dei codici'], ['udf', 'Campi personalizzati di testo']];
+  function rOpts() {
+    const v = (id) => (document.getElementById(id) || {});
+    return { find: v('rp-f').value || '', repl: v('rp-r').value || '', where: WHERE.filter(([k]) => v('rp-w-' + k).checked).map(([k]) => k), scope: (document.querySelector('input[name="rp-s"]:checked') || {}).value || 'all', mc: !!v('rp-mc').checked, word: !!v('rp-word').checked };
+  }
+  function scopeIds(scope) {
+    const p = S.P();
+    if (scope === 'sel') return new Set(S.ui.sel ? [S.ui.sel] : []);
+    if (scope === 'focus') { const ctx = VH.ctx(); return new Set(buildRows(ctx, traceInfo(ctx)).filter((r) => !r.g).map((r) => r.a.id)); }
+    return new Set(p.activities.map((a) => a.id));
+  }
+  /* righe di sostituzione: { id, code, field, key, label, before, after, ok, why } */
+  function rCompute(o) {
+    const p = S.P(), out = [];
+    if (!o.find) return out;
+    const escRe = o.find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(o.word ? '(?<![\\p{L}\\p{N}_])' + escRe + '(?![\\p{L}\\p{N}_])' : escRe, 'gu' + (o.mc ? '' : 'i'));
+    const sub = (t) => String(t).replace(re, () => o.repl);
+    const ids = scopeIds(o.scope);
+    const textUdf = (S.db.udfTypes || []).filter((t) => t.type === 'text');
+    p.activities.filter((a) => ids.has(a.id)).forEach((a) => {
+      const push = (field, key, label, before) => { if (before === undefined || before === null || before === '') return; const after = sub(before); if (after !== String(before)) out.push({ id: a.id, code: a.code, field, key, label, before: String(before), after, ok: true, why: '' }); };
+      if (o.where.includes('name')) push('name', '', 'Nome', a.name);
+      if (o.where.includes('code')) push('code', '', 'Codice', a.code);
+      if (o.where.includes('codes')) (S.db.codeTypes || []).forEach((t) => push('codes', t.id, 'Codice ' + t.name, (a.codes || {})[t.id]));
+      if (o.where.includes('udf')) textUdf.forEach((t) => push('udf', t.id, 'UDF ' + t.name, (a.udf || {})[t.id]));
+    });
+    /* controlli: codici attività doppi, valori di codice inesistenti */
+    const finalCode = new Map(p.activities.map((a) => [a.id, a.code]));
+    out.filter((r) => r.field === 'code').forEach((r) => finalCode.set(r.id, r.after));
+    const count = new Map(); finalCode.forEach((c) => count.set(c.toLowerCase(), (count.get(c.toLowerCase()) || 0) + 1));
+    out.forEach((r) => {
+      if (r.field === 'code' && (count.get(r.after.toLowerCase()) > 1 || !r.after.trim())) { r.ok = false; r.why = r.after.trim() ? 'il codice ' + r.after + ' esisterebbe due volte' : 'il codice resterebbe vuoto'; }
+      if (r.field === 'codes') { const t = (S.db.codeTypes || []).find((x) => x.id === r.key); if (!t || !(t.values || []).some((x) => x.code === r.after)) { r.ok = false; r.why = 'il valore ' + r.after + ' non esiste nel tipo di codice'; } }
+    });
+    return out;
+  }
+  function rPreview() {
+    const o = rOpts();
+    rp = { o, rows: rCompute(o) };
+    const el = document.getElementById('rp-prev'); if (!el) return;
+    if (!o.find) { el.innerHTML = '<p class="help">Scrivi il testo da trovare.</p>'; return; }
+    const good = rp.rows.filter((r) => r.ok).length;
+    el.innerHTML = '<p class="help">' + rp.rows.length + ' sostituzioni trovate' + (good < rp.rows.length ? ', ' + (rp.rows.length - good) + ' rifiutate' : '') + '.</p>' +
+      UI.table(['', 'Attività', 'Campo', 'Prima', 'Dopo'], rp.rows.map((r, i) => '<tr' + (r.ok ? '' : ' class="muted"') + '><td><input type="checkbox" data-rp="' + i + '"' + (r.ok ? ' checked' : ' disabled') + ' aria-label="Sostituisci in ' + esc(r.code) + '"></td><td class="mono">' + esc(r.code) + '</td><td>' + esc(r.label) + '</td><td><s>' + esc(r.before) + '</s></td><td>' + esc(r.after) + (r.ok ? '' : '<br><span class="chip bad">' + esc(r.why) + '</span>') + '</td></tr>'), { empty: 'Nessuna corrispondenza', cls: 'compact' });
+  }
+  function rApply() {
+    if (!rp || !rp.rows.length) rPreview();
+    const pick = rp.rows.filter((r, i) => { const c = document.querySelector('input[data-rp="' + i + '"]'); return r.ok && (!c || c.checked); });
+    if (!pick.length) { UI.toast('Nessuna sostituzione da applicare.', 'info'); return; }
+    const o = rp.o;
+    const done = S.mutate((w) => {
+      pick.forEach((r) => {
+        const a = w.activities.find((x) => x.id === r.id); if (!a) return;
+        if (r.field === 'name' || r.field === 'code') a[r.field] = r.after;
+        else if (r.field === 'codes') { a.codes = a.codes || {}; a.codes[r.key] = r.after; }
+        else if (r.field === 'udf') { a.udf = a.udf || {}; a.udf[r.key] = r.after; }
+      });
+    }, { affects: false, origin: 'sostituisci', label: 'Sostituisci \'' + o.find + '\' con \'' + o.repl + '\' (' + pick.length + ')' });
+    if (!done) return;
+    rp = null; UI.closeModal();
+    UI.toast(pick.length === 1 ? '1 sostituzione fatta.' : pick.length + ' sostituzioni fatte.', 'ok', { action: { label: 'Annulla', run: () => S.undoLast() } });
+  }
+  function replaceOpen() {
+    rp = null;
+    UI.modal({ title: 'Trova e sostituisci', xwide: true, body: '<div class="grid2"><label class="fld">Trova<input class="inp" id="rp-f" autocomplete="off"></label><label class="fld">Sostituisci con<input class="inp" id="rp-r" autocomplete="off"></label></div>' +
+      '<div class="rpopt"><fieldset class="fs"><legend>Dove</legend>' + WHERE.map(([k, t]) => '<label class="ck"><input type="checkbox" id="rp-w-' + k + '"' + (k === 'name' ? ' checked' : '') + '> ' + t + '</label>').join('') + '</fieldset>' +
+      '<fieldset class="fs"><legend>Ambito</legend>' + [['all', 'Tutte le attività'], ['focus', 'Focus attivo'], ['sel', 'Selezione']].map(([k, t]) => '<label class="ck"><input type="radio" name="rp-s" value="' + k + '"' + (k === 'all' ? ' checked' : '') + (k === 'sel' && !S.ui.sel ? ' disabled' : '') + '> ' + t + '</label>').join('') + '</fieldset>' +
+      '<fieldset class="fs"><legend>Opzioni</legend><label class="ck"><input type="checkbox" id="rp-mc"> Maiuscole e minuscole</label><label class="ck"><input type="checkbox" id="rp-word"> Parola intera</label></fieldset></div>' +
+      '<div id="rp-prev"><p class="help">Anteprima: ogni sostituzione si può escludere togliendo la spunta.</p></div>',
+      foot: '<button type="button" class="btn" data-a="closeModal">Chiudi</button><button type="button" class="btn" data-a="replacePreview">Anteprima</button><button type="button" class="btn-p" data-a="replaceApply"' + (S.can('schedule') ? '' : ' disabled') + '>Sostituisci</button>',
+      after: (w) => { w.querySelectorAll('.rpopt input, #rp-f, #rp-r').forEach((x) => x.addEventListener('change', () => { if (rp) rPreview(); })); } });
+  }
+  Object.assign(M.A, {
+    gotoGo() { const i = document.getElementById('goto-v'); gotoDo(i && i.value); },
+    replacePreview() { rPreview(); },
+    replaceApply() { rApply(); }
+  });
+  M.Views.attivita.focusAct = focusAct;
+  M.Views.attivita.replaceRows = rCompute;
+  M.Keys.register({ id: 'goto', group: 'Navigazione', label: 'Vai a un\'attività', keys: ['Ctrl+g'], inField: true, when: () => !M.App.isPhone(), run: gotoOpen });
+  M.Keys.register({ id: 'replace', group: 'Generale', label: 'Trova e sostituisci', keys: ['Ctrl+h'], inField: true, when: () => !M.App.isPhone(), run: replaceOpen });
 })(window.M = window.M || {});
