@@ -278,10 +278,8 @@
         (view === 'gantt' ? '<button type="button" class="btn sm' + (S.ui.showBL ? ' on' : '') + '" aria-pressed="' + !!S.ui.showBL + '" data-a="tgl" data-k="showBL">Baseline</button><button type="button" class="btn sm' + (S.ui.showLinks ? ' on' : '') + '" aria-pressed="' + !!S.ui.showLinks + '" data-a="tgl" data-k="showLinks">Legami</button><button type="button" class="btn sm' + (S.ui.showProgLine ? ' on' : '') + '" aria-pressed="' + !!S.ui.showProgLine + '" data-a="tgl" data-k="showProgLine">Linea di avanzamento</button>' + UI.i('progressLine') + '<select class="inp sm" data-c="zoomSel" aria-label="Scala del tempo">' + Object.entries(ZOOM).map(([k, v]) => '<option value="' + k + '"' + (S.ui.ganttZoom === k ? ' selected' : '') + '>' + v.label + '</option>').join('') + '</select>' : '') +
         '<button type="button" class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '" aria-pressed="' + !!S.ui.trace.on + '" data-a="traceToggle">' + UI.ic('trace', 16) + 'Traccia</button>' +
         '<div class="seg"><button type="button" class="btn sm' + (view === 'gantt' ? ' on' : '') + '" aria-pressed="' + (view === 'gantt') + '" data-a="viewSel" data-v="gantt">' + UI.ic('gantt', 16) + 'Gantt</button><button type="button" class="btn sm' + (view === 'net' ? ' on' : '') + '" aria-pressed="' + (view === 'net') + '" data-a="viewSel" data-v="net">' + UI.ic('network', 16) + 'Reticolo</button></div>' + (view === 'net' ? UI.i('network') : UI.i('gantt')) +
-        '</div>' + (S.ui.trace.on ? traceBar(ctx, tr) : '') + pathsBar(ctx) + content + '</section>' +
-        '<div class="dreg" data-region="detail">' + M.Views.detail.render(ctx) + '</div>';
+        '</div>' + (S.ui.trace.on ? traceBar(ctx, tr) : '') + pathsBar(ctx) + content + '</section>';
     },
-    regions: { detail: () => M.Views.detail.render(VH.ctx()) },
     /* seleziona un'attività senza ridisegnare la pagina */
     select(id) {
       S.ui.sel = id; S.saveUi();
@@ -289,7 +287,7 @@
       U.$$('#gl tr[data-id]').forEach((tr) => { const on = tr.getAttribute('data-id') === id; tr.classList.toggle('sel', on); tr.setAttribute('aria-selected', on); });
       const gs = document.getElementById('gsel'), gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
       if (gs) { if (gb) { gs.setAttribute('y', gb.getAttribute('data-y')); gs.removeAttribute('visibility'); } else gs.setAttribute('visibility', 'hidden'); }
-      M.App.renderRegion('detail');
+      M.Views.detail.refresh();
     },
     after() {
       const gl = document.getElementById('gl'), gr = document.getElementById('gr');
@@ -337,9 +335,9 @@
         a.id = U.uid('a');
         w.activities.push(a);
         if (sel) w.rels.push({ id: U.uid('r'), pred: sel.id, succ: a.id, type: 'FS', lag: 0 });
-        S.ui.sel = a.id; S.ui.detailTab = 'Generale';
+        S.ui.sel = a.id; S.setPref('panels.detail.tab', 'generale', { render: false });
       });
-      UI.toast('Attività aggiunta' + (sel ? ' dopo ' + sel.code + ' (FS)' : '') + '. Completa i dati nel pannello sotto.', 'ok');
+      UI.toast('Attività aggiunta' + (sel ? ' dopo ' + sel.code + ' (FS)' : '') + '. Completa i dati nel pannello dettagli.', 'ok');
     },
     colsOpen() {
       const l = layout(); const cur = cols().filter((k) => k !== 'level'); const all = VH.fieldsAll();
