@@ -520,12 +520,13 @@
     .concat(((p.sched || {}).paths || []).map((x) => ['path:' + x.n, 'Percorso critico ' + x.n])).concat((p.drawings || []).map((d) => ['dw:' + d.id, 'Tavola ' + d.code]));
   function traceBtn() { return '<button type="button" class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '" aria-pressed="' + !!S.ui.trace.on + '" data-a="traceToggle">' + UI.ic('trace', 16) + 'Traccia</button>'; }
   function focusBar(p) {
-    const act = M.Focus.active(), draft = M.Focus.hasDraft();
+    const act = M.Focus.active(), draft = M.Focus.hasDraft(), tmp = draft && S.ui.focusDraft.tempName;
     const list = M.Focus.list(p);
     const chip = (f, i) => {
       const on = f.id === act.id;
       return '<span class="fchip' + (on ? ' on' : '') + '" draggable="true" data-ctx="focus" data-id="' + esc(f.id) + '" data-fid="' + esc(f.id) + '"><button type="button" class="lz' + (on ? ' on' : '') + '" data-a="focusPick" data-id="' + esc(f.id) + '" aria-pressed="' + on + '" title="' + esc(f.name) + (i < 9 ? ' (' + esc(M.Keys.label('focus' + (i + 1))) + ')' : '') + '"><i style="background:' + esc(f.color || 'var(--c-1)') + '"></i>' + esc(f.name) + (on && draft ? '<b class="fdot" title="Modifiche non salvate" aria-label="modifiche non salvate"></b>' : '') + '</button>' +
         '<button type="button" class="fmore" data-a="focusMenu" data-id="' + esc(f.id) + '" aria-haspopup="menu" aria-label="Menu del Focus ' + esc(f.name) + '">' + UI.ic('more', 14) + '</button></span>' +
+        (on && draft && tmp ? '<span class="lz on ftemp" title="Focus temporaneo">' + esc(tmp) + '<button type="button" class="ibx" data-a="focusRevert" aria-label="Togli il Focus temporaneo ' + esc(tmp) + '">' + UI.ic('x', 13) + '</button></span>' : '') +
         (on && draft ? '<button type="button" class="btn sm" data-a="focusSaveDraft">Salva</button><button type="button" class="btn sm" data-a="focusRevert">Ripristina</button>' : '');
     };
     return '<div class="fbar" role="toolbar" aria-label="Focus"><span class="flab">Focus ' + UI.i('layout') + '</span><div class="flist">' + list.map(chip).join('') +

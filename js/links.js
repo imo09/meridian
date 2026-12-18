@@ -2,6 +2,7 @@
 (function (M) {
   'use strict';
   const S = M.Store, U = M.U;
+  M.A = M.A || {};
   const reg = {};
   const finders = {};
   let pending = null;
@@ -26,7 +27,9 @@
     }
   }
   /* filtro temporaneo del Gantt (bozza del Focus attivo) */
-  const gfilter = (special, name) => () => { M.Focus.setDraft({ filter: { logic: 'E', conds: [], special }, tempName: name || '' }, { render: false }); };
+  /* Focus temporaneo: parte da Programma completo, con il filtro come bozza */
+  const tempFocus = (name, filter) => { S.ui.focusId = 'full'; S.ui.focusDraft = null; M.Focus.setDraft({ filter: Object.assign({ logic: 'E', conds: [] }, filter), tempName: name || '' }, { render: false }); };
+  const gfilter = (special, name) => () => tempFocus(name, { special });
   const gantt = { mod: 'programma', sub: 'gantt' };
   const sel = (id) => () => { S.ui.sel = id; S.saveUi(); };
   const actsOfRisk = (r) => (r.acts || []).concat(r.impact && r.impact.actId ? [r.impact.actId] : []).filter((x, i, a) => x && a.indexOf(x) === i);
@@ -140,6 +143,42 @@
     { id: 'gantt', label: 'Attività nel Gantt', route: () => gantt, reveal: (a) => ['act', a.id] }
   ]);
 
+  /* ---------- numeri e KPI cliccabili: aprono l'elenco che li genera ---------- */
+  /* Focus temporaneo: bozza del Focus attivo con nome "Da <origine>", tolta dalla ✕ nella barra dei Focus */
+  const temp = tempFocus;
+  const onProject = (pid) => { if (pid && pid !== S.db.activeProject) return S.setActive(pid); return true; };
+  const goGantt = () => { const h = M.Router.build(gantt); if (location.hash === h) App().render(true); else { App().saveState(); location.hash = h; } };
+  const KPI = {
+    /* scostamento sulla fine: Gantt del progetto con il Focus Percorso critico */
+    varFine: (pid) => { if (!onProject(pid)) return; M.Focus.apply('crit', { render: false }); goGantt(); },
+    /* SPI: attività in ritardo sulla baseline (fine prevista oltre la fine di baseline) */
+    spi: (pid) => { if (!onProject(pid)) return; temp('Da SPI: in ritardo sulla baseline', { conds: [{ field: 'varFinish', op: '<', value: 0 }] }); goGantt(); },
+    /* CPI: Costi e ricavi per WBS, dal CPI più basso */
+    cpi: (pid) => { if (!onProject(pid)) return; S.ui.costDim = 'wbs'; S.ui.costSort = 'cpi'; S.saveUi(); App().go('costi', 'sintesi'); },
+    eac: (pid) => { if (!onProject(pid)) return; App().go('costi', 'sintesi'); },
+    iss: () => App().go('controllo', 'issue-rischi'),
+    /* riga di aggregazione (dim|chiave): Gantt con le attività che la compongono */
+    agg: (v) => {
+      const i = String(v).indexOf('|'), dim = v.slice(0, i), key = v.slice(i + 1);
+      if (dim === 'wbs') { const w = find('wbs', key); temp('Da WBS ' + (w ? w.code : key), { special: 'wbs:' + key }); goGantt(); return; }
+      const ids = P().activities.filter((a) => (a.costs || []).some((l) => { const k = dim === 'company' ? l.company || '(senza impresa)' : dim === 'mat' ? (l.mat || '(senza materiale)') : dim === 'cbs' ? (l.cbs || '(senza conto)') : (l.kind || 'Altro'); return k === key; })).map((a) => a.id);
+      temp('Da ' + key, { special: 'ids:' + ids.join(',') }); goGantt();
+    },
+    /* sovrallocazione (risorsa|mese): attività del progetto aperto con quella risorsa attive nel mese */
+    over: (v) => {
+      const [rid, k] = String(v).split('|'); const m0 = U.monthStart(Number(k)), m1 = U.lastOfMonth(m0);
+      const ctx = M.VH.ctx(); const r = find('res', rid);
+      const ids = ctx.p.activities.filter((a) => (a.assign || []).some((x) => x.resId === rid) && !a.af).filter((a) => { const d = M.VH.dates(ctx, a); return d.start !== null && d.finish !== null && d.start <= m1 && d.finish >= m0; }).map((a) => a.id);
+      temp('Da ' + (r ? r.name : rid) + ' ' + U.monthLabel(Number(k), true), { special: 'ids:' + ids.join(',') }); goGantt();
+    },
+    /* contatori di Avanzamento: inserimenti in attesa */
+    pend: () => App().go('avanzamento', 'inserimento', { stato: 'Inviato' })
+  };
+  Links.kpi = (kind, v) => { if (KPI[kind]) KPI[kind](v); };
+  /* numero cliccabile: cursore a mano, sottolineato al passaggio, "Mostra l'elenco" */
+  Links.num = (html, kind, v) => '<button type="button" class="klink" data-a="kpiGo" data-k="' + kind + '" data-v="' + M.U.esc(v === undefined || v === null ? '' : String(v)) + '" title="Mostra l\'elenco">' + html + '</button>';
+  if (M.A) M.A.kpiGo = (el) => Links.kpi(el.getAttribute('data-k'), el.getAttribute('data-v'));
+
   /* menu contestuale di ogni tipo: sottomenu "Apri in..." (Ctrl+clic apre nella seconda finestra) */
   const NAMES = { act: 'attività', wbs: 'nodo WBS', res: 'risorsa', dwg: 'tavola', iss: 'issue', risk: 'rischio', item: 'voce di elenco prezzi', line: 'riga', ver: 'versione', proj: 'progetto', log: 'riga del log' };
   Object.keys(NAMES).forEach((type) => {
@@ -167,5 +206,4 @@
   });
 
   M.Links = Links;
-  void U;
 })(window.M = window.M || {});

@@ -144,6 +144,7 @@
       const scope = f.scope || 'personale';
       if (!Focus.canScope(scope)) { if (M.UI) M.UI.toast('Il tuo ruolo non permette di salvare Focus di progetto o globali.', 'warn'); return false; }
       const clean = U.clone(Object.assign({}, f, { scope, builtIn: false }));
+      delete clean.tempName;
       const old = Focus.get(f.id);
       if (old && old.scope !== scope) Focus.remove(f.id, { quiet: true });
       const put = (list) => { const l = (list || []).slice(); const i = l.findIndex((x) => x.id === f.id); if (i >= 0) l[i] = clean; else l.push(clean); return l; };

@@ -4,6 +4,8 @@
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;
   const ROLES = [['project', 'Project'], ['primary', 'Primary'], ['secondary', 'Secondary'], ['tertiary', 'Tertiary']];
   const EVK = ['BAC', 'PV', 'EV', 'AC', 'SV', 'SPI', 'CV', 'CPI', 'EAC', 'ETC', 'VAC', 'TCPI'];
+  /* indici che aprono l'elenco che li genera */
+  const KL = { SPI: 'spi', CPI: 'cpi', EAC: 'eac' };
 
   function evFor(ctx, wbs) { return wbs ? M.Costs.ev(ctx.p, ctx.s, ctx.bl, ctx.bls, S.db, { technique: S.S().evTechnique, eac: S.S().eacMethod, wbs }) : ctx.ev; }
   const fmtEV = (k, v) => (v === null || v === undefined ? '-' : ['SPI', 'CPI', 'TCPI'].includes(k) ? U.num(v) : U.keur(v));
@@ -66,7 +68,7 @@
       const canB = S.can('baseline');
       const sameWork = S.projects((x) => x.work === p.work && x.id !== p.id && (x.status === 'BASE' || x.status === 'BKG'));
       const bls = UI.table(['Ruolo', 'Baseline', 'Salvata', 'Fine'], ROLES.map(([k, l]) => { const b = p.baselines && p.baselines[k] ? S.proj(p.baselines[k]) : null; return '<tr><td>' + l + '</td><td>' + (canB ? UI.sel('blAssign', [['', 'non assegnata']].concat(sameWork.map((x) => [x.id, x.code])), b ? b.id : '', 'data-k="' + k + '"') : esc(b ? b.code : 'non assegnata')) + '</td><td>' + (b ? U.fd(b.savedAt) : '') + '</td><td>' + (b && b.sched ? U.fd(b.sched.finishDay) : '') + '</td></tr>'; }));
-      const cards = EVK.map((k) => { const ev = M.Info.EVI[k]; const l = ev.light(e); const v = e[k]; return '<div class="evk ' + (l || '') + '"><p class="ey">' + esc(ev.t.replace(/ \(.*\)$/, '')) + ' ' + UI.i(k, true) + '</p><b class="' + (l === 'bad' ? 'neg' : '') + '">' + UI.light(l) + fmtEV(k, v) + '</b><small class="mono">' + esc(k + ' = ' + ev.f) + '</small><small>' + esc(ev.say(e)) + '</small></div>'; }).join('');
+      const cards = EVK.map((k) => { const ev = M.Info.EVI[k]; const l = ev.light(e); const v = e[k]; return '<div class="evk ' + (l || '') + '"><p class="ey">' + esc(ev.t.replace(/ \(.*\)$/, '')) + ' ' + UI.i(k, true) + '</p><b class="' + (l === 'bad' ? 'neg' : '') + '">' + UI.light(l) + (KL[k] ? M.Links.num(fmtEV(k, v), KL[k], S.db.activeProject) : fmtEV(k, v)) + '</b><small class="mono">' + esc(k + ' = ' + ev.f) + '</small><small>' + esc(ev.say(e)) + '</small></div>'; }).join('');
       /* curve */
       const rows = M.Costs.curves(p, ctx.s, ctx.bl, ctx.bls, S.db, ctx.ev);
       const labels = rows.map((r) => U.monthLabel(r.key, true));
