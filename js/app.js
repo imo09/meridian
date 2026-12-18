@@ -53,6 +53,13 @@
       sp.classList.add('via');
       setTimeout(() => sp.remove(), 200);
     },
+    /* stato dell'anteprima per la finestra separata (solo quando cambia) */
+    sendPreview(force) {
+      const on = S.inPreview();
+      if (!force && on === App._sentPreview) return;
+      App._sentPreview = on;
+      if (M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'preview', on, projectId: S.db.activeProject }); } catch (e) { /* */ } }
+    },
     isPhone() { return S.ui.forcePhone || (window.matchMedia && window.matchMedia('(max-width: 640px)').matches); },
 
     render(keepScroll) {
@@ -64,9 +71,11 @@
       const first = (location.hash || '').replace(/^#\/?/, '').split(/[/?]/)[0];
       if (first && first !== r.mod && history.replaceState) { history.replaceState(null, '', M.Router.build(r)); App._lastHash = null; }
       if (r.mod === 'programma' && r.sub !== 'schedulazione') S.ui.view = r.sub === 'reticolo' ? 'net' : 'gantt';
+      if (r.mod === 'finestra') { App.renderSolo(root, r.sub); return; }
       App.applyParams(r);
       if (App._lastMod !== r.mod) { if (M.Router.subsReady(r.mod).length > 1 && !App.navOpen(r.mod)) App.openSection(r.mod); App._lastMod = r.mod; }
       S.ui.route = r.mod + (r.sub ? '/' + r.sub : ''); S.saveUi();
+      App.sendPreview();
       document.body.classList.toggle('expert', !!S.S().expert);
       document.body.classList.toggle('guide-off', !S.S().guideMode);
       if (phone) { root.innerHTML = M.Views.mobile.render(); if (M.Views.mobile.after) M.Views.mobile.after(); if (M.Storage) M.Storage.fillImages(root); return; }
@@ -85,6 +94,22 @@
       if (M.Storage) M.Storage.fillImages(root);
       if (scr) App.restoreScroll(scr);
     },
+    /* finestra separata (#/finestra/<id>): solo il pannello, senza barra superiore né barra laterale */
+    renderSolo(root, id) {
+      const p = M.Panels.get(id);
+      document.body.classList.add('solo-win');
+      S.phone = false;
+      if (!p) { root.innerHTML = '<div class="solo"><p class="muted" style="padding:16px">Pannello non disponibile.</p></div>'; return; }
+      document.title = 'meridian - ' + p.title;
+      let body = '';
+      try { body = p.render(); } catch (e) { console.error(e); body = '<p class="bad">' + esc(e.message) + '</p>'; }
+      root.innerHTML = '<div class="solo" data-panel="' + id + '"><header class="pnlh"><span class="pnlt">' + UI.ic(p.icon, 15) + '<b>' + esc(p.title) + '</b></span><span class="dockb"><button type="button" class="btn sm" data-a="soloBack" data-id="' + id + '">Riporta nella finestra principale</button></span></header>' +
+        (S.remotePreview ? '<p class="chip warn big ronly">Durante l\'anteprima si modifica dalla finestra principale</p>' : '') +
+        '<div class="pnlb" data-pbody="' + id + '">' + body + '</div></div>';
+      M.Panels.after();
+      if (M.Storage) M.Storage.fillImages(root);
+    },
+    isSolo() { return /^#\/?finestra\//.test(location.hash); },
     /* ridisegna una sola zona: top, band, rail (di App) o una regione della vista; altrimenti tutta la pagina */
     renderRegion(nome) {
       const el = document.querySelector('[data-region="' + nome + '"]');
@@ -249,6 +274,7 @@
       App.renderRegion('rail');
     },
     navFav(el) { const added = M.Nav.toggleFav(el.getAttribute('data-path')); App.renderRegion('rail'); UI.toast(added ? 'Aggiunta ai Preferiti.' : 'Tolta dai Preferiti.', 'info'); },
+    soloBack(el) { const id = el.getAttribute('data-id'); try { M.Storage.channel.postMessage({ type: 'panel-closed', id }); } catch (e) { /* */ } App._closedSent = true; window.close(); },
     toggleSidebar() { UI.closePop(); S.setPref('sidebar.collapsed', !S.pref('sidebar.collapsed'), { render: false }); App.renderRegion('rail'); },
     navMenu(el) {
       const mod = el.getAttribute('data-mod'), rt = App.route();
@@ -340,6 +366,28 @@
     App.render(true);
   });
 
+  /* finestra separata: selezione, anteprima e chiusura passano dal canale delle schede; i dati dal salvataggio (db-saved) */
+  if (M.Storage && M.Storage.channel) {
+    M.Storage.channel.addEventListener('message', (ev) => {
+      const m = ev.data || {};
+      if (!S.db) return;
+      const solo = App.isSolo();
+      if (m.type === 'sel') {
+        if (m.projectId !== S.db.activeProject || m.id === S.ui.sel) return;
+        S.ui.sel = m.id; S.sentSel = m.id; S.saveUi();
+        if (solo) { App.render(true); return; }
+        const r = App.route();
+        if (m.id && r.mod === 'programma' && r.sub === 'gantt' && M.Views.attivita) M.Views.attivita.select(m.id); else App.render(true);
+      } else if (m.type === 'hello' && !solo) { S.sendSel(); App.sendPreview(true); }
+      else if (m.type === 'preview' && solo) { S.remotePreview = !!m.on; App.render(true); }
+      else if (m.type === 'panel-closed' && !solo) M.Panels.back(m.id);
+      else if (m.type === 'panel-back' && solo && App.route().sub === m.id) { App._closedSent = true; window.close(); }
+    });
+  }
+  window.addEventListener('beforeunload', () => {
+    if (App.isSolo() && !App._closedSent && M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'panel-closed', id: App.route().sub }); } catch (e) { /* */ } }
+  });
+
   /* avvio */
   window.addEventListener('DOMContentLoaded', async () => {
     await S.init();
@@ -348,6 +396,7 @@
     if (!location.hash) location.hash = '#/' + (S.ui.route || 'portafoglio');
     App.render();
     App.hideSplash();
+    if (App.isSolo() && M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'hello' }); } catch (e) { /* */ } }
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   });
 })(window.M = window.M || {});

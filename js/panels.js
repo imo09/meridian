@@ -44,6 +44,13 @@
     close(id) { if (over === id) over = null; Panels.set(id, { open: false }); },
     toggle(id) { const st = Panels.state(id); if (st.open && !st.collapsed && (st.pinned || over === id || st.dock === 'float')) Panels.close(id); else Panels.open(id); },
     isOpen(id) { return !!Panels.state(id).open; },
+    /* riaggancia nella finestra principale un pannello che era in una finestra separata */
+    back(id, closeWin) {
+      const st = Panels.state(id);
+      if (st.dock !== 'window') return;
+      if (closeWin && M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'panel-back', id }); } catch (e) { /* */ } }
+      Panels.set(id, { dock: st.prev && st.prev !== 'window' ? st.prev : 'right' });
+    },
 
     /* pannelli aperti e disponibili nella pagina, per zona */
     visible(route) {
@@ -62,7 +69,8 @@
     render(route) {
       const z = Panels.visible(route);
       if (over && !z.right.concat(z.bottom).includes(over)) over = null;
-      return { right: zone('right', z.right), bottom: zone('bottom', z.bottom), float: z.float.map(floatWin).join('') };
+      const away = z.window.map((id) => '<div class="pwinph" data-panel="' + id + '"><span>' + UI().ic(reg[id].icon, 15) + '<b>' + esc(reg[id].title) + '</b></span><small>In una finestra separata</small><button type="button" class="btn sm" data-a="panelBack" data-id="' + id + '">Riporta qui</button></div>').join('');
+      return { right: zone('right', z.right) + away, bottom: zone('bottom', z.bottom), float: z.float.map(floatWin).join('') };
     },
     /* eventi dopo il disegno: after() di ogni pannello mostrato */
     after() {
@@ -100,7 +108,7 @@
     return '<header class="pnlh"' + (st.dock === 'float' ? ' data-pmove="' + id + '"' : '') + '><span class="pnlt">' + UI().ic(p.icon, 15) + '<b>' + esc(p.title) + '</b></span><span class="dockb">' +
       btn('panelPin', 'pin', st.pinned ? 'Sblocca: si apre sopra il contenuto' : 'Fissa: occupa spazio', d, st.pinned) +
       DOCKS.map(([k, ic, t]) => btn('panelDock', ic, t, d + ' data-dock="' + k + '"', st.dock === k)).join('') +
-      '<button type="button" class="pbtn" data-a="panelWin" data-id="' + id + '" title="Finestra separata (in arrivo)" aria-label="Finestra separata" disabled>' + UI().ic('win', 14) + '</button>' +
+      btn('panelWin', 'win', 'Apri in una finestra separata', d) +
       (st.dock === 'float' ? '' : btn('panelCollapse', 'collapse', 'Chiudi a tendina', d)) +
       (p.canClose ? btn('panelClose', 'x', 'Chiudi', d) : '') + '</span></header>';
   }
@@ -158,6 +166,15 @@
     },
     panelCollapse(el) { const id = el.getAttribute('data-id'); if (over === id) { over = null; Panels.refresh(); return; } Panels.set(id, { collapsed: true }); },
     panelClose(el) { Panels.close(el.getAttribute('data-id')); },
+    /* finestra separata del browser (secondo monitor): una sola per pannello, ritrovata per nome */
+    panelWin(el) {
+      const id = el.getAttribute('data-id'), st = Panels.state(id);
+      if (over === id) over = null;
+      const w = window.open(location.pathname + '#/finestra/' + id, 'meridian-' + id, 'popup=yes,width=460,height=860');
+      if (!w) { UI().toast('Il browser ha bloccato la finestra: consenti le finestre a comparsa per questo sito.', 'warn'); return; }
+      Panels.set(id, { dock: 'window', prev: st.dock === 'window' ? (st.prev || 'right') : st.dock, open: true });
+    },
+    panelBack(el) { Panels.back(el.getAttribute('data-id'), true); },
     panelTab(el) {
       const id = el.getAttribute('data-id'), z = el.getAttribute('data-zone');
       const st = Panels.state(id);

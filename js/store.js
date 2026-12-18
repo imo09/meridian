@@ -95,7 +95,18 @@
       this.save();
       if (!o || o.render !== false) this.emit('prefs');
     },
-    saveUi() { try { localStorage.setItem(UIKEY, JSON.stringify(this.ui)); } catch (e) { /* */ } },
+    saveUi() {
+      try { localStorage.setItem(UIKEY, JSON.stringify(this.ui)); } catch (e) { /* */ }
+      if (this.ui.sel !== this.sentSel) this.sendSel();
+    },
+    /* selezione condivisa con la finestra separata (canale delle schede) */
+    sentSel: undefined,
+    sendSel() {
+      this.sentSel = this.ui.sel;
+      if (M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'sel', projectId: this.db.activeProject, id: this.ui.sel || null }); } catch (e) { /* */ } }
+    },
+    /* anteprima aperta nella finestra principale: la finestra separata resta in sola lettura */
+    remotePreview: false,
     on(f) { this.listeners.push(f); },
     emit(why) { this.listeners.forEach((f) => f(why)); },
     reset() { this.db = M.Demo.build(); M.Migrate.run(this.db); this.preview = null; this.undo = []; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.save(); },
@@ -105,7 +116,7 @@
     user() { return this.db.users.find((u) => u.id === this.db.currentUser) || this.db.users[0]; },
     role() { return ROLES[this.user().role] || ROLES.viewer; },
     can(cap, p) {
-      if (this.phone) return false;
+      if (this.phone || this.remotePreview) return false;
       if (!this.role().caps.includes(cap)) return false;
       p = p || this.confirmed();
       if (p && p.status === 'BASE' && cap !== 'baseline' && cap !== 'admin') return false;
