@@ -220,7 +220,7 @@
   M.Views.scambio = {
     title: 'Scambio dati',
     render() {
-      const p = S.P(); const t = S.ui.scambioTab || 'export';
+      const p = S.P(); const t = M.App.route().sub === 'import' ? 'import' : 'export';
       const can = S.can('exchange');
       const exp = '<div class="row">' + UI.card('Excel e CSV', '<ul class="actions"><li><span><b>Vista attività corrente</b>: colonne, filtri e raggruppamenti come a schermo</span><button type="button" class="btn sm" data-a="exportView">Excel</button></li><li><span><b>Modello completo</b>: attività, legami, assegnazioni, righe di costo, avanzamento (reimportabile)</span><button type="button" class="btn sm" data-a="exportTemplate">Excel</button></li><li><span><b>Attività in CSV</b> (separatore punto e virgola)</span><button type="button" class="btn sm" data-a="exportCsv">CSV</button></li><li><span><b>Righe di costo</b></span><button type="button" class="btn sm" data-a="costExport">Excel</button></li></ul>', { info: 'export', style: 'flex:1 1 420px' }) +
         UI.card('Progetto meridian', '<ul class="actions"><li><span><b>Progetto meridian (.json)</b>: il progetto con i calendari, le risorse, i codici, le curve e i conti di costo che usa; si reimporta come copia</span><button type="button" class="btn sm" data-a="exportJson">JSON</button></li></ul>', { style: 'flex:1 1 320px' }) +
@@ -228,7 +228,7 @@
         UI.card('PDF e immagini', '<ul class="actions"><li><span><b>PDF della vista</b>: stampa del Gantt o di qualsiasi pagina con il layout di stampa</span><button type="button" class="btn sm" data-a="printView">PDF</button></li><li><span><b>Immagine del Gantt</b> (PNG)</span><button type="button" class="btn sm" data-a="ganttPng">PNG</button></li><li><span><b>Immagine del reticolo</b>: dal Reticolo, pulsante Immagine</span><a class="btn sm" href="#/programma/reticolo">Apri</a></li></ul>', { style: 'flex:1 1 320px' }) + '</div>';
       const imp = UI.card('Import guidato', '<div class="drop" id="drop"><p>' + UI.ic('up', 28) + '</p><p><b>Trascina qui un file</b> oppure scegli</p><input type="file" id="imp-file" accept=".xer,.xml,.xlsx,.csv,.txt,.json" aria-label="Scegli il file da importare"' + (can ? '' : ' disabled') + '><p class="help">XER, MSPDI (XML), Excel (.xlsx), CSV e progetto meridian (.json). Mappatura delle colonne, anteprima, errori per cella, simulazione a vuoto, unione per ID attività o nuovo progetto, report finale di ciò che non è stato importato.</p></div><div class="acts"><button type="button" class="btn" data-a="pasteOpen"' + (can ? '' : ' disabled') + '>' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') + '</div>', { info: 'import' }) +
         UI.card('Ritorno da Excel', '<p>Esporta una vista o il modello, modifica i campi in Excel e reimporta: meridian abbina le righe per ID attività e aggiorna solo i campi presenti. I campi calcolati (date Early e Late, float) vengono ignorati.</p><p class="help">Per eliminare attività usa meridian: l\'import aggiorna o aggiunge, non cancella.</p>');
-      return '<div class="head"><div><p class="ey">' + esc(p.code) + '</p><h1>Scambio dati</h1><p class="sub">Import, export e copia-incolla con Excel, CSV e i formati XER, PMXML e MSPDI.</p></div></div><div class="tabs" role="tablist">' + [['export', 'Export'], ['import', 'Import e incolla']].map(([k, l]) => '<button type="button" class="tab' + (k === t ? ' on' : '') + '" role="tab" aria-selected="' + (k === t) + '" data-a="scTab" data-t="' + k + '">' + l + '</button>').join('') + '</div>' + (t === 'export' ? exp : imp);
+      return '<div class="head"><div><p class="ey">' + esc(p.code) + '</p><h1>Scambio dati</h1><p class="sub">Import, export e copia-incolla con Excel, CSV e i formati XER, PMXML e MSPDI.</p></div></div>' + (t === 'export' ? exp : imp);
     },
     after() {
       const f = document.getElementById('imp-file'); if (f) f.addEventListener('change', () => { if (f.files[0]) importFile(f.files[0]); });
@@ -239,7 +239,6 @@
   };
 
   Object.assign(M.A, {
-    scTab(el) { S.ui.scambioTab = el.getAttribute('data-t'); S.saveUi(); M.App.render(); },
     pasteApply() { Paste.apply(); },
     undoImport() { UI.closeModal(); S.undoLast(); },
     reportCsv() { const r = Paste._lastRep; if (!r) return; const rows = [['Riga', 'Esito', 'Dettaglio']].concat(r.errors.map((e) => [e.row + 2, 'celle non importate', Object.entries(e.cols).map(([k, v]) => k + ': ' + v).join('; ')])).concat(r.skipped.map((e) => [e.row + 2, 'scartata', e.msg])); U.download('Report_import.csv', M.Zip.toCsv(rows)); },

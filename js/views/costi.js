@@ -2,7 +2,8 @@
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;
-  const TABS = [['sintesi', 'Sintesi'], ['curve', 'Curve economiche'], ['mat', 'Materiali'], ['cash', 'Cash flow'], ['contr', 'Contratto e varianti']];
+  /* sottopagina dell'indirizzo -> sezione dei costi */
+  const SUBS = { sintesi: 'sintesi', curve: 'curve', materiali: 'mat', cashflow: 'cash', contratto: 'contr' };
   const DIMS = [['wbs', 'WBS'], ['company', 'Impresa'], ['mat', 'Materiale'], ['cbs', 'Conto (CBS)'], ['kind', 'Natura']];
 
   function tabSintesi(ctx) {
@@ -82,18 +83,16 @@
   }
 
   M.Views.costi = {
-    title: 'Costi',
+    title: 'Costi e ricavi',
     render() {
       const ctx = VH.ctx(); M.VH.lastEV = ctx.ev;
-      const t = S.ui.costTab || 'sintesi';
+      const t = SUBS[M.App.route().sub] || 'sintesi';
       const body = { sintesi: tabSintesi, curve: tabCurve, mat: tabMat, cash: tabCash, contr: tabContr }[t](ctx);
-      return '<div class="head"><div><p class="ey">' + esc(ctx.p.code) + ' - ' + esc(ctx.p.workName || ctx.p.name) + '</p><h1>Costi ' + UI.i('costs') + '</h1><p class="sub">Righe di costo per attività (impresa, lavoro, materiale, unità, quantità, prezzo) e risorse a tempo, aggregate e distribuite nel tempo.</p></div><div class="acts"><button type="button" class="btn" data-a="costExport">' + UI.ic('down') + 'Esporta righe di costo</button><a class="btn" href="#/attivita">Righe per attività</a></div></div>' +
-        '<div class="tabs" role="tablist" aria-label="Sezioni dei costi">' + TABS.map(([k, l]) => '<button type="button" class="tab' + (k === t ? ' on' : '') + '" role="tab" aria-selected="' + (k === t) + '" data-a="costTab" data-t="' + k + '">' + l + '</button>').join('') + '</div>' + body;
+      return '<div class="head"><div><p class="ey">' + esc(ctx.p.code) + ' - ' + esc(ctx.p.workName || ctx.p.name) + '</p><h1>Costi e ricavi ' + UI.i('costs') + '</h1><p class="sub">Righe di costo per attività (impresa, lavoro, materiale, unità, quantità, prezzo) e risorse a tempo, aggregate e distribuite nel tempo.</p></div><div class="acts"><button type="button" class="btn" data-a="costExport">' + UI.ic('down') + 'Esporta righe di costo</button><a class="btn" href="#/attivita">Righe per attività</a></div></div>' + body;
     }
   };
 
   Object.assign(M.A, {
-    costTab(el) { S.ui.costTab = el.getAttribute('data-t'); S.saveUi(); M.App.render(); },
     costDim(el) { S.ui.costDim = el.getAttribute('data-k'); S.saveUi(); M.App.render(true); },
     chgAdd() { S.mutate((w) => { w.changes = w.changes || []; w.changes.push({ id: 'V-' + String(w.changes.length + 1).padStart(2, '0'), type: 'Variante', title: 'Nuova variante', amount: 0, status: 'Proposta', date: U.isoOf(U.todayDn()) }); }, { cap: 'cost', affects: false }); },
     chgDel(el) { const i = Number(el.getAttribute('data-i')); S.mutate((w) => { w.changes.splice(i, 1); }, { cap: 'cost', affects: false }); },

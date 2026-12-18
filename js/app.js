@@ -20,6 +20,23 @@
     viewName(r) { return M.Router.view(r || App.route()); },
     /* voce della barra laterale che corrisponde all'indirizzo: il modulo */
     navKey(r) { return r.mod; },
+    /* sezione delle sottopagine aperta (S.pref('sidebar.open')) */
+    navOpen(mod, active, open) { open = open || S.pref('sidebar.open') || {}; return !!open[mod]; },
+    /* apre la sezione di un modulo; con la fisarmonica (predefinita) chiude le altre */
+    openSection(mod) {
+      const open = Object.assign({}, S.pref('sidebar.open') || {});
+      /* con la fisarmonica le altre si chiudono con false esplicito: le preferenze predefinite riempiono le chiavi mancanti */
+      if (S.pref('sidebar.accordion') !== false) Object.keys(M.Router.ROUTES).forEach((m) => { open[m] = false; });
+      open[mod] = true;
+      S.setPref('sidebar.open', open, { render: false });
+    },
+    /* percorso piccolo sopra il titolo: riquadro, modulo e sottopagina */
+    crumb(r) {
+      const bx = M.Nav.BOXES.find((b) => b.items.some(([m]) => m === r.mod));
+      const parts = [bx ? bx.title : '', M.Router.label(r.mod)].filter(Boolean);
+      if (r.sub && M.Router.subsReady(r.mod).length > 1) parts.push(M.Router.label(r.mod, r.sub));
+      return '<p class="crumb">' + parts.map((x, i) => (i === parts.length - 1 ? '<b>' + esc(x) + '</b>' : esc(x))).join(' › ') + '</p>';
+    },
     /* parametri dell'indirizzo, applicati una volta per indirizzo */
     applyParams(r) {
       if (location.hash === App._lastHash) return;
@@ -48,6 +65,7 @@
       if (first && first !== r.mod && history.replaceState) { history.replaceState(null, '', M.Router.build(r)); App._lastHash = null; }
       if (r.mod === 'programma' && r.sub !== 'schedulazione') S.ui.view = r.sub === 'reticolo' ? 'net' : 'gantt';
       App.applyParams(r);
+      if (App._lastMod !== r.mod) { if (M.Router.subsReady(r.mod).length > 1 && !App.navOpen(r.mod)) App.openSection(r.mod); App._lastMod = r.mod; }
       S.ui.route = r.mod + (r.sub ? '/' + r.sub : ''); S.saveUi();
       document.body.classList.toggle('expert', !!S.S().expert);
       document.body.classList.toggle('guide-off', !S.S().guideMode);
@@ -56,7 +74,7 @@
       const scr = keepScroll ? App.saveScroll() : null;
       let main;
       try { main = v.render(); } catch (e) { console.error(e); main = '<div class="card"><h2>Errore nella vista</h2><p>' + esc(e.message) + '</p><pre class="mono small">' + esc(e.stack || '') + '</pre></div>'; }
-      root.innerHTML = '<div class="app">' + App.top() + App.band() + '<div class="body">' + App.rail(App.navKey(r)) + '<main class="main" id="main" tabindex="-1" data-region="main">' + main + '</main></div></div>';
+      root.innerHTML = '<div class="app">' + App.top() + App.band() + '<div class="body">' + App.rail(App.navKey(r)) + '<main class="main" id="main" tabindex="-1" data-region="main">' + App.crumb(r) + main + '</main></div></div>';
       document.title = (v.title ? v.title + ' - ' : '') + 'meridian';
       const topEl = root.querySelector('.top'); if (topEl) document.documentElement.style.setProperty('--toph', topEl.offsetHeight + 'px');
       if (v.after) { try { v.after(); } catch (e) { console.error(e); } }
@@ -117,7 +135,19 @@
       const c = S.confirmed();
       const pendingField = (c.progress || []).filter((x) => x.status === 'Inviato').length + (c.proposals || []).filter((x) => x.status === 'Inviata').length;
       const closed = S.pref('sidebar.boxClosed') || {};
-      const item = (it) => '<a href="#/' + it.mod + '" class="nv' + (r === it.mod ? ' on' : '') + '"' + (r === it.mod ? ' aria-current="page"' : '') + '>' + UI.ic(it.icon, 17) + '<span>' + esc(it.label) + '</span>' + (it.mod === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '') + '</a>';
+      const rt = App.route();
+      const open = S.pref('sidebar.open') || {};
+      const item = (it) => {
+        const subs = M.Router.subsReady(it.mod);
+        const has = subs.length > 1;
+        const isOpen = has && App.navOpen(it.mod, r, open);
+        const cnt = it.mod === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '';
+        const link = '<a href="#/' + it.mod + (has ? '/' + subs[0] : '') + '" class="nv' + (r === it.mod ? ' on' : '') + (isOpen ? ' open' : '') + '"' + (r === it.mod && !has ? ' aria-current="page"' : '') + (has ? ' data-a="navMod" data-mod="' + it.mod + '"' : '') + '>' + UI.ic(it.icon, 17) + '<span>' + esc(it.label) + '</span>' + cnt + '</a>';
+        if (!has) return '<div class="nrow">' + link + '</div>';
+        const arrow = '<button type="button" class="nchv" data-a="navSec" data-mod="' + it.mod + '" aria-expanded="' + isOpen + '" aria-label="' + (isOpen ? 'Chiudi' : 'Apri') + ' ' + esc(it.label) + '">' + UI.ic(isOpen ? 'chevD' : 'chevR', 14) + '</button>';
+        const sec = isOpen ? '<div class="nsubs">' + subs.map((sb) => { const on = rt.mod === it.mod && rt.sub === sb; return '<a href="#/' + it.mod + '/' + sb + '" class="nsub' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(M.Router.label(it.mod, sb)) + '</a>'; }).join('') + '</div>' : '';
+        return '<div class="nrow">' + link + arrow + '</div>' + sec;
+      };
       const boxes = M.Nav.BOXES.map((bx) => {
         const shut = !!closed[bx.id];
         return '<div class="nbox' + (shut ? ' shut' : '') + '" data-box="' + bx.id + '"><button type="button" class="nboxh" data-a="navBox" data-box="' + bx.id + '" aria-expanded="' + !shut + '"><span>' + esc(bx.title) + '</span>' + UI.ic(shut ? 'chevR' : 'chevD', 13) + '</button>' +
@@ -184,6 +214,18 @@
     phonePreview() { S.ui.forcePhone = true; S.saveUi(); App.render(); },
     exitPhone() { S.ui.forcePhone = false; S.saveUi(); App.render(); },
     go(el) { App.go(el.getAttribute('data-r')); },
+    /* clic sul nome di un modulo con sottopagine: apre la sua sezione (con la fisarmonica chiude le altre), il collegamento porta alla prima sottopagina */
+    navMod(el) {
+      App.openSection(el.getAttribute('data-mod'));
+      if (location.hash === el.getAttribute('href')) App.renderRegion('rail');
+    },
+    /* clic sulla freccia: apre o chiude la sezione */
+    navSec(el) {
+      const mod = el.getAttribute('data-mod');
+      if (App.navOpen(mod)) { const open = Object.assign({}, S.pref('sidebar.open') || {}); open[mod] = false; S.setPref('sidebar.open', open, { render: false }); }
+      else App.openSection(mod);
+      App.renderRegion('rail');
+    },
     navBox(el) { const id = el.getAttribute('data-box'); const cl = Object.assign({}, S.pref('sidebar.boxClosed') || {}); cl[id] = !cl[id]; S.setPref('sidebar.boxClosed', cl, { render: false }); App.renderRegion('rail'); },
     selAct(el) { S.ui.sel = el.getAttribute('data-id'); S.saveUi(); if (el.getAttribute('data-r')) App.go(el.getAttribute('data-r')); else App.render(true); }
   });

@@ -35,9 +35,9 @@
   M.Views.admin = {
     title: 'Amministrazione',
     render() {
-      const t = S.ui.adminTab || 'utenti';
-      const body = { utenti: tabUsers, impostazioni: tabSettings, dati: tabData }[t]();
-      return '<div class="head"><div><p class="ey">Altro</p><h1>Amministrazione</h1><p class="sub">Utenti, ruoli e permessi via OBS, impostazioni di calcolo, finestre di inserimento, dati.</p></div></div><div class="tabs" role="tablist">' + [['utenti', 'Utenti e ruoli'], ['impostazioni', 'Impostazioni'], ['dati', 'Dati e installazione']].map(([k, l]) => '<button type="button" class="tab' + (k === t ? ' on' : '') + '" role="tab" aria-selected="' + (k === t) + '" data-a="adminTab" data-t="' + k + '">' + l + '</button>').join('') + '</div>' + body;
+      const t = M.App.route().sub;
+      const body = ({ utenti: tabUsers, calcolo: tabSettings, dati: tabData }[t] || tabUsers)();
+      return '<div class="head"><div><h1>Amministrazione</h1><p class="sub">Utenti, ruoli e permessi via OBS, impostazioni di calcolo, finestre di inserimento, dati.</p></div></div>' + body;
     },
     after() { const r = document.getElementById('restore'); if (r) r.addEventListener('change', async () => { const f = r.files[0]; if (!f) return; try { const db = JSON.parse(await U.readFile(f, true)); if (!db.projects || !db.settings) throw new Error('file non valido'); UI.confirm('Ripristinare il backup?', 'I dati attuali di questo browser verranno sostituiti da quelli del file (' + db.projects.length + ' progetti).', 'Ripristina', () => { M.Migrate.run(db); S.db = db; S.preview = null; S.save(); M.Cal.invalidate(); UI.toast('Backup ripristinato.', 'ok'); M.App.go('portafoglio'); }, true); } catch (e) { UI.toast('Backup non valido: ' + e.message, 'bad'); } }); }
   };
@@ -48,14 +48,13 @@
       const q = (S.ui.catQ || '').toLowerCase();
       const rows = Object.entries(M.Info.I).filter(([k, e]) => !q || (k + e.t + e.cosa + e.impatta + e.quando).toLowerCase().includes(q)).map(([k, e]) => '<tr><td class="mono">' + esc(k) + '</td><td><b>' + esc(e.t) + '</b>' + (e.ess ? ' ' + UI.chip('essenziale', 'info') : '') + '</td><td>' + esc(e.cosa) + '</td><td>' + esc(e.impatta) + '</td><td>' + esc(e.quando) + '</td><td>' + (e.guida ? '<a href="guida/index.html#' + e.guida + '" target="_blank" rel="noopener">' + e.guida.replace('s', '').replace('-', '.') + '</a>' : '<span class="muted small">meridian</span>') + '</td></tr>');
       const ev = Object.entries(M.Info.EVI).map(([k, e]) => '<tr><td class="mono">' + k + '</td><td><b>' + esc(e.t) + '</b></td><td class="mono">' + esc(e.f) + '</td><td>' + esc(e.act) + '</td></tr>');
-      return '<div class="head"><div><p class="ey">Altro</p><h1>Catalogo delle icone info</h1><p class="sub">Un unico elenco alimenta tutte le icone i dell\'app e fa da specifica: ID elemento, testi e ancora nella Guida.</p></div><div class="acts"><input class="inp" type="search" placeholder="Cerca" value="' + esc(S.ui.catQ || '') + '" data-i="catQ" aria-label="Cerca nel catalogo"><a class="btn" href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book') + 'Apri la Guida</a></div></div>' +
+      return '<div class="head"><div><h1>Catalogo delle icone info</h1><p class="sub">Un unico elenco alimenta tutte le icone i dell\'app e fa da specifica: ID elemento, testi e ancora nella Guida.</p></div><div class="acts"><input class="inp" type="search" placeholder="Cerca" value="' + esc(S.ui.catQ || '') + '" data-i="catQ" aria-label="Cerca nel catalogo"><a class="btn" href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book') + 'Apri la Guida</a></div></div>' +
         UI.card('Comandi, sezioni e riquadri (' + rows.length + ')', UI.table(['ID', 'Elemento', 'Cosa fa', 'Cosa impatta', 'Quando usarlo', 'Guida'], rows, { cls: 'compact wrap' })) + UI.card('Indici di Earned Value', UI.table(['Indice', 'Nome', 'Formula', 'Azione suggerita'], ev, { cls: 'compact wrap' }) + '<p class="help">Nei popover degli indici la frase in linguaggio comune e il semaforo usano i valori correnti del progetto aperto.</p>');
     }
   };
   M.I.catQ = function (el) { S.ui.catQ = el.value; S.saveUi(); M.App.render(true); const i = U.$('[data-i="catQ"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } };
 
   Object.assign(M.A, {
-    adminTab(el) { S.ui.adminTab = el.getAttribute('data-t'); S.saveUi(); M.App.render(); },
     userAdd() { S.db.users.push({ id: U.uid('u'), name: 'Nuovo utente', role: 'viewer', obs: 'o2' }); S.save(); M.App.render(true); },
     userDel(el) { S.db.users.splice(Number(el.getAttribute('data-i')), 1); S.save(); M.App.render(true); },
     backup() { U.download('Meridian_backup_' + U.isoOf(U.todayDn()) + '.json', JSON.stringify(S.db), 'application/json'); },

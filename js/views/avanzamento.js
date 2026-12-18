@@ -127,8 +127,9 @@
     title: 'Avanzamento',
     render() {
       const ctx = VH.ctx(); const p = ctx.p;
-      const field = S.user().role === 'field' || S.ui.advTab === 'campo';
-      const tab = field ? 'campo' : S.ui.advTab || 'inserimento';
+      const sub = M.App.route().sub;
+      const field = S.user().role === 'field' || sub === 'campo';
+      const tab = field ? 'campo' : sub;
       const DD = U.dnOf(p.dataDate);
       const et = entryTable(ctx);
       const per = et.per;
@@ -140,12 +141,11 @@
       const autoOn = S.db.resources.some((r) => r.autoActuals);
       const checks = [[bkg || (p.cycleStep || 1) > 1, 'Copia datata nel nodo BKG con le baseline incluse'], [!after.length, after.length ? '<b>Date reali oltre la data date:</b> ' + after.map((l) => esc((ctx.byId.get(l.actId) || {}).code)).join(', ') : 'Date reali entro la data date'], [!remBefore, 'Date rimanenti dopo la data date'], [p.activities.filter((a) => a.as && !a.af).every((a) => (a.pctType || 'phys') !== 'dur'), 'Percentuali stimate in cantiere, non dal tempo trascorso'], [!autoOn, 'Auto Compute Actuals spento: con i Financial periods le ore del periodo si inseriscono a mano'], [!pend, pend ? '<b>' + pend + ' inserimenti da campo</b> in attesa di approvazione' : 'Nessun inserimento da campo in attesa']];
       const perH = U.sum(p.activities, (a) => laborAct(a) - laborStored(a));
-      const tabs = '<div class="tabs" role="tablist">' + [['inserimento', 'Inserimento e approvazioni'], ['campo', 'Modulo da campo (tablet)']].map(([k, l]) => '<button type="button" class="tab' + (k === tab ? ' on' : '') + '" role="tab" aria-selected="' + (k === tab) + '" data-a="advTab" data-t="' + k + '"' + (S.user().role === 'field' && k !== 'campo' ? ' disabled' : '') + '>' + l + '</button>').join('') + '</div>';
       const head = '<div class="head"><div><p class="ey">' + esc(p.code) + ' - aggiornamento ' + (per ? esc(per.name) : '') + '</p><h1>Avanzamento ' + UI.i('cycle') + '</h1><p class="sub">Il ciclo di aggiornamento guidato: gli stessi passi a ogni cut-off, nello stesso ordine.</p></div><div class="acts"><button type="button" class="btn" data-a="pasteProgress">' + UI.ic('paste') + 'Importa foglio di cantiere</button></div></div>';
-      if (tab === 'campo') return head + stepper(p) + tabs + UI.card('Inserimento da campo', fieldForm(ctx), { info: 'progressEntry' });
-      return head + stepper(p) + UI.card('Passo ' + (p.cycleStep || 1) + ': ' + STEPS[(p.cycleStep || 1) - 1], stepPanel(ctx)) + tabs +
-        UI.card('Attività da aggiornare nel periodo ' + (per ? U.fd(per.start) + ' - ' + U.fd(per.end) : ''), et.html + '<p class="help">Ordine di inserimento: spunta, data, percentuale, durata rimanente, ore. Actual e Questo periodo si aggiornano a vicenda. ' + (S.S().recalcMode === 'preview' ? 'In modalità Anteprima ogni inserimento ricalcola subito.' : 'Le date cambiano con F9.') + '</p>', { info: 'progressEntry', tools: UI.chip('In corso o previste entro 30 g dalla data date', 'info') + (et.errs ? UI.chip(et.errs + (et.errs === 1 ? ' errore' : ' errori'), 'bad') : UI.chip('nessun errore', 'ok')) }) +
-        fieldEntries(ctx) +
+      if (tab === 'campo') return head + UI.card('Inserimento da campo', fieldForm(ctx), { info: 'progressEntry' });
+      if (tab === 'inserimento') return head + UI.card('Attività da aggiornare nel periodo ' + (per ? U.fd(per.start) + ' - ' + U.fd(per.end) : ''), et.html + '<p class="help">Ordine di inserimento: spunta, data, percentuale, durata rimanente, ore. Actual e Questo periodo si aggiornano a vicenda. ' + (S.S().recalcMode === 'preview' ? 'In modalità Anteprima ogni inserimento ricalcola subito.' : 'Le date cambiano con F9.') + '</p>', { info: 'progressEntry', tools: UI.chip('In corso o previste entro 30 g dalla data date', 'info') + (et.errs ? UI.chip(et.errs + (et.errs === 1 ? ' errore' : ' errori'), 'bad') : UI.chip('nessun errore', 'ok')) }) +
+        fieldEntries(ctx);
+      return head + stepper(p) + UI.card('Passo ' + (p.cycleStep || 1) + ': ' + STEPS[(p.cycleStep || 1) - 1], stepPanel(ctx)) +
         '<div class="row">' + UI.card('Controlli prima di F9', '<ul class="checks">' + checks.map(([ok, t]) => '<li class="' + (ok ? 'ok' : 'bad') + '">' + UI.ic(ok ? 'check' : 'alert', 16) + '<span>' + t + '</span></li>').join('') + '</ul><div class="acts"><button type="button" class="btn-p" data-a="f9">Schedula F9</button><button type="button" class="btn" data-a="storePeriod"' + (per && U.dnOf(per.end) === DD && !p.dirty && S.can('approve') && !per.stored ? '' : ' disabled') + '>Storicizza ' + esc(per ? per.name : '') + '</button></div><p class="help">Storicizza si attiva dopo F9, quando data date e fine periodo coincidono.</p>', { style: 'flex:1 1 360px' }) +
         UI.card('Financial period', '<dl class="kv"><dt>Calendario</dt><dd>' + esc(p.periodsCal || 'Mensile') + '</dd><dt>Periodo</dt><dd>' + (per ? esc(per.name) + ' (' + U.fd(per.start) + ' - ' + U.fd(per.end) + ')' : '-') + '</dd><dt>Stato</dt><dd>' + (per ? UI.chip(per.stored ? 'Storicizzato' : 'Da storicizzare', per.stored ? 'ok' : 'warn') : '-') + '</dd><dt>Ore del periodo</dt><dd>' + U.num(perH, 0) + ' h</dd><dt>Coincide con la data date</dt><dd>' + (per && U.dnOf(per.end) === DD ? 'sì' : 'no') + '</dd></dl><p class="help">Storicizza periodo salva i parziali e li azzera per il periodo successivo. Un periodo già usato non si può più dividere.</p>', { info: 'storePeriod', style: 'flex:1 1 300px' }) +
         UI.card('Fuori sequenza', (oos.length ? '<ul class="plain">' + oos.map((l) => '<li>' + esc(l.text) + '</li>').join('') + '</ul>' : '<p>Nessuna attività iniziata prima della fine del suo predecessore.</p>') + '<dl class="kv"><dt>Regola di calcolo</dt><dd>' + ({ retained: 'Retained Logic', override: 'Progress Override', actual: 'Actual Dates' })[S.S().oos] + '</dd></dl><a class="btn sm" href="#/schedula">Cambia nelle opzioni</a>', { info: 'oos', style: 'flex:1 1 280px' }) +
@@ -198,7 +198,6 @@
   }
 
   Object.assign(M.A, {
-    advTab(el) { S.ui.advTab = el.getAttribute('data-t'); S.saveUi(); M.App.render(); },
     cycleGo(el) { if (!S.can('approve')) return; const n = Number(el.getAttribute('data-n')); S.mutate((w) => { w.cycleStep = n; }, { affects: false, cap: 'approve' }); },
     cycleNext() { S.mutate((w) => { w.cycleStep = Math.min(6, (w.cycleStep || 1) + 1); }, { affects: false, cap: S.can('approve') ? 'approve' : 'progress' }); },
     cycleRestart() { S.mutate((w) => { w.cycleStep = 1; }, { affects: false, cap: 'approve' }); },

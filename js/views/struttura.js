@@ -2,7 +2,8 @@
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;
-  const TABS = [['eps', 'EPS e OBS'], ['wbs', 'Progetto e WBS'], ['cal', 'Calendari'], ['res', 'Risorse e ruoli'], ['codes', 'Codici e UDF'], ['curves', 'Curve e conti'], ['fp', 'Financial periods'], ['draw', 'Registro tavole']];
+  /* sottopagina dell'indirizzo -> sezione della struttura */
+  const SUBS = { eps: 'eps', wbs: 'wbs', calendari: 'cal', risorse: 'res', codici: 'codes', curve: 'curves', periodi: 'fp', tavole: 'draw' };
   const can = () => S.can('structure');
   const dis = () => (can() ? '' : ' disabled');
   const DAYS = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
@@ -102,11 +103,10 @@
   M.Views.struttura = {
     title: 'Struttura',
     render() {
-      const t = S.ui.struttTab || 'wbs';
+      const t = SUBS[M.App.route().sub] || 'wbs';
       const body = { eps: tabEps, wbs: tabWbs, cal: tabCal, res: tabRes, codes: tabCodes, curves: tabCurves, fp: tabFp, draw: tabDraw }[t]();
       const p = S.P();
-      return '<div class="head"><div><p class="ey">Enterprise › ' + esc(p.work || '') + ' › ' + esc(p.status) + '</p><h1>Struttura del progetto</h1><p class="sub">Si imposta in quest\'ordine: EPS e OBS, anagrafiche comuni, poi progetto e WBS.</p></div><div class="acts"><a class="btn" href="#/scambio">Importa XER o XML</a><a class="btn-p" href="#/attivita">Vai alle attività</a></div></div>' +
-        '<div class="tabs" role="tablist" aria-label="Sezioni della struttura">' + TABS.map(([k, l]) => '<button type="button" class="tab' + (k === t ? ' on' : '') + '" role="tab" aria-selected="' + (k === t) + '" data-a="struttTab" data-t="' + k + '">' + l + '</button>').join('') + '</div>' + body;
+      return '<div class="head"><div><p class="ey">Enterprise › ' + esc(p.work || '') + ' › ' + esc(p.status) + '</p><h1>Struttura</h1><p class="sub">Si imposta in quest\'ordine: EPS e OBS, anagrafiche comuni, poi progetto e WBS.</p></div><div class="acts"><a class="btn" href="#/scambio">Importa XER o XML</a><a class="btn-p" href="#/attivita">Vai alle attività</a></div></div>' + body;
     }
   };
 
@@ -118,7 +118,6 @@
   const guard = () => { if (!can()) { UI.toast('Il tuo ruolo non permette di modificare la struttura.', 'warn'); return false; } snap = M.Diff.snapDb(S.db); return true; };
   const touchCal = (id) => { M.Cal.invalidate(id); S.db.projects.forEach((p) => { if (p.status === 'CURR') p.dirty = true; }); };
   Object.assign(M.A, {
-    struttTab(el) { S.ui.struttTab = el.getAttribute('data-t'); S.saveUi(); M.App.render(); },
     obsAdd(el) { if (!guard()) return; S.db.obs.push({ id: U.uid('o'), name: 'Nuovo nodo', parent: el.getAttribute('data-id') }); sv(); },
     obsDel(el) { if (!guard()) return; const id = el.getAttribute('data-id'); if (S.db.obs.some((o) => o.parent === id) || S.db.users.some((u) => u.obs === id)) { UI.toast('Il nodo ha figli o utenti: spostali prima.', 'warn'); return; } S.db.obs = S.db.obs.filter((o) => o.id !== id); sv(); },
     wbsPick(el) { S.ui.wbsSel = el.getAttribute('data-id'); S.saveUi(); M.App.render(true); },
