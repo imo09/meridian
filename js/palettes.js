@@ -51,7 +51,10 @@
       }
       ico.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
     }
-    try { localStorage.setItem('meridian.palette', k); } catch (e) { /* */ }
+    try {
+      localStorage.setItem('meridian.palette', k);
+      if (M.Store && M.Store.db) localStorage.setItem('meridian.splash', M.Store.pref('splash') === false ? '0' : '1');
+    } catch (e) { /* */ }
     return k;
   }
 

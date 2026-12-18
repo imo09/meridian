@@ -40,6 +40,13 @@
         if (a) { S.ui.sel = a.id; if (M.Views.attivita) M.Views.attivita._scrollToSel = true; }
       }
     },
+    /* splash di avvio: sfuma in 200 ms dopo il primo disegno, poi esce dal documento */
+    hideSplash() {
+      const sp = document.getElementById('splash');
+      if (!sp) return;
+      sp.classList.add('via');
+      setTimeout(() => sp.remove(), 200);
+    },
     isPhone() { return S.ui.forcePhone || (window.matchMedia && window.matchMedia('(max-width: 640px)').matches); },
 
     render(keepScroll) {
@@ -242,6 +249,7 @@
     lastPhone = App.isPhone();
     if (!location.hash) location.hash = '#/' + (S.ui.route || 'portafoglio');
     App.render();
+    App.hideSplash();
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   });
 })(window.M = window.M || {});

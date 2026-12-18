@@ -31,7 +31,6 @@ h2 { font: 600 22px/1.1 var(--f-d); margin: 0; }
 .help { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
 .sp { flex: 1 1 auto; }
 kbd { font: 12px var(--f-m); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
-.boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); }
 
 /* barra superiore */
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 20px; background: var(--top); color: var(--top-fg); position: sticky; top: 0; z-index: 40; }
