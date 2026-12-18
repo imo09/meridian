@@ -84,6 +84,23 @@ kbd { font: 12px var(--f-m); border: 1px solid var(--line); border-bottom-width:
 .nsub:hover { background: var(--head); color: var(--fg); }
 .nsub.on { color: var(--on-fg); background: var(--on-bg); }
 .nsub.on::before { content: ''; position: absolute; left: -10px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--bar); }
+.nitem { position: relative; border-radius: 7px; }
+.nitem.drag { background: var(--surface); box-shadow: 0 6px 16px rgba(0, 0, 0, .18); z-index: 5; position: relative; pointer-events: none; }
+body.ndragging, body.ndragging * { cursor: grabbing !important; user-select: none; }
+.ngrip { position: absolute; left: -7px; top: 0; height: 34px; width: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted); cursor: grab; opacity: 0; touch-action: none; z-index: 1; }
+.nitem:hover > .nrow > .ngrip, .nitem.drag > .nrow > .ngrip { opacity: 1; }
+.nstar { flex: none; width: 24px; height: 28px; display: none; align-items: center; justify-content: center; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 6px; padding: 0; }
+.nstar.on { color: var(--accent-light); }
+.nstar.on svg { fill: currentColor; }
+.nrow:hover > .nstar, .nsrow:hover > .nstar, .nrow:focus-within > .nstar, .nsrow:focus-within > .nstar, .nbox[data-box="preferiti"] .nstar { display: inline-flex; }
+.nstar:hover { background: var(--head); color: var(--fg); }
+.nsrow { display: flex; align-items: center; }
+.nsrow .nsub { flex: 1 1 auto; min-width: 0; }
+.nmod { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 400; white-space: nowrap; }
+.ndropl { height: 3px; border-radius: 2px; background: var(--bar); margin: 1px 4px; }
+.nav { position: relative; }
+.nfavdrop { position: absolute; left: 0; right: 0; top: 0; z-index: 4; box-shadow: 0 4px 12px rgba(0, 0, 0, .12); display: flex; align-items: center; gap: 6px; justify-content: center; min-height: 44px; font-size: 13px; color: var(--muted); border-style: dashed; }
+.nbox.over { border-color: var(--bar); background: var(--on-bg); color: var(--on-fg); }
 .crumb { margin: -6px 0 -8px; font-size: 12.5px; color: var(--muted); }
 .crumb b { color: var(--fg); font-weight: 600; }
 .nav .cnt, .tab .cnt { font-style: normal; margin-left: auto; background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 0 7px; font-size: 12px; font-weight: 700; }
@@ -453,7 +470,7 @@ ul.checks li span { color: var(--fg); }
 /* responsive */
 @media (max-width: 1180px) {
   .rail { flex-basis: 64px; width: 64px; padding: 10px 6px; }
-  .nv span, .nboxh span, .railf, .nchv, .nsubs { display: none; }
+  .nv span, .nboxh span, .railf, .nchv, .nsubs, .ngrip, .nstar, .nmod { display: none; }
   .nboxh { justify-content: center; padding: 4px 0; min-height: 22px; }
   .nbox { padding: 2px 3px 4px; }
   .nv { justify-content: center; padding: 0; }

@@ -137,22 +137,31 @@
       const closed = S.pref('sidebar.boxClosed') || {};
       const rt = App.route();
       const open = S.pref('sidebar.open') || {};
-      const item = (it) => {
+      const grip = '<span class="ngrip" title="Trascina per riordinare (Alt+Maiusc+↑ e ↓)" aria-hidden="true">' + UI.ic('grip', 14) + '</span>';
+      const star = (path, label) => { const on = M.Nav.isFav(path); return '<button type="button" class="nstar' + (on ? ' on' : '') + '" data-a="navFav" data-path="' + path + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Togli dai Preferiti: ' : 'Aggiungi ai Preferiti: ') + esc(label) + '" title="' + (on ? 'Togli dai Preferiti' : 'Aggiungi ai Preferiti') + '">' + UI.ic('star', 13) + '</button>'; };
+      const item = (it, boxId) => {
         const subs = M.Router.subsReady(it.mod);
         const has = subs.length > 1;
         const isOpen = has && App.navOpen(it.mod, r, open);
         const cnt = it.mod === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '';
         const link = '<a href="#/' + it.mod + (has ? '/' + subs[0] : '') + '" class="nv' + (r === it.mod ? ' on' : '') + (isOpen ? ' open' : '') + '"' + (r === it.mod && !has ? ' aria-current="page"' : '') + (has ? ' data-a="navMod" data-mod="' + it.mod + '"' : '') + '>' + UI.ic(it.icon, 17) + '<span>' + esc(it.label) + '</span>' + cnt + '</a>';
-        if (!has) return '<div class="nrow">' + link + '</div>';
-        const arrow = '<button type="button" class="nchv" data-a="navSec" data-mod="' + it.mod + '" aria-expanded="' + isOpen + '" aria-label="' + (isOpen ? 'Chiudi' : 'Apri') + ' ' + esc(it.label) + '">' + UI.ic(isOpen ? 'chevD' : 'chevR', 14) + '</button>';
-        const sec = isOpen ? '<div class="nsubs">' + subs.map((sb) => { const on = rt.mod === it.mod && rt.sub === sb; return '<a href="#/' + it.mod + '/' + sb + '" class="nsub' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(M.Router.label(it.mod, sb)) + '</a>'; }).join('') + '</div>' : '';
-        return '<div class="nrow">' + link + arrow + '</div>' + sec;
+        const arrow = has ? '<button type="button" class="nchv" data-a="navSec" data-mod="' + it.mod + '" aria-expanded="' + isOpen + '" aria-label="' + (isOpen ? 'Chiudi' : 'Apri') + ' ' + esc(it.label) + '">' + UI.ic(isOpen ? 'chevD' : 'chevR', 14) + '</button>' : '';
+        const sec = isOpen ? '<div class="nsubs">' + subs.map((sb) => { const on = rt.mod === it.mod && rt.sub === sb; const lab = M.Router.label(it.mod, sb); return '<div class="nsrow"><a href="#/' + it.mod + '/' + sb + '" class="nsub' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(lab) + '</a>' + star(it.mod + '/' + sb, lab) + '</div>'; }).join('') + '</div>' : '';
+        return '<div class="nitem" data-box="' + boxId + '" data-key="' + it.mod + '"><div class="nrow">' + grip + link + star(it.mod, it.label) + arrow + '</div>' + sec + '</div>';
       };
-      const boxes = M.Nav.BOXES.map((bx) => {
-        const shut = !!closed[bx.id];
-        return '<div class="nbox' + (shut ? ' shut' : '') + '" data-box="' + bx.id + '"><button type="button" class="nboxh" data-a="navBox" data-box="' + bx.id + '" aria-expanded="' + !shut + '"><span>' + esc(bx.title) + '</span>' + UI.ic(shut ? 'chevR' : 'chevD', 13) + '</button>' +
-          (shut ? '' : '<div class="nboxb">' + M.Nav.items(bx).map(item).join('') + '</div>') + '</div>';
-      }).join('');
+      const favItem = (path) => {
+        const [mod, sub] = path.split('/');
+        const on = rt.mod === mod && (!sub || rt.sub === sub);
+        const lab = sub ? M.Router.label(mod, sub) : M.Router.label(mod);
+        return '<div class="nitem" data-box="preferiti" data-key="' + path + '"><div class="nrow">' + grip + '<a href="#/' + path + '" class="nv' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + UI.ic(M.Nav.iconOf(mod), 17) + '<span>' + esc(lab) + '</span>' + (sub ? '<small class="nmod">' + esc(M.Router.label(mod)) + '</small>' : '') + '</a>' + star(path, lab) + '</div></div>';
+      };
+      const box = (id, title, body) => {
+        const shut = !!closed[id];
+        return '<div class="nbox' + (shut ? ' shut' : '') + '" data-box="' + id + '"><button type="button" class="nboxh" data-a="navBox" data-box="' + id + '" aria-expanded="' + !shut + '"><span>' + esc(title) + '</span>' + UI.ic(shut ? 'chevR' : 'chevD', 13) + '</button>' +
+          (shut ? '' : '<div class="nboxb">' + body + '</div>') + '</div>';
+      };
+      const favs = M.Nav.favorites();
+      const boxes = (favs.length ? box('preferiti', 'Preferiti', favs.map(favItem).join('')) : '') + M.Nav.BOXES.map((bx) => box(bx.id, bx.title, M.Nav.items(bx).map((it) => item(it, bx.id)).join(''))).join('');
       return '<nav class="rail" aria-label="Moduli" data-region="rail"><div class="nav">' + boxes + '</div>' +
         '<div class="railf"><a class="nv" href="guida/index.html" target="_blank" rel="noopener">' + UI.ic('book', 17) + '<span>Guida</span></a>' +
         '<div class="rl"><label class="sw"><input type="checkbox" data-c="guideMode"' + (S.S().guideMode ? ' checked' : '') + '> Modalità guida</label>' + UI.i('guideMode', true) + '</div>' +
@@ -226,6 +235,7 @@
       else App.openSection(mod);
       App.renderRegion('rail');
     },
+    navFav(el) { const added = M.Nav.toggleFav(el.getAttribute('data-path')); App.renderRegion('rail'); UI.toast(added ? 'Aggiunta ai Preferiti.' : 'Tolta dai Preferiti.', 'info'); },
     navBox(el) { const id = el.getAttribute('data-box'); const cl = Object.assign({}, S.pref('sidebar.boxClosed') || {}); cl[id] = !cl[id]; S.setPref('sidebar.boxClosed', cl, { render: false }); App.renderRegion('rail'); },
     selAct(el) { S.ui.sel = el.getAttribute('data-id'); S.saveUi(); if (el.getAttribute('data-r')) App.go(el.getAttribute('data-r')); else App.render(true); }
   });
