@@ -137,7 +137,7 @@
       const sel = '<select class="psel" data-c="project" aria-label="Progetto aperto">' + groups.map(([k, l]) => { const list = projs.filter((x) => x.status === k); return list.length ? '<optgroup label="' + l + '">' + list.map((x) => '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.code) + '</option>').join('') + '</optgroup>' : ''; }).join('') + '</select>';
       let status = '';
       if (S.inPreview()) status = '<span class="chip warn big">Anteprima non confermata</span>';
-      else if (c.dirty) status = '<button type="button" class="chip warn big btnchip" data-a="f9">Da ricalcolare</button>' + UI.i('dirty');
+      else if (c.dirty) status = '<button type="button" class="chip warn big btnchip" data-a="schedPanel" title="Apri il pannello Schedulazione">Da ricalcolare</button>' + UI.i('dirty');
       if (c.status === 'BASE') status += '<span class="chip info big">Baseline: sola lettura</span>';
       const u = S.user();
       return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="meridian, torna al portafoglio">' + M.Brand.lockup(17, 'dark', { by: true }) + '</a>' +
@@ -146,7 +146,7 @@
         '<span class="pill hide-sm">Baseline <span class="mono">' + esc(bl ? bl.code : 'nessuna') + '</span></span>' +
         status + '<span class="sp"></span>' +
         (S.S().recalcMode === 'preview' ? '<span class="pill hide-sm">Ricalcolo: anteprima</span>' : '') +
-        '<button type="button" class="btn-w" data-a="f9" title="Schedula (F9)">' + UI.ic('clock') + (S.inPreview() ? 'Conferma' : 'Schedula') + ' <kbd>F9</kbd></button>' + UI.i('f9') +
+        '<span class="schedb"><button type="button" class="btn-w" data-a="f9" title="Schedula (F9)">' + UI.ic('clock') + (S.inPreview() ? 'Conferma' : 'Schedula') + ' <kbd>F9</kbd></button><button type="button" class="btn-w schedarr" data-a="schedPanel" title="Risultato, log e parametri della schedulazione" aria-label="Apri il pannello Schedulazione">' + UI.ic('chevD', 16) + '</button></span>' + UI.i('f9') +
         '<button type="button" class="ib" data-a="userMenu" aria-label="Utente: ' + esc(u.name) + ', ' + esc(S.role().name) + '" title="' + esc(u.name + ' - ' + S.role().name) + '"><span class="ini">' + esc(u.name.slice(0, 1).toUpperCase()) + '</span></button></header>';
     },
 

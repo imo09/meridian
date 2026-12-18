@@ -47,6 +47,12 @@ kbd { font: 12px var(--f-m); border: 1px solid var(--line); border-bottom-width:
 .psel option, .psel optgroup { color: var(--fg); background: var(--surface); }
 .top .ii { border-color: var(--top-line); color: var(--top-fg); background: transparent; }
 .btn-w { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 6px; background: var(--surface); color: var(--top); border: 0; font: 700 14px var(--f-b); cursor: pointer; }
+.schedb { display: inline-flex; gap: 1px; }
+.schedb .btn-w:first-child { border-radius: 6px 0 0 6px; }
+.schedb .schedarr { border-radius: 0 6px 6px 0; padding: 0 8px; }
+.schedp .kpis.inline { flex-wrap: wrap; gap: 10px 16px; }
+.schedp .big { font-size: 22px; }
+.schedlog { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
 .btn-w:hover { background: var(--on-bg); color: var(--on-fg); }
 .ib { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--top-line); background: var(--top-2); color: var(--top-fg); cursor: pointer; }
 .ib .ini { font: 700 16px var(--f-d); }
@@ -127,7 +133,7 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .work > .main { grid-column: 1; grid-row: 1; }
 .dock-r { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: var(--toph, 60px); height: calc(100vh - var(--toph, 60px)); display: flex; z-index: 20; }
 .dock-r:empty, .dock-b:empty { display: none; }
-.dock-b { grid-column: 1; grid-row: 2; position: sticky; bottom: 0; z-index: 20; }
+.dock-b { grid-column: 1; grid-row: 2; position: sticky; bottom: 0; z-index: 20; display: flex; flex-direction: column; }
 .floats { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
 .floats > * { pointer-events: auto; }
 .pzone { position: relative; display: flex; background: var(--surface); }

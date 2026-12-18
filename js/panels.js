@@ -36,7 +36,7 @@
     open(id, o) {
       const st = Panels.state(id);
       const z = st.dock === 'bottom' ? 'bottom' : 'right';
-      active[z] = id;
+      if (st.pinned) active[z] = id;
       Panels.set(id, { open: true, collapsed: false }, { render: false });
       if (!st.pinned && st.dock !== 'float' && st.dock !== 'window') over = id;
       if (!o || o.render !== false) Panels.refresh();
@@ -125,21 +125,27 @@
   }
   function zone(z, ids) {
     if (!ids.length) return '';
-    let cur = active[z] && ids.includes(active[z]) ? active[z] : ids[0];
-    active[z] = cur;
-    const st = Panels.state(cur);
-    const grip = '<div class="pgrip" data-pgrip="' + z + '" title="Trascina per ridimensionare, doppio clic per chiudere a tendina"><i></i></div>';
-    if (st.pinned && !st.collapsed) {
-      const tabs = ids.length > 1 ? '<div class="ptabs" role="tablist">' + ids.map((id) => '<button type="button" class="ptabh' + (id === cur ? ' on' : '') + '" role="tab" aria-selected="' + (id === cur) + '" data-a="panelTab" data-id="' + id + '" data-zone="' + z + '">' + UI().ic(reg[id].icon, 13) + esc(reg[id].title) + '</button>').join('') + '</div>' : '';
-      return '<div class="pzone open" data-zone="' + z + '" style="--psize:' + clampSize(z, st.size) + 'px">' + grip + tabs + '<section class="pnl" data-panel="' + cur + '" data-dock="' + z + '">' + head(cur, st) + body(cur) + '</section></div>';
+    /* i pannelli fissati e aperti occupano spazio (uno visibile, gli altri come linguette in alto); gli altri restano linguette sul bordo */
+    const pinned = ids.filter((id) => { const st = Panels.state(id); return st.pinned && !st.collapsed; });
+    const rest = ids.filter((id) => !pinned.includes(id));
+    let html = '';
+    if (pinned.length) {
+      const cur = active[z] && pinned.includes(active[z]) ? active[z] : pinned[0];
+      active[z] = cur;
+      const st = Panels.state(cur);
+      const grip = '<div class="pgrip" data-pgrip="' + z + '" title="Trascina per ridimensionare, doppio clic per chiudere a tendina"><i></i></div>';
+      const tabs = pinned.length > 1 ? '<div class="ptabs" role="tablist">' + pinned.map((id) => '<button type="button" class="ptabh' + (id === cur ? ' on' : '') + '" role="tab" aria-selected="' + (id === cur) + '" data-a="panelTab" data-id="' + id + '" data-zone="' + z + '">' + UI().ic(reg[id].icon, 13) + esc(reg[id].title) + '</button>').join('') + '</div>' : '';
+      html += '<div class="pzone open" data-zone="' + z + '" style="--psize:' + clampSize(z, st.size) + 'px">' + grip + tabs + '<section class="pnl" data-panel="' + cur + '" data-dock="' + z + '">' + head(cur, st) + body(cur) + '</section></div>';
     }
-    /* zona a linguette: pannelli non fissati o chiusi a tendina */
-    let ov = '';
-    if (over && ids.includes(over)) {
-      const so = Panels.state(over);
-      ov = '<section class="pnl pover" data-panel="' + over + '" data-dock="' + z + '" style="--psize:' + clampSize(z, so.size) + 'px">' + head(over, so) + body(over) + '</section>';
+    if (rest.length) {
+      let ov = '';
+      if (over && rest.includes(over)) {
+        const so = Panels.state(over);
+        ov = '<section class="pnl pover" data-panel="' + over + '" data-dock="' + z + '" style="--psize:' + clampSize(z, so.size) + 'px">' + head(over, so) + body(over) + '</section>';
+      }
+      html += '<div class="pzone tabs" data-zone="' + z + '">' + rest.map((id) => tab(id, z)).join('') + ov + '</div>';
     }
-    return '<div class="pzone tabs" data-zone="' + z + '">' + ids.map((id) => tab(id, z)).join('') + ov + '</div>';
+    return html;
   }
   function floatWin(id) {
     const st = Panels.state(id);
@@ -178,8 +184,7 @@
     panelTab(el) {
       const id = el.getAttribute('data-id'), z = el.getAttribute('data-zone');
       const st = Panels.state(id);
-      active[z] = id;
-      if (st.pinned) { over = null; Panels.set(id, { collapsed: false }); return; }
+      if (st.pinned) { active[z] = id; over = null; Panels.set(id, { collapsed: false }); return; }
       over = over === id ? null : id;
       Panels.refresh();
     }
