@@ -18,7 +18,7 @@
 
   function programma(ctx) {
     const f = S.ui.mFilter || 'all'; const s = ctx.s;
-    const acts = ctx.p.activities.filter((a) => a.type !== 'wbs').filter((a) => f === 'crit' ? (s.acts[a.id] || {}).crit : f === 'act' ? a.as && !a.af : true).sort((a, b) => { const da = VH.dates(ctx, a), db = VH.dates(ctx, b); return (da.start !== null ? da.start : da.finish) - (db.start !== null ? db.start : db.finish); });
+    const acts = ctx.p.activities.filter((a) => a.type !== 'wbs').filter((a) => f === 'crit' ? M.Focus.match(M.Focus.get('crit'), ctx, a) : f === 'act' ? M.Focus.match(M.Focus.get('active'), ctx, a) : true).sort((a, b) => { const da = VH.dates(ctx, a), db = VH.dates(ctx, b); return (da.start !== null ? da.start : da.finish) - (db.start !== null ? db.start : db.finish); });
     return '<div class="mseg" role="group" aria-label="Filtro">' + [['all', 'Tutte'], ['crit', 'Critiche'], ['act', 'In corso']].map(([k, l]) => '<button type="button" class="' + (f === k ? 'on' : '') + '" aria-pressed="' + (f === k) + '" data-a="mFilter" data-k="' + k + '">' + l + '</button>').join('') + '</div><ul class="mlist">' + acts.map((a) => {
       const r = s.acts[a.id] || {}; const d = VH.dates(ctx, a); const open = S.ui.mOpen === a.id;
       const col = r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : a.af ? 'var(--g-actual)' : 'var(--g-remaining)';

@@ -7,10 +7,11 @@
   const ZOOM = { week: { px: 16, label: 'Settimane' }, month: { px: 3.4, label: 'Mesi' }, quarter: { px: 1.3, label: 'Trimestri' }, year: { px: 0.55, label: 'Anni' } };
   const FILTERS = [['all', 'Tutte le attività'], ['crit', 'Critiche'], ['critsub', 'Critiche e sub-critiche'], ['active', 'In corso'], ['next60', 'Prossimi 60 giorni'], ['todo', 'Non iniziate'], ['done', 'Completate'], ['drawchg', 'Con tavole revisionate dopo l\'ultimo F9']];
 
-  function layout() { const p = S.P(); return (p.layouts || []).find((l) => l.id === S.ui.layout) || (p.layouts || [])[0] || { id: 'def', name: 'Predefinito', cols: ['code', 'name', 'od', 'start', 'finish', 'tf', 'pct', 'driverPred', 'driverType', 'drivenCount'], group: 'wbs' }; }
+  /* vista corrente: il Focus attivo con le modifiche non salvate (per chi legge ancora nome, colonne e gruppo) */
+  function layout() { const f = M.Focus.effective(); return { id: f.id, name: f.name, cols: f.cols, group: f.group }; }
   /* colonne nascoste in Base */
   const ADV_COLS = ['driverType', 'drivenCount'];
-  function cols() { const l = layout(); const c = (S.ui.cols && S.ui.cols[l.id]) || l.cols; const f = VH.fieldsAll(); const xp = !!S.pref('expert'); const out = c.filter((k) => f[k] && (xp || !ADV_COLS.includes(k))); if (S.ui.trace.on && !out.includes('level')) out.unshift('level'); return out; }
+  function cols() { const c = M.Focus.effective().cols || M.Focus.COLS; const f = VH.fieldsAll(); const xp = !!S.pref('expert'); const out = c.filter((k) => f[k] && (xp || !ADV_COLS.includes(k))); if (S.ui.trace.on && !out.includes('level')) out.unshift('level'); return out; }
 
   /* traccia corrente */
   function traceInfo(ctx) {
@@ -22,26 +23,14 @@
 
   /* righe visibili: filtro, ricerca, raggruppamento, ordinamento */
   function buildRows(ctx, tr) {
-    const p = ctx.p, f = S.ui.filter, q = (S.ui.search || '').toLowerCase().trim();
-    const DD = U.dnOf(p.dataDate);
-    const lastF9 = ctx.s.ranAt ? ctx.s.ranAt.slice(0, 10) : '';
+    const p = ctx.p, fc = M.Focus.effective(), q = (S.ui.search || '').toLowerCase().trim();
     let acts = p.activities.filter((a) => {
-      const r = ctx.s.acts[a.id] || {};
       if (q && !(a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q))) return false;
       if (tr && S.ui.trace.hide && !tr.levels.has(a.id)) return false;
-      if (f === 'crit') return !!r.crit;
-      if (f === 'critsub') return !!(r.crit || r.sub);
-      if (f === 'active') return !!a.as && !a.af;
-      if (f === 'todo') return !a.as;
-      if (f === 'done') return !!a.af;
-      if (f === 'next60') { const d = VH.dates(ctx, a); const s0 = d.start !== null ? d.start : d.finish, f0 = d.finish !== null ? d.finish : d.start; return !a.af && s0 !== null && s0 <= DD + 60 && f0 >= DD; }
-      if (f === 'drawchg') return (a.drawings || []).some((id) => { const dw = (p.drawings || []).find((x) => x.id === id); return dw && (dw.changedAt || dw.date) > lastF9; });
-      if (f && f.startsWith('path:')) return (r.paths || []).includes(Number(f.slice(5)));
-      if (f && f.startsWith('dw:')) return (a.drawings || []).includes(f.slice(3));
-      return true;
+      return M.Focus.match(fc, ctx, a);
     });
     const fields = VH.fieldsAll();
-    const sc = S.ui.sortCol, sd = S.ui.sortDir || 1;
+    const sc = (fc.sort || {}).col, sd = (fc.sort || {}).dir || 1;
     const sorter = (a, b) => {
       if (tr && S.ui.trace.sortLevel) { const la = tr.levels.has(a.id) ? tr.levels.get(a.id) : 99, lb = tr.levels.has(b.id) ? tr.levels.get(b.id) : 99; if (la !== lb) return la - lb; }
       if (sc && fields[sc]) { const va = fields[sc].get(ctx, a), vb = fields[sc].get(ctx, b); if (va !== vb) { if (va === null || va === undefined || va === '') return 1; if (vb === null || vb === undefined || vb === '') return -1; return (va < vb ? -1 : 1) * sd; } }
@@ -50,7 +39,7 @@
       if (sa !== sb) return (sa || 0) - (sb || 0);
       return a.code < b.code ? -1 : 1;
     };
-    const g = (tr && S.ui.trace.sortLevel) ? 'none' : (S.ui.group || 'wbs');
+    const g = (tr && S.ui.trace.sortLevel) ? 'none' : (fc.group || 'wbs');
     const rows = [];
     if (g === 'wbs') {
       const kids = new Map(); (p.wbs || []).forEach((w) => { const k = w.parent || '__'; if (!kids.has(k)) kids.set(k, []); kids.get(k).push(w); });
@@ -111,7 +100,7 @@
 
   function tableHtml(ctx, rows, tr, cks) {
     const fields = VH.fieldsAll(); fields.level = { label: 'Livello', short: 'Liv.', w: 44, num: 1, get: () => null };
-    const head = '<tr>' + cks.map((k) => { const f = fields[k]; const on = S.ui.sortCol === k; return '<th style="width:' + (f.w || 80) + 'px;min-width:' + (f.w || 80) + 'px" class="' + (f.num ? 'n' : '') + '"><button type="button" class="thb" data-a="sortBy" data-k="' + k + '" title="' + esc(f.label) + '">' + esc(f.short || f.label) + (on ? (S.ui.sortDir > 0 ? ' ▲' : ' ▼') : '') + '</button>' + (k === 'driverPred' ? UI.i('driverPred') : k === 'driverType' ? UI.i('driverType') : k === 'tf' ? UI.i('tf') : k === 'level' ? UI.i('trace') : '') + '</th>'; }).join('') + '</tr>';
+    const head = '<tr>' + cks.map((k) => { const f = fields[k]; const srt = M.Focus.effective().sort || {}; const on = srt.col === k; return '<th style="width:' + (f.w || 80) + 'px;min-width:' + (f.w || 80) + 'px" class="' + (f.num ? 'n' : '') + '"><button type="button" class="thb" data-a="sortBy" data-k="' + k + '" title="' + esc(f.label) + '">' + esc(f.short || f.label) + (on ? (srt.dir > 0 ? ' ▲' : ' ▼') : '') + '</button>' + (k === 'driverPred' ? UI.i('driverPred') : k === 'driverType' ? UI.i('driverType') : k === 'tf' ? UI.i('tf') : k === 'level' ? UI.i('trace') : '') + '</th>'; }).join('') + '</tr>';
     const body = rows.map((row) => {
       if (row.g) {
         const sm = groupSummary(ctx, row.members);
@@ -132,11 +121,12 @@
 
   /* ---------- Gantt in SVG ---------- */
   function ganttHtml(ctx, rows, tr) {
+    const fg = M.Focus.effective(), FZ = fg.zoom || 'month', GO = fg.gantt || {};
     const p = ctx.p, DD = U.dnOf(p.dataDate);
     let lo = Infinity, hi = -Infinity;
-    p.activities.forEach((a) => { const d = VH.dates(ctx, a); [d.start, d.finish].forEach((x) => { if (x !== null && x !== undefined) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }); if (S.ui.showBL) { const b = VH.blDates(ctx, a); [b.start, b.finish].forEach((x) => { if (x !== null && x !== undefined) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }); } });
+    p.activities.forEach((a) => { const d = VH.dates(ctx, a); [d.start, d.finish].forEach((x) => { if (x !== null && x !== undefined) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }); if (GO.baseline) { const b = VH.blDates(ctx, a); [b.start, b.finish].forEach((x) => { if (x !== null && x !== undefined) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }); } });
     if (lo === Infinity) { lo = DD - 30; hi = DD + 120; }
-    const z = ZOOM[S.ui.ganttZoom] || ZOOM.month;
+    const z = ZOOM[FZ] || ZOOM.month;
     const k0 = U.monthKey(lo) - 1, k1 = U.monthKey(hi) + 1;
     const t0 = U.monthStart(k0), t1 = U.lastOfMonth(U.monthStart(k1)) + 1;
     const X = (d) => Math.round((d - t0) * z.px * 10) / 10;
@@ -146,7 +136,7 @@
     /* intestazione temporale (svg separato e fisso in alto) */
     hd += '<rect x="0" y="0" width="' + W + '" height="' + HH + '" class="gh"/>';
     const vl = (x, y1, cls) => { hd += '<line x1="' + x + '" x2="' + x + '" y1="' + y1 + '" y2="' + HH + '" class="' + cls + '"/>'; g += '<line x1="' + x + '" x2="' + x + '" y1="' + HH + '" y2="' + H + '" class="' + cls + '"/>'; };
-    if (S.ui.ganttZoom === 'week') {
+    if (FZ === 'week') {
       for (let k = k0; k <= k1; k++) { const s = U.monthStart(k); hd += '<text x="' + (X(s) + 4) + '" y="15" class="ght">' + U.MONTHS[k % 12] + ' ' + Math.floor(k / 12) + '</text>'; vl(X(s), 0, 'gml'); }
       for (let d = t0; d < t1; d++) if (U.weekday(d) === 0) { hd += '<text x="' + (X(d) + 2) + '" y="36" class="ghs">' + U.ymd(d)[2] + '</text>'; vl(X(d), 22, 'gwl'); }
       for (let d = t0; d < t1; d++) if (!M.Cal.isWork(ctx.pcal, d)) g += '<rect x="' + X(d) + '" y="' + HH + '" width="' + z.px + '" height="' + (H - HH) + '" class="nwd"/>';
@@ -155,7 +145,7 @@
       for (let k = k0; k <= k1; k++) {
         const s = U.monthStart(k), y = Math.floor(k / 12);
         if (y !== lastY) { hd += '<text x="' + (X(s) + 4) + '" y="15" class="ght">' + y + '</text>'; vl(X(s), 0, 'gyl'); lastY = y; }
-        if (S.ui.ganttZoom === 'month' || (S.ui.ganttZoom === 'quarter' && k % 3 === 0) || (S.ui.ganttZoom === 'year' && k % 6 === 0)) { hd += '<text x="' + (X(s) + 3) + '" y="36" class="ghs">' + (S.ui.ganttZoom === 'quarter' ? 'T' + (Math.floor((k % 12) / 3) + 1) : U.MONTHS[k % 12]) + '</text>'; vl(X(s), 22, 'gml'); }
+        if (FZ === 'month' || (FZ === 'quarter' && k % 3 === 0) || (FZ === 'year' && k % 6 === 0)) { hd += '<text x="' + (X(s) + 3) + '" y="36" class="ghs">' + (FZ === 'quarter' ? 'T' + (Math.floor((k % 12) / 3) + 1) : U.MONTHS[k % 12]) + '</text>'; vl(X(s), 22, 'gml'); }
       }
     }
     /* righe */
@@ -175,7 +165,7 @@
       const lvl = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null;
       const dim = tr && lvl === null ? ' op' : '';
       g += '<g class="gb' + dim + '" data-a="selRow" data-id="' + esc(a.id) + '" data-y="' + y + '">';
-      const bl = S.ui.showBL ? VH.blDates(ctx, a) : {};
+      const bl = GO.baseline ? VH.blDates(ctx, a) : {};
       if (bl.start !== undefined || bl.finish !== undefined) { const bs = bl.start !== null && bl.start !== undefined ? bl.start : bl.finish, bf = bl.finish !== null && bl.finish !== undefined ? bl.finish : bl.start; if (CPM.isMile(a)) g += '<path d="M' + X(bs + (a.type === 'finish' ? 1 : 0)) + ' ' + (y + 19) + 'l4 4 -4 4 -4 -4z" class="gbl"/>'; else g += '<rect x="' + X(bs) + '" y="' + (y + 21) + '" width="' + Math.max(2, X(bf + 1) - X(bs)) + '" height="4" class="gbl"/>'; }
       if (!r) { g += '</g>'; return; }
       const tcol = lvl === null ? null : lvl < 0 ? 'var(--g-trace-back)' : lvl > 0 ? 'var(--g-trace-fwd)' : 'var(--primary)';
@@ -194,12 +184,12 @@
         }
         if (!a.af) { const rs = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (r.ef > rs) g += '<rect x="' + X(rs) + '" y="' + (y + 6) + '" width="' + Math.max(2, X(r.ef) - X(rs)) + '" height="13" style="fill:' + remCol + '" rx="1"/>'; }
         const endX = X(a.af ? U.dnOf(a.af) + 1 : r.ef);
-        if (S.ui.ganttZoom !== 'year') g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(a.code) + '</text>';
+        if (FZ !== 'year') g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(a.code) + '</text>';
       }
       g += '<title>' + esc(a.code + ' ' + a.name + (r.why ? '\n' + r.why : '')) + '</title></g>';
     });
     /* legami */
-    if (S.ui.showLinks) {
+    if (GO.links) {
       p.rels.forEach((rel) => {
         const yp = ypos.get(rel.pred), ys = ypos.get(rel.succ); if (yp === undefined || ys === undefined) return;
         const P = ctx.s.acts[rel.pred], Sx = ctx.s.acts[rel.succ]; if (!P || !Sx) return;
@@ -213,7 +203,7 @@
       g += '<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--muted)"/></marker></defs>';
     }
     /* linea di avanzamento */
-    if (S.ui.showProgLine && ctx.bls) {
+    if (GO.progLine && ctx.bls) {
       let d = '';
       rows.forEach((row, i) => {
         const y = HH + i * ROWH + 13;
@@ -234,7 +224,7 @@
   function pathsBar(ctx) {
     const s = ctx.s; if (!s.paths) return '';
     const crit = S.S().criticalMode === 'TF' ? 'Total float ≤ ' + S.S().tfThreshold : 'Longest Path';
-    return '<div class="pathsbar"><b>Percorsi critici: ' + s.paths.length + '</b>' + UI.i('paths') + s.paths.map((x) => '<button type="button" class="pchip' + (S.ui.filter === 'path:' + x.n ? ' on' : '') + '" data-a="filterPath" data-n="' + x.n + '" title="Filtra il percorso ' + x.n + '"><i style="background:' + VH.pathColor(x.n) + '"></i>P' + x.n + ': ' + x.count + ' att., ' + U.int(x.length) + ' g, TF ' + U.int(x.float) + '</button>').join('') + (S.S().subOn ? '<span class="pchip static"><i style="background:' + VH.SUBCOLOR + '"></i>Sub-critiche (float ≤ ' + S.S().subThreshold + ' g): ' + s.subCount + '</span>' + UI.i('subcrit') : '') + '<span class="muted small">Criterio: ' + crit + '</span>' + UI.i('critical') + '</div>';
+    return '<div class="pathsbar"><b>Percorsi critici: ' + s.paths.length + '</b>' + UI.i('paths') + s.paths.map((x) => '<button type="button" class="pchip' + ((M.Focus.effective().filter || {}).special === 'path:' + x.n ? ' on' : '') + '" data-a="filterPath" data-n="' + x.n + '" title="Filtra il percorso ' + x.n + '"><i style="background:' + VH.pathColor(x.n) + '"></i>P' + x.n + ': ' + x.count + ' att., ' + U.int(x.length) + ' g, TF ' + U.int(x.float) + '</button>').join('') + (S.S().subOn ? '<span class="pchip static"><i style="background:' + VH.SUBCOLOR + '"></i>Sub-critiche (float ≤ ' + S.S().subThreshold + ' g): ' + s.subCount + '</span>' + UI.i('subcrit') : '') + '<span class="muted small">Criterio: ' + crit + '</span>' + UI.i('critical') + '</div>';
   }
 
   function traceBar(ctx, tr) {
@@ -253,11 +243,14 @@
   M.Views.attivita = {
     title: 'Attività e Gantt',
     render() {
+      const cp = S.confirmed();
+      if ((cp.layouts || []).length && M.Focus.convertLayouts(cp)) S.save();
+      if (S.inPreview() && (S.preview.work.layouts || []).length && M.Focus.convertLayouts(S.preview.work)) S.persistPreview();
       const ctx = VH.ctx(); const p = ctx.p; M.VH.lastEV = ctx.ev;
       const tr = traceInfo(ctx);
       const rows = buildRows(ctx, tr);
       const cks = cols();
-      const l = layout();
+      const l = layout(); const fc = M.Focus.effective(); const fsp = (fc.filter || {}).special || 'all';
       const canEdit = S.can('schedule');
       const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : '';
       const codeGroups = (S.db.codeTypes || []).map((t) => ['code_' + t.id, 'Codice ' + t.name]);
@@ -273,13 +266,13 @@
         (canEdit ? '<button type="button" class="btn" data-a="addAct">' + UI.ic('plus') + 'Attività</button><button type="button" class="btn" data-a="pasteOpen">' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') : '') +
         '<button type="button" class="btn" data-a="exportView">' + UI.ic('down') + 'Esporta la vista</button>' + UI.i('export') + '</div></div>' +
         '<section class="card pad0"><div class="tool">' +
-        '<label class="lbl">Layout ' + UI.i('layout') + '<select class="inp sm" data-c="layoutSel">' + (p.layouts || []).map((x) => '<option value="' + x.id + '"' + (x.id === l.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' +
+        '<label class="lbl">Focus ' + UI.i('layout') + '<select class="inp sm" data-c="layoutSel">' + M.Focus.list(p).map((x) => '<option value="' + esc(x.id) + '"' + (x.id === M.Focus.active().id ? ' selected' : '') + '>' + esc(x.name) + (x.id === M.Focus.active().id && M.Focus.hasDraft() ? ' (modificato)' : '') + '</option>').join('') + '</select></label>' +
         '<button type="button" class="btn sm" data-a="colsOpen">Colonne</button>' +
-        '<label class="lbl">Filtro ' + UI.i('filters') + '<select class="inp sm" data-c="filterSel">' + FILTERS.map(([k, v]) => '<option value="' + k + '"' + (S.ui.filter === k ? ' selected' : '') + '>' + v + '</option>').join('') + (ctx.s.paths || []).map((x) => '<option value="path:' + x.n + '"' + (S.ui.filter === 'path:' + x.n ? ' selected' : '') + '>Percorso critico ' + x.n + '</option>').join('') + (p.drawings || []).map((d) => '<option value="dw:' + d.id + '"' + (S.ui.filter === 'dw:' + d.id ? ' selected' : '') + '>Tavola ' + esc(d.code) + '</option>').join('') + '</select></label>' +
-        '<label class="lbl">Raggruppa ' + UI.i('group') + '<select class="inp sm" data-c="groupSel">' + [['wbs', 'WBS'], ['none', 'Nessuno'], ['path', 'Percorso critico'], ['driverType', 'Tipo di driver'], ['status', 'Stato']].concat(codeGroups).map(([k, v]) => '<option value="' + k + '"' + (S.ui.group === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
+        '<label class="lbl">Filtro ' + UI.i('filters') + '<select class="inp sm" data-c="filterSel">' + FILTERS.map(([k, v]) => '<option value="' + k + '"' + (fsp === k ? ' selected' : '') + '>' + v + '</option>').join('') + (ctx.s.paths || []).map((x) => '<option value="path:' + x.n + '"' + (fsp === 'path:' + x.n ? ' selected' : '') + '>Percorso critico ' + x.n + '</option>').join('') + (p.drawings || []).map((d) => '<option value="dw:' + d.id + '"' + (fsp === 'dw:' + d.id ? ' selected' : '') + '>Tavola ' + esc(d.code) + '</option>').join('') + '</select></label>' +
+        '<label class="lbl">Raggruppa ' + UI.i('group') + '<select class="inp sm" data-c="groupSel">' + [['wbs', 'WBS'], ['none', 'Nessuno'], ['path', 'Percorso critico'], ['driverType', 'Tipo di driver'], ['status', 'Stato']].concat(codeGroups).map(([k, v]) => '<option value="' + k + '"' + (fc.group === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
         '<label class="lbl srch">' + UI.ic('search', 16) + '<input class="inp sm" type="search" placeholder="Cerca ID o nome" value="' + esc(S.ui.search || '') + '" data-i="search" aria-label="Cerca attività"></label>' +
         '<span class="sp"></span>' +
-        (view === 'gantt' ? '<button type="button" class="btn sm' + (S.ui.showBL ? ' on' : '') + '" aria-pressed="' + !!S.ui.showBL + '" data-a="tgl" data-k="showBL">Baseline</button><button type="button" class="btn sm' + (S.ui.showLinks ? ' on' : '') + '" aria-pressed="' + !!S.ui.showLinks + '" data-a="tgl" data-k="showLinks">Legami</button><button type="button" class="btn sm' + (S.ui.showProgLine ? ' on' : '') + '" aria-pressed="' + !!S.ui.showProgLine + '" data-a="tgl" data-k="showProgLine">Linea di avanzamento</button>' + UI.i('progressLine') + '<select class="inp sm" data-c="zoomSel" aria-label="Scala del tempo">' + Object.entries(ZOOM).map(([k, v]) => '<option value="' + k + '"' + (S.ui.ganttZoom === k ? ' selected' : '') + '>' + v.label + '</option>').join('') + '</select>' : '') +
+        (view === 'gantt' ? '<button type="button" class="btn sm' + (fc.gantt.baseline ? ' on' : '') + '" aria-pressed="' + !!fc.gantt.baseline + '" data-a="tgl" data-k="showBL">Baseline</button><button type="button" class="btn sm' + (fc.gantt.links ? ' on' : '') + '" aria-pressed="' + !!fc.gantt.links + '" data-a="tgl" data-k="showLinks">Legami</button><button type="button" class="btn sm' + (fc.gantt.progLine ? ' on' : '') + '" aria-pressed="' + !!fc.gantt.progLine + '" data-a="tgl" data-k="showProgLine">Linea di avanzamento</button>' + UI.i('progressLine') + '<select class="inp sm" data-c="zoomSel" aria-label="Scala del tempo">' + Object.entries(ZOOM).map(([k, v]) => '<option value="' + k + '"' + (fc.zoom === k ? ' selected' : '') + '>' + v.label + '</option>').join('') + '</select>' : '') +
         '<button type="button" class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '" aria-pressed="' + !!S.ui.trace.on + '" data-a="traceToggle">' + UI.ic('trace', 16) + 'Traccia</button>' +
         '<div class="seg"><button type="button" class="btn sm' + (view === 'gantt' ? ' on' : '') + '" aria-pressed="' + (view === 'gantt') + '" data-a="viewSel" data-v="gantt">' + UI.ic('gantt', 16) + 'Gantt</button><button type="button" class="btn sm' + (view === 'net' ? ' on' : '') + '" aria-pressed="' + (view === 'net') + '" data-a="viewSel" data-v="net">' + UI.ic('network', 16) + 'Reticolo</button></div>' + (view === 'net' ? UI.i('network') : UI.i('gantt')) +
         '</div>' + (S.ui.trace.on ? traceBar(ctx, tr) : '') + pathsBar(ctx) + content + '</section>';
@@ -326,10 +319,11 @@
   Object.assign(M.A, {
     selRow(el) { const id = el.getAttribute('data-id'); if (S.ui.sel === id && !S.ui.trace.on) return; M.Views.attivita.select(id); },
     toggleGroup(el, ev) { ev.stopPropagation(); const k = el.getAttribute('data-id'); S.ui.collapsed[k] = !S.ui.collapsed[k]; S.saveUi(); M.App.render(true); },
-    sortBy(el) { const k = el.getAttribute('data-k'); if (S.ui.sortCol === k) { if (S.ui.sortDir > 0) S.ui.sortDir = -1; else { S.ui.sortCol = null; S.ui.sortDir = 1; } } else { S.ui.sortCol = k; S.ui.sortDir = 1; } S.saveUi(); M.App.render(true); },
-    tgl(el) { const k = el.getAttribute('data-k'); S.ui[k] = !S.ui[k]; S.saveUi(); M.App.render(true); },
+    /* clic sull'intestazione: crescente, decrescente, nessuno; scrive nel Focus attivo come bozza */
+    sortBy(el) { const k = el.getAttribute('data-k'); const s0 = M.Focus.effective().sort || {}; let sort; if (s0.col === k) sort = s0.dir > 0 ? { col: k, dir: -1 } : { col: null, dir: 1 }; else sort = { col: k, dir: 1 }; M.Focus.setDraft({ sort }); },
+    tgl(el) { const k = { showBL: 'baseline', showLinks: 'links', showProgLine: 'progLine' }[el.getAttribute('data-k')]; if (!k) return; const g = M.Focus.effective().gantt || {}; M.Focus.setDraft({ gantt: { [k]: !g[k] } }); },
     viewSel(el) { M.App.go('programma', el.getAttribute('data-v') === 'net' ? 'reticolo' : 'gantt'); },
-    filterPath(el) { const f = 'path:' + el.getAttribute('data-n'); S.ui.filter = S.ui.filter === f ? 'all' : f; S.saveUi(); M.App.render(true); },
+    filterPath(el) { const f = 'path:' + el.getAttribute('data-n'); const fl = M.Focus.effective().filter || {}; M.Focus.setDraft({ filter: { logic: fl.logic || 'E', conds: fl.conds || [], special: fl.special === f ? '' : f } }); },
     traceToggle() { S.ui.trace.on = !S.ui.trace.on; if (S.ui.trace.on && !S.ui.sel) { const c = S.P().sched; const crit = c && c.paths && c.paths[0]; if (crit) S.ui.sel = crit.members[crit.members.length - 1]; } S.saveUi(); M.App.render(true); },
     addAct() {
       const p = S.P();
@@ -350,16 +344,16 @@
     colsApply() {
       const l = layout(); const sel = U.$$('.colpick input:checked').map((x) => x.value); const cur = cols().filter((k) => k !== 'level');
       const ordered = cur.filter((k) => sel.includes(k)).concat(sel.filter((k) => !cur.includes(k)));
-      S.ui.cols = S.ui.cols || {}; S.ui.cols[l.id] = ordered; S.saveUi(); UI.closeModal(); M.App.render(true);
+      void l; UI.closeModal(); M.Focus.setDraft({ cols: ordered });
     },
     colsSaveAs() {
       const sel = U.$$('.colpick input:checked').map((x) => x.value);
       UI.closeModal();
-      UI.prompt('Salva layout', 'Nome del layout', 'Vista ' + ((S.P().layouts || []).length + 1), (name) => {
+      UI.prompt('Salva come nuovo Focus', 'Nome del Focus', 'Vista ' + ((S.pref('focusPersonal') || []).length + 1), (name) => {
         if (!name) return;
-        const id = U.uid('ly');
-        S.mutate((w) => { w.layouts = w.layouts || []; w.layouts.push({ id, name, cols: sel, group: S.ui.group, filter: S.ui.filter }); }, { affects: false, cap: 'schedule' });
-        S.ui.layout = id; S.saveUi(); M.App.render(true);
+        const f = Object.assign(U.clone(M.Focus.effective()), { id: U.uid('fo'), name, scope: 'personale', builtIn: false, cols: sel });
+        S.setPref('focusPersonal', (S.pref('focusPersonal') || []).concat([f]), { render: false });
+        M.Focus.apply(f.id);
       });
     },
     exportView() { M.Views.exportActivitiesView(); },
@@ -392,10 +386,11 @@
     }
   });
   Object.assign(M.C, {
-    layoutSel(el) { S.ui.layout = el.value; const l = layout(); if (l.group) S.ui.group = l.group; if (l.filter) S.ui.filter = l.filter; S.saveUi(); M.App.render(true); },
-    filterSel(el) { S.ui.filter = el.value; S.saveUi(); M.App.render(true); },
-    groupSel(el) { S.ui.group = el.value; S.saveUi(); M.App.render(true); },
-    zoomSel(el) { S.ui.ganttZoom = el.value; M.Views.attivita._scrolled = false; S.saveUi(); M.App.render(); },
+    /* scelte rapide: cambiano il Focus attivo come bozza */
+    layoutSel(el) { M.Focus.apply(el.value); },
+    filterSel(el) { const fl = M.Focus.effective().filter || {}; M.Focus.setDraft({ filter: { logic: fl.logic || 'E', conds: fl.conds || [], special: el.value === 'all' ? '' : el.value } }); },
+    groupSel(el) { M.Focus.setDraft({ group: el.value }); },
+    zoomSel(el) { M.Views.attivita._scrolled = false; M.Focus.setDraft({ zoom: el.value }); },
     traceOpt(el) { const k = el.getAttribute('data-k'); S.ui.trace[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value; S.saveUi(); M.App.render(true); }
   });
   M.I.search = function (el) { S.ui.search = el.value; S.saveUi(); M.App.render(true); const i = U.$('[data-i="search"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } };
@@ -420,7 +415,7 @@
     const V = M.Views.attivita;
     const shown = () => document.querySelector('#gl tr[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
     S.ui.sel = id; S.saveUi(); V._scrollToSel = true;
-    if (!shown()) { S.ui.filter = 'all'; S.ui.collapsed = {}; if (S.ui.trace.on) S.ui.trace.hide = false; S.saveUi(); }
+    if (!shown()) { M.Focus.setDraft({ filter: { logic: 'E', conds: [] } }, { render: false }); S.ui.collapsed = {}; if (S.ui.trace.on) S.ui.trace.hide = false; S.saveUi(); }
     M.App.render(true);
     const tr = shown(); if (!tr) return;
     tr.classList.add('flash'); setTimeout(() => tr.classList.remove('flash'), 1600);
