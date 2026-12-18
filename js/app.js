@@ -74,10 +74,14 @@
       const scr = keepScroll ? App.saveScroll() : null;
       let main;
       try { main = v.render(); } catch (e) { console.error(e); main = '<div class="card"><h2>Errore nella vista</h2><p>' + esc(e.message) + '</p><pre class="mono small">' + esc(e.stack || '') + '</pre></div>'; }
-      root.innerHTML = '<div class="app">' + App.top() + App.band() + '<div class="body">' + App.rail(App.navKey(r)) + '<main class="main" id="main" tabindex="-1" data-region="main">' + App.crumb(r) + main + '</main></div></div>';
+      const pz = M.Panels.render(r);
+      root.innerHTML = '<div class="app">' + App.top() + App.band() + '<div class="body">' + App.rail(App.navKey(r)) +
+        '<div class="work' + (pz.right ? ' has-r' : '') + (pz.bottom ? ' has-b' : '') + '"><main class="main" id="main" tabindex="-1" data-region="main">' + App.crumb(r) + main + '</main>' +
+        '<aside class="dock-r" aria-label="Pannelli a destra">' + pz.right + '</aside><div class="dock-b">' + pz.bottom + '</div><div class="floats">' + pz.float + '</div></div></div></div>';
       document.title = (v.title ? v.title + ' - ' : '') + 'meridian';
       const topEl = root.querySelector('.top'); if (topEl) document.documentElement.style.setProperty('--toph', topEl.offsetHeight + 'px');
       if (v.after) { try { v.after(); } catch (e) { console.error(e); } }
+      M.Panels.after();
       if (M.Storage) M.Storage.fillImages(root);
       if (scr) App.restoreScroll(scr);
     },

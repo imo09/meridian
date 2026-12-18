@@ -1,0 +1,235 @@
+/* meridian - gestore unico dei pannelli: aggancio a destra, in basso o in finestra nella pagina, puntina, tendina, dimensioni ricordate */
+(function (M) {
+  'use strict';
+  const S = M.Store, U = M.U, esc = U.esc;
+  const UI = () => M.UI;
+  const reg = {};
+  const order = [];
+  /* pannello di ogni zona in primo piano e pannello non fissato aperto sopra il contenuto (non si salvano) */
+  const active = { right: null, bottom: null };
+  let over = null;
+  const DEF = { dock: 'right', pinned: true, size: 320, collapsed: false, open: false, pos: null };
+  const DOCKS = [['right', 'dockR', 'Aggancia a destra'], ['bottom', 'dockB', 'Aggancia in basso'], ['float', 'float', 'Finestra nella pagina']];
+
+  const Panels = {
+    /* p: { id, title, icon, render(), after(), when(route), canClose, def } */
+    register(p) {
+      const o = Object.assign({ icon: 'layers', canClose: true, when: () => true, render: () => '', def: {} }, p);
+      if (!reg[o.id]) order.push(o.id);
+      reg[o.id] = o;
+      return o;
+    },
+    get(id) { return reg[id] || null; },
+    list() { return order.map((id) => reg[id]); },
+    /* stato salvato nelle preferenze, completato con i predefiniti del pannello */
+    state(id) {
+      const p = reg[id] || {};
+      return Object.assign({}, DEF, p.def || {}, S.pref('panels.' + id) || {});
+    },
+    /* cambia lo stato; o.render false: solo salvataggio */
+    set(id, patch, o) {
+      const st = Object.assign({}, S.pref('panels.' + id) || {}, patch);
+      S.setPref('panels.' + id, st, { render: false });
+      if (!o || o.render !== false) Panels.refresh();
+      return st;
+    },
+    open(id, o) {
+      const st = Panels.state(id);
+      const z = st.dock === 'bottom' ? 'bottom' : 'right';
+      active[z] = id;
+      Panels.set(id, { open: true, collapsed: false }, { render: false });
+      if (!st.pinned && st.dock !== 'float' && st.dock !== 'window') over = id;
+      if (!o || o.render !== false) Panels.refresh();
+    },
+    close(id) { if (over === id) over = null; Panels.set(id, { open: false }); },
+    toggle(id) { const st = Panels.state(id); if (st.open && !st.collapsed && (st.pinned || over === id || st.dock === 'float')) Panels.close(id); else Panels.open(id); },
+    isOpen(id) { return !!Panels.state(id).open; },
+
+    /* pannelli aperti e disponibili nella pagina, per zona */
+    visible(route) {
+      route = route || (M.App ? M.App.route() : {});
+      const z = { right: [], bottom: [], float: [], window: [] };
+      order.forEach((id) => {
+        const p = reg[id], st = Panels.state(id);
+        if (!st.open) return;
+        let ok = true; try { ok = p.when(route); } catch (e) { ok = false; }
+        if (ok) (z[st.dock] || z.right).push(id);
+      });
+      return z;
+    },
+
+    /* HTML delle zone di aggancio: { right, bottom, float } */
+    render(route) {
+      const z = Panels.visible(route);
+      if (over && !z.right.concat(z.bottom).includes(over)) over = null;
+      return { right: zone('right', z.right), bottom: zone('bottom', z.bottom), float: z.float.map(floatWin).join('') };
+    },
+    /* eventi dopo il disegno: after() di ogni pannello mostrato */
+    after() {
+      document.querySelectorAll('[data-pbody]').forEach((el) => { const p = reg[el.getAttribute('data-pbody')]; if (p && p.after) { try { p.after(el); } catch (e) { console.error(e); } } });
+    },
+    /* ridisegna solo le zone dei pannelli; con un id solo il contenuto di quel pannello */
+    refresh(id) {
+      if (id) {
+        const el = document.querySelector('[data-pbody="' + id + '"]');
+        if (!el) return;
+        const p = reg[id];
+        el.innerHTML = p.render();
+        if (p.after) { try { p.after(el); } catch (e) { console.error(e); } }
+        if (M.Storage) M.Storage.fillImages(el);
+        return;
+      }
+      const w = document.querySelector('.work');
+      if (!w || !M.App) return;
+      const h = Panels.render(M.App.route());
+      const put = (sel, html) => { const el = w.querySelector(':scope > ' + sel); if (el) el.innerHTML = html; };
+      put('.dock-r', h.right); put('.dock-b', h.bottom); put('.floats', h.float);
+      w.classList.toggle('has-r', !!h.right); w.classList.toggle('has-b', !!h.bottom);
+      Panels.after();
+      if (M.Storage) M.Storage.fillImages(w);
+    }
+  };
+
+  /* ---------- disegno ---------- */
+  function btn(a, ic, title, extra, on) {
+    return '<button type="button" class="pbtn' + (on ? ' on' : '') + '" data-a="' + a + '"' + (extra || '') + ' title="' + esc(title) + '" aria-label="' + esc(title) + '"' + (on !== undefined ? ' aria-pressed="' + !!on + '"' : '') + '>' + UI().ic(ic, 14) + '</button>';
+  }
+  function head(id, st) {
+    const p = reg[id];
+    const d = ' data-id="' + id + '"';
+    return '<header class="pnlh"' + (st.dock === 'float' ? ' data-pmove="' + id + '"' : '') + '><span class="pnlt">' + UI().ic(p.icon, 15) + '<b>' + esc(p.title) + '</b></span><span class="dockb">' +
+      btn('panelPin', 'pin', st.pinned ? 'Sblocca: si apre sopra il contenuto' : 'Fissa: occupa spazio', d, st.pinned) +
+      DOCKS.map(([k, ic, t]) => btn('panelDock', ic, t, d + ' data-dock="' + k + '"', st.dock === k)).join('') +
+      '<button type="button" class="pbtn" data-a="panelWin" data-id="' + id + '" title="Finestra separata (in arrivo)" aria-label="Finestra separata" disabled>' + UI().ic('win', 14) + '</button>' +
+      (st.dock === 'float' ? '' : btn('panelCollapse', 'collapse', 'Chiudi a tendina', d)) +
+      (p.canClose ? btn('panelClose', 'x', 'Chiudi', d) : '') + '</span></header>';
+  }
+  function body(id) {
+    const p = reg[id];
+    let h = '';
+    try { h = p.render(); } catch (e) { console.error(e); h = '<p class="bad">Errore nel pannello: ' + esc(e.message) + '</p>'; }
+    return '<div class="pnlb" data-pbody="' + id + '">' + h + '</div>';
+  }
+  /* linguetta verticale (barra chiusa a tendina o pannello non fissato) */
+  function tab(id, z) {
+    const p = reg[id];
+    return '<button type="button" class="ptab' + (over === id ? ' on' : '') + '" data-a="panelTab" data-id="' + id + '" data-zone="' + z + '" title="' + esc(p.title) + '">' + UI().ic(p.icon, 15) + '<span>' + esc(p.title) + '</span></button>';
+  }
+  function zone(z, ids) {
+    if (!ids.length) return '';
+    let cur = active[z] && ids.includes(active[z]) ? active[z] : ids[0];
+    active[z] = cur;
+    const st = Panels.state(cur);
+    const grip = '<div class="pgrip" data-pgrip="' + z + '" title="Trascina per ridimensionare, doppio clic per chiudere a tendina"><i></i></div>';
+    if (st.pinned && !st.collapsed) {
+      const tabs = ids.length > 1 ? '<div class="ptabs" role="tablist">' + ids.map((id) => '<button type="button" class="ptabh' + (id === cur ? ' on' : '') + '" role="tab" aria-selected="' + (id === cur) + '" data-a="panelTab" data-id="' + id + '" data-zone="' + z + '">' + UI().ic(reg[id].icon, 13) + esc(reg[id].title) + '</button>').join('') + '</div>' : '';
+      return '<div class="pzone open" data-zone="' + z + '" style="--psize:' + clampSize(z, st.size) + 'px">' + grip + tabs + '<section class="pnl" data-panel="' + cur + '" data-dock="' + z + '">' + head(cur, st) + body(cur) + '</section></div>';
+    }
+    /* zona a linguette: pannelli non fissati o chiusi a tendina */
+    let ov = '';
+    if (over && ids.includes(over)) {
+      const so = Panels.state(over);
+      ov = '<section class="pnl pover" data-panel="' + over + '" data-dock="' + z + '" style="--psize:' + clampSize(z, so.size) + 'px">' + head(over, so) + body(over) + '</section>';
+    }
+    return '<div class="pzone tabs" data-zone="' + z + '">' + ids.map((id) => tab(id, z)).join('') + ov + '</div>';
+  }
+  function floatWin(id) {
+    const st = Panels.state(id);
+    const w = document.querySelector('.work');
+    const W = w ? w.clientWidth : 1000, H = window.innerHeight;
+    const ps = st.pos || { x: Math.max(0, W - 420), y: 24, w: 380, h: Math.min(460, H - 140) };
+    return '<section class="pnl pfloat' + (st.collapsed ? ' min' : '') + '" data-panel="' + id + '" data-dock="float" style="left:' + ps.x + 'px;top:' + ps.y + 'px;width:' + ps.w + 'px;' + (st.collapsed ? '' : 'height:' + ps.h + 'px') + '">' + head(id, st) + body(id) + '<div class="pcorner" data-pcorner="' + id + '" title="Trascina per ridimensionare"></div></section>';
+  }
+  function clampSize(z, v) {
+    const max = Math.round((z === 'bottom' ? window.innerHeight : window.innerWidth) / 2);
+    return Math.max(240, Math.min(max, Number(v) || 320));
+  }
+
+  /* ---------- azioni ---------- */
+  M.A = M.A || {};
+  Object.assign(M.A, {
+    panelPin(el) { const id = el.getAttribute('data-id'); const st = Panels.state(id); if (st.pinned) { if (over === id) over = null; } else { over = null; const z = st.dock === 'bottom' ? 'bottom' : 'right'; active[z] = id; } Panels.set(id, { pinned: !st.pinned, collapsed: false }); },
+    panelDock(el) {
+      const id = el.getAttribute('data-id'), dock = el.getAttribute('data-dock');
+      if (over === id) over = null;
+      if (dock === 'right' || dock === 'bottom') active[dock] = id;
+      const st = Panels.state(id);
+      Panels.set(id, { dock, collapsed: false, pinned: dock === 'float' ? st.pinned : true });
+    },
+    panelCollapse(el) { const id = el.getAttribute('data-id'); if (over === id) { over = null; Panels.refresh(); return; } Panels.set(id, { collapsed: true }); },
+    panelClose(el) { Panels.close(el.getAttribute('data-id')); },
+    panelTab(el) {
+      const id = el.getAttribute('data-id'), z = el.getAttribute('data-zone');
+      const st = Panels.state(id);
+      active[z] = id;
+      if (st.pinned) { over = null; Panels.set(id, { collapsed: false }); return; }
+      over = over === id ? null : id;
+      Panels.refresh();
+    }
+  });
+
+  /* il pannello non fissato si richiude al primo pointerdown fuori da lui e dalla sua linguetta */
+  document.addEventListener('pointerdown', (ev) => {
+    if (!over) return;
+    const t = ev.target;
+    if (!t.closest) return;
+    if (t.closest('.pover') || t.closest('.ptab[data-id="' + over + '"]') || t.closest('.pop') || t.closest('.modal')) return;
+    over = null;
+    const el = document.querySelector('.pover'); if (el) el.remove();
+    const tb = document.querySelector('.ptab.on'); if (tb) tb.classList.remove('on');
+  });
+
+  /* ---------- gesti: dimensione delle zone, spostamento e dimensione delle finestre nella pagina ---------- */
+  let g = null;
+  document.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0 || !ev.target.closest) return;
+    const grip = ev.target.closest('[data-pgrip]');
+    const mv = !ev.target.closest('button') && ev.target.closest('[data-pmove]');
+    const cor = ev.target.closest('[data-pcorner]');
+    if (!grip && !mv && !cor) return;
+    if (grip) {
+      const z = grip.getAttribute('data-pgrip'), el = grip.closest('.pzone');
+      g = { kind: 'size', z, el, id: active[z], x: ev.clientX, y: ev.clientY, s0: el.getBoundingClientRect()[z === 'bottom' ? 'height' : 'width'] };
+    } else {
+      const el = (mv || cor).closest('.pfloat'), work = document.querySelector('.work');
+      const r = el.getBoundingClientRect(), wr = work.getBoundingClientRect();
+      g = { kind: mv ? 'move' : 'corner', el, id: el.getAttribute('data-panel'), x: ev.clientX, y: ev.clientY, r: { x: r.left - wr.left, y: r.top - wr.top, w: r.width, h: r.height }, W: work.clientWidth, H: work.clientHeight };
+    }
+    document.body.classList.add(g.kind === 'size' ? (g.z === 'bottom' ? 'presize-b' : 'presize-r') : 'pmoving');
+    ev.preventDefault();
+  });
+  document.addEventListener('pointermove', (ev) => {
+    if (!g) return;
+    const dx = ev.clientX - g.x, dy = ev.clientY - g.y;
+    if (g.kind === 'size') {
+      g.v = clampSize(g.z, g.z === 'bottom' ? g.s0 - dy : g.s0 - dx);
+      g.el.style.setProperty('--psize', g.v + 'px');
+    } else if (g.kind === 'move') {
+      const x = Math.max(0, Math.min(g.W - g.r.w, g.r.x + dx)), y = Math.max(0, Math.min(Math.max(0, g.H - 40), g.r.y + dy));
+      g.v = { x: Math.round(x), y: Math.round(y), w: Math.round(g.r.w), h: Math.round(g.r.h) };
+      g.el.style.left = g.v.x + 'px'; g.el.style.top = g.v.y + 'px';
+    } else {
+      const w = Math.max(240, Math.min(g.W - g.r.x, g.r.w + dx)), h = Math.max(160, g.r.h + dy);
+      g.v = { x: Math.round(g.r.x), y: Math.round(g.r.y), w: Math.round(w), h: Math.round(h) };
+      g.el.style.width = g.v.w + 'px'; g.el.style.height = g.v.h + 'px';
+    }
+  });
+  const gEnd = () => {
+    if (!g) return;
+    const d = g; g = null;
+    document.body.classList.remove('presize-b', 'presize-r', 'pmoving');
+    if (d.v === undefined) return;
+    if (d.kind === 'size') { if (d.id) Panels.set(d.id, { size: d.v }, { render: false }); }
+    else Panels.set(d.id, { pos: d.v }, { render: false });
+  };
+  document.addEventListener('pointerup', gEnd);
+  document.addEventListener('pointercancel', gEnd);
+  document.addEventListener('dblclick', (ev) => {
+    const grip = ev.target.closest && ev.target.closest('[data-pgrip]');
+    if (!grip) return;
+    const id = active[grip.getAttribute('data-pgrip')];
+    if (id) Panels.set(id, { collapsed: true });
+  });
+
+  M.Panels = Panels;
+})(window.M = window.M || {});
