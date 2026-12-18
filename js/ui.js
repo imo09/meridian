@@ -55,6 +55,7 @@
     paste: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h6"/>',
     flag: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
     wifiOff: '<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18"/>'
   };
   UI.ic = (n, s, extra) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + (P[n] || '') + '</svg>';
@@ -138,14 +139,22 @@
   };
 
   /* avvisi */
-  UI.toast = function (msg, kind) {
+  /* o.action = { label, run }: pulsante nel messaggio, che resta visibile 6 secondi */
+  UI.toast = function (msg, kind, o) {
+    o = o || {};
     let box = document.getElementById('toasts');
     if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
     const t = document.createElement('div');
     t.className = 'toast ' + (kind || 'ok');
-    t.textContent = msg;
+    const out = () => { t.classList.add('out'); setTimeout(() => t.remove(), 400); };
+    if (o.action) {
+      const sp = document.createElement('span'); sp.textContent = msg; t.appendChild(sp);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tact'; b.textContent = o.action.label;
+      b.addEventListener('click', (e) => { e.stopPropagation(); out(); try { o.action.run(); } catch (er) { console.error(er); } });
+      t.appendChild(b);
+    } else t.textContent = msg;
     box.appendChild(t);
-    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, kind === 'bad' ? 7000 : 3800);
+    setTimeout(out, o.action ? 6000 : kind === 'bad' ? 7000 : 3800);
   };
 
   /* elementi ricorrenti */

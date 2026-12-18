@@ -151,6 +151,19 @@
         UI.card('Fuori sequenza', (oos.length ? '<ul class="plain">' + oos.map((l) => '<li>' + esc(l.text) + '</li>').join('') + '</ul>' : '<p>Nessuna attività iniziata prima della fine del suo predecessore.</p>') + '<dl class="kv"><dt>Regola di calcolo</dt><dd>' + ({ retained: 'Retained Logic', override: 'Progress Override', actual: 'Actual Dates' })[S.S().oos] + '</dd></dl><a class="btn sm" href="#/schedula">Cambia nelle opzioni</a>', { info: 'oos', style: 'flex:1 1 280px' }) +
         UI.card('Note di periodo', (p.notes || []).slice().reverse().map((n) => '<div class="note"><b>' + esc(n.by) + '</b> <span class="small muted">' + U.fts(n.at) + '</span><p>' + esc(n.text) + '</p></div>').join('') + (S.can('progress') ? '<label class="fld">Nuova nota di periodo<textarea class="inp" id="pnote" rows="2"></textarea></label><div class="acts"><button type="button" class="btn sm" data-a="pNoteAdd">Aggiungi</button></div>' : ''), { style: 'flex:1 1 280px' }) + '</div>';
     },
+    /* approvazioni usate da questa pagina e dalla campanella: restituiscono true se la modifica è fatta */
+    approveEntry(id) {
+      const c = S.P(); const e = (c.progress || []).find((x) => x.id === id); if (!e) return false;
+      return S.mutate((w) => { const a = w.activities.find((x) => x.id === e.actId); if (a) { applyValues(a, e.values); if (e.note) { a.notes = a.notes || []; a.notes.push({ at: e.at, by: (S.db.users.find((u) => u.id === e.by) || {}).name || e.by, text: e.note }); } } const ee = w.progress.find((x) => x.id === id); ee.status = 'Approvato'; ee.approvedBy = S.user().name; ee.approvedAt = U.nowStamp(); }, { cap: 'approve', origin: 'campo' });
+    },
+    rejectEntry(id, reason) { return S.mutate((w) => { const e = w.progress.find((x) => x.id === id); e.status = 'Respinto'; e.reason = reason; }, { cap: 'approve', affects: false }); },
+    approveProp(id) { return S.mutate((w) => { const x = w.proposals.find((y) => y.id === id); x.status = 'Approvata'; if (x.kind === 'durata' && x.payload) { const a = w.activities.find((y) => y.id === x.actId); if (a) Object.assign(a, x.payload); } }, { origin: 'campo' }); },
+    rejectProp(id) { return S.mutate((w) => { const x = w.proposals.find((y) => y.id === id); x.status = 'Respinta'; }, { affects: false }); },
+    /* valori di un inserimento da campo in una riga, es. "inizio 02/10/26, % 40,00, rim. 12 g" */
+    entryText(e) {
+      const v = e.values || {};
+      return [v.as ? 'inizio ' + U.fd(v.as) : '', v.af ? 'fine ' + U.fd(v.af) : '', v.pct !== undefined ? '% ' + U.num(v.pct) : '', v.rd !== undefined ? 'rim. ' + v.rd + ' g' : ''].filter(Boolean).join(', ');
+    },
     syncOutbox(auto) {
       const ob = S.outbox(); if (!ob.length) return;
       if (!navigator.onLine) { if (!auto) UI.toast('Ancora offline: la coda verrà sincronizzata al ritorno della rete.', 'warn'); return; }
@@ -222,12 +235,8 @@
         UI.toast(per.name + ' storicizzato.', 'ok'); M.App.render(true);
       });
     },
-    peApprove(el) {
-      const id = el.getAttribute('data-id'); const c = S.confirmed(); const e = c.progress.find((x) => x.id === id); if (!e) return;
-      S.mutate((w) => { const a = w.activities.find((x) => x.id === e.actId); if (a) { applyValues(a, e.values); if (e.note) { a.notes = a.notes || []; a.notes.push({ at: e.at, by: (S.db.users.find((u) => u.id === e.by) || {}).name || e.by, text: e.note }); } } const ee = w.progress.find((x) => x.id === id); ee.status = 'Approvato'; ee.approvedBy = S.user().name; ee.approvedAt = U.nowStamp(); }, { cap: 'approve', origin: 'campo' });
-      UI.toast('Inserimento approvato e applicato al programma.', 'ok');
-    },
-    peReject(el) { const id = el.getAttribute('data-id'); UI.prompt('Respingi inserimento', 'Motivo (obbligatorio)', '', (reason) => { if (!reason) { UI.toast('Il motivo è obbligatorio.', 'warn'); return; } S.mutate((w) => { const e = w.progress.find((x) => x.id === id); e.status = 'Respinto'; e.reason = reason; }, { cap: 'approve', affects: false }); }); },
+    peApprove(el) { if (M.Views.avanzamento.approveEntry(el.getAttribute('data-id'))) UI.toast('Inserimento approvato e applicato al programma.', 'ok'); },
+    peReject(el) { const id = el.getAttribute('data-id'); UI.prompt('Respingi inserimento', 'Motivo (obbligatorio)', '', (reason) => { if (!reason) { UI.toast('Il motivo è obbligatorio.', 'warn'); return; } M.Views.avanzamento.rejectEntry(id, reason); }); },
     peApproveAll() {
       const c = S.confirmed(); const DD = U.dnOf(c.dataDate);
       const ok = (c.progress || []).filter((e) => { if (e.status !== 'Inviato') return false; const a = c.activities.find((x) => x.id === e.actId); if (!a) return false; return !validate(c, a, Object.assign(curVals(a), e.values, { finished: !!e.values.af }), DD).some((x) => x.lvl === 'bad'); });
@@ -235,8 +244,8 @@
       S.mutate((w) => { ok.forEach((e0) => { const e = w.progress.find((x) => x.id === e0.id); const a = w.activities.find((x) => x.id === e.actId); applyValues(a, e.values); if (e.note) { a.notes = a.notes || []; a.notes.push({ at: e.at, by: (S.db.users.find((u) => u.id === e.by) || {}).name || e.by, text: e.note }); } e.status = 'Approvato'; e.approvedBy = S.user().name; }); }, { cap: 'approve', origin: 'campo' });
       UI.toast(ok.length + ' inserimenti approvati in blocco.', 'ok');
     },
-    propApprove(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const x = w.proposals.find((y) => y.id === id); x.status = 'Approvata'; if (x.kind === 'durata' && x.payload) { const a = w.activities.find((y) => y.id === x.actId); if (a) Object.assign(a, x.payload); } }, { origin: 'campo' }); UI.toast('Proposta approvata.', 'ok'); },
-    propReject(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const x = w.proposals.find((y) => y.id === id); x.status = 'Respinta'; }, { affects: false }); },
+    propApprove(el) { if (M.Views.avanzamento.approveProp(el.getAttribute('data-id'))) UI.toast('Proposta approvata.', 'ok'); },
+    propReject(el) { M.Views.avanzamento.rejectProp(el.getAttribute('data-id')); },
     syncOutbox() { M.Views.avanzamento.syncOutbox(false); },
     feDraft(el) { saveEntry(el.closest('form'), 'Bozza'); },
     feCheck(el) {

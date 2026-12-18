@@ -94,6 +94,7 @@
       M.Panels.after();
       if (M.Storage) M.Storage.fillImages(root);
       if (scr) App.restoreScroll(scr);
+      if (App._bellKeep) { App._bellKeep = false; const b = root.querySelector('[data-a="bellMenu"]'); if (b) M.A.bellMenu(b, null, true); }
     },
     /* finestra separata (#/finestra/<id>): solo il pannello, senza barra superiore né barra laterale */
     renderSolo(root, id) {
@@ -160,7 +161,19 @@
         '<button type="button" class="tav" data-a="userMenu" aria-label="Utente: ' + esc(u.name) + ', ' + esc(S.role().name) + '" title="' + esc(u.name + ' - ' + S.role().name) + '">' + esc(ini) + '</button></header>';
     },
     /* campanella (T-31) e Impostazioni (T-32) */
-    topBell() { return ''; },
+    topBell() {
+      const n = App.pending().count;
+      return '<button type="button" class="tib" data-a="bellMenu" aria-haspopup="dialog" aria-label="Notifiche e approvazioni' + (n ? ': ' + n + ' in attesa' : '') + '" title="Notifiche e approvazioni">' + UI.ic('bell', 17) + (n ? '<em>' + n + '</em>' : '') + '</button>';
+    },
+    /* elementi in attesa: inserimenti da campo inviati, proposte inviate, issue nuovi da soglia non ancora visti */
+    pending(p) {
+      p = p || S.P();
+      const seen = ((S.pref('bell.seen') || {})[p.id]) || [];
+      const entries = (p.progress || []).filter((x) => x.status === 'Inviato');
+      const props = (p.proposals || []).filter((x) => x.status === 'Inviata');
+      const issues = (p.issues || []).filter((x) => x.source === 'soglia' && x.status !== 'Chiuso' && !seen.includes(x.id));
+      return { entries, props, issues, count: entries.length + props.length + issues.length };
+    },
     topCog() { return ''; },
 
     band() {
@@ -174,8 +187,7 @@
     },
 
     rail(r) {
-      const c = S.confirmed();
-      const pendingField = (c.progress || []).filter((x) => x.status === 'Inviato').length + (c.proposals || []).filter((x) => x.status === 'Inviata').length;
+      const pd = App.pending(); const pendingField = pd.entries.length + pd.props.length;
       const closed = S.pref('sidebar.boxClosed') || {};
       const rt = App.route();
       const open = S.pref('sidebar.open') || {};
@@ -271,6 +283,38 @@
         groups.map(([k, l]) => { const list = projs.filter((x) => x.status === k); return list.length ? '<b class="pt">' + l + '</b>' + list.map(it).join('') : ''; }).join(''));
     },
     projPick(el) { UI.closePop(); const id = el.getAttribute('data-id'); if (id !== S.db.activeProject) S.setActive(id); },
+    /* campanella: elenco degli elementi in attesa con Approva, Respingi e Apri */
+    bellMenu(el, ev, keep) {
+      if (!keep && UI.popOpenFor(el)) { UI.closePop(); return; }
+      const p = S.P(), d = App.pending(p);
+      const AV = M.Views.avanzamento;
+      const user = (id) => (S.db.users.find((u) => u.id === id) || { name: id || '' }).name;
+      const act = (id) => p.activities.find((a) => a.id === id);
+      const canA = S.can('approve'), canS = S.can('schedule');
+      const btns = (kind, id, can, code) => '<div class="bact">' + (can ? '<button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="ok" data-id="' + id + '">Approva</button><button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="no" data-id="' + id + '">Respingi</button>' : '') +
+        '<button type="button" class="btn sm" data-a="bellOpen" data-att="' + esc(code || '') + '">Apri</button></div>';
+      const ent = d.entries.map((e) => { const a = act(e.actId) || { code: '', name: '' }; return '<div class="bit"><span><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '</span><span class="muted">' + esc(user(e.by)) + ' - ' + U.fts(e.at) + '</span><span>' + esc(AV.entryText(e)) + '</span>' + btns('e', e.id, canA, a.code) + '</div>'; }).join('');
+      const prp = d.props.map((x) => { const a = act(x.actId); return '<div class="bit"><span>' + (a ? '<span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) : esc(x.kind)) + '</span><span class="muted">' + esc(user(x.by)) + ' - ' + U.fts(x.at) + '</span><span>' + esc(x.text) + '</span>' + btns('p', x.id, canS, a ? a.code : '') + '</div>'; }).join('');
+      const iss = d.issues.map((i) => '<div class="bit"><span><span class="mono">' + esc(i.id) + '</span> ' + esc(i.title) + '</span><span class="muted">Issue da soglia - ' + U.fd(i.created) + '</span><div class="bact"><a class="btn sm" href="#/controllo/issue-rischi">Apri</a></div></div>').join('');
+      UI.popover(el, '<b class="pt">Notifiche e approvazioni</b><div class="bell">' +
+        (d.count ? (ent ? '<h3>Inserimenti da campo</h3>' + ent : '') + (prp ? '<h3>Proposte di modifica</h3>' + prp : '') + (iss ? '<h3>Nuovi issue da soglia</h3>' + iss : '') : '<p class="muted">Niente in attesa.</p>') + '</div>');
+      /* gli issue mostrati contano come visti: il contatore scende al prossimo disegno */
+      if (d.issues.length) { const seen = Object.assign({}, S.pref('bell.seen') || {}); seen[p.id] = (seen[p.id] || []).concat(d.issues.map((i) => i.id)); S.setPref('bell.seen', seen, { render: false }); }
+    },
+    bellDo(el) {
+      const k = el.getAttribute('data-k'), ok = el.getAttribute('data-v') === 'ok', id = el.getAttribute('data-id');
+      const AV = M.Views.avanzamento;
+      const undo = { label: 'Annulla', run: () => { S.undoLast(); App.render(true); } };
+      const done = (msg) => UI.toast(msg, 'ok', { action: undo });
+      if (k === 'e' && ok) { App._bellKeep = true; if (AV.approveEntry(id)) done('Inserimento approvato e applicato al programma.'); else App._bellKeep = false; return; }
+      if (k === 'p' && ok) { App._bellKeep = true; if (AV.approveProp(id)) done('Proposta approvata.'); else App._bellKeep = false; return; }
+      if (k === 'p') { App._bellKeep = true; if (AV.rejectProp(id)) done('Proposta respinta.'); else App._bellKeep = false; return; }
+      UI.prompt('Respingi inserimento', 'Motivo (obbligatorio)', '', (reason) => {
+        if (!reason) { UI.toast('Il motivo è obbligatorio.', 'warn'); return; }
+        App._bellKeep = true; if (AV.rejectEntry(id, reason)) done('Inserimento respinto.'); else App._bellKeep = false;
+      });
+    },
+    bellOpen(el) { UI.closePop(); App.go('avanzamento', 'inserimento', { att: el.getAttribute('data-att') }); },
     userMenu(el) {
       const u = S.user();
       const html = '<b class="pt">Utente attivo</b><p class="small">I permessi dipendono dal ruolo e dal ramo OBS. Cambia utente per provare i ruoli.</p>' + S.db.users.map((x) => '<button type="button" class="menuit' + (x.id === u.id ? ' on' : '') + '" data-a="switchUser" data-id="' + x.id + '">' + esc(x.name) + ' <small>' + esc((S.ROLES[x.role] || {}).name || x.role) + '</small></button>').join('') + '<hr><a class="menuit" href="#/admin">Amministrazione e preferenze</a>';
