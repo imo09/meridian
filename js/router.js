@@ -13,7 +13,7 @@
     controllo: { view: 'controllo', label: 'Controllo', ready: true, subs: ['ev', 'baseline', 'risultato', 'issue-rischi', 'soglie'],
       pages: { ev: { label: 'Earned Value' }, baseline: { label: '{baseline}' }, risultato: { label: 'Risultato di commessa', ready: false }, 'issue-rischi': { label: '{issue} e rischi' }, soglie: { label: 'Soglie' } } },
     costi: { view: 'costi', label: 'Costi e ricavi', ready: true, subs: ['sintesi', 'ricavi', 'curve', 'materiali', 'cashflow', 'contratto'],
-      pages: { sintesi: { label: 'Sintesi' }, ricavi: { label: 'Ricavi', ready: false }, curve: { label: 'Curve economiche' }, materiali: { label: 'Materiali' }, cashflow: { label: 'Cash flow' }, contratto: { label: 'Contratto e varianti' } } },
+      pages: { sintesi: { label: 'Sintesi' }, ricavi: { label: 'Ricavi e SIL' }, curve: { label: 'Curve economiche' }, materiali: { label: 'Materiali' }, cashflow: { label: 'Cash flow' }, contratto: { label: 'Contratto e varianti' } } },
     risorse: { view: 'risorse', label: 'Risorse', ready: true, subs: ['profilo', 'assegnazioni', 'anagrafica'],
       pages: { profilo: { label: 'Profilo di utilizzo' }, assegnazioni: { label: 'Assegnazioni' }, anagrafica: { label: 'Anagrafica (RBS)' } } },
     stampe: { view: 'stampe', label: 'Stampe', ready: false, subs: [] },
