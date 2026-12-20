@@ -4,6 +4,8 @@
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, CPM = M.CPM, esc = U.esc;
   const BW = 176, BH = 74, GX = 64, GY = 18, LANE_H = 26;
   let state = null;
+  /* campi nel nodo: chiave, nome, predefinito */
+  const NODE_FIELDS = [['name', 'Nome', true], ['dur', 'Durata', true], ['dates', 'Date', true], ['tf', 'Scorrimento', true], ['pct', 'Percentuale fisica', false]];
 
   function nodeSet(ctx, tr) {
     const net = S.ui.net, p = ctx.p;
@@ -85,10 +87,11 @@
       g += '<text x="' + BW / 2 + '" y="' + (BH / 2 + 9) + '" class="nid big" text-anchor="middle">' + esc(a.code) + '</text>';
     } else {
       const nm = a.name.length > 26 ? a.name.slice(0, 25) + '…' : a.name;
-      g += '<rect width="' + BW + '" height="20" rx="6" style="fill:' + col + '"/><rect y="14" width="' + BW + '" height="6" style="fill:' + col + '"/><text x="8" y="14" class="nid">' + esc(a.code) + '</text><text x="' + (BW - 8) + '" y="14" class="nfl" text-anchor="end">' + (r.tf === null || r.tf === undefined ? (a.af ? 'conclusa' : '') : 'TF ' + r.tf) + '</text>' +
-        '<text x="8" y="37" class="nnm">' + esc(nm) + '</text>' +
-        '<text x="8" y="54" class="nsm">' + (CPM.isMile(a) ? 'milestone' : 'Dur. ' + (a.type === 'loe' ? (r.odCalc || 0) : a.od || 0) + ' g') + '</text><text x="' + (BW - 8) + '" y="54" class="nsm" text-anchor="end">' + (r.driverType ? esc(r.driverType) : '') + '</text>' +
-        '<text x="8" y="68" class="nsm">' + (d.start !== null ? U.fd(d.start) + (d.sA ? ' A' : '') : '') + '</text><text x="' + (BW - 8) + '" y="68" class="nsm" text-anchor="end">' + (d.finish !== null ? U.fd(d.finish) + (d.fA ? ' A' : '') : '') + '</text>';
+      const F = new Set(S.ui.net.fields || NODE_FIELDS.filter((f) => f[2]).map((f) => f[0]));
+      g += '<rect width="' + BW + '" height="20" rx="6" style="fill:' + col + '"/><rect y="14" width="' + BW + '" height="6" style="fill:' + col + '"/><text x="8" y="14" class="nid">' + esc(a.code) + '</text><text x="' + (BW - 8) + '" y="14" class="nfl" text-anchor="end">' + (!F.has('tf') ? '' : r.tf === null || r.tf === undefined ? (a.af ? 'conclusa' : '') : esc(M.L('tf')) + ' ' + r.tf) + '</text>' +
+        (F.has('name') ? '<text x="8" y="37" class="nnm">' + esc(nm) + '</text>' : '') +
+        '<text x="8" y="54" class="nsm">' + (!F.has('dur') ? '' : CPM.isMile(a) ? esc(M.Lex.low(M.L('milestone'))) : 'Dur. ' + (a.type === 'loe' ? (r.odCalc || 0) : a.od || 0) + ' g') + (F.has('pct') ? '  ' + U.pct(M.Costs.actPct(a, r, S.db)) : '') + '</text><text x="' + (BW - 8) + '" y="54" class="nsm" text-anchor="end">' + (r.driverType ? esc(r.driverType) : '') + '</text>' +
+        '<text x="8" y="68" class="nsm">' + (F.has('dates') && d.start !== null ? U.fd(d.start) + (d.sA ? ' A' : '') : '') + '</text><text x="' + (BW - 8) + '" y="68" class="nsm" text-anchor="end">' + (F.has('dates') && d.finish !== null ? U.fd(d.finish) + (d.fA ? ' A' : '') : '') + '</text>';
     }
     return g + '<title>' + esc(a.code + ' ' + a.name + (r.why ? '\n' + r.why : '')) + '</title></g>';
   }
@@ -98,7 +101,7 @@
       const ids = nodeSet(ctx, tr);
       const L = layout(ctx, ids);
       const z = S.ui.net.zoom || 1;
-      const zoomed = z < 0.6;
+      const zoomed = z < 0.6 || S.ui.net.style === 'compatto';
       let g = '';
       L.lanes.forEach((l) => { g += '<g class="lane"><rect x="4" y="' + l.y + '" width="' + (L.W - 8) + '" height="' + (l.h) + '" class="laneb"/><g data-a="netLane" data-id="' + esc(l.id) + '" class="lanet"><rect x="8" y="' + (l.y + 3) + '" width="18" height="18" rx="3" class="lanebtn"/><text x="17" y="' + (l.y + 16) + '" text-anchor="middle" class="lanetx">' + (l.collapsed ? '+' : '-') + '</text><text x="32" y="' + (l.y + 17) + '" class="lanel">' + esc(l.label) + ' (' + l.count + ')</text></g></g>'; });
       const P = (id) => { const v = L.pos.get(id); return v; };
@@ -118,6 +121,7 @@
         const lv = tr && tr.levels.has(r.pred) && tr.levels.has(r.succ) && tr.via.get(r.succ) === r ? true : tr && tr.levels.has(r.pred) && tr.levels.has(r.succ) && tr.via.get(r.pred) === r;
         const col = lv ? (tr.levels.get(r.succ) <= 0 ? 'var(--g-trace-back)' : 'var(--g-trace-fwd)') : critEdge ? VH.pathColor(sc.path) : rr && rr.driving ? 'var(--muted)' : 'var(--g-baseline)';
         g += '<path d="' + d + '" fill="none" style="stroke:' + col + '" stroke-width="' + (critEdge || lv ? 2.2 : 1.3) + '"' + (rr && rr.driving ? '' : ' stroke-dasharray="5 4"') + ' marker-end="url(#na)"/>';
+        g += '<path d="' + d + '" class="glkh" data-ctx="rel" data-id="' + esc(r.id) + '"/>';
         if (r.type !== 'FS' || r.lag) { const lx = (x1 + x2) / 2, ly = (y1 + y2) / 2 - 4; g += '<text x="' + lx + '" y="' + ly + '" class="nlag" text-anchor="middle">' + esc(CPM.lagText(r)) + '</text>'; }
       });
       L.lanes.filter((l) => l.collapsed && l.box).forEach((l) => {
@@ -131,7 +135,7 @@
       const vbW = L.W / z, vbH = L.H / z;
       const net = S.ui.net;
       const tools = '<div class="nettool"><label class="lbl">Mostra <select class="inp sm" data-c="netScope"' + (tr ? ' disabled' : '') + '><option value="crit"' + (net.scope === 'crit' ? ' selected' : '') + '>Percorso critico</option><option value="critsub"' + (net.scope === 'critsub' ? ' selected' : '') + '>Critiche e sub-critiche</option><option value="sel"' + (net.scope === 'sel' ? ' selected' : '') + '>Catena della selezione</option><option value="all"' + (net.scope === 'all' ? ' selected' : '') + '>Tutte</option></select></label>' + (net.scope === 'sel' && !tr ? '<label class="lbl">entro <input class="inp xs" type="number" min="1" max="20" value="' + net.depth + '" data-c="netDepth"> livelli</label>' : '') + (tr ? '<span class="chip tbk">Traccia attiva</span>' : '') + '<label class="sw"><input type="checkbox" data-c="netGroup"' + (net.group ? ' checked' : '') + '> Raggruppa per WBS</label><span class="sp"></span><span class="muted small">' + ids.size + ' attività - rotella per lo zoom, trascina per spostarti</span><div class="seg"><button type="button" class="btn sm" data-a="netZoom" data-z="0.8" aria-label="Riduci">-</button><button type="button" class="btn sm" data-a="netZoom" data-z="fit">Adatta</button><button type="button" class="btn sm" data-a="netZoom" data-z="1.25" aria-label="Ingrandisci">+</button></div><button type="button" class="btn sm" data-a="netPng">' + UI.ic('image', 16) + 'Immagine</button></div>';
-      return tools + '<div class="netw" id="netw"><svg id="netsvg" class="net" viewBox="0 0 ' + vbW + ' ' + vbH + '" preserveAspectRatio="xMinYMin meet" style="width:100%;height:100%" role="img" aria-label="Reticolo delle attività"><defs><marker id="na" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--muted)"/></marker></defs><g id="netg">' + g + '</g></svg><div class="minimap" id="minimap" aria-hidden="true"><svg viewBox="0 0 ' + L.W + ' ' + L.H + '" preserveAspectRatio="xMinYMin meet">' + [...L.pos.entries()].filter(([, v]) => !v.hidden).map(([id, v]) => { const r = ctx.s.acts[id] || {}; return '<rect x="' + v.x + '" y="' + v.y + '" width="' + BW + '" height="' + BH + '" style="fill:' + (r.crit ? VH.pathColor(r.path) : 'var(--line)') + '"/>'; }).join('') + '<rect id="mmv" x="0" y="0" width="' + vbW + '" height="' + vbH + '" class="mmv"/></svg></div></div>';
+      return tools + '<div class="netw" id="netw"><svg id="netsvg" class="net" data-ctx="net-area" viewBox="0 0 ' + vbW + ' ' + vbH + '" preserveAspectRatio="xMinYMin meet" style="width:100%;height:100%" role="img" aria-label="Reticolo delle attività"><defs><marker id="na" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--muted)"/></marker></defs><g id="netg">' + g + '</g></svg>' + (S.ui.net.mini === false ? '' : '<div class="minimap" id="minimap" aria-hidden="true"><svg viewBox="0 0 ' + L.W + ' ' + L.H + '" preserveAspectRatio="xMinYMin meet">' + [...L.pos.entries()].filter(([, v]) => !v.hidden).map(([id, v]) => { const r = ctx.s.acts[id] || {}; return '<rect x="' + v.x + '" y="' + v.y + '" width="' + BW + '" height="' + BH + '" style="fill:' + (r.crit ? VH.pathColor(r.path) : 'var(--line)') + '"/>'; }).join('') + '<rect id="mmv" x="0" y="0" width="' + vbW + '" height="' + vbH + '" class="mmv"/></svg></div>') + '</div>';
     },
     after() {
       const svg = document.getElementById('netsvg'); if (!svg || !state) return;
@@ -153,7 +157,7 @@
         if (was !== now) M.App.render(true);
       }, { passive: false });
       let drag = null;
-      svg.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-a]')) return; drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y }; svg.setPointerCapture(e.pointerId); svg.classList.add('drag'); });
+      svg.addEventListener('pointerdown', (e) => { if (e.button !== 0 || e.target.closest('[data-a]')) return; drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y }; svg.setPointerCapture(e.pointerId); svg.classList.add('drag'); });
       svg.addEventListener('pointermove', (e) => { if (!drag) return; const r = svg.getBoundingClientRect(); vb.x = drag.vx - ((e.clientX - drag.x) / r.width) * vb.width; vb.y = drag.vy - ((e.clientY - drag.y) / r.height) * vb.height; sync(); });
       svg.addEventListener('pointerup', () => { drag = null; svg.classList.remove('drag'); S.saveUi(); });
       const mm = document.getElementById('minimap');
@@ -177,6 +181,19 @@
       clone.setAttribute('viewBox', '0 0 ' + state.W + ' ' + state.H); clone.setAttribute('width', state.W); clone.setAttribute('height', state.H); clone.removeAttribute('style');
       M.Views.svgToPng(clone, state.W, state.H, 'Reticolo_' + U.slug(S.P().code) + '.png');
     }
+  });
+  /* menu contestuale del fondo del reticolo */
+  if (M.Ctx) M.Ctx.register('net-area', () => {
+    const net = S.ui.net; const upd = (fn) => () => { fn(net); S.saveUi(); M.App.render(true); };
+    const F = new Set(net.fields || NODE_FIELDS.filter((f) => f[2]).map((f) => f[0]));
+    return [{ label: 'Disposizione', sub: [{ label: 'Per date', checked: !net.group, run: upd((n) => { n.group = false; }) }, { label: 'Per ' + M.L('wbs'), checked: !!net.group, run: upd((n) => { n.group = true; }) }] },
+      { label: 'Mostra solo il ' + M.Lex.low(M.L('critPath')), checked: net.scope === 'crit', run: upd((n) => { n.scope = 'crit'; n.view = { x: 0, y: 0 }; }) },
+      { label: 'Profondità della catena...', run: () => UI.prompt('Profondità della catena', 'Livelli prima e dopo l\'attività selezionata (1-20)', String(net.depth || 3), (v) => { const k = U.clamp(Math.round(Number(v)) || 3, 1, 20); net.depth = k; net.scope = 'sel'; S.saveUi(); M.App.render(true); }) },
+      { label: 'Campi nel nodo', sub: NODE_FIELDS.map(([k, t]) => ({ label: t, checked: F.has(k), run: upd((n) => { if (F.has(k)) F.delete(k); else F.add(k); n.fields = [...F]; }) })) },
+      { label: 'Stile dei nodi', sub: [['completo', 'Completo'], ['compatto', 'Compatto']].map(([k, t]) => ({ label: t, checked: (net.style || 'completo') === k, run: upd((n) => { n.style = k; }) })) },
+      { sep: true }, { label: 'Adatta alla finestra', run: () => M.A.netZoom({ getAttribute: () => 'fit' }) },
+      { label: 'Mostra minimappa', checked: net.mini !== false, run: upd((n) => { n.mini = n.mini === false; }) },
+      { label: 'Esporta immagine', icon: 'image', run: () => M.A.netPng() }];
   });
   Object.assign(M.C, {
     netScope(el) { S.ui.net.scope = el.value; S.ui.net.view = { x: 0, y: 0 }; S.saveUi(); M.App.render(true); },

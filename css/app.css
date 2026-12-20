@@ -356,13 +356,13 @@ table.gt { border-collapse: separate; border-spacing: 0; font-size: 13px; table-
 .gt thead th { position: sticky; top: 0; z-index: 2; height: 44px; background: var(--head); border-bottom: 1px solid var(--line); text-align: left; padding: 0 4px; font: 600 13px var(--f-c); color: var(--muted); white-space: nowrap; overflow: hidden; }
 .gt th.n { text-align: right; }
 .thb { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; padding: 4px 2px; max-width: calc(100% - 22px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
-.gt td { height: 28px; padding: 0 6px; border-bottom: 1px solid var(--line-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gt td { height: var(--rowh, 28px); padding: 0 6px; border-bottom: 1px solid var(--line-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gt td.n { text-align: right; font-variant-numeric: tabular-nums; }
 .gt td.nm { max-width: 320px; }
 .gt tr.ar { cursor: pointer; }
 .gt tr.ar:hover td { background: var(--head); }
 .gt tr.sel td { background: var(--sel); }
-.gt tr.grp td { background: var(--head); font-weight: 700; height: 28px; }
+.gt tr.grp td { background: var(--head); font-weight: 700; height: var(--rowh, 28px); }
 .gt tr.grp.l0 td { background: var(--line-2); }
 .gt tr.dim td { opacity: .35; }
 .gt tr.tback td:first-child { box-shadow: inset 4px 0 0 var(--g-trace-back); }
@@ -380,6 +380,11 @@ svg.gantt { display: block; font-family: var(--f-b); }
 .gtx { font: 400 10px var(--f-m); fill: var(--muted); }
 .gdd { stroke: var(--dd); stroke-dasharray: 5 4; stroke-width: 1.5; } .gddt { font: 600 10px var(--f-b); fill: var(--dd-label-fg); }
 .glk { fill: none; stroke: var(--muted); stroke-width: 1; } .glk.drv { stroke: var(--muted); stroke-width: 1.4; }
+.glkh { fill: none; stroke: transparent; stroke-width: 8; cursor: pointer; pointer-events: stroke; }
+.glk.hl { stroke: var(--dd); stroke-width: 2.2; } .gb.hl > [data-part] { stroke: var(--dd); stroke-width: 2; }
+.gtoday { stroke: var(--c-2); stroke-width: 1.5; } .gtoday-t { fill: var(--c-2); }
+body.gaim, body.gaim * { cursor: crosshair !important; }
+.stsw { display: flex; flex-wrap: wrap; gap: 6px; } .stsw label { display: inline-flex; } .stsw input { position: absolute; opacity: 0; } .stsw i { width: 24px; height: 24px; border-radius: 4px; border: 2px solid var(--line); display: block; } .stsw input:checked + i { outline: 2px solid var(--focus); outline-offset: 1px; } .stsw .none { background: var(--surface); position: relative; } .stsw .none::after { content: ''; position: absolute; left: 2px; right: 2px; top: 9px; border-top: 2px solid var(--muted); transform: rotate(-45deg); }
 .gprog { fill: none; stroke: var(--g-crit-1); stroke-width: 1.8; }
 .gb { cursor: pointer; } .gb.op { opacity: .22; }
 /* gesti del Gantt (js/gestures.js) */
@@ -684,7 +689,7 @@ ul.checks li span { color: var(--fg); }
 @media (max-width: 900px) { .setw, .sgrid { grid-template-columns: 1fr; } .setnav { position: static; } }
 
 /* densità Compatta */
-body.compatta .gt td, body.compatta .gt tr.grp td { height: 24px; }
+body.compatta .gt td, body.compatta .gt tr.grp td { height: var(--rowh, 22px); }
 body.compatta .tb td { padding: 4px 8px; }
 body.compatta .tb th { padding: 5px 8px; }
 body.compatta .card { padding-top: 12px; padding-bottom: 12px; }

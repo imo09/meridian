@@ -4,7 +4,7 @@
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, CPM = M.CPM, esc = U.esc;
   /* altezza delle righe: 28 px, 24 px con la densità Compatta */
   let ROWH = 28;
-  const ZOOM = { week: { px: 16, label: 'Settimane' }, month: { px: 3.4, label: 'Mesi' }, quarter: { px: 1.3, label: 'Trimestri' }, year: { px: 0.55, label: 'Anni' } };
+  const ZOOM = { day: { px: 32, label: 'Giorni' }, week: { px: 16, label: 'Settimane' }, month: { px: 3.4, label: 'Mesi' }, quarter: { px: 1.3, label: 'Trimestri' }, year: { px: 0.55, label: 'Anni' } };
   const FILTERS = [['all', 'Tutte le attività'], ['crit', 'Critiche'], ['critsub', 'Critiche e sub-critiche'], ['active', 'In corso'], ['next60', 'Prossimi 60 giorni'], ['todo', 'Non iniziate'], ['done', 'Completate'], ['drawchg', 'Con tavole revisionate dopo l\'ultimo F9']];
 
   /* vista corrente: il Focus attivo con le modifiche non salvate (per chi legge ancora nome, colonne e gruppo) */
@@ -100,11 +100,12 @@
 
   function tableHtml(ctx, rows, tr, cks) {
     const fields = VH.fieldsAll(); fields.level = { label: 'Livello', short: 'Liv.', w: 44, num: 1, get: () => null };
-    const head = '<tr>' + cks.map((k) => { const f = fields[k]; const srt = M.Focus.effective().sort || {}; const on = srt.col === k; return '<th style="width:' + (f.w || 80) + 'px;min-width:' + (f.w || 80) + 'px" class="' + (f.num ? 'n' : '') + '"><button type="button" class="thb" data-a="sortBy" data-k="' + k + '" title="' + esc(f.label) + '">' + esc(f.short || f.label) + (on ? (srt.dir > 0 ? ' ▲' : ' ▼') : '') + '</button>' + (k === 'driverPred' ? UI.i('driverPred') : k === 'driverType' ? UI.i('driverType') : k === 'tf' ? UI.i('tf') : k === 'level' ? UI.i('trace') : '') + '</th>'; }).join('') + '</tr>';
+    const fw = M.Focus.effective().widths || {};
+    const head = '<tr>' + cks.map((k) => { const f = fields[k]; const srt = M.Focus.effective().sort || {}; const on = srt.col === k; const w = Number(fw[k]) || f.w || 80; return '<th style="width:' + w + 'px;min-width:' + w + 'px" class="' + (f.num ? 'n' : '') + '" data-ctx="col" data-k="' + k + '"><button type="button" class="thb" data-a="sortBy" data-k="' + k + '" title="' + esc(f.label) + '">' + esc(f.short || f.label) + (on ? (srt.dir > 0 ? ' ▲' : ' ▼') : '') + '</button>' + (k === 'driverPred' ? UI.i('driverPred') : k === 'driverType' ? UI.i('driverType') : k === 'tf' ? UI.i('tf') : k === 'level' ? UI.i('trace') : '') + '</th>'; }).join('') + '</tr>';
     const body = rows.map((row) => {
       if (row.g) {
         const sm = groupSummary(ctx, row.members);
-        return '<tr class="grp l' + Math.min(row.lvl, 4) + '"' + (row.id.startsWith('w:') && row.id !== 'w:none' ? ' data-ctx="wbs" data-id="' + esc(row.id.slice(2)) + '"' : '') + '><td colspan="' + Math.min(2, cks.length) + '" style="padding-left:' + (6 + row.lvl * 14) + 'px"><button type="button" class="tg" data-a="toggleGroup" data-id="' + esc(row.id) + '" aria-expanded="' + !row.col + '" aria-label="' + (row.col ? 'Espandi' : 'Comprimi') + ' ' + esc(row.label) + '">' + UI.ic(row.col ? 'chevR' : 'chevD', 13) + '</button>' + esc(row.label) + ' <span class="cntg">' + row.members.length + '</span></td>' + cks.slice(2).map((k) => {
+        return '<tr class="grp l' + Math.min(row.lvl, 4) + '" data-ctx="grp" data-id="' + esc(row.id) + '"><td colspan="' + Math.min(2, cks.length) + '" style="padding-left:' + (6 + row.lvl * 14) + 'px"><button type="button" class="tg" data-a="toggleGroup" data-id="' + esc(row.id) + '" aria-expanded="' + !row.col + '" aria-label="' + (row.col ? 'Espandi' : 'Comprimi') + ' ' + esc(row.label) + '">' + UI.ic(row.col ? 'chevR' : 'chevD', 13) + '</button>' + esc(row.label) + ' <span class="cntg">' + row.members.length + '</span></td>' + cks.slice(2).map((k) => {
           const f = fields[k];
           let v = '';
           if (k === 'start') v = U.fd(sm.start); else if (k === 'finish') v = U.fd(sm.finish); else if (k === 'tf') v = sm.tf === null ? '' : U.int(sm.tf); else if (k === 'od') v = sm.start !== null && sm.finish !== null ? U.int(M.Cal.between(ctx.pcal, sm.start, sm.finish + 1)) : ''; else if (k === 'pct') v = sm.pct === null ? '' : U.pct(sm.pct); else if (k === 'budget') v = U.num(sm.bud); else if (k === 'ev') v = U.num(sm.ev); else if (k === 'ac') v = U.num(sm.ac); else if (k === 'pv') v = U.num(sm.pv); else if (k === 'etc') v = U.num(sm.rem);
@@ -130,24 +131,27 @@
     const k0 = U.monthKey(lo) - 1, k1 = U.monthKey(hi) + 1;
     const t0 = U.monthStart(k0), t1 = U.lastOfMonth(U.monthStart(k1)) + 1;
     const X = (d) => Math.round((d - t0) * z.px * 10) / 10;
-    ROWH = S.pref('density') === 'compatta' || GO.rowH === 'compatta' ? 24 : 28;
+    ROWH = GO.rowH === 'ampia' ? 34 : GO.rowH === 'compatta' || (S.pref('density') === 'compatta' && GO.rowH !== 'normale') ? 22 : 28;
     const W = X(t1) + 2, HH = 44, H = HH + rows.length * ROWH;
     let g = '', hd = '';
     /* intestazione temporale (svg separato e fisso in alto) */
     hd += '<rect x="0" y="0" width="' + W + '" height="' + HH + '" class="gh"/>';
-    const vl = (x, y1, cls) => { hd += '<line x1="' + x + '" x2="' + x + '" y1="' + y1 + '" y2="' + HH + '" class="' + cls + '"/>'; g += '<line x1="' + x + '" x2="' + x + '" y1="' + HH + '" y2="' + H + '" class="' + cls + '"/>'; };
-    if (FZ === 'week') {
-      for (let k = k0; k <= k1; k++) { const s = U.monthStart(k); hd += '<text x="' + (X(s) + 4) + '" y="15" class="ght">' + U.MONTHS[k % 12] + ' ' + Math.floor(k / 12) + '</text>'; vl(X(s), 0, 'gml'); }
-      for (let d = t0; d < t1; d++) if (U.weekday(d) === 0) { hd += '<text x="' + (X(d) + 2) + '" y="36" class="ghs">' + U.ymd(d)[2] + '</text>'; vl(X(d), 22, 'gwl'); }
+    const grid = GO.grid || (FZ === 'week' || FZ === 'day' ? 'settimane' : 'mesi');
+    const vl = (x, y1, cls, body) => { hd += '<line x1="' + x + '" x2="' + x + '" y1="' + y1 + '" y2="' + HH + '" class="' + cls + '"/>'; if (body !== false && grid !== 'nessuna') g += '<line x1="' + x + '" x2="' + x + '" y1="' + HH + '" y2="' + H + '" class="' + cls + '"/>'; };
+    const MN = (k) => (GO.dateFmt === 'numeri' ? String((k % 12) + 1).padStart(2, '0') : U.MONTHS[k % 12]);
+    if (FZ === 'week' || FZ === 'day') {
+      for (let k = k0; k <= k1; k++) { const s = U.monthStart(k); hd += '<text x="' + (X(s) + 4) + '" y="15" class="ght">' + MN(k) + ' ' + Math.floor(k / 12) + '</text>'; vl(X(s), 0, 'gml'); }
+      for (let d = t0; d < t1; d++) if (FZ === 'day' || U.weekday(d) === 0) { hd += '<text x="' + (X(d) + 2) + '" y="36" class="ghs">' + U.ymd(d)[2] + '</text>'; vl(X(d), 22, 'gwl', false); }
       if (GO.nonWork !== false) for (let d = t0; d < t1; d++) if (!M.Cal.isWork(ctx.pcal, d)) g += '<rect x="' + X(d) + '" y="' + HH + '" width="' + z.px + '" height="' + (H - HH) + '" class="nwd"/>';
     } else {
       let lastY = null;
       for (let k = k0; k <= k1; k++) {
         const s = U.monthStart(k), y = Math.floor(k / 12);
         if (y !== lastY) { hd += '<text x="' + (X(s) + 4) + '" y="15" class="ght">' + y + '</text>'; vl(X(s), 0, 'gyl'); lastY = y; }
-        if (FZ === 'month' || (FZ === 'quarter' && k % 3 === 0) || (FZ === 'year' && k % 6 === 0)) { hd += '<text x="' + (X(s) + 3) + '" y="36" class="ghs">' + (FZ === 'quarter' ? 'T' + (Math.floor((k % 12) / 3) + 1) : U.MONTHS[k % 12]) + '</text>'; vl(X(s), 22, 'gml'); }
+        if (FZ === 'month' || (FZ === 'quarter' && k % 3 === 0) || (FZ === 'year' && k % 6 === 0)) { hd += '<text x="' + (X(s) + 3) + '" y="36" class="ghs">' + (FZ === 'quarter' ? 'T' + (Math.floor((k % 12) / 3) + 1) : MN(k)) + '</text>'; vl(X(s), 22, 'gml'); }
       }
     }
+    if (grid === 'settimane') for (let d = t0; d < t1; d++) if (U.weekday(d) === 0) g += '<line x1="' + X(d) + '" x2="' + X(d) + '" y1="' + HH + '" y2="' + H + '" class="gwl"/>';
     /* righe */
     const ypos = new Map();
     const selIdx = rows.findIndex((row) => !row.g && row.a.id === S.ui.sel);
@@ -156,7 +160,7 @@
       const y = HH + i * ROWH;
       if (row.g) {
         const sm = groupSummary(ctx, row.members);
-        g += '<rect x="0" y="' + y + '" width="' + W + '" height="' + ROWH + '" class="ggrp"/>';
+        g += '<rect x="0" y="' + y + '" width="' + W + '" height="' + ROWH + '" class="ggrp" data-ctx="grp" data-id="' + esc(row.id) + '"/>';
         if (sm.start !== null && sm.finish !== null) g += '<path d="M' + X(sm.start) + ' ' + (y + 10) + 'h' + Math.max(2, X(sm.finish + 1) - X(sm.start)) + 'v8l-4 -4h' + (-(Math.max(2, X(sm.finish + 1) - X(sm.start)) - 8)) + 'l-4 4z" class="gsum"/>';
         return;
       }
@@ -166,26 +170,31 @@
       const dim = tr && lvl === null ? ' op' : '';
       g += '<g class="gb' + dim + '" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" data-y="' + y + '">';
       const bl = GO.baseline ? VH.blDates(ctx, a) : {};
-      if (bl.start !== undefined || bl.finish !== undefined) { const bs = bl.start !== null && bl.start !== undefined ? bl.start : bl.finish, bf = bl.finish !== null && bl.finish !== undefined ? bl.finish : bl.start; if (CPM.isMile(a)) g += '<path d="M' + X(bs + (a.type === 'finish' ? 1 : 0)) + ' ' + (y + 19) + 'l4 4 -4 4 -4 -4z" class="gbl"/>'; else g += '<rect x="' + X(bs) + '" y="' + (y + 21) + '" width="' + Math.max(2, X(bf + 1) - X(bs)) + '" height="4" class="gbl"/>'; }
+      const blSt = (GO.styles || {}).bl; const blc = blSt && blSt.color ? ' style="fill:' + blSt.color + '"' : '';
+      if (bl.start !== undefined || bl.finish !== undefined) { const bs = bl.start !== null && bl.start !== undefined ? bl.start : bl.finish, bf = bl.finish !== null && bl.finish !== undefined ? bl.finish : bl.start; if (CPM.isMile(a)) g += '<path d="M' + X(bs + (a.type === 'finish' ? 1 : 0)) + ' ' + (y + 19) + 'l4 4 -4 4 -4 -4z" class="gbl"' + blc + '/>'; else g += '<rect x="' + X(bs) + '" y="' + (y + 21) + '" width="' + Math.max(2, X(bf + 1) - X(bs)) + '" height="' + (blSt && blSt.shape === 'sottile' ? 2 : 4) + '" class="gbl"' + blc + '/>'; }
       if (!r) { g += '</g>'; return; }
       const tcol = lvl === null ? null : lvl < 0 ? 'var(--g-trace-back)' : lvl > 0 ? 'var(--g-trace-fwd)' : 'var(--primary)';
-      const remCol = tcol || (a.type === 'loe' ? 'var(--g-loe)' : r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : 'var(--g-remaining)');
-      const actCol = tcol ? tcol : 'var(--g-actual)';
+      const sty = barStyle(a, r, GO);
+      const remCol = tcol || sty.color || (a.type === 'loe' ? 'var(--g-loe)' : r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : 'var(--g-remaining)');
+      const actCol = tcol || (a.af && sty.color) || 'var(--g-actual)';
+      /* forma della barra: piena, a contorno, sottile */
+      const bx = (col, plain) => (sty.shape === 'sottile' ? ' y="' + (y + 10) + '" height="5" style="fill:' + col + '"' : sty.shape === 'contorno' ? ' y="' + (y + 6) + '" height="13" style="fill:var(--surface);stroke:' + col + ';stroke-width:1.5"' : ' y="' + (y + 6) + '" height="13" style="' + (plain || 'fill:' + col) + '"');
+      const lab = sty.label || GO.labels || 'code';
       if (CPM.isMile(a)) {
         const x = a.type === 'start' ? X(a.as ? U.dnOf(a.as) : r.es) : X(a.af ? U.dnOf(a.af) + 1 : r.ef);
         g += '<path data-part="mile" d="M' + x + ' ' + (y + 6) + 'l7 7 -7 7 -7 -7z" style="fill:' + (a.af || (a.type === 'start' && a.as) ? actCol : remCol) + '"/>';
-        g += '<text x="' + (x + 10) + '" y="' + (y + 18) + '" class="gtx">' + esc(U.fd(a.type === 'start' ? (a.as ? U.dnOf(a.as) : r.es) : (a.af ? U.dnOf(a.af) : r.ef - 1))) + '</text>';
+        if (lab !== 'none') g += '<text x="' + (x + 10) + '" y="' + (y + 18) + '" class="gtx">' + esc(lab === 'name' ? a.name : U.fd(a.type === 'start' ? (a.as ? U.dnOf(a.as) : r.es) : (a.af ? U.dnOf(a.af) : r.ef - 1))) + '</text>';
       } else if (a.type === 'wbs') {
-        g += '<rect data-part="sum" x="' + X(r.es) + '" y="' + (y + 9) + '" width="' + Math.max(2, X(r.ef) - X(r.es)) + '" height="8" style="fill:' + (tcol || 'var(--summary)') + '"/>';
+        g += '<rect data-part="sum" x="' + X(r.es) + '" y="' + (y + 9) + '" width="' + Math.max(2, X(r.ef) - X(r.es)) + '" height="' + (sty.shape === 'sottile' ? 4 : 8) + '" style="' + (sty.shape === 'contorno' ? 'fill:none;stroke:' + (tcol || sty.color || 'var(--summary)') : 'fill:' + (tcol || sty.color || 'var(--summary)')) + '"/>';
       } else {
         if (a.as) {
           const ae = a.af ? U.dnOf(a.af) + 1 : Math.max(U.dnOf(a.as), DD + 1);
-          g += '<rect data-part="' + (a.type === 'loe' ? 'sum' : 'act') + '" x="' + X(U.dnOf(a.as)) + '" y="' + (y + 6) + '" width="' + Math.max(2, X(ae) - X(U.dnOf(a.as))) + '" height="13" style="' + (a.type === 'loe' && !tcol ? 'fill:var(--g-loe);filter:brightness(.85)' : 'fill:' + actCol) + '" rx="1"/>';
+          g += '<rect data-part="' + (a.type === 'loe' ? 'sum' : 'act') + '" x="' + X(U.dnOf(a.as)) + '"' + bx(actCol, a.type === 'loe' && !tcol && !sty.color ? 'fill:var(--g-loe);filter:brightness(.85)' : null) + ' width="' + Math.max(2, X(ae) - X(U.dnOf(a.as))) + '" rx="1"/>';
         }
         if (a.as && !a.af && a.susp && a.susp.to) { const ae = Math.max(U.dnOf(a.as), DD + 1), rs0 = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (rs0 > ae) g += '<rect x="' + X(ae) + '" y="' + (y + 8) + '" width="' + (X(rs0) - X(ae)) + '" height="9" class="gsusp"/><text x="' + (X(ae) + 3) + '" y="' + (y + 4) + '" class="gtx gsusp-t">sospesa fino al ' + U.fd(U.dnOf(a.susp.to)).slice(0, 5) + '</text>'; }
-        if (!a.af) { const rs = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (r.ef > rs) { const rw = Math.max(2, X(r.ef) - X(rs)); g += '<rect data-part="' + (a.type === 'loe' ? 'sum' : 'rem') + '" x="' + X(rs) + '" y="' + (y + 6) + '" width="' + rw + '" height="13" style="fill:' + remCol + '" rx="1"/>'; if (a.type !== 'loe') g += '<rect data-part="edge" class="gedge" x="' + (X(rs) + rw - Math.min(6, rw / 2)) + '" y="' + (y + 4) + '" width="' + Math.min(6, rw / 2) + '" height="17"/>'; } }
+        if (!a.af) { const rs = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (r.ef > rs) { const rw = Math.max(2, X(r.ef) - X(rs)); g += '<rect data-part="' + (a.type === 'loe' ? 'sum' : 'rem') + '" x="' + X(rs) + '"' + bx(remCol) + ' width="' + rw + '" rx="1"/>'; if (a.type !== 'loe') g += '<rect data-part="edge" class="gedge" x="' + (X(rs) + rw - Math.min(6, rw / 2)) + '" y="' + (y + 4) + '" width="' + Math.min(6, rw / 2) + '" height="17"/>'; } }
         const endX = X(a.af ? U.dnOf(a.af) + 1 : r.ef);
-        if (FZ !== 'year' && GO.labels !== 'none') g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(GO.labels === 'name' ? a.name : a.code) + '</text>';
+        if (FZ !== 'year' && lab !== 'none') { const dd = VH.dates(ctx, a); g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(lab === 'name' ? a.name : lab === 'dates' ? U.fd(dd.start) + ' - ' + U.fd(dd.finish) : a.code) + '</text>'; }
       }
       g += '<title>' + esc(a.code + ' ' + a.name + (r.why ? '\n' + r.why : '')) + '</title></g>';
     });
@@ -199,7 +208,8 @@
         const x2 = rel.type === 'FF' || rel.type === 'SF' ? X(Sx.ef) : X(Sx.rs !== null && Sx.rs !== undefined ? Sx.rs : Sx.es);
         const y1 = yp + 13, y2 = ys + 13;
         const mx = rel.type === 'FF' || rel.type === 'SF' ? Math.max(x1, x2) + 8 : Math.max(x1 + 6, Math.min(x2 - 6, x1 + 10));
-        g += '<path d="M' + x1 + ' ' + y1 + 'H' + mx + 'V' + y2 + 'H' + x2 + '" class="glk' + (drv ? ' drv' : '') + '" marker-end="url(#arr)"/>';
+        const dp = 'M' + x1 + ' ' + y1 + 'H' + mx + 'V' + y2 + 'H' + x2;
+        g += '<path d="' + dp + '" class="glk' + (drv ? ' drv' : '') + '" data-rel="' + esc(rel.id) + '" marker-end="url(#arr)"/><path d="' + dp + '" class="glkh" data-a="relSel" data-ctx="rel" data-id="' + esc(rel.id) + '"/>';
       });
       g += '<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--muted)"/></marker></defs>';
     }
@@ -214,12 +224,14 @@
       });
       g += '<path d="' + d + '" class="gprog"/>';
     }
-    g += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="' + HH + '" y2="' + H + '" class="gdd"/>';
-    hd += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="22" y2="' + HH + '" class="gdd"/><rect x="' + (X(DD + 1) + 2) + '" y="24" width="64" height="12" rx="2" style="fill:var(--dd-label)"/><text x="' + (X(DD + 1) + 4) + '" y="33" class="gddt">DD ' + U.fd(DD) + '</text>';
+    const TD = U.todayDn();
+    if (GO.today && TD >= t0 && TD < t1) { g += '<line x1="' + X(TD) + '" x2="' + X(TD) + '" y1="' + HH + '" y2="' + H + '" class="gtoday"/>'; hd += '<line x1="' + X(TD) + '" x2="' + X(TD) + '" y1="22" y2="' + HH + '" class="gtoday"/><text x="' + (X(TD) + 3) + '" y="43" class="ghs gtoday-t">oggi</text>'; }
+    if (GO.ddLine !== false) g += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="' + HH + '" y2="' + H + '" class="gdd"/>';
+    if (GO.ddLine !== false) hd += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="22" y2="' + HH + '" class="gdd"/><rect x="' + (X(DD + 1) + 2) + '" y="24" width="64" height="12" rx="2" style="fill:var(--dd-label)"/><text x="' + (X(DD + 1) + 4) + '" y="33" class="gddt">DD ' + U.fd(DD) + '</text>';
     const full = '<svg class="gantt" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Diagramma di Gantt">' + hd + g + '</svg>';
-    const head = '<svg class="gantt" width="' + W + '" height="' + HH + '" viewBox="0 0 ' + W + ' ' + HH + '" aria-hidden="true">' + hd + '</svg>';
-    const body = '<svg class="gantt" width="' + W + '" height="' + Math.max(1, H - HH) + '" viewBox="0 ' + HH + ' ' + W + ' ' + Math.max(1, H - HH) + '" role="img" aria-label="Diagramma di Gantt">' + g + '</svg>';
-    const geom = { t0, px: z.px, HH, ROWH, rowIds: rows.map((row) => (row.g ? null : row.a.id)), rowWbs: rows.map((row) => (row.g ? (String(row.id).indexOf('w:') === 0 && row.id !== 'w:none' ? row.id.slice(2) : null) : row.a.wbsId)) };
+    const head = '<svg class="gantt" data-ctx="gantt-time" width="' + W + '" height="' + HH + '" viewBox="0 0 ' + W + ' ' + HH + '" aria-hidden="true">' + hd + '</svg>';
+    const body = '<svg class="gantt" data-ctx="gantt-area" width="' + W + '" height="' + Math.max(1, H - HH) + '" viewBox="0 ' + HH + ' ' + W + ' ' + Math.max(1, H - HH) + '" role="img" aria-label="Diagramma di Gantt">' + g + '</svg>';
+    const geom = { t0, days: t1 - t0, W, px: z.px, HH, ROWH, rowIds: rows.map((row) => (row.g ? null : row.a.id)), rowWbs: rows.map((row) => (row.g ? (String(row.id).indexOf('w:') === 0 && row.id !== 'w:none' ? row.id.slice(2) : null) : row.a.wbsId)) };
     return { svg: full, head, body, X, t0, W, geom };
   }
 
@@ -261,7 +273,7 @@
       else {
         const gh = ganttHtml(ctx, rows, tr);
         M.Views.attivita.geom = gh.geom;
-        content = '<div class="gw" id="gw"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, rows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
+        content = '<div class="gw" id="gw" style="--rowh:' + ROWH + 'px"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, rows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
           UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => [M.L('critPath') + ' ' + x.n, VH.pathColor(x.n)])).concat([[M.L('subcrit'), VH.SUBCOLOR], [M.L('baseline') + ' ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], [M.L('loe', 'esteso'), 'var(--g-loe)'], [M.L('dataDate') + ' ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
       }
       return '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Attività e Gantt</h1></div><div class="acts">' + changes +
@@ -660,6 +672,202 @@
   Object.assign(M.C, {
     edCond(el) { const c = ed.filter.conds[Number(el.getAttribute('data-i'))]; const k = el.getAttribute('data-k'); c[k] = k === 'value' && c.op === 'tra' ? el.value.split(/\s*;\s*/) : el.value; if (k === 'op') edRefresh('conds'); },
     edCol(el) { const k = el.value; ed.cols = ed.cols.filter((x) => x !== k); if (el.checked) { const order = [...document.querySelectorAll('#fe-cols input')].map((x) => x.value); ed.cols = order.filter((x) => x === k || ed.cols.includes(x)); } }
+  });
+  /* ---------- menu contestuali del Gantt e del reticolo (menu-contestuali.md, sezioni 2 e 3) ---------- */
+  const STYLE_COLORS = ['var(--c-1)', 'var(--c-2)', 'var(--c-3)', 'var(--c-4)', 'var(--c-5)', 'var(--c-6)', 'var(--g-actual)', 'var(--g-remaining)', 'var(--g-sub)', 'var(--g-loe)', 'var(--g-baseline)', 'var(--summary)', 'var(--g-crit-1)', 'var(--g-crit-2)'];
+  const STYLE_CATS = [['crit', () => M.L('crit')], ['sub', () => M.L('subcrit')], ['done', () => 'Completate'], ['loe', () => M.L('loe', 'esteso')], ['sum', () => M.L('summary')], ['bl', () => M.L('baseline')]];
+  /* stile di una barra: prima quello dell'attività (a.style), poi quello della categoria nel Focus attivo */
+  function barStyle(a, r, GO) {
+    const st = GO.styles || {};
+    const cat = a.type === 'wbs' ? 'sum' : a.type === 'loe' ? 'loe' : a.af ? 'done' : r && r.crit ? 'crit' : r && r.sub ? 'sub' : null;
+    return Object.assign({}, cat ? st[cat] || {} : {}, a.style || {});
+  }
+  const actOf = (id) => S.P().activities.find((a) => a.id === id);
+  const sel = (id) => { S.ui.sel = id; S.saveUi(); };
+  const D = (item, cap) => M.Ctx.deny(item, cap);
+  /* apre il pannello dettagli su una scheda e, se indicato, mette il cursore in un campo */
+  function panelTab(id, tab, focusSel) {
+    sel(id); S.setPref('panels.detail.tab', tab, { render: false }); M.Panels.open('detail'); M.App.render(true);
+    if (focusSel) setTimeout(() => { const f = document.querySelector('[data-pbody="detail"] ' + focusSel) || document.querySelector(focusSel); if (f) { f.focus(); if (f.select) f.select(); } }, 80);
+  }
+  const relOf = (id) => S.P().rels.find((r) => r.id === id);
+  const codeOf = (id) => (actOf(id) || {}).code || '';
+  const relLabel = (r) => codeOf(r.pred) + ' → ' + codeOf(r.succ);
+  function relSet(id, fn, label) { S.mutate((w) => { const r = w.rels.find((x) => x.id === id); if (r) fn(r, w); }, { label, preview: !!S.ui.trace.on }); }
+  function relDelete(id) { const r = relOf(id); if (!r) return; UI.closePop(); relPop = null; S.mutate((w) => { w.rels = w.rels.filter((x) => x.id !== id); }, { label: 'Elimina legame ' + r.type + ' ' + relLabel(r), preview: !!S.ui.trace.on }); }
+  function relLag(id) { const r = relOf(id); if (!r) return; UI.prompt(M.L('lag', 'esteso') + ' ' + relLabel(r), 'Giorni lavorativi (anche negativi)', String(r.lag || 0), (v) => { const n = Math.round(U.parseNum(v)); if (Number.isNaN(n)) { UI.toast('Numero non valido.', 'warn'); return; } relSet(id, (x) => { x.lag = n; }, M.L('lag') + ' ' + relLabel(r) + ' ' + (r.lag || 0) + ' → ' + n + ' g'); }); }
+  function relMenu(id) {
+    const r = relOf(id); if (!r) return [];
+    return [D({ label: 'Tipo', sub: ['FS', 'SS', 'FF', 'SF'].map((t) => ({ label: M.L('rel' + t, 'esteso'), checked: r.type === t, run: () => { if (t !== r.type) relSet(id, (x) => { x.type = t; }, 'Legame ' + relLabel(r) + ' ' + r.type + ' → ' + t); } })) }, 'schedule'),
+      D({ label: M.L('lag') + '...', run: () => relLag(id) }, 'schedule'), { sep: true },
+      { label: 'Vai al predecessore', run: () => goAct(r.pred) }, { label: 'Vai al successore', run: () => goAct(r.succ) }, { sep: true },
+      D({ label: 'Elimina legame', icon: 'trash', run: () => relDelete(id) }, 'schedule')];
+  }
+  function goAct(id) { if (M.App.route().mod === 'programma' && S.ui.view !== 'net') { M.Views.attivita.select(id); const gr = document.getElementById('gr'), b = M.Gesture.barBox(id); if (gr && b) gr.scrollLeft = Math.max(0, b.x1 - gr.clientWidth * 0.3); } else { sel(id); M.App.render(true); } }
+  /* clic su un legame: evidenza con predecessore e successore e riquadro con tipo, lag, margine, spingente */
+  let relPop = null;
+  function relShow(id, el) {
+    const r = relOf(id); if (!r) return;
+    document.querySelectorAll('.glk.hl, .gb.hl').forEach((x) => x.classList.remove('hl'));
+    const q = (s) => document.querySelector(s);
+    const ce = (x) => (window.CSS && CSS.escape ? CSS.escape(x) : x);
+    [q('.glk[data-rel="' + ce(id) + '"]'), q('#gr g.gb[data-id="' + ce(r.pred) + '"]'), q('#gr g.gb[data-id="' + ce(r.succ) + '"]')].forEach((x) => { if (x) x.classList.add('hl'); });
+    const rr = (S.P().sched && S.P().sched.rels || {})[id] || {};
+    const dis = S.can('schedule') ? '' : ' disabled';
+    relPop = id;
+    UI.popover(el, '<b class="pt">Legame ' + esc(relLabel(r)) + '</b><dl class="kv"><dt>Tipo</dt><dd><select class="inp sm" data-c="relType" data-id="' + esc(id) + '"' + dis + '>' + ['FS', 'SS', 'FF', 'SF'].map((t) => '<option value="' + t + '"' + (t === r.type ? ' selected' : '') + '>' + esc(M.L('rel' + t, 'esteso')) + '</option>').join('') + '</select></dd><dt>' + esc(M.L('lag')) + '</dt><dd><input class="inp xs" type="number" value="' + (r.lag || 0) + '" data-c="relLagIn" data-id="' + esc(id) + '"' + dis + '> g</dd><dt>Margine</dt><dd>' + (rr.rf === null || rr.rf === undefined ? '-' : U.int(rr.rf) + ' g') + '</dd><dt>' + esc(M.L('driving')) + '</dt><dd>' + (rr.driving ? 'sì' : 'no') + '</dd></dl>' + (S.can('schedule') ? '<button type="button" class="btn-d sm" data-a="relDelG" data-id="' + esc(id) + '">' + UI.ic('trash', 15) + 'Elimina <kbd>Canc</kbd></button>' : ''));
+  }
+  /* Lega a...: il cursore diventa un mirino, il clic su un'altra barra crea il legame */
+  let aim = null;
+  function aimEnd() { aim = null; document.body.classList.remove('gaim'); M.Keys.release(); }
+  function linkAim(from) {
+    aim = { from }; document.body.classList.add('gaim');
+    M.Keys.capture((k) => { if (k.key === 'Escape') { k.preventDefault(); aimEnd(); UI.toast('Lega a... annullato.', 'info'); } });
+    UI.toast('Lega ' + codeOf(from) + ' a...: clic sulla barra di arrivo, Esc annulla.', 'info');
+  }
+  document.addEventListener('click', (ev) => {
+    if (!aim) return;
+    const g = ev.target.closest && ev.target.closest('#gr g.gb[data-id], #gl tr.ar[data-id], #netsvg g.nb[data-id]');
+    ev.preventDefault(); ev.stopPropagation();
+    const from = aim.from; aimEnd();
+    if (!g) { UI.toast('Lega a... annullato.', 'info'); return; }
+    M.Gesture.linkTo(from, g.getAttribute('data-id'));
+  }, true);
+  /* solo la catena dell'attività, come Focus temporaneo */
+  function chainOnly(id) {
+    const ctx = VH.ctx(); if (!ctx.s.rels) { UI.toast('Lancia F9 prima.', 'info'); return; }
+    const t = CPM.trace(ctx.p, ctx.s, id, { depth: Number(S.ui.trace.depth) || 6 });
+    M.Focus.setDraft({ tempName: 'Catena di ' + codeOf(id), filter: { logic: 'E', conds: [], special: 'ids:' + [...t.levels.keys()].join(',') } });
+  }
+  /* finestra dello stile: di una barra (a.style) o delle barre per categoria (Focus attivo, come bozza) */
+  function styleBody(st, withLabel) {
+    const sw = '<div class="stsw" role="radiogroup" aria-label="Colore"><label title="Predefinito"><input type="radio" name="st-c" value=""' + (!st.color ? ' checked' : '') + '><i class="none"></i></label>' + STYLE_COLORS.map((c) => '<label title="' + esc(c.replace(/var\(--|\)/g, '')) + '"><input type="radio" name="st-c" value="' + esc(c) + '"' + (st.color === c ? ' checked' : '') + '><i style="background:' + c + '"></i></label>').join('') + '</div>';
+    const rd = (n, opts, v) => '<div class="seg2">' + opts.map(([k, t]) => '<label class="ck"><input type="radio" name="' + n + '" value="' + k + '"' + ((v || opts[0][0]) === k ? ' checked' : '') + '> ' + t + '</label>').join('') + '</div>';
+    return '<p class="lbl">Colore</p>' + sw + '<p class="lbl">Forma</p>' + rd('st-s', [['piena', 'Piena'], ['contorno', 'A contorno'], ['sottile', 'Sottile']], st.shape) + (withLabel ? '<p class="lbl">Etichetta</p>' + rd('st-l', [['', 'Come il Focus'], ['none', 'Nessuna'], ['code', 'Codice'], ['name', 'Nome'], ['dates', 'Date']], st.label || '') : '');
+  }
+  function styleRead() { const v = (n) => { const e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : ''; }; const o = { color: v('st-c'), shape: v('st-s'), label: v('st-l') }; Object.keys(o).forEach((k) => { if (!o[k] || (k === 'shape' && o[k] === 'piena')) delete o[k]; }); return o; }
+  function styleOne(id) {
+    const a = actOf(id); if (!a) return;
+    UI.modal({ title: 'Stile di ' + a.code, body: styleBody(a.style || {}, true), foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn" data-a="styleOneReset" data-id="' + esc(id) + '">Predefinito</button><button type="button" class="btn-p" data-a="styleOneOk" data-id="' + esc(id) + '">Applica</button>' });
+  }
+  function styleCats() {
+    const cur = (M.Focus.effective().gantt || {}).styles || {};
+    const cat = S.ui.styleCat || 'crit';
+    UI.modal({ title: 'Stile delle barre', body: '<label class="fld">Categoria<select class="inp" data-c="styleCat">' + STYLE_CATS.map(([k, t]) => '<option value="' + k + '"' + (k === cat ? ' selected' : '') + '>' + esc(t()) + '</option>').join('') + '</select></label><div id="st-body">' + styleBody(cur[cat] || {}, false) + '</div><p class="help">Lo stile va nel Focus attivo come modifica da salvare.</p>', foot: '<button type="button" class="btn" data-a="closeModal">Chiudi</button><button type="button" class="btn-p" data-a="styleCatOk">Applica</button>' });
+  }
+  /* scala del tempo che fa stare tutto il programma (o la selezione) nella larghezza visibile */
+  function fitZoom(days, frac) {
+    const gr = document.getElementById('gr'); const w = (gr ? gr.clientWidth : 900) * (frac || 1);
+    const k = Object.keys(ZOOM).find((z) => days * ZOOM[z].px <= w) || 'year';
+    M.Views.attivita._scrolled = frac ? true : false;
+    M.Focus.setDraft({ zoom: k });
+    return k;
+  }
+  function fitSel() {
+    const id = S.ui.sel; const r = id && (S.P().sched && S.P().sched.acts || {})[id]; if (!r) { UI.toast('Seleziona un\'attività.', 'info'); return; }
+    const a = actOf(id); const s0 = a && a.as ? U.dnOf(a.as) : r.es;
+    fitZoom(Math.max(7, r.ef - s0), 0.6);
+    const gr = document.getElementById('gr'), g = M.Views.attivita.geom;
+    if (gr && g) gr.scrollLeft = Math.max(0, (s0 - g.t0) * g.px - gr.clientWidth * 0.2);
+  }
+  function goDD() { const gr = document.getElementById('gr'); const dd = gr && gr.querySelector('.gtop .gdd'); if (dd) gr.scrollLeft = Math.max(0, Number(dd.getAttribute('x1')) - gr.clientWidth * 0.35); }
+  const gopt = (k, v) => M.Focus.setDraft({ gantt: { [k]: v } });
+  function actMenu(id, el, ev, base, where) {
+    const a = actOf(id); if (!a) return base ? base(el, ev) : [];
+    const started = !!a.as && !a.af;
+    const hasRel = S.P().rels.some((r) => r.pred === id || r.succ === id);
+    const b = base ? base(el, ev) : [];
+    const items = [{ label: 'Informazioni attività', action: 'info', run: () => panelTab(id, a.as ? 'stato' : 'legami') }, { sep: true },
+      D({ label: 'Lega a...', run: () => linkAim(id) }, 'schedule'),
+      D({ label: 'Scollega', disabled: !hasRel, reason: 'Nessun legame', run: () => S.mutate((w) => { w.rels = w.rels.filter((r) => r.pred !== id && r.succ !== id); }, { label: 'Scollega ' + a.code, preview: !!S.ui.trace.on }) }, 'schedule'),
+      D({ label: 'Aggiungi predecessore', run: () => panelTab(id, 'legami', '#reladd-pred') }, 'schedule'),
+      D({ label: 'Aggiungi successore', run: () => panelTab(id, 'legami', '#reladd-succ') }, 'schedule'),
+      D({ label: 'Inserisci attività sotto', icon: 'plus', run: () => { sel(id); M.A.addAct(); } }, 'schedule'),
+      D({ label: M.L('cstr') + '...', run: () => panelTab(id, 'stato', 'select[data-k="cstrT"]') }, 'schedule')];
+    if (started) items.push(D({ label: M.L('susp') + '...', run: () => panelTab(id, 'stato', 'input[data-k="suspTo"]') }, 'progress'), D({ label: 'Dividi attività', run: () => M.Views.detail.split(id) }, 'schedule'));
+    items.push(D({ label: 'Assegna risorsa', run: () => { panelTab(id, 'costi'); setTimeout(() => { if (M.A.asgAdd) M.A.asgAdd(); }, 120); } }, 'schedule'),
+      D({ label: 'Aggiorna avanzamento', run: () => panelTab(id, 'stato', a.as ? 'input[data-k="pct"], input[data-k="rd"]' : 'input[data-k="started"]') }, 'progress'), { sep: true },
+      { label: 'Traccia da qui', icon: 'trace', action: 'trace', run: () => { sel(id); if (!S.ui.trace.on) M.A.traceToggle(); else M.App.render(true); } },
+      { label: 'Mostra solo la catena', run: () => chainOnly(id) });
+    if (where === 'net') items.push({ label: 'Centra la catena', run: () => { sel(id); S.ui.net.scope = 'sel'; S.ui.net.view = { x: 0, y: 0 }; M.Views.reticolo._center = true; S.saveUi(); M.App.render(true); } });
+    const open = b.filter((x) => !x.sep && x.label !== 'Copia ID');
+    const copy = b.find((x) => x.label === 'Copia ID');
+    items.push({ sep: true }, ...open, { label: 'Aggiungi ai Preferiti', disabled: true, reason: 'I Preferiti raccolgono pagine: per tornare all\'attività usa Apri in... o un Focus' });
+    if (copy) items.push(copy);
+    items.push(D({ label: 'Duplica', icon: 'copy', run: () => { sel(id); M.A.actDup(); } }, 'schedule'), D({ label: 'Elimina', icon: 'trash', run: () => { sel(id); M.A.actDel(); } }, 'schedule'), { sep: true },
+      { label: 'Stile di questa barra...', run: () => styleOne(id) });
+    return items;
+  }
+  const baseAct = M.Ctx.get('act');
+  M.Ctx.register('act', (el, ev) => {
+    const id = el.getAttribute('data-id');
+    if (el.closest('#gw')) return actMenu(id, el, ev, baseAct, 'gantt');
+    if (el.closest('#netw')) return actMenu(id, el, ev, baseAct, 'net');
+    return baseAct ? baseAct(el, ev) : [];
+  });
+  M.Ctx.register('rel', (el) => relMenu(el.getAttribute('data-id')));
+  M.Ctx.register('gantt-area', () => {
+    const fc = M.Focus.effective(), g = fc.gantt || {};
+    const ck = (k, t) => ({ label: t, checked: !!g[k], run: () => gopt(k, !g[k]) });
+    return [{ label: 'Scala del tempo', sub: Object.entries(ZOOM).map(([k, v]) => ({ label: v.label, checked: (fc.zoom || 'month') === k, run: () => M.C.zoomSel({ value: k }) })) },
+      { label: 'Adatta al programma', run: () => { const gm = M.Views.attivita.geom; if (gm) fitZoom(gm.days * 0.92); } },
+      { label: 'Adatta alla selezione', action: 'fitSel', disabled: !S.ui.sel, reason: 'Nessuna attività selezionata', run: fitSel },
+      { label: 'Vai alla ' + M.Lex.low(M.L('dataDate')), action: 'goDD', run: goDD }, { sep: true },
+      ck('baseline', 'Mostra ' + M.Lex.low(M.L('baseline'))), ck('links', 'Mostra legami'), ck('progLine', 'Mostra linea di avanzamento'), ck('nonWork', 'Mostra giorni non lavorativi'),
+      { label: 'Etichette delle barre', sub: [['none', 'Nessuna'], ['code', 'Codice'], ['name', 'Nome'], ['dates', 'Date']].map(([k, t]) => ({ label: t, checked: (g.labels || 'code') === k, run: () => gopt('labels', k) })) },
+      { label: 'Altezza delle righe', sub: [['compatta', 'Compatta'], ['normale', 'Normale'], ['ampia', 'Ampia']].map(([k, t]) => ({ label: t, checked: (g.rowH || 'normale') === k, run: () => gopt('rowH', k) })) },
+      { label: 'Griglia', sub: [['nessuna', 'Nessuna'], ['mesi', 'Mesi'], ['settimane', 'Settimane']].map(([k, t]) => ({ label: t, checked: (g.grid || (fc.zoom === 'week' || fc.zoom === 'day' ? 'settimane' : 'mesi')) === k, run: () => gopt('grid', k) })) },
+      { label: 'Stile delle barre...', run: styleCats }, { sep: true },
+      { label: 'Salva come Focus...', run: () => M.A.focusSaveNew() },
+      { label: 'Esporta immagine', icon: 'image', run: () => M.A.ganttPng() }];
+  });
+  M.Ctx.register('gantt-time', () => {
+    const fc = M.Focus.effective(), g = fc.gantt || {};
+    const BANDS = [['year', 'Anni e semestri'], ['quarter', 'Anni e trimestri'], ['month', 'Anni e mesi'], ['week', 'Mesi e settimane'], ['day', 'Mesi e giorni']];
+    return [{ label: 'Unità della fascia superiore e inferiore', sub: BANDS.map(([k, t]) => ({ label: t, checked: (fc.zoom || 'month') === k, run: () => M.C.zoomSel({ value: k }) })) },
+      { label: 'Formato delle date', sub: [['lettere', 'Mesi in lettere (Gen)'], ['numeri', 'Mesi in numeri (01)']].map(([k, t]) => ({ label: t, checked: (g.dateFmt || 'lettere') === k, run: () => gopt('dateFmt', k) })) },
+      { label: 'Evidenzia la ' + M.Lex.low(M.L('dataDate')), checked: g.ddLine !== false, run: () => gopt('ddLine', g.ddLine === false) },
+      { label: 'Evidenzia oggi', checked: !!g.today, run: () => gopt('today', !g.today) }];
+  });
+  M.Ctx.register('col', (el) => {
+    const k = el.getAttribute('data-k'); const fc = M.Focus.effective(); const f = VH.fieldsAll()[k] || { label: k };
+    const grp = GROUPS().find(([g]) => g === k);
+    return [{ label: 'Ordina crescente', checked: (fc.sort || {}).col === k && (fc.sort || {}).dir > 0, run: () => M.Focus.setDraft({ sort: { col: k, dir: 1 } }) },
+      { label: 'Ordina decrescente', checked: (fc.sort || {}).col === k && (fc.sort || {}).dir < 0, run: () => M.Focus.setDraft({ sort: { col: k, dir: -1 } }) },
+      { label: 'Filtra per valore...', run: () => UI.prompt('Filtra: ' + f.label, 'Valore (le righe che lo contengono)', '', (v) => { if (v === null || v === undefined || v === '') return; const conds = ((fc.filter || {}).conds || []).concat([{ field: k, op: 'contiene', value: v }]); M.Focus.setDraft({ filter: Object.assign({}, fc.filter || {}, { conds }) }); }) },
+      { label: 'Raggruppa per questa colonna', disabled: !grp, reason: 'Si raggruppa per WBS, percorso, tipo di driver, stato e codici', run: () => M.Focus.setDraft({ group: k }) },
+      { label: 'Adatta la larghezza', run: () => { const cells = [...document.querySelectorAll('#gl .gt')].length ? [...document.querySelectorAll('#gl .gt tr')].map((tr) => tr.children[[...el.parentNode.children].indexOf(el)]).filter(Boolean) : []; const cv = document.createElement('canvas').getContext('2d'); cv.font = getComputedStyle(el).font; const w = Math.min(420, Math.max(40, ...cells.map((c) => cv.measureText(c.textContent).width + 18))); M.Focus.setDraft({ widths: Object.assign({}, fc.widths || {}, { [k]: Math.round(w) }) }); } },
+      { label: 'Nascondi la colonna', disabled: k === 'code' || k === 'name', reason: 'Codice e nome restano sempre', run: () => M.Focus.setDraft({ cols: cols().filter((x) => x !== k && x !== 'level') }) },
+      { sep: true }, { label: 'Colonne...', run: () => M.A.colsOpen() }];
+  });
+  M.Ctx.register('grp', (el) => {
+    const gid = el.getAttribute('data-id'); const wid = gid.indexOf('w:') === 0 && gid !== 'w:none' ? gid.slice(2) : null;
+    const ctx = VH.ctx(); const rows = buildRows(ctx, traceInfo(ctx)).filter((r) => r.g);
+    const items = [{ label: S.ui.collapsed[gid] ? 'Espandi' : 'Comprimi', run: () => { S.ui.collapsed[gid] = !S.ui.collapsed[gid]; S.saveUi(); M.App.render(true); } },
+      { label: 'Comprimi tutto', run: () => { rows.forEach((r) => { S.ui.collapsed[r.id] = true; }); S.saveUi(); M.App.render(true); } },
+      { label: 'Espandi tutto', run: () => { S.ui.collapsed = {}; S.saveUi(); M.App.render(true); } }];
+    if (wid) {
+      items.push(D({ label: 'Nuova attività in questo gruppo', icon: 'plus', run: () => { let nid = null; const code = VH.newActivity(S.P()).code; S.mutate((w) => { const a = VH.newActivity(w, { wbsId: wid }); w.activities.push(a); nid = a.id; }, { label: 'Nuova attività ' + code, preview: !!S.ui.trace.on }); if (nid) panelTab(nid, 'generale', 'input[data-k="name"]'); } }, 'schedule'));
+      const wb = M.Ctx.get('wbs'); if (wb) { const fake = { getAttribute: (x) => (x === 'data-id' ? wid : null) }; const o = wb(fake).filter((x) => !x.sep); if (o.length) items.push({ sep: true }, ...o); }
+    }
+    return items;
+  });
+  /* tasti del Gantt: Adatta alla selezione, Vai alla data date, Canc sul legame scelto */
+  const onG = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net'; };
+  M.Keys.register({ id: 'fitSel', group: 'Programma', label: 'Adatta alla selezione', keys: ['Maiusc+f'], when: onG, run: fitSel });
+  M.Keys.register({ id: 'goDD', group: 'Programma', label: 'Vai alla data date', keys: ['d'], when: onG, run: goDD });
+  M.Keys.register({ id: 'relDelete', group: 'Programma', label: 'Elimina il legame scelto', keys: ['Delete'], first: true, when: () => !!relPop && !!document.querySelector('.pop [data-a="relDelG"]'), run: () => relDelete(relPop) });
+  Object.assign(M.A, {
+    relSel(el, ev) { if (ev) ev.stopPropagation(); relShow(el.getAttribute('data-id'), el); },
+    relDelG(el) { relDelete(el.getAttribute('data-id')); },
+    styleOneOk(el) { const id = el.getAttribute('data-id'); const st = styleRead(); delete st.label; const lab = (document.querySelector('input[name="st-l"]:checked') || {}).value; if (lab) st.label = lab; UI.closeModal(); S.mutate((w) => { const a = w.activities.find((x) => x.id === id); if (!a) return; if (Object.keys(st).length) a.style = st; else delete a.style; }, { affects: false, label: 'Stile della barra ' + codeOf(id) }); },
+    styleOneReset(el) { const id = el.getAttribute('data-id'); UI.closeModal(); S.mutate((w) => { const a = w.activities.find((x) => x.id === id); if (a) delete a.style; }, { affects: false, label: 'Stile della barra ' + codeOf(id) }); },
+    styleCatOk() { const cat = S.ui.styleCat || 'crit'; const st = styleRead(); delete st.label; const cur = Object.assign({}, (M.Focus.effective().gantt || {}).styles || {}); if (Object.keys(st).length) cur[cat] = st; else delete cur[cat]; UI.closeModal(); gopt('styles', cur); }
+  });
+  Object.assign(M.C, {
+    relType(el) { const id = el.getAttribute('data-id'), r = relOf(id); if (!r || r.type === el.value) return; const t = el.value; UI.closePop(); relSet(id, (x) => { x.type = t; }, 'Legame ' + relLabel(r) + ' ' + r.type + ' → ' + t); },
+    relLagIn(el) { const id = el.getAttribute('data-id'), r = relOf(id); const n = Math.round(Number(el.value) || 0); if (!r || n === (r.lag || 0)) return; UI.closePop(); relSet(id, (x) => { x.lag = n; }, M.L('lag') + ' ' + relLabel(r) + ' ' + (r.lag || 0) + ' → ' + n + ' g'); },
+    styleCat(el) { S.ui.styleCat = el.value; S.saveUi(); const cur = (M.Focus.effective().gantt || {}).styles || {}; const b = document.getElementById('st-body'); if (b) b.innerHTML = styleBody(cur[el.value] || {}, false); }
   });
   /* clic destro su un pulsante dei Focus: le voci del menu con i tre puntini */
   M.Ctx.register('focus', (el) => {

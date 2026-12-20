@@ -235,6 +235,12 @@
     if (!sc.ok && (sc.log || []).some((l) => l.code === 'loop')) { M.UI.toast('Legame rifiutato: ' + code(from) + ' → ' + code(to) + ' crea un legame circolare.', 'warn'); return; }
     G.commit(addRel(from, to, type), 'Legame ' + type + ' ' + code(from) + ' → ' + code(to));
   }
+  /* legame da comando (Lega a... del menu contestuale): stessi controlli del gesto */
+  G.linkTo = function (from, to, type) {
+    const chk = linkCheck(S.P(), from, to);
+    if (!chk.ok) { if (chk.why) M.UI.toast(chk.why, 'warn'); return false; }
+    linkDo(from, to, type || 'FS'); return true;
+  };
   G.define('link', {
     allow(s) { const a = s.a; return (S.pref('gestures') || {}).onBar === 'off' ? 'Il gesto per legare è spento in Impostazioni > Gesti.' : a && a.type === 'wbs' ? 'I riassuntivi non hanno legami.' : true; },
     start(s) { const b = G.barBox(s.id) || { x1: s.x0, x2: s.x0, y: s.y0 }; s.fromEnd = s.x0 >= (b.x1 + b.x2) / 2; s.sx = s.fromEnd ? b.x2 : b.x1; s.sy = b.y; },

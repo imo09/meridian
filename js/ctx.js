@@ -9,6 +9,8 @@
     /* fn(el, ev) restituisce le voci del menu per l'elemento con data-ctx="tipo" */
     register(type, fn) { reg[type] = fn; },
     has(type) { return !!reg[type]; },
+    /* funzione registrata per un tipo (per estendere un menu già registrato) */
+    get(type) { return reg[type] || null; },
     /* apre il menu dell'elemento in x, y; false se il tipo non è registrato o non ha voci */
     open(el, x, y, ev) {
       const type = el && el.getAttribute('data-ctx');
