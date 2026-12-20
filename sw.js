@@ -1,5 +1,5 @@
 /* meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
-const VERSION = 'meridian-7b28a03db1';
+const VERSION = 'meridian-b8cb968908';
 const ASSETS = [
   'index.html',
   'css/app.css',
@@ -23,6 +23,14 @@ const ASSETS = [
   'fonts/SpaceGrotesk-var-latin-ext.woff2',
   'fonts/SpaceGrotesk-var-latin.woff2',
   'fonts/fonts.css',
+  'fonts/pdf/IBMPlexMono-400.ttf',
+  'fonts/pdf/OFL-IBMPlexMono.txt',
+  'fonts/pdf/OFL-SourceSans3.txt',
+  'fonts/pdf/OFL-SpaceGrotesk.txt',
+  'fonts/pdf/SourceSans3-400.ttf',
+  'fonts/pdf/SourceSans3-400i.ttf',
+  'fonts/pdf/SourceSans3-700.ttf',
+  'fonts/pdf/SpaceGrotesk-700.ttf',
   'guida/index.html',
   'img/apple-touch-icon.png',
   'img/favicon-32.png',
@@ -55,6 +63,7 @@ const ASSETS = [
   'js/nav.js',
   'js/palettes.js',
   'js/panels.js',
+  'js/pdf.js',
   'js/revenue.js',
   'js/risk.js',
   'js/router.js',
@@ -65,6 +74,9 @@ const ASSETS = [
   'js/transfer.js',
   'js/ui.js',
   'js/util.js',
+  'js/vendor/LICENZE.md',
+  'js/vendor/fontkit.umd.min.js',
+  'js/vendor/pdf-lib.min.js',
   'js/views/admin.js',
   'js/views/attivita.js',
   'js/views/avanzamento.js',
