@@ -1,5 +1,5 @@
 /* meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
-const VERSION = 'meridian-d01c0b39bd';
+const VERSION = 'meridian-d773b4c7ff';
 const ASSETS = [
   'index.html',
   'css/app.css',
@@ -41,6 +41,7 @@ const ASSETS = [
   'js/costs.js',
   'js/cpm.js',
   'js/ctx.js',
+  'js/curves.js',
   'js/demo.js',
   'js/diff.js',
   'js/exchange.js',

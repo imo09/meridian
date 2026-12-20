@@ -11,13 +11,10 @@
   };
   const DIST = { linear: 'Lineare', start: 'A inizio', end: 'A fine', bell: 'Curva a S', front: 'Anticipata', back: 'Posticipata' };
 
-  function curveW(db, id) {
-    if (CURVES[id]) return CURVES[id].w;
-    const c = (db && db.curves || []).find((x) => x.id === id);
-    return c ? c.w : CURVES.uniform.w;
-  }
+  /* involucro: la curva normalizzata di M.Curves (preset, libreria, curve della 1.0) */
+  function curveW(db, id) { return M.Curves.resolve(id, db); }
 
-  /* distribuisce amount sui giorni lavorativi [s, e) secondo una curva; cb(giorno, valore) */
+  /* distribuisce amount sui giorni lavorativi [s, e) secondo una curva (oggetto curva o 10 pesi della 1.0); cb(giorno, valore) */
   function spread(amount, s, e, cal, w, cb, mode) {
     if (!amount) return;
     if (mode === 'start' || s >= e) { cb(Cal.nextWork(cal, s), amount); return; }
@@ -25,10 +22,9 @@
     const days = [];
     for (let d = s; d < e; d++) if (Cal.isWork(cal, d)) days.push(d);
     if (!days.length) { cb(s, amount); return; }
-    const n = days.length;
-    let tot = 0;
-    const ws = days.map((d, i) => { const x = w[Math.min(9, Math.floor(((i + 0.5) / n) * 10))]; tot += x; return x; });
-    days.forEach((d, i) => cb(d, (amount * ws[i]) / tot));
+    const c = Array.isArray(w) ? M.Curves.resolve(w) : w && w.points ? w : M.Curves.resolve(w);
+    const q = M.Curves.shares(c, days.length);
+    days.forEach((d, i) => { if (q[i]) cb(d, amount * q[i]); });
   }
 
   function calOf(db, project, a) {
