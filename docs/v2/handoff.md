@@ -14,7 +14,7 @@ Aggiornato al 20/12/2026.
 
 ## 2. Dove si trova
 
-1. **Repository**: `imo09/meridian`, ramo principale `main`.
+1. **Repository**: `imo09/meridian`, ramo di sviluppo `v2` (tutti i blocchi fatti), ramo pubblicato `main` (riceve `v2` alla fine di ogni fase).
 2. **Indicazioni automatiche**: il file `CLAUDE.md` nella radice viene letto all'avvio di ogni sessione e dice da dove partire; non serve copiare istruzioni.
 3. **File da leggere per primi**: [README.md](README.md) (indice e ordine), [istruzioni/00-come-lavorare.md](istruzioni/00-come-lavorare.md) (regole, contesto del codice, verifiche), [backlog.md](backlog.md) (decisioni D-01 ... D-29).
 4. **Materiale visivo**: [../mock-prossima-versione.html](../mock-prossima-versione.html) e [../identita/](../identita/).

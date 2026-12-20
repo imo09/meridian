@@ -2,6 +2,13 @@
 
 meridian by **nautargo** è una web app statica (HTML, CSS, JavaScript senza dipendenze né build) per pianificare e controllare progetti. È in corso la costruzione della versione 2.0.
 
+## Rami
+
+1. **`v2`** è il ramo fisso di sviluppo della 2.0: contiene tutti i blocchi fatti. **`main`** è la versione pubblicata e riceve `v2` solo alla fine di ogni fase.
+2. **All'inizio della sessione**: `git fetch origin v2` e unisci `origin/v2` nel ramo della sessione (`git merge --no-edit origin/v2`), prima di leggere il diario.
+3. **Alla fine di ogni blocco** (e dopo ogni task, se possibile): oltre al push sul ramo della sessione, porta il lavoro su `v2` con `git push origin HEAD:v2` (deve essere un avanzamento semplice: se viene rifiutato, unisci di nuovo `origin/v2` e riprova; mai forzare).
+4. **Alla fine di una fase**: apri una richiesta di unione da `v2` a `main` con il titolo `Fase n: <nome>`; l'unione la fa chi segue il progetto.
+
 ## All'inizio di ogni sessione
 
 1. Leggi `docs/v2/handoff.md`, `docs/v2/README.md`, `docs/v2/blocchi.md` e `docs/v2/istruzioni/00-come-lavorare.md`.

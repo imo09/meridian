@@ -9,7 +9,7 @@ Aggiornato al 20/12/2026.
 1. **In ogni nuova sessione** si scrive: "Fai il prossimo blocco". `CLAUDE.md` fa leggere i documenti, il diario dice quale blocco tocca.
 2. **Fine del blocco**: tutti i suoi task fatti, ognuno con verifiche, commit e push; nel diario la riga "Blocco Bnn completato"; riepilogo finale con il prossimo blocco. Poi si apre una sessione nuova.
 3. **Blocco interrotto** (task bloccato, sessione chiusa): la sessione successiva riparte dal primo task non fatto dello stesso blocco.
-4. **Blocchi che chiudono una fase**: contengono anche il passo "Fine della fase" (build e commit di fase). È il momento consigliato per una tua occhiata all'app.
+4. **Blocchi che chiudono una fase**: contengono anche il passo "Fine della fase" (build e commit di fase) e la richiesta di unione da `v2` a `main`. È il momento consigliato per una tua occhiata all'app.
 
 ## 2. Come è fatta la stima
 
