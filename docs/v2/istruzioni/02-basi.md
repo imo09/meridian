@@ -196,7 +196,7 @@ Fondamenta che servono a tutte le fasi successive. Nessun cambiamento visibile p
      | `risorse` | risorse | `profilo`, `assegnazioni`, `anagrafica` |
      | `stampe` | stampe (T-73) | - |
      | `struttura` | struttura | `eps`, `wbs`, `calendari`, `risorse`, `codici`, `curve`, `periodi`, `tavole`, `prezzi` |
-     | `scambio` | scambio | `export`, `import` |
+     | `scambio` | scambio | `export`, `import` (T-101 aggiunge `assistente`) |
      | `amministrazione` | admin | `utenti`, `calcolo`, `dati`, `catalogo` |
      | `impostazioni` | impostazioni (T-32) | `aspetto`, `interfaccia`, `scorciatoie`, `gesti`, `guida`, `lessico` |
      | `finestra` | solo un pannello (T-28) | id del pannello |
@@ -246,7 +246,7 @@ Fondamenta che servono a tutte le fasi successive. Nessun cambiamento visibile p
   2. `M.Diff.label(changes, progetto)`: testo breve, es. `Durata rimanente A1020 15 → 12 g`; con più cambiamenti `Durata originale A1020 40 → 45 g e altre 3 modifiche`. I nomi dei campi vengono da `VH.fieldsAll()` quando esistono, altrimenti da una piccola tabella in `js/diff.js`.
   3. In `S.mutate(fn, o)`: prima di `fn` prendi la copia del progetto di destinazione (in modalità manuale c'è già, per Annulla; in anteprima aggiungila); dopo `fn` calcola i cambiamenti; se ce ne sono, aggiungi a `progetto.log` `{ id: U.uid('lg'), at: U.nowStamp(), by: nome utente, version: progetto.version || 0, label: o.label || M.Diff.label(...), origin: o.origin || 'manuale', changes }`.
   4. Se `progetto.log` supera 5.000 immissioni, togli le più vecchie.
-  5. Le origini da usare d'ora in poi: `manuale`, `incolla` (finestra Incolla da Excel), `import`, `campo` (approvazione di un inserimento da campo), `traccia`, `gesto` (T-46), `sostituisci` (T-38), `apprendimento` (T-82). Aggiorna ora le chiamate esistenti a `S.mutate` di incolla, import e approvazioni con l'origine giusta.
+  5. Le origini da usare d'ora in poi: `manuale`, `incolla` (finestra Incolla da Excel), `import`, `campo` (approvazione di un inserimento da campo), `traccia`, `gesto` (T-46), `sostituisci` (T-38), `apprendimento` (T-82), `assistente` (T-102). Aggiorna ora le chiamate esistenti a `S.mutate` di incolla, import e approvazioni con l'origine giusta.
   6. Le modifiche a dati comuni fuori dal progetto (calendari, risorse, codici in Struttura) aggiungono un'immissione al progetto aperto con `S.logDb(label, changes)`, funzione nuova di `js/store.js`.
   7. Test: cambiando la durata di A1020 l'ultima immissione ha `field: 'od'`, i valori prima e dopo e `origin: 'manuale'`; un'aggiunta di legame produce `type: 'rel'` con `field: '+'`.
 - **Non fare**: non registrare i cambiamenti di `sched` (risultati del calcolo) né delle preferenze.

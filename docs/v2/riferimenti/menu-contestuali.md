@@ -34,6 +34,9 @@ Aprire una destinazione porta alla schermata indicata, seleziona l'oggetto corri
 
 "Stile di questa barra" apre una finestra con colore, forma (piena, a contorno, sottile) ed etichetta per quella sola attività; "Stile delle barre" con le stesse scelte per categoria (critiche, sub-critiche, completate, attività di supporto, riassuntivi, baseline). Gli stili si salvano nel Focus attivo.
 
+| **Intervallo di celle** | Copia (`Ctrl+c`); Copia con intestazioni; Incolla (`Ctrl+v`); Svuota (`Canc`); Riempi verso il basso (`Ctrl+d`); Calcola nella barra di stato (`=`) |
+| **Barra di stato** | Voci da mostrare (Conteggio, Somma, Media, Min, Max, Mediana, Differenza, Prodotto, Rapporto, Variazione %); Campo di calcolo; Copia il risultato (`Ctrl+Maiusc+c`) |
+
 ## 3. Reticolo
 
 | Dove si clicca | Voci |

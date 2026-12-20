@@ -17,7 +17,9 @@ Da leggere prima di ogni task. Le schede sono scritte per essere eseguite un pas
 7. **Scorciatoie**: dopo il task T-09 nessun `keydown` scritto a mano: ogni tasto si registra in `M.Keys`.
 8. **Modifiche ai dati**: sempre con `S.mutate(fn, opzioni)`, con `label` e `origin` dopo il task T-12. Mai modificare `S.db` direttamente da una vista.
 9. **Dipendenze**: nessuna libreria esterna, tranne `pdf-lib` e `@pdf-lib/fontkit` aggiunte dal task T-68 in `js/vendor/`.
-10. **Dati di prova**: se una verifica richiede dati puliti, in console `M.Store.reset()` ricrea il progetto dimostrativo.
+10. **Assistente IA** (D-31): è una funzione dell'app e si nomina così, in modo generico, senza nomi di prodotti o fornitori; l'app non fa chiamate di rete verso servizi esterni. Resta fermo che commit, richieste di unione e documenti non parlano di come il codice viene scritto.
+11. **Valori copiati**: tutto ciò che l'app mette negli appunti da tabelle e barra di stato usa il formato di T-98 (numeri con la virgola e due decimali senza punto delle migliaia, date `gg/mm/aaaa`).
+12. **Dati di prova**: se una verifica richiede dati puliti, in console `M.Store.reset()` ricrea il progetto dimostrativo.
 
 ## 2. Come è fatta l'app (stato della 1.0)
 

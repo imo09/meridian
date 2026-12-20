@@ -2,7 +2,7 @@
 
 Decisioni prese, voci della versione 2.0 e voci rinviate. Ogni voce ha un codice stabile (es. `IDE-03`), una priorità (Alta, Media, Bassa) e i task che la realizzano (`T-xx`, in [istruzioni/](istruzioni/)). I numeri tra parentesi "vecchio n" rimandano al [backlog della 1.0](../backlog.md).
 
-Aggiornato al 13/12/2026.
+Aggiornato al 20/12/2026.
 
 ## 1. Decisioni prese
 
@@ -35,6 +35,11 @@ Aggiornato al 13/12/2026.
 - **D-27 Risultato di commessa**: oltre al prospetto, il grafico con le curve dell'Earned Value (PV, EV, AC e previsione a finire).
 - **D-28 Collaudo obbligatorio**: prima del rilascio un collaudo unico controlla tutte le funzioni su cinque progetti (riferimento calcolato a mano, Villetta bifamiliare, Polo scolastico, Piattaforma gestionale web, Convegno nazionale) più quello da 3.000 attività; con un solo controllo fallito non si rilascia.
 - **D-29 Lavoro a blocchi**: lo sviluppo procede per blocchi, uno per sessione, definiti in [blocchi.md](blocchi.md).
+- **D-30 Barra di stato e calcoli**: una riga sottile fissa in fondo, presente in ogni schermata; con più celle selezionate mostra conteggio, somma, media, minimo e massimo, e per le date i giorni di calendario e lavorativi; altre operazioni (differenza, prodotto, rapporto, variazione) dal menu della barra e un campo di calcolo libero tra numeri e tra date; ogni risultato si copia con un clic e si incolla nelle celle o altrove.
+- **D-31 Assistente IA**: meridian prepara prompt specifici e un estratto dei dati da passare a un assistente di intelligenza artificiale scelto da chi usa l'app, e reimporta la risposta in un formato dichiarato, sempre con anteprima e annullabile. L'app non si collega a nessun servizio e non chiede chiavi: i dati escono solo con una copia fatta dall'utente. Nessun nome di prodotti o fornitori. La regola sul non citare strumenti di intelligenza artificiale riguarda come si scrive il codice, non questa funzione.
+- **D-32 Celle come un foglio**: nella tabella del Programma (e nelle altre tabelle) si selezionano intervalli di celle, si copiano verso Excel e si incollano; ogni colonna è dichiarata modificabile o in sola lettura con il motivo.
+- **D-33 Programma compatto**: i comandi del Programma stanno in una sola riga di pulsanti piccoli; la ricerca è solo quella della barra superiore; Focus e Percorsi critici sono due righe distinte, chiuse quando si apre la pagina ed espandibili; l'intestazione grande della pagina sparisce, per dare spazio al Gantt.
+- **D-34 Telefono e tablet**: la revisione si fa per ultima, su ipotesi scritte nella scheda T-103 e da confermare prima di eseguirla.
 
 ## 2. Voci della 2.0
 
@@ -98,6 +103,7 @@ Aggiornato al 13/12/2026.
 
 - **FOC-01** Modello dei Focus e Focus predefiniti (vecchio 17, 19). Alta. T-39.
 - **FOC-02** Barra dei Focus, salva, modifica, duplica, elimina, riordina, ambito, Alt+1...9 (vecchio 18). Alta. T-40.
+- **FOC-03** Programma compatto: una riga di comandi piccoli, righe Focus e Percorsi critici chiuse ed espandibili, ricerca solo in alto, niente intestazione grande. Alta. T-30, T-37, T-40.
 
 ### MEN - Menu contestuali e collegamenti
 
@@ -125,6 +131,8 @@ Aggiornato al 13/12/2026.
 - **TAB-01** Modifica nelle celle e colonna Predecessori scrivibile (vecchio 30). Alta. T-54.
 - **TAB-02** Riga di inserimento rapido, Ctrl+D, selezione multipla con barra azioni, Ctrl+F2. Alta. T-55.
 - **TAB-03** Intestazioni di colonna attive, divisore tabella e Gantt ricordato. Alta. T-56.
+- **TAB-04** Intervalli di celle selezionabili, copia verso Excel e incolla sulle celle modificabili; ogni colonna modificabile o in sola lettura con il motivo. Alta. T-54, T-98.
+- **TAB-05** Barra di stato fissa con i calcoli sulla selezione, campo di calcolo tra numeri e tra date, risultato copiabile. Alta. T-99.
 
 ### VEL - Immediatezza e velocità
 
@@ -164,6 +172,12 @@ Aggiornato al 13/12/2026.
 - **STA-07** Dati del progetto incorporati nel PDF e reimportazione. Media. T-75.
 - **STA-08** Export Excel con lo stile della vista (vecchio 27). Bassa. T-76.
 
+### ASS - Assistente IA
+
+- **ASS-01** Estratto dei dati del progetto per un assistente, con scelta di sezioni e ambito e possibilità di togliere importi e nomi. Alta. T-100.
+- **ASS-02** Pagina Assistente IA in Scambio dati con libreria di prompt specifici, personalizzabili. Alta. T-101.
+- **ASS-03** Reimportazione della risposta nel formato `meridian-aggiornamento`, con anteprima riga per riga, permessi, approvazione e Annulla. Alta. T-102.
+
 ### GUI - Guida
 
 - **GUI-01** Nuova struttura della guida come manuale d'uso, con ancore nuove e tabella di passaggio. Alta. T-77.
@@ -189,6 +203,10 @@ Aggiornato al 13/12/2026.
 - **QUA-07** Scenari completi automatici (villetta, giornata tipo, mese tipo, software, convegno). Alta. T-96.
 - **QUA-08** Controlli trasversali, tabella di copertura del backlog e collaudo unico obbligatorio. Alta. T-97.
 
+### MOB - Telefono e tablet
+
+- **MOB-01** Revisione dell'uso su telefono e tablet, su ipotesi da confermare. Media. T-103.
+
 ## 3. Rinviate dopo la 2.0
 
 - **R-01** Confronto tra due versioni qualsiasi (vecchio 12).
@@ -201,6 +219,7 @@ Aggiornato al 13/12/2026.
 - **R-08** Server di sincronizzazione (vecchio 44), backup automatico (vecchio 46).
 - **R-09** Import del formato PMXML (vecchio 48), fedeltà XER (vecchio 49), eliminazione da Excel (vecchio 50), collegamento a un archivio documentale (vecchio 51).
 - **R-10** Tema scuro (vecchio 54): le variabili della 2.0 lo rendono un solo blocco di valori.
+- **R-11** Assistente IA collegato direttamente dall'app (con una chiave dell'utente) e formule salvate nelle colonne: da valutare dopo l'uso della 2.0.
 
 ## 4. Decisioni ancora aperte (non bloccano lo sviluppo)
 

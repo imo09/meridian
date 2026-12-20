@@ -156,9 +156,9 @@ Barra laterale nuova, pannelli agganciabili, barra superiore, pagina Impostazion
   1. Da sinistra: logo (T-16); selettore del progetto su due righe (codice in grassetto a spaziatura fissa; sotto, piccolo, `Data date gg/mm/aa - Baseline <codice>`); stato del calcolo (chip "Da ricalcolare" o "Anteprima non confermata"; chip "Ricalcolo in anteprima" se la modalità è quella); spazio; poi gli elementi che aggiungono i task successivi nell'ordine: ricerca (T-37), Annulla e Ripeti (T-34), Cronologia (T-35); pulsante Schedula con freccia (colori `--accent` e `--accent-fg`, scorciatoia `F9`); campanella (T-31); Guida "?"; Impostazioni (ingranaggio, T-32); utente.
   2. Il selettore del progetto mostra in cima gli ultimi tre progetti aperti (`S.pref('recent.projects')`), poi i gruppi di oggi (correnti, copie, baseline).
   3. "?" per ora apre la guida in una nuova scheda (il pannello Guida arriva con T-80).
-  4. Nella pagina del Gantt togli il pulsante "Schedula F9" e il chip "Modifiche non ancora schedulate"; restano "Attività", "Incolla da Excel", "Esporta la vista" (quest'ultimo passerà nel menu dei Focus e delle stampe).
+  4. Nella pagina del Gantt togli il pulsante "Schedula F9" e il chip "Modifiche non ancora schedulate". L'intestazione grande della pagina (riga con codice del progetto, titolo e pulsanti) sparisce: il nome del progetto è già nella barra superiore e quello della pagina nella barra laterale. "Attività", "Incolla da Excel" ed "Esporta la vista" passano nella barra degli strumenti del Programma come pulsanti piccoli (altezza 28 px, classe `btn sm`, icona più testo; solo icona con suggerimento sotto i 1.280 px di larghezza). La barra degli strumenti prende la sua forma finale con T-40.
   5. La pill della baseline separata sparisce (l'informazione è nel selettore del progetto); un clic sulla data date apre `avanzamento/ciclo`.
-- **Verifica**: immagini di tutte le pagine; in nessuna pagina ci sono due pulsanti Schedula.
+- **Verifica**: immagini di tutte le pagine; in nessuna pagina ci sono due pulsanti Schedula; nel Programma la tabella comincia più in alto di prima (nella 1.0, a 1.440 x 900, comincia a 295 px dal bordo superiore).
 - **Commit**: `Rinnova la barra superiore con un solo Schedula`.
 
 ## T-31 Notifiche e approvazioni dalla campanella

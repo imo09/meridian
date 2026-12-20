@@ -11,6 +11,7 @@ Campi nuovi o cambiati rispetto allo schema 1 (`db.meta.schema = 1`). La migrazi
 | `prefs` | oggetto per id utente | `{}` | vedi sezione 3 |
 | `focusGlobal` | lista di Focus | `[]` | Focus con ambito globale |
 | `printPackages` | lista | i pacchetti predefiniti | vedi [stampe.md](stampe.md) |
+| `assistPrompts` | lista di prompt | `[]` | prompt dell'Assistente IA condivisi con tutti (T-101) |
 | `pageTemplates` | lista | i modelli predefiniti | vedi [stampe.md](stampe.md) |
 | `settings.guideMode`, `settings.expert` | | | spostati nelle preferenze dell'utente (`prefs[u].guide.level`, `prefs[u].expert`); la migrazione copia i valori e poi li toglie |
 
@@ -46,6 +47,9 @@ Le immagini (loghi delle stampe, foto da campo) non stanno nel database: stanno 
   focusOrder: [],                  // ordine dei Focus nella barra
   learn: { offered: false, done: [], current: null },
   quickLink: true,                // riga rapida: lega alla precedente
+  programma: { focusOpen: false, critOpen: false },   // righe Focus e Percorsi critici: chiuse la prima volta (T-40)
+  statusBar: { items: ['conteggio','somma','media','min','max'], calc: true, recent: [] },   // barra di stato (T-99)
+  assist: { noCosts: false, noNames: false, prompts: [] },   // Assistente IA (T-101)
   recent: { projects: [], searches: [], lastChoices: {} }
 }
 ```
@@ -55,7 +59,7 @@ Le immagini (loghi delle stampe, foto da campo) non stanno nel database: stanno 
 ```js
 { id, at: '2026-12-13T16:42:00.000Z', by: 'nome utente', version: 12,   // versione su cui è stata fatta
   label: 'Durata rimanente A1020 15 → 12 g',
-  origin: 'manuale',               // manuale | incolla | import | campo | traccia | gesto | sostituisci | apprendimento | annulla | ripeti
+  origin: 'manuale',               // manuale | incolla | import | campo | traccia | gesto | sostituisci | apprendimento | assistente | annulla | ripeti
   changes: [ { type: 'act', id: 'A1020-id', code: 'A1020', field: 'rd', before: 15, after: 12 } ] }
 ```
 
@@ -95,7 +99,7 @@ Operatori delle condizioni: `=`, `≠`, `<`, `<=`, `>`, `>=`, `contiene`, `vuoto
 
 ## 8. Interfaccia (`S.ui`)
 
-Restano in `S.ui` solo gli stati di sessione (selezione, scorrimento, gruppi compressi, Traccia). Le scelte durature passano nelle preferenze: `layout`, `cols`, `ganttZoom`, `showBL`, `showLinks`, `showProgLine`, `filter`, `group` diventano parte del Focus attivo (`S.ui.focusId` più eventuali modifiche non salvate in `S.ui.focusDraft`).
+Restano in `S.ui` solo gli stati di sessione (selezione, cella attiva `cell`, righe selezionate `multi`, intervallo di celle `range = { grid, anchor, cells }`, scorrimento, gruppi compressi, Traccia). Le scelte durature passano nelle preferenze: `layout`, `cols`, `ganttZoom`, `showBL`, `showLinks`, `showProgLine`, `filter`, `group` diventano parte del Focus attivo (`S.ui.focusId` più eventuali modifiche non salvate in `S.ui.focusDraft`).
 
 ## 9. Curve di distribuzione
 
@@ -113,3 +117,28 @@ curva: { kind: 'preset' | 'libreria' | 'mano', id: 'costante', mode: 'totale' | 
 | Riga di costo | `curve` | come sopra; il vecchio campo `dist` si legge ancora (`linear`, `start`, `end`, `bell`, `front`, `back`) |
 | Riga di ricavo | `curve` | come sopra |
 | Libreria (`db.curves`) | `{ id, name, start, end, points }` | le curve di oggi con 10 pesi (`w`) si leggono convertite |
+
+## 10. Assistente IA
+
+Estratto (`meridian-estratto`, schema 1, T-100): testo o JSON con le sezioni `programma`, `wbs`, `avanzamento`, `costi`, `risorse`, `indici`, `rischi`, `log`; date ISO e numeri con il punto.
+
+Risposta reimportabile (`meridian-aggiornamento`, schema 1, T-102):
+
+```js
+{ format: 'meridian-aggiornamento', schema: 1, project: 'ED-A_2026-10-31', dataDate: '2026-11-30',
+  ops: [ { op: 'avanzamento', code, as, af, pct, rd, note },
+         { op: 'modifica', code, field, value },          // solo i campi modificabili nelle celle (T-54)
+         { op: 'attivita', code, name, wbs, od, preds },
+         { op: 'legame', pred, succ, type, lag },
+         { op: 'rischio', title, type, prob, days, cost, code },
+         { op: 'issue', title, code },
+         { op: 'prezzo', code, desc, um, price },
+         { op: 'nota', code, text } ],
+  dubbi: [ 'testo' ] }
+```
+
+Nessuna operazione elimina dati. Prompt: `{ id, name, descr, sections, scope, reply: 'dati' | 'testo', attach, text }`, predefiniti in `js/assist-prompts.js`, personali in `prefs[u].assist.prompts`, condivisi in `db.assistPrompts`.
+
+## 11. Celle delle tabelle
+
+Ogni cella con un dato ha `data-k` (colonna), `data-t` (`num`, `int`, `giorni`, `eur`, `pct`, `data`, `testo`) e `data-v` (valore non formattato). Ogni campo di `VH.fieldsAll()` ha `type` e uno tra `edit` (modificabile) e `ro` (motivo della sola lettura). Formato dei valori copiati: numeri con la virgola e due decimali senza punto delle migliaia, interi per conteggi e giorni, date `gg/mm/aaaa`.

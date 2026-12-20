@@ -1,6 +1,8 @@
-# 06 - Fase 5, Gantt e tabella (T-46 ... T-58)
+# 06 - Fase 5, Gantt e tabella (T-46 ... T-58, T-98, T-99)
 
-Gesti diretti sul Gantt, sospensione delle attività iniziate, menu contestuali di Gantt e reticolo, tabella come un foglio di calcolo, velocità con molte attività.
+Ordine: da T-46 a T-55, poi T-98 e T-99, poi T-56, T-57, T-58.
+
+Gesti diretti sul Gantt, sospensione delle attività iniziate, menu contestuali di Gantt e reticolo, tabella come un foglio di calcolo (celle modificabili, intervalli copiabili), barra di stato con i calcoli sulla selezione, velocità con molte attività.
 
 ## T-46 Motore dei gesti
 
@@ -153,13 +155,13 @@ Gesti diretti sul Gantt, sospensione delle attività iniziate, menu contestuali 
 - **Prima leggi**: `js/views/common.js` (`F`, `VH.fieldsAll`, `VH.parseRels`); in `js/views/detail.js` `M.C.af` (regole di modifica e controlli).
 - **File**: modifica `js/views/common.js`, `js/views/attivita.js`, `js/views/detail.js`, `js/keys.js`, `css/app.css`; crea `tools/test/casi/14-celle.js`.
 - **Passi**:
-  1. Ai campi modificabili di `VH.fieldsAll()` aggiungi `edit: { type: 'text' | 'number' | 'date' | 'select', options(), apply(w, a, valore) }`: nome, codice, durata originale, durata rimanente (solo iniziate), inizio e fine reali, percentuale, WBS, calendario, vincolo e data del vincolo, valori dei codici, campi personalizzati.
+  1. Ai campi modificabili di `VH.fieldsAll()` aggiungi `edit: { type: 'text' | 'number' | 'date' | 'select', options(), apply(w, a, valore) }`: nome, codice, durata originale, durata rimanente (solo iniziate), inizio e fine reali, percentuale, WBS, calendario, vincolo e data del vincolo, valori dei codici, campi personalizzati. Ogni altro campo riceve `ro: '<motivo>'` (es. "calcolato dalla schedulazione", "si cambia dalle righe di costo"): nessun campo resta senza `edit` o `ro`. Una cella in sola lettura ha un fondo appena diverso (`--head`) e, a `F2` o al doppio clic, mostra il motivo in un messaggio invece di aprirsi.
   2. Sposta le regole e i controlli di `M.C.af` in funzioni comuni (`M.Views.detail.applyField(a, chiave, valore, w)`) usate sia dal pannello sia dalle celle.
   3. Cella attiva: `S.ui.cell = { id, col }`, contorno `--focus`; frecce per spostarla (azioni `rowUp`, `rowDown` e le nuove `cellLeft`, `cellRight`).
   4. Modifica: `F2` (azione `editCell`), doppio clic o un carattere digitato (che sostituisce il contenuto). `Invio` conferma e scende, `Maiusc+Invio` conferma e sale, `Tab` e `Maiusc+Tab` a destra e a sinistra, `Esc` annulla la cella.
   5. Conferma con `S.mutate` (`origin: 'manuale'`); i controlli che rifiutano (es. fine reale prima dell'inizio) lasciano la cella aperta in rosso con il motivo.
   6. **Colonna Predecessori** (`preds`): testo come `A1010 FS+2; A1020 SS`; si legge con `VH.parseRels`; alla conferma i legami entranti dell'attività diventano quelli scritti (quelli uguali tengono il loro id); suggerimenti dei codici mentre si scrive.
-  7. Test: modificare la durata da cella cambia `od` e lascia un'immissione; scrivere `A1010 FS+2` in Predecessori crea quel legame.
+  7. Test: modificare la durata da cella cambia `od` e lascia un'immissione; scrivere `A1010 FS+2` in Predecessori crea quel legame; ogni campo di `VH.fieldsAll()` ha `edit` oppure `ro`; ogni campo con `edit` accetta un valore valido e rifiuta con un motivo uno non valido.
 - **Verifica**: test superati; modifica di 10 celle di fila solo con la tastiera.
 - **Commit**: `Rende modificabili le celle della tabella`.
 
@@ -172,13 +174,67 @@ Gesti diretti sul Gantt, sospensione delle attività iniziate, menu contestuali 
 - **Passi**:
   1. **Riga rapida**: in fondo a ogni gruppo WBS una riga "+ Nuova attività in <WBS>". Si scrive il nome, `Tab`, la durata, `Invio`: nasce l'attività nella WBS, legata FS all'ultima del gruppo se la casella "lega alla precedente" della riga è spuntata (predefinita, ricordata in `S.pref('quickLink')`); il cursore resta sulla riga rapida per la successiva.
   2. **Selezione multipla**: `Ctrl+clic` aggiunge o toglie, `Maiusc+clic` seleziona l'intervallo, `Ctrl+A` (azione `selectAll`) tutte le righe visibili. Lista in `S.ui.multi`.
-  3. **Barra della selezione** (con due o più righe): fluttuante in basso sulla tabella, con Collega in sequenza (`Ctrl+F2`), Scollega (`Ctrl+Maiusc+F2`), Imposta WBS, Imposta calendario, Imposta codice, Imposta vincolo, Esporta selezione (Excel delle colonne visibili), Elimina (`Canc`). Ogni comando è una sola `S.mutate`.
+  3. **Barra della selezione** (con due o più righe): fluttuante in basso sulla tabella, subito sopra la barra di stato (T-99) senza coprirla, con Collega in sequenza (`Ctrl+F2`), Scollega (`Ctrl+Maiusc+F2`), Imposta WBS, Imposta calendario, Imposta codice, Imposta vincolo, Esporta selezione (Excel delle colonne visibili), Elimina (`Canc`). Ogni comando è una sola `S.mutate`.
   4. **Collega in sequenza**: FS lag 0 nell'ordine in cui le righe sono state selezionate; salta i legami già esistenti; rifiuta quelli che creano cicli e lo dice.
   5. **Ctrl+D** (azione `fillDown`): copia il valore della cella attiva nelle righe selezionate della stessa colonna.
   6. **Ins** (azione `insert`): nuova attività sotto la selezionata, legata FS (comportamento di `addAct`).
-  7. **Ctrl+C**: copia le righe selezionate come testo separato da tabulazioni con le colonne visibili, pronto per Excel.
+  7. **Ctrl+C**: copia le righe selezionate come testo separato da tabulazioni con le colonne visibili, pronto per Excel (formato dei valori: quello di T-98, passo 5). La copia di un intervallo di celle arriva con T-98.
 - **Verifica**: crea 5 attività dalla riga rapida, selezionale, collegale in sequenza: 4 legami, una sola immissione in Cronologia.
 - **Commit**: `Aggiunge inserimento rapido, selezione multipla e riempimento`.
+
+## T-98 Intervallo di celle: selezione, copia, incolla
+
+- **Backlog**: TAB-04.
+- **Obiettivo**: nella tabella del Programma e nelle altre tabelle dell'app si seleziona un intervallo di celle come in un foglio di calcolo, lo si copia verso Excel e ci si incolla sopra; le celle modificabili accettano l'incolla, le altre spiegano perché no.
+- **Prima leggi**: T-54 e T-55; in `js/ui.js` `UI.table`; in `js/views/common.js` `VH.fieldsAll`; in `js/views/attivita.js` `tableHtml`; `js/keys.js`; in `js/views/scambio.js` e `js/app.js` `M.Paste` (incolla da Excel di oggi).
+- **File**: crea `js/cellsel.js`, `tools/test/casi/28-intervallo.js`; modifica `index.html`, `js/ui.js`, `js/views/common.js`, `js/views/attivita.js`, `js/keys.js`, `css/app.css`, [scorciatoie.md](../riferimenti/scorciatoie.md) (già aggiornato: controllare che coincida).
+- **Passi**:
+  1. **Celle con il valore vero**: ogni cella di una tabella con dati ha `data-k` (chiave della colonna), `data-t` (tipo: `num`, `int`, `giorni`, `eur`, `pct`, `data`, `testo`) e `data-v` (valore non formattato: numero con il punto, data ISO, testo). Nel Programma li scrive `tableHtml` leggendo `type` dai campi di `VH.fieldsAll()` (aggiungi `type` a ogni campo); nelle altre viste li scrive `UI.table` quando la colonna dichiara `type` (aggiungilo alle colonne numeriche e di data di Costi, Risorse, Struttura, Avanzamento, Controllo). La tabella ha `data-grid="<nome>"`.
+  2. Crea `js/cellsel.js` con `M.CellSel = { attach(el), get(), values(), clear(), copyText(), paste(testo) }`. Stato in `S.ui.range = { grid, anchor: { id, k }, cells: [ { id, k } ] }` (`cells` nell'ordine in cui sono state selezionate). La selezione si disegna aggiungendo la classe `selc` alle celle, senza ridisegnare la pagina; a ogni cambio emette `'range'` (lo ascolta la barra di stato, T-99).
+  3. **Selezionare**: clic = cella attiva (T-54); trascinamento = rettangolo; `Maiusc+clic` e `Maiusc+frecce` estendono dal punto di ancoraggio; `Ctrl+clic` aggiunge o toglie singole celle; `Ctrl+Spazio` tutta la colonna, `Maiusc+Spazio` tutta la riga; `Esc` torna alla sola cella attiva. Nelle tabelle la selezione del testo del browser è spenta (`user-select: none` su `[data-grid]`): copia e incolla passano da qui. Il trascinamento parte solo dopo 4 px, come i gesti (T-46).
+  4. **Convivenza con le righe selezionate** (T-55): `Ctrl+clic` e `Maiusc+clic` sulla cella del codice o sull'intestazione di riga selezionano righe (`S.ui.multi`); sulle altre celle selezionano celle. Selezionare righe svuota `S.ui.range` e viceversa.
+  5. **Copia** (`Ctrl+C`, azione `copy`, e voce "Copia" del menu contestuale): con un rettangolo scrive negli appunti testo separato da tabulazioni e a capo; con celle sparse un valore per riga. Si usa l'evento `copy` con `clipboardData.setData('text/plain', ...)`, che funziona anche dalla versione portable. Formato dei valori, uguale in tutta l'app: numeri con la virgola e due decimali senza punto delle migliaia (`1234,50`); conteggi e giorni interi; percentuali come numero (`45,00`); date `gg/mm/aaaa`; testo senza tabulazioni né a capo. Voce di menu "Copia con intestazioni" aggiunge la prima riga con i nomi delle colonne.
+  6. **Incolla** (`Ctrl+V`, azione `paste`): il testo degli appunti si divide in righe e colonne e riempie a partire dalla cella attiva; un solo valore incollato su più celle selezionate le riempie tutte. Ogni valore passa da `M.Views.detail.applyField` (T-54): accetta numeri con virgola o punto e con o senza punto delle migliaia, date `gg/mm/aa` e `gg/mm/aaaa`. Una sola `S.mutate` con `origin: 'incolla'` e `label: 'Incolla N celle'`. Le celle in sola lettura e i valori rifiutati non fermano l'incolla: il messaggio finale dice "Incollate 10 celle, 2 saltate" con "Dettagli" (cella e motivo) e "Annulla".
+  7. L'incolla di righe nuove resta quello di oggi (`M.Paste`): si usa quando la cella attiva è nella riga rapida (T-55) o dal pulsante "Incolla da Excel".
+  8. **Canc** su un intervallo: svuota le celle modificabili che possono restare vuote (date reali, vincolo, codici, campi personalizzati); le altre restano. Una sola `S.mutate`.
+  9. Nelle tabelle fuori dal Programma, per ora, selezione e copia valgono ovunque; incolla e Canc solo dove la vista ha già la modifica sul posto (le altre arrivano con T-85).
+  10. Test `28-intervallo.js`: selezionando da codice 6 celle di durata, `M.CellSel.copyText()` restituisce 6 righe con i numeri nel formato del passo 5; `paste('10\n12')` su due celle di durata cambia `od` di due attività con una sola immissione; l'incolla su una cella con `ro` la salta e la riporta nei dettagli; ogni colonna visibile del Programma produce `data-t` e `data-v` in ogni riga di attività.
+- **Non fare**: non usare `document.execCommand`; non aprire finestre di conferma per l'incolla (si annulla).
+- **Verifica**: test superati; copia di un rettangolo di 3 colonne e 5 righe incollato in Excel: numeri sommabili e date riconosciute; un intervallo copiato da Excel incollato sulle durate.
+- **Commit**: `Aggiunge la selezione di intervalli di celle con copia e incolla`.
+
+## T-99 Barra di stato con i calcoli sulla selezione
+
+- **Backlog**: TAB-05.
+- **Obiettivo**: una riga sottile, fissa in fondo allo schermo e presente in ogni schermata, mostra somma, media e altri calcoli delle celle selezionate, permette calcoli liberi tra numeri e tra date e fa copiare il risultato per incollarlo nelle celle o altrove.
+- **Prima leggi**: `js/cellsel.js` (T-98); in `js/app.js` `App.render` e la struttura di `#app`; `js/calendar.js` (`between`, `add`, `nextWork`); `js/keys.js`; `js/panels.js` (aggancio in basso, T-26).
+- **File**: crea `js/statusbar.js`, `js/calc.js`, `tools/test/casi/29-barra-stato.js`; modifica `index.html`, `js/app.js`, `js/panels.js`, `js/keys.js`, `js/views/impostazioni.js`, `css/app.css`.
+- **Passi**:
+  1. **Posizione**: `<footer class="sbar" id="sbar">` alto 26 px (24 px in densità compatta), ultimo elemento di `#app`, sempre visibile: l'area di lavoro e i pannelli agganciati in basso finiscono sopra di lei; la barra della selezione di T-55 sta sopra. Si disegna una volta e si aggiorna da sola (regione di T-11), senza ridisegnare la pagina. Non compare nella vista telefono (vedi T-103) né nelle stampe.
+  2. **Parte sinistra, stato**: codice del progetto aperto; nelle pagine con tabella "N righe" e, se c'è un filtro, "N di M"; nel Programma il nome del Focus attivo; la modalità di ricalcolo. Testo `--muted`, 12 px.
+  3. **Parte destra, calcoli**: ascolta `'range'` (T-98) e il cambio di `S.ui.multi` (T-55: con più righe selezionate usa la colonna della cella attiva). Senza valori selezionati scrive "Seleziona più celle per vedere i calcoli". Con due o più valori mostra una fila di voci "Etichetta valore":
+     - **numeri**: Conteggio, Somma, Media, Min, Max;
+     - **percentuali**: Conteggio, Media, Min, Max (la somma non ha senso e non si mostra);
+     - **date**: Conteggio, Prima, Ultima, Giorni di calendario (dalla prima all'ultima), Giorni lavorativi (stesso intervallo, con il calendario del progetto; il nome del calendario è nel suggerimento);
+     - **una data e un numero**: "Data + N g lav." e "Data - N g lav." (con `Cal.add`);
+     - **tipi diversi tra loro** (es. euro e giorni): solo Conteggio e la nota "unità diverse";
+     - le celle di testo o vuote non contano; il Conteggio dice quante celle hanno un valore.
+  4. **Altre operazioni**: il menu della barra (clic destro o il pulsante con i tre puntini) accende o spegne le voci mostrate: oltre a quelle del passo 3, Mediana, Differenza (il primo valore selezionato meno tutti gli altri), Prodotto, Rapporto (primo diviso secondo), Variazione % (dal primo al secondo). "Primo" e "secondo" seguono l'ordine di selezione (`S.ui.range.cells`). La scelta si ricorda in `S.pref('statusBar.items')`.
+  5. **Campo di calcolo**: il pulsante "fx" nella barra, o il tasto `=` quando non si sta scrivendo (azione `calc`), apre nella barra un campo. Le celle selezionate ricevono una lettera nell'ordine di selezione (A, B, C... mostrata in un angolo della cella); cliccando un'altra cella mentre il campo è aperto la si aggiunge con la lettera successiva. Si scrive un'espressione e il risultato compare accanto mentre si scrive:
+     - operatori `+ - * /` e parentesi; numeri con la virgola; `%` dopo un numero vale diviso cento;
+     - date: `B - A` dà i giorni di calendario; `A + 10` e `A - 10` danno una data; una data scritta a mano si scrive `gg/mm/aaaa`;
+     - funzioni: `SOMMA()`, `MEDIA()`, `MIN()`, `MAX()`, `CONTA()` (senza argomenti: tutte le celle selezionate), `GIORNI(A;B)`, `GIORNILAV(A;B)`, `DATALAV(A;n)` (data dopo n giorni lavorativi), `ARROTONDA(x;n)`, `ASS(x)`;
+     - errori scritti in chiaro accanto al campo ("B non è un numero", "divisione per zero").
+     `Invio` copia il risultato, `Esc` chiude il campo. Le ultime 5 espressioni si richiamano con la freccia in su (`S.pref('statusBar.recent')`).
+  6. Crea `js/calc.js` con `M.Calc = { stats(valori), parse(testo), run(albero, celle, calendario) }`: un piccolo analizzatore scritto a mano (numeri, lettere, operatori, funzioni). Vietati `eval` e `new Function`.
+  7. **Copiare il risultato**: il clic su una voce copia il suo valore negli appunti (`navigator.clipboard.writeText`, con ripiego su un campo nascosto e l'evento `copy`) e mostra "Copiato 1.234,50"; la voce copiata resta evidenziata come "risultato corrente". `Ctrl+Maiusc+C` (azione `copyResult`) copia il risultato corrente (la Somma, se non se n'è scelto un altro; per le date i Giorni lavorativi). Il formato copiato è quello di T-98, passo 5, così `Ctrl+V` su una cella modificabile lo accetta e in Excel resta un numero o una data. A schermo i valori usano `U.num` e `U.fd`.
+  8. **Incollare nelle celle**: dopo una copia dalla barra, `Ctrl+V` sulla cella attiva segue le regole di T-98 (controlli, una immissione, Annulla). Nessun altro comando.
+  9. Impostazioni › Interfaccia: "Barra di stato" con le caselle delle voci del passo 4 e "Mostra il campo di calcolo". La barra non si può nascondere.
+  10. Accessibilità: la zona dei calcoli ha `role="status"` e `aria-live="polite"`, aggiornata al massimo una volta ogni 300 ms; ogni voce è un pulsante raggiungibile con Tab, con etichetta "Somma 1.234,50, premi per copiare".
+  11. Test `29-barra-stato.js`: `M.Calc.stats([10, 20, 30])` dà somma 60,00, media 20,00, min 10,00, max 30,00; `parse('A-B*2')` con A = 10 e B = 3 dà 4,00; con A = 01/12/2026 e B = 15/12/2026, `B - A` dà 14 e `GIORNILAV(A;B)` il numero calcolato da `Cal.between` con il calendario del progetto dimostrativo; `A + 10` restituisce una data; `1/0` restituisce l'errore; selezionando 3 celle di durata la barra mostra Somma e Media corrette; il clic sulla Somma mette negli appunti il valore nel formato di T-98.
+- **Non fare**: non mettere nella barra pulsanti di comando dell'app (salva, schedula...): è solo stato e calcoli.
+- **Verifica**: test superati; immagini di tutte le pagine con la barra presente e nessun contenuto coperto, anche con il pannello dettagli agganciato in basso e a 1.280 x 720; somma di cinque costi copiata e incollata in una cella e in Excel.
+- **Commit**: `Aggiunge la barra di stato con i calcoli sulla selezione`.
 
 ## T-56 Tabella: intestazioni attive e divisore
 
