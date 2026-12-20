@@ -203,6 +203,7 @@ Aggiornato al 20/12/2026.
 - **QUA-06** Generatori dei progetti di collaudo e caricamento nell'app. Alta. T-95.
 - **QUA-07** Scenari completi automatici (villetta, giornata tipo, mese tipo, software, convegno). Alta. T-96.
 - **QUA-08** Controlli trasversali, tabella di copertura del backlog e collaudo unico obbligatorio. Alta. T-97.
+- **QUA-09** Avviso di nuova versione con "Ricarica ora", senza aggiornamenti a lavoro aperto. Media. T-89.
 
 ### MOB - Telefono e tablet
 

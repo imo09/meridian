@@ -174,19 +174,20 @@ Immediatezza e velocità misurate, accessibilità, test del motore, rilascio del
 
 ## T-89 Rilascio della 2.0
 
-- **Backlog**: QUA-03.
+- **Backlog**: QUA-03, QUA-09.
 - **Obiettivo**: numero di versione visibile, registro delle modifiche, documentazione aggiornata, pacchetto portable e pubblicazione.
 - **Prima leggi**: `README.md`, `LEGGIMI-portable.txt`, `tools/build.py`, [backlog.md](../backlog.md). Questo task si esegue per ultimo, dopo T-97 e T-90 e dopo le eventuali correzioni nate da questi due.
-- **File**: modifica `js/app.js`, `js/views/impostazioni.js`, `index.html` (splash), `README.md`, `LEGGIMI-portable.txt`, `docs/backlog.md`; crea `docs/changelog.md`; rigenera `sw.js` e `download/meridian-portable.zip`.
+- **File**: modifica `js/app.js`, `js/views/impostazioni.js`, `tools/build.py`, `index.html` (splash), `README.md`, `LEGGIMI-portable.txt`, `docs/backlog.md`; crea `docs/changelog.md`; rigenera `sw.js` e `download/meridian-portable.zip`.
 - **Passi**:
   1. Costante `M.VERSION = '2.0'` in `js/app.js`, usata nella barra laterale, nella splash, nei metadati dei PDF e nei file esportati.
   2. Impostazioni › Informazioni (sezione nuova, in fondo): versione, data, collegamento al registro delle modifiche, licenze dei componenti inclusi (pdf-lib e fontkit con licenza MIT, caratteri con licenza OFL), "I dati restano nel browser di questo dispositivo".
   3. `docs/changelog.md`: una sezione "2.0" con le novità per area (identità, navigazione, pannelli, Focus, Gantt, tabella, ricavi, rischi, stampe, guida), scritte per chi usa l'app.
   4. `README.md` riscritto per la 2.0: meridian minuscolo, by **nautargo** in grassetto, cosa fa per area, architettura, pubblicazione, versione portable; nessun riferimento ad altri software.
   5. `docs/backlog.md` (quello della 1.0): in testa una nota che rimanda a `docs/v2/backlog.md`; le voci chiuse dalla 2.0 segnate "fatto in 2.0".
-  6. Esegui `python3 tools/build.py` e poi `node tools/collaudo.js`: il rilascio si fa solo con esito tutto positivo.
-  7. Pubblicazione: come per la 1.0, unione del ramo di sviluppo in `main` con una richiesta di unione; GitHub Pages pubblica `meridian.nautargo.com`.
-- **Verifica**: lo zip portable estratto in una cartella si apre senza connessione e mostra la versione 2.0; un backup JSON della 1.0 ripristinato nella 2.0 si apre migrato.
+  6. **Avviso di nuova versione**: in `tools/build.py` il service worker generato non chiama più `skipWaiting()` da solo all'installazione: lo fa quando riceve il messaggio `{ type: 'aggiorna' }`. In `js/app.js`, quando la registrazione trova un service worker nuovo in attesa (`registration.waiting`, evento `updatefound`), la campanella e un messaggio mostrano "È disponibile una nuova versione di meridian" con il pulsante "Ricarica ora": il pulsante salva, invia il messaggio e ricarica la pagina al `controllerchange`. Senza clic l'app aperta resta sulla versione vecchia e passa alla nuova alla prossima apertura. Mai ricaricare da soli con un'anteprima non confermata o una cella in modifica.
+  7. Esegui `python3 tools/build.py` e poi `node tools/collaudo.js`: il rilascio si fa solo con esito tutto positivo.
+  8. Pubblicazione: come per la 1.0, unione del ramo di sviluppo in `main` con una richiesta di unione; GitHub Pages pubblica `meridian.nautargo.com`.
+- **Verifica**: con l'app aperta, una seconda esecuzione di `tools/build.py` dopo una modifica fa comparire l'avviso e "Ricarica ora" porta alla versione nuova senza perdere dati; lo zip portable estratto in una cartella si apre senza connessione e mostra la versione 2.0; un backup JSON della 1.0 ripristinato nella 2.0 si apre migrato.
 - **Commit**: `meridian 2.0`.
 
 ## T-90 Verifiche su dispositivi e programmi reali
