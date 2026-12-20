@@ -161,6 +161,7 @@
       const el = document.querySelector('[data-region="' + nome + '"]');
       if (!el || App.isPhone()) { App.render(true); return; }
       if (nome === 'top' || nome === 'band' || nome === 'rail') {
+        if (nome === 'band') { const sb = document.querySelector('[data-region="study"]'); if (sb) sb.remove(); }
         const html = nome === 'rail' ? App.rail(App.navKey(App.route())) : App[nome]();
         if (!html) { App.render(true); return; }
         UI.closePop(); el.outerHTML = html; return;
@@ -229,14 +230,20 @@
     },
     topCog() { const on = App.route().mod === 'impostazioni'; return '<a class="tib' + (on ? ' on' : '') + '" href="#/impostazioni" title="Impostazioni (' + esc(M.Keys.label('settings')) + ')" aria-label="Impostazioni"' + (on ? ' aria-current="page"' : '') + '>' + UI.ic('cog', 17) + '</a>'; },
 
+    /* fascia del progetto di studio (what-if): non è il programma corrente; le assunzioni si aprono */
+    studyBand() {
+      const p = S.P(); if (!p || p.kind !== 'studio') return '';
+      const as = p.assumptions || [];
+      return '<div class="band study" role="status" data-region="study">' + UI.ic('info') + '<span><b>Progetto di studio (what-if)</b>: non è il programma corrente.</span><details class="assum"><summary>' + as.length + (as.length === 1 ? ' assunzione' : ' assunzioni') + '</summary><ul class="plain small">' + as.map((x) => '<li>' + esc(x.text) + '</li>').join('') + '</ul></details><span class="sp"></span>' + (p.studyOf && S.proj(p.studyOf) ? '<button type="button" class="btn sm" data-a="studyExport">Esporta il confronto con il corrente</button>' : '') + '</div>';
+    },
     band() {
-      if (!S.inPreview()) return '';
+      if (!S.inPreview()) return App.studyBand();
       const d = S.previewDiff();
       let txt;
       if (!d || d.error) txt = '<b>Anteprima non confermata</b>: il calcolo segnala errori (vedi log).';
       else txt = '<b>Anteprima non confermata</b> - ' + d.moved.length + ' attività spostate, fine ' + (d.dFinish ? '<b class="' + (d.dFinish > 0 ? 'neg' : 'pos') + '">' + U.signed(d.dFinish) + ' g</b>' : 'invariata') + ' (' + U.fd(d.finishTo) + ')' + (d.critChanged ? ', <b>percorso critico cambiato</b>' : '') + '.';
       const conflict = S.conflict ? '<span class="chip bad">Conflitto: versione ' + S.conflict.version + ' confermata da ' + esc(S.conflict.by || 'altro utente') + '</span>' + UI.i('conflict') : '';
-      return '<div class="band" role="status" data-region="band">' + UI.ic('alert') + '<span>' + txt + '</span>' + conflict + UI.i('preview') + '<span class="sp"></span><button type="button" class="btn sm" data-a="previewDetails">Vedi cosa cambia</button><button type="button" class="btn sm" data-a="previewCancel">Annulla</button><button type="button" class="btn-p sm" data-a="previewConfirm">Conferma tutto</button></div>';
+      return App.studyBand() + '<div class="band" role="status" data-region="band">' + UI.ic('alert') + '<span>' + txt + '</span>' + conflict + UI.i('preview') + '<span class="sp"></span><button type="button" class="btn sm" data-a="previewDetails">Vedi cosa cambia</button><button type="button" class="btn sm" data-a="previewCancel">Annulla</button><button type="button" class="btn-p sm" data-a="previewConfirm">Conferma tutto</button></div>';
     },
 
     rail(r) {
@@ -422,6 +429,7 @@
     },
     navBox(el) { const id = el.getAttribute('data-box'); const cl = Object.assign({}, S.pref('sidebar.boxClosed') || {}); cl[id] = !cl[id]; S.setPref('sidebar.boxClosed', cl, { render: false }); App.renderRegion('rail'); },
     /* collegamento a un'attività: con data-r apre il Gantt con l'attività al centro ed evidenziata */
+    studyExport() { const p = S.P(); const src = p && S.proj(p.studyOf); if (!src) return; const base = U.clone(src); base.sched = M.CPM.schedule(base, S.db, S.schedOpt()); const w = U.clone(p); w.sched = M.CPM.schedule(w, S.db, S.schedOpt()); U.download('Confronto_' + U.slug(p.code) + '.xlsx', M.Zip.xlsx([M.Risk.compareSheet(base, w)])); },
     selAct(el) { const id = el.getAttribute('data-id'); if (el.getAttribute('data-r') && M.Links) { M.Links.open('act', id, 'gantt'); return; } S.ui.sel = id; S.saveUi(); App.render(true); }
   });
 

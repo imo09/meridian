@@ -119,7 +119,7 @@
       if (sub === 'baseline') return head(L('baseline'), '<button type="button" class="btn" data-a="saveBaseline"' + (canB ? '' : ' disabled') + '>Salva nuova ' + low('baseline') + '</button>') +
         '<div class="row">' + UI.card(L('baseline') + ' per ruolo', bls + '<p class="help">' + fill('Ogni {~variation} approvata diventa una nuova {~baseline} nel nodo BASE: la contrattuale non si sovrascrive.') + '</p>', { info: 'baselines', style: 'flex:1 1 380px' }) +
         UI.card('Scostamenti sulla fine', UI.table(['Attività', 'Fine BL', 'Fine', { t: 'Var.', n: 1 }], varRows, { empty: 'Nessun ritardo sulla ' + low('baseline') }) + '<div class="acts"><a class="btn sm" href="#/attivita">Apri nel Gantt</a></div>', { style: 'flex:2 1 480px' }) + '</div>';
-      if (sub === 'issue-rischi') return head(L('issue') + ' e rischi') +
+      if (sub === 'issue-rischi') return head(L('issue') + ' e rischi', '<button type="button" class="btn" data-a="whatIfOpen">' + UI.ic('clock', 16) + 'Anteprima tempi con rischi accesi</button>') +
         '<div class="seg mb" role="group" aria-label="Filtro per stato">' + [['aperti', 'Aperti'], ['chiusi', 'Chiusi'], ['tutti', 'Tutti']].map(([k, l]) => '<button type="button" class="btn sm' + (irFilter() === k ? ' on' : '') + '" aria-pressed="' + (irFilter() === k) + '" data-a="irFilter" data-k="' + k + '">' + l + '</button>').join('') + '</div>' +
         '<div class="row">' + UI.card(L('issue'), '<ul class="isslist">' + (issues || '<li class="muted">Nessuna voce</li>') + '</ul><div class="acts"><button type="button" class="btn sm" data-a="issAdd">+ ' + L('issue') + '</button></div>', { info: 'issues', style: 'flex:1 1 380px' }) + UI.card('Rischi principali', heat + '<ul class="isslist">' + risks + '</ul><div class="acts"><button type="button" class="btn sm" data-a="riskAdd">+ Rischio</button></div><p class="help">Registro qualitativo. La simulazione Monte Carlo (P50, P80) richiede uno strumento dedicato.</p>', { info: 'risks', style: 'flex:1 1 380px' }) + '</div>';
       if (sub === 'soglie') return head('Soglie', '<button type="button" class="btn" data-a="monitorTh">Monitora soglie</button>' + UI.i('thresholds')) +
@@ -222,6 +222,24 @@
     }, 'Modifica ' + irName(kind).toLowerCase() + ' ' + id);
   };
 
+  /* ---------- anteprima what-if dei tempi: finestra a parte, il programma corrente non cambia ---------- */
+  M.Views.controllo.whatIf = function () {
+    const c = S.confirmed();
+    const r = M.Risk.whatIf(c); M.Views.controllo.lastWhatIf = r;
+    if (r.error) { UI.toast('Il calcolo con i rischi accesi segnala errori: controlla il log della schedulazione.', 'bad'); return; }
+    const pc = S.cal(c.calId) || M.CPM.DEFAULT_CAL; void pc;
+    const all = M.Risk.active(c), timed = M.Risk.timed(c);
+    const items = r.items.map((x) => '<tr><td class="mono">' + esc(x.id) + '</td><td>' + esc(x.title) + '</td><td class="n ' + UI.dayCls(-(x.delta || 0)) + '">' + (x.delta === null ? '-' : U.signed(x.delta) + ' g') + '</td></tr>');
+    const moved = r.moved.slice(0, 40).map((m) => '<tr data-ctx="act" data-id="' + esc(m.id) + '"><td class="mono">' + esc(m.code) + '</td><td>' + esc(m.name) + '</td><td>' + U.fd(m.f1) + '</td><td>' + U.fd(m.f2) + '</td><td class="n ' + UI.dayCls(-m.df) + '">' + U.signed(m.df) + ' g</td></tr>');
+    const body = '<div class="kpis sm"><div class="kpi"><p class="ey">Fine di oggi</p><div class="v">' + U.fd(r.finishBase) + '</div></div><div class="kpi"><p class="ey">Fine con rischi accesi</p><div class="v ' + (r.delta > 0 ? 'neg' : r.delta < 0 ? 'pos' : '') + '">' + U.fd(r.finishRisk) + '</div></div><div class="kpi"><p class="ey">Scostamento</p><div class="v ' + (r.delta > 0 ? 'neg' : r.delta < 0 ? 'pos' : '') + '">' + U.signed(r.delta) + ' g</div><p>giorni lavorativi</p></div><div class="kpi"><p class="ey">Percorso critico</p><div class="v">' + (r.critChanged ? 'cambiato' : 'invariato') + '</div></div></div>' +
+      (timed.length ? '' : '<p class="warnbox">' + UI.ic('alert', 16) + ' Nessun elemento acceso con giorni e attività' + (all.length ? ' (' + all.length + ' accesi senza impatto sui tempi)' : '') + ': accendi un rischio o un ' + low('issue') + ' e indica i giorni nella finestra Modifica.</p>') +
+      '<h3 class="h3">Elementi applicati</h3>' + UI.table(['ID', 'Titolo', { t: 'Effetto da solo', n: 1 }], items, { empty: 'Nessuno', cls: 'compact' }) + (r.items.length > 20 ? '<p class="help">Oltre 20 elementi: solo l\'effetto totale.</p>' : '') +
+      '<h3 class="h3">Attività spostate (' + r.moved.length + ')</h3>' + UI.table(['ID', 'Attività', 'Fine oggi', 'Fine con rischi', { t: 'Var. fine', n: 1 }], moved, { empty: 'Nessuna attività spostata', cls: 'compact' }) +
+      '<label class="fld">Altre assunzioni (per il progetto di studio)<textarea class="inp" id="wi-extra" rows="2" placeholder="Es. squadre e turni invariati, nessuna sospensione invernale"></textarea></label>' +
+      '<p class="help">Calcolato su una copia del programma confermato il ' + U.fts(r.at) + ': il programma corrente non cambia. Non iniziata: la durata cresce dei giorni dell\'elemento; iniziata: cresce la durata rimanente; le opportunità tolgono giorni (mai sotto 1).</p>';
+    UI.modal({ title: 'Anteprima tempi con rischi accesi', info: 'risks', xwide: true, body, foot: '<button type="button" class="btn" data-a="whatIfExport">' + UI.ic('down', 16) + 'Esporta il confronto</button><button type="button" class="btn" data-a="closeModal">Chiudi</button><button type="button" class="btn-p" data-a="whatIfStudy"' + (timed.length ? '' : ' disabled') + '>Crea progetto di studio</button>' });
+  };
+
   Object.assign(M.A, {
     cmpMode(el) { S.ui.cmpMode = el.getAttribute('data-k'); S.saveUi(); M.App.render(true); },
     monitorTh() { const r = monitor(); UI.toast(r.hits + ' soglie superate, ' + r.created + ' nuove voci in ' + L('issue') + '.', r.hits ? 'warn' : 'ok'); M.App.render(true); },
@@ -247,6 +265,20 @@
     issAdd() { UI.prompt(L('issue') + ': nuova voce', 'Descrizione del problema', '', (t) => { if (!t) return; S.mutate((w) => { w.issues = w.issues || []; w.issues.push({ id: nextId(w.issues, 'I', 100, 3), title: t, prio: 'Media', status: 'Aperto', owner: S.user().name, source: 'manuale', created: U.isoOf(U.todayDn()), on: false, impact: { days: 0, cost: 0, actId: '' } }); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); }); },
     riskAdd() { UI.modal({ title: 'Nuovo rischio', info: 'risks', body: '<label class="fld">Titolo<input class="inp" id="rk-t"></label><div class="grid3"><label class="fld">Tipo' + UI.sel('noop', ['minaccia', 'opportunità'], 'minaccia', 'id="rk-k"') + '</label><label class="fld">Probabilità (1-5)<input class="inp" type="number" min="1" max="5" value="3" id="rk-p"></label><label class="fld">Impatto (1-5)<input class="inp" type="number" min="1" max="5" value="3" id="rk-i"></label></div><label class="fld">Risposta' + UI.sel('noop', VH.RESPONSES(), 'Mitigate', 'id="rk-r"') + '</label>', foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="riskAddOk">Aggiungi</button>' }); },
     riskAddOk() { const t = U.$('#rk-t').value; if (!t) return; const r = { id: nextId(S.P().risks, 'R', 9, 2), status: 'Aperto', on: false, prob: 50, impact: { days: 0, cost: 0, actId: '' }, acts: [], title: t, type: U.$('#rk-k').value, p: U.clamp(Number(U.$('#rk-p').value) || 3, 1, 5), i: U.clamp(Number(U.$('#rk-i').value) || 3, 1, 5), response: U.$('#rk-r').value, owner: S.user().name }; UI.closeModal(); S.mutate((w) => { w.risks = w.risks || []; w.risks.push(r); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); },
+    whatIfOpen() { M.Views.controllo.whatIf(); },
+    whatIfExport() {
+      const c = S.confirmed(); const r = M.Views.controllo.lastWhatIf || M.Risk.whatIf(c); if (!r || r.error) return;
+      const base = U.clone(c); base.sched = M.CPM.schedule(base, S.db, S.schedOpt());
+      const w = Object.assign(r.work, { code: c.code + ' con rischi accesi' });
+      U.download('What-if_' + U.slug(c.code) + '.xlsx', M.Zip.xlsx([M.Risk.compareSheet(base, w)]));
+    },
+    whatIfStudy() {
+      const c = S.confirmed(); const extra = (U.$('#wi-extra') || {}).value || '';
+      if (!S.can('schedule') && !S.can('baseline')) { UI.toast('Il tuo ruolo non permette di creare progetti.', 'warn'); return; }
+      const st = M.Risk.createStudy(c, extra); UI.closeModal();
+      UI.toast('Progetto di studio ' + st.code + ' creato nel nodo BKG con ' + st.assumptions.length + (st.assumptions.length === 1 ? ' assunzione.' : ' assunzioni.'), 'ok', { action: { label: 'Apri', run: () => { S.setActive(st.id); M.App.go('programma', 'gantt'); } } });
+      M.App.render(true);
+    },
     irFilter(el) { S.ui.irFilter = el.getAttribute('data-k'); S.saveUi(); M.App.render(true); },
     irClose(el) { const k = el.getAttribute('data-k'), id = el.getAttribute('data-id'); if (irSet(k, id, (x, w) => { x.status = 'Chiuso'; x.closedAt = U.isoOf(U.todayDn()); x.closedDataDate = w.dataDate; }, 'Chiudi ' + irName(k).toLowerCase() + ' ' + id)) UI.toast(irName(k) + ' ' + id + ' chiuso: lo trovi con il filtro Chiusi.', 'ok'); },
     irReopen(el) { const k = el.getAttribute('data-k'), id = el.getAttribute('data-id'); irSet(k, id, (x) => { x.status = 'Aperto'; delete x.closedAt; delete x.closedDataDate; }, 'Riapri ' + irName(k).toLowerCase() + ' ' + id); },
