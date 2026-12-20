@@ -114,7 +114,7 @@
   }
 
   /* panoramica: barra spaziatrice tenuta premuta o tasto centrale, il trascinamento sposta il Gantt */
-  let space = false, pan = null;
+  let space = 0, spaceT = null, pan = null;
   function panStart(ev) {
     const gr = document.getElementById('gr'); if (!gr) return;
     ev.preventDefault();
@@ -126,12 +126,12 @@
     const upp = () => { pan = null; document.body.classList.remove('panning'); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', upp); mute = true; };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', upp);
   }
-  G.spaceDown = () => { space = true; document.body.classList.add('panready'); };
-  window.addEventListener('keyup', (e) => { if (e.key === ' ' && space) { space = false; document.body.classList.remove('panready'); } });
-  window.addEventListener('blur', () => { space = false; document.body.classList.remove('panready'); });
+  /* la barra spaziatrice tenuta premuta ripete il tasto: vale finché arrivano ripetizioni (azione pan in M.Keys) */
+  const spaceOn = () => Date.now() - space < 700;
+  G.spaceDown = () => { space = Date.now(); document.body.classList.add('panready'); clearTimeout(spaceT); spaceT = setTimeout(() => document.body.classList.remove('panready'), 700); };
 
   function down(svg, ev) {
-    if (!st && (ev.button === 1 || (space && ev.button === 0))) { panStart(ev); return; }
+    if (!st && (ev.button === 1 || (spaceOn() && ev.button === 0))) { panStart(ev); return; }
     if (st || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
     const g = geom(); if (!g) return;
     const pt = point(svg, ev);
