@@ -319,6 +319,7 @@
       if (k === 'programma/gantt' || k === 'programma/reticolo') return k === 'programma/reticolo' ? netBlocks({}, ctx) : ganttBlocks({ fitPages: 1 }, ctx);
       if (ROUTE_EL[k] && ROUTE_EL[k] !== 'schermata') return get(ROUTE_EL[k]).blocks(defaults(ROUTE_EL[k]), ctx);
       if (k === 'controllo/issue-rischi') return get('issue').blocks(defaults('issue'), ctx).concat([pagebreak()], get('rischi').blocks(defaults('rischi'), ctx));
+      if (o.route && M.App && M.App.route && M.App.route().mod === 'stampe') return [text('Questa pagina si stampa dalla pagina stessa: aprila e premi Ctrl+P.')];
       return domBlocks(document.querySelector('#main'));
     } });
 

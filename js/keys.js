@@ -131,7 +131,7 @@
   Keys.register({ id: 'close', group: 'Generale', label: 'Chiudi menu, riquadro o finestra', keys: ['Escape'], inField: true, inModal: true,
     when: () => !!document.querySelector('.pop') || UI().modalOpen(),
     run: () => { if (document.querySelector('.pop')) UI().closePop(); else UI().closeModal(); } });
-  Keys.register({ id: 'print', group: 'Generale', label: 'Centro stampe con la vista corrente', keys: ['Ctrl+p'], when: onGantt, run: () => M.Views.exportActivitiesView() });
+  Keys.register({ id: 'print', group: 'Generale', label: 'Centro stampe con la vista corrente', keys: ['Ctrl+p'], when: () => !App().isPhone() && !!M.Views.printCurrent, run: () => M.Views.printCurrent() });
   Keys.register({ id: 'undo', group: 'Modifica', label: 'Annulla', keys: ['Ctrl+z'], run: () => { S.undoLast(); App().render(true); } });
   Keys.register({ id: 'rowUp', group: 'Tabella', label: 'Riga precedente', keys: ['ArrowUp'], when: onGantt, run: () => moveRow(-1) });
   Keys.register({ id: 'rowDown', group: 'Tabella', label: 'Riga successiva', keys: ['ArrowDown'], when: onGantt, run: () => moveRow(1) });

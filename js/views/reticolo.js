@@ -193,6 +193,7 @@
       { label: 'Stile dei nodi', sub: [['completo', 'Completo'], ['compatto', 'Compatto']].map(([k, t]) => ({ label: t, checked: (net.style || 'completo') === k, run: upd((n) => { n.style = k; }) })) },
       { sep: true }, { label: 'Adatta alla finestra', run: () => M.A.netZoom({ getAttribute: () => 'fit' }) },
       { label: 'Mostra minimappa', checked: net.mini !== false, run: upd((n) => { n.mini = n.mini === false; }) },
+      { label: 'Stampa quest\'area', icon: 'print', action: 'print', run: () => M.Views.printCurrent('reticolo') },
       { label: 'Esporta immagine', icon: 'image', run: () => M.A.netPng() }];
   });
   Object.assign(M.C, {

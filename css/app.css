@@ -938,3 +938,29 @@ td[data-letter]::after { content: attr(data-letter); position: absolute; top: 1p
 .timg.ph { border: 1px dashed var(--muted); color: var(--muted); font-size: 8px; padding: 0 4px; }
 .tbody { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; background: var(--line-2); margin: 3px 0; }
 @media (max-width: 900px) { .tpl-ed { grid-template-columns: 1fr; } }
+
+/* Centro stampe (T-73) */
+.pr-cols { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2.2fr) minmax(260px, 1.1fr); gap: 16px; align-items: start; }
+.pr-cols > div { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pr-els { display: flex; flex-direction: column; gap: 4px; }
+.pr-el { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 4px; cursor: pointer; }
+.pr-el:hover { background: var(--head); }
+.pr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pr-it { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; background: var(--surface); }
+.pr-it.drag { opacity: .5; }
+.pr-it.over { border-color: var(--primary); box-shadow: 0 -3px 0 var(--primary); }
+.pr-ih { display: flex; align-items: center; gap: 6px; }
+.pr-grip { cursor: grab; color: var(--muted); display: inline-flex; }
+.pr-n { font: 600 12px var(--f-m); color: var(--muted); min-width: 16px; }
+.pr-t { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+.pr-io { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 8px 0 0 38px; }
+.pr-tplprev { margin-top: 10px; }
+.acts.col { flex-direction: column; align-items: stretch; }
+.pr-job { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.pr-bar { height: 8px; background: var(--line-2); border-radius: 4px; overflow: hidden; }
+.pr-bar i { display: block; height: 100%; background: var(--primary); transition: width .15s; }
+.pr-frame { width: 100%; height: 72vh; border: 1px solid var(--line); background: var(--line-2); }
+.pr-pk { display: flex; flex-direction: column; gap: 4px; }
+.pr-pk .li { text-align: left; }
+.pr-emb { margin-top: 10px; padding: 8px 10px; border-radius: 6px; background: var(--head); }
+@media (max-width: 1100px) { .pr-cols { grid-template-columns: 1fr; } }
