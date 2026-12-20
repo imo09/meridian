@@ -418,7 +418,7 @@
       if (S.can('schedule')) M.Paste.open(text, 'activities');
     },
     buildRows, cols, traceInfo, layout,
-    ganttSvg() { const ctx = VH.ctx(); const tr = traceInfo(ctx); return ganttHtml(ctx, buildRows(ctx, tr), tr); }
+    ganttSvg(rows) { const ctx = VH.ctx(); const tr = traceInfo(ctx); return ganttHtml(ctx, rows || buildRows(ctx, tr), tr); }
   };
 
   /* ---------- azioni ---------- */

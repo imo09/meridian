@@ -187,6 +187,8 @@
       return '<div class="head"><div><p class="ey">' + esc(ctx.p.code) + ' - ' + esc(ctx.p.workName || ctx.p.name) + '</p><h1>Costi e ricavi ' + UI.i('costs') + '</h1><p class="sub">Costi (righe di costo e risorse a tempo) e ricavi (righe di ricavo sull\'elenco prezzi), aggregati e distribuiti nel tempo.</p></div><div class="acts"><button type="button" class="btn" data-a="costExport">' + UI.ic('down') + 'Esporta righe di costo</button><a class="btn" href="#/attivita">Righe per attività</a></div></div>' + body;
     }
   };
+  M.Views.costi.cashRows = cashRows;
+  M.Views.costi.cashChart = cashChart;
 
   Object.assign(M.A, {
     revGo(el) { M.App.go('costi', el.getAttribute('data-v') || 'ricavi'); },
