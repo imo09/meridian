@@ -336,5 +336,107 @@
     cancel() {}
   });
 
+  /* ---------- durata: il bordo destro della barra ---------- */
+  function durInfo(s) {
+    const p = S.P(); const r = (p.sched && p.sched.acts || {})[s.id]; const a = s.a;
+    if (!r || !a) return null;
+    const cal = calOf(a);
+    const st0 = a.as ? (r.rs !== null && r.rs !== undefined ? r.rs : r.es) : r.es;
+    const end = Math.max(M.Cal.add(cal, st0, 1), G.snap(s.day + 1, a, true));
+    const n = Math.max(1, M.Cal.between(cal, st0, end));
+    const old = a.as ? (a.rd !== undefined ? a.rd : a.od) : a.od;
+    return { r, st0, end, n, old: Number(old) || 0, key: a.as ? 'rd' : 'od' };
+  }
+  G.define('duration', {
+    allow(s) {
+      const a = s.a;
+      if ((S.pref('gestures') || {}).rightEdge === 'off') return 'Il cambio di durata dal bordo è spento in Impostazioni > Gesti.';
+      if (!a || M.CPM.isMile(a) || a.type === 'wbs' || a.type === 'loe') return 'Questa attività non ha una durata propria.';
+      if (a.af) return 'L\'attività è conclusa.';
+      if (!durInfo(s)) return 'Lancia F9 prima di cambiare le durate dal Gantt.';
+      return true;
+    },
+    cap(s) { return s.a && s.a.as && !S.can('schedule') ? 'progress' : 'schedule'; },
+    start(s) { s.bar = G.barBox(s.id); const gb = s.svg.querySelector('g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(s.id) : s.id) + '"]'); s.by = gb ? Number(gb.getAttribute('data-y')) : s.y0; },
+    move(s) {
+      const m = durInfo(s); if (!m) return;
+      const x0 = G.xOf(m.st0), x1 = G.xOf(m.end);
+      G.draw('<rect x="' + x0 + '" y="' + (s.by + 6) + '" width="' + Math.max(2, x1 - x0) + '" height="13" rx="1" class="gxs"/>');
+      const head = '<b>' + U.esc(m.key === 'rd' ? M.L('rd') : 'Durata') + ' ' + m.old + ' → ' + m.n + ' g, fine ' + U.fd(m.end - 1) + '</b>';
+      const id = s.id, n = m.n, key = m.key;
+      G.estimateLater((w) => { const a = w.activities.find((x) => x.id === id); if (a) a[key] = n; }, (r) => G.tip(head + '<small>' + G.deltaText(r) + '</small>'));
+    },
+    end(s) {
+      const m = durInfo(s); if (!m || m.n === m.old) return;
+      const id = s.id, n = m.n, key = m.key;
+      G.commit((w) => { const a = w.activities.find((x) => x.id === id); if (!a) return; a[key] = n; if (key === 'od') M.Views.detail.recalcAssign(a, 'od'); }, (key === 'rd' ? M.L('rd') : 'Durata') + ' ' + s.a.code + ' ' + m.old + ' → ' + n + ' g', { cap: key === 'rd' && !S.can('schedule') ? 'progress' : 'schedule' });
+    },
+    cancel() {}
+  });
+
+  /* ---------- nuova attività: disegno su una riga vuota ---------- */
+  function newInfo(s) {
+    const g = geom(); const p = S.P();
+    let wbsId = null;
+    for (let i = s.row0; i >= 0 && !wbsId; i--) wbsId = g.rowWbs ? g.rowWbs[i] : null;
+    if (!wbsId) wbsId = ((p.wbs || []).find((w) => !w.parent) || {}).id;
+    const cal = S.cal(p.calId) || M.CPM.DEFAULT_CAL;
+    const d0 = Math.min(s.day0, s.day), d1 = Math.max(s.day0, s.day);
+    const from = M.Cal.nextWork(cal, d0);
+    const end = Math.max(M.Cal.add(cal, from, 1), M.Cal.prevWorkEnd(cal, d1 + 1));
+    return { wbsId, from, end, n: Math.max(1, M.Cal.between(cal, from, end)) };
+  }
+  G.define('create', {
+    allow(s) { return (S.pref('gestures') || {}).emptyRow === 'off' ? 'La creazione di attività su una riga vuota è spenta in Impostazioni > Gesti.' : s.row0 < 0 ? 'Fuori dalle righe.' : true; },
+    start() {},
+    move(s) {
+      const m = newInfo(s); const y = G.yOf(s.row0);
+      G.draw('<rect x="' + G.xOf(m.from) + '" y="' + (y + 6) + '" width="' + Math.max(2, G.xOf(m.end) - G.xOf(m.from)) + '" height="13" rx="1" class="gxs"/>');
+      const w = (S.P().wbs || []).find((x) => x.id === m.wbsId);
+      G.tip('<b>Nuova attività: ' + m.n + ' g dal ' + U.fd(m.from) + '</b><small>' + U.esc(M.L('wbs')) + ' ' + U.esc(w ? w.code + ' ' + w.name : '') + '</small><small>' + U.esc(M.CPM.CSTR.SNET) + ' ' + U.fd(m.from) + '</small>');
+    },
+    end(s) {
+      const m = newInfo(s); let nid = null;
+      const code = M.VH.newActivity(S.P()).code;
+      const ok = G.commit((w) => { const a = M.VH.newActivity(w, { wbsId: m.wbsId, od: m.n, cstr: { t: 'SNET', d: U.isoOf(m.from) } }); w.activities.push(a); nid = a.id; }, 'Nuova attività ' + code);
+      if (!ok || !nid) return;
+      S.ui.sel = nid; S.saveUi();
+      S.setPref('panels.detail.tab', 'generale', { render: false });
+      M.Panels.open('detail');
+      M.App.render(true);
+      setTimeout(() => { const f = document.querySelector('[data-pbody="detail"] input[data-k="name"]') || document.querySelector('input[data-c="af"][data-k="name"]'); if (f) { f.focus(); f.select(); } }, 60);
+    },
+    cancel() {}
+  });
+
+  /* ---------- avanzamento: trascinando dentro la barra di un'attività iniziata ---------- */
+  function pctInfo(s) {
+    const b = s.bar; if (!b || b.x2 <= b.x1) return null;
+    return { b, pct: Math.round(U.clamp((s.x - b.x1) / (b.x2 - b.x1) * 100, 0, 100)) };
+  }
+  G.define('progress', {
+    cap() { return S.can('progress') ? 'progress' : 'schedule'; },
+    allow(s) {
+      const a = s.a;
+      if ((S.pref('gestures') || {}).actualPart !== 'pct') return 'L\'impostazione della percentuale dal Gantt è spenta in Impostazioni > Gesti.';
+      if (!a || !a.as || a.af) return 'Vale per le attività in corso.';
+      if ((a.steps && a.steps.length && a.stepsDrive !== false) || (a.pctType && a.pctType !== 'phys')) return 'La percentuale di questa attività è calcolata: si cambia dal pannello.';
+      return true;
+    },
+    start(s) { s.bar = G.barBox(s.id); const gb = s.svg.querySelector('g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(s.id) : s.id) + '"]'); s.by = gb ? Number(gb.getAttribute('data-y')) : s.y0; },
+    move(s) {
+      const m = pctInfo(s); if (!m) return;
+      const x = m.b.x1 + (m.b.x2 - m.b.x1) * m.pct / 100;
+      G.draw('<path d="M' + x + ' ' + (s.by + 2) + 'V' + (s.by + 24) + '" class="gxa"/>');
+      G.tip('<b>' + U.esc(M.L('physPct')) + ' ' + U.pct(Number(s.a.pct) || 0) + ' → ' + U.pct(m.pct) + '</b>');
+    },
+    end(s) {
+      const m = pctInfo(s); if (!m || m.pct === Number(s.a.pct)) return;
+      const id = s.id, v = m.pct;
+      G.commit((w) => { const a = w.activities.find((x) => x.id === id); if (a) a.pct = v; }, M.L('physPct') + ' ' + s.a.code + ' ' + U.pct(Number(s.a.pct) || 0) + ' → ' + U.pct(v), { cap: S.can('progress') ? 'progress' : 'schedule' });
+    },
+    cancel() {}
+  });
+
   M.Gesture = G;
 })(window.M = window.M || {});

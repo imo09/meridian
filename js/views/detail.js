@@ -153,6 +153,7 @@
     after: (el) => { el.querySelectorAll('details[data-k]').forEach((d) => d.addEventListener('toggle', () => { S.ui[d.getAttribute('data-k')] = d.open; S.saveUi(); })); }
   });
   /* aggiorna il pannello dopo un cambio di selezione: solo il contenuto se è già nella pagina */
+  M.Views.detail.recalcAssign = recalcAssign;
   M.Views.detail.refresh = function () { if (document.querySelector('[data-pbody="detail"]')) M.Panels.refresh('detail'); else M.Panels.refresh(); };
 
   M.Keys.register({ id: 'toggleDetail', group: 'Navigazione', label: 'Pannello dettagli', keys: ['Ctrl+j'], when: () => !M.App.isPhone(), run: () => M.Panels.toggle('detail') });
