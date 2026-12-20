@@ -11,7 +11,7 @@
     avanzamento: { view: 'avanzamento', label: 'Avanzamento', ready: true, subs: ['ciclo', 'inserimento', 'campo'],
       pages: { ciclo: { label: 'Ciclo del mese' }, inserimento: { label: 'Inserimento e approvazioni' }, campo: { label: 'Modulo da campo' } } },
     controllo: { view: 'controllo', label: 'Controllo', ready: true, subs: ['ev', 'baseline', 'risultato', 'issue-rischi', 'soglie'],
-      pages: { ev: { label: 'Earned Value' }, baseline: { label: '{baseline}' }, risultato: { label: 'Risultato di commessa', ready: false }, 'issue-rischi': { label: '{issue} e rischi' }, soglie: { label: 'Soglie' } } },
+      pages: { ev: { label: 'Earned Value' }, baseline: { label: '{baseline}' }, risultato: { label: '{result}' }, 'issue-rischi': { label: '{issue} e rischi' }, soglie: { label: 'Soglie' } } },
     costi: { view: 'costi', label: 'Costi e ricavi', ready: true, subs: ['sintesi', 'ricavi', 'curve', 'materiali', 'cashflow', 'contratto'],
       pages: { sintesi: { label: 'Sintesi' }, ricavi: { label: 'Ricavi e SIL' }, curve: { label: 'Curve economiche' }, materiali: { label: 'Materiali' }, cashflow: { label: 'Cash flow' }, contratto: { label: 'Contratto e varianti' } } },
     risorse: { view: 'risorse', label: 'Risorse', ready: true, subs: ['profilo', 'assegnazioni', 'anagrafica'],
