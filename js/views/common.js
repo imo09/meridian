@@ -208,14 +208,7 @@
   };
 
   /* riga di ricavo: con quantità eseguita prodotto = qtyDone × prezzo, senza = importo × % fisica / 100 (fromPct) */
-  VH.revLine = function (l, p, a, sres) {
-    const it = (p.priceList || []).find((x) => x.id === l.itemId) || null;
-    const price = it ? Number(it.price) || 0 : 0;
-    const amount = (Number(l.qty) || 0) * price;
-    const has = l.qtyDone !== undefined && l.qtyDone !== null && l.qtyDone !== '';
-    const prod = has ? (Number(l.qtyDone) || 0) * price : (amount * M.Costs.actPct(a, sres, S.db)) / 100;
-    return { item: it, price, amount, prod, fromPct: !has };
-  };
+  VH.revLine = function (l, p, a, sres) { return M.Revenue.line(l, p, a, sres, S.db); };
   /* somme dell'attività: ricavi, prodotto, margine (ricavi meno costo a vita intera); null senza righe di ricavo */
   VH.revAct = function (p, a, sres) {
     if (!(a.rev || []).length) return null;

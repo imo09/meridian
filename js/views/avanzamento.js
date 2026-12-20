@@ -229,9 +229,9 @@
       const ctx = VH.ctx(S.confirmed()); const p = ctx.p; const DD = U.dnOf(p.dataDate); const per = periodOf(DD);
       if (!per || U.dnOf(per.end) !== DD) { UI.toast('La ' + low('dataDate') + ' deve coincidere con la fine del periodo.', 'warn'); return; }
       if (p.dirty) { UI.toast('Lancia prima F9.', 'warn'); return; }
-      UI.confirm('Storicizzare ' + per.name + '?', 'Si salvano ' + L('ev') + ' ' + U.keur(ctx.ev.EV) + ', ' + L('ac') + ' ' + U.keur(ctx.ev.AC) + ', ' + L('pv') + ' ' + U.keur(ctx.ev.PV) + ' e le ore del periodo; i parziali ripartono da zero. L\'operazione non si annulla.', 'Storicizza', () => {
+      UI.confirm('Storicizzare ' + per.name + '?', 'Si salvano ' + L('ev') + ' ' + U.keur(ctx.ev.EV) + ', ' + L('ac') + ' ' + U.keur(ctx.ev.AC) + ', ' + L('pv') + ' ' + U.keur(ctx.ev.PV) + ', ' + M.Lex.low(L('prod')) + ' ' + U.keur(M.Revenue.project(p, ctx).prod) + ' e le ore del periodo; i parziali ripartono da zero. L\'operazione non si annulla.', 'Storicizza', () => {
         p.periodHistory = (p.periodHistory || []).filter((h) => h.periodId !== per.id);
-        p.periodHistory.push({ periodId: per.id, end: per.end, pv: Math.round(ctx.ev.PV), ev: Math.round(ctx.ev.EV), ac: Math.round(ctx.ev.AC), spi: ctx.ev.SPI, cpi: ctx.ev.CPI, storedAt: U.nowStamp(), by: S.user().name });
+        p.periodHistory.push({ periodId: per.id, end: per.end, pv: Math.round(ctx.ev.PV), ev: Math.round(ctx.ev.EV), ac: Math.round(ctx.ev.AC), spi: ctx.ev.SPI, cpi: ctx.ev.CPI, prod: Math.round(M.Revenue.project(p, ctx).prod * 100) / 100, storedAt: U.nowStamp(), by: S.user().name });
         p.activities.forEach((a) => (a.assign || []).forEach((x) => { x.storedAct = x.act || 0; }));
         per.stored = true; p.cycleStep = 6; S.save();
         UI.toast(per.name + ' storicizzato.', 'ok'); M.App.render(true);
