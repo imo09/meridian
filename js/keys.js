@@ -89,7 +89,8 @@
     reset() { S.setPref('shortcuts', {}, { render: false }); },
 
     /* registrazione di una nuova combinazione: fn riceve ogni tasto al posto delle azioni; null la toglie */
-    capture(fn) { capturer = fn || null; }
+    capture(fn) { capturer = fn || null; },
+    release() { capturer = null; }
   };
   let capturer = null;
 

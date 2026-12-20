@@ -382,6 +382,12 @@ svg.gantt { display: block; font-family: var(--f-b); }
 .glk { fill: none; stroke: var(--muted); stroke-width: 1; } .glk.drv { stroke: var(--muted); stroke-width: 1.4; }
 .gprog { fill: none; stroke: var(--g-crit-1); stroke-width: 1.8; }
 .gb { cursor: pointer; } .gb.op { opacity: .22; }
+/* gesti del Gantt (js/gestures.js) */
+.gedge { fill: transparent; cursor: ew-resize; }
+.gx { pointer-events: none; }
+.gtip { position: fixed; z-index: 90; pointer-events: none; max-width: 320px; padding: 6px 10px; border-radius: 6px; background: var(--top); color: var(--top-fg); font-size: 12px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+.gtip small { display: block; color: var(--top-muted); }
+body.gesturing, body.gesturing * { user-select: none; }
 .leg { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 14px; font-size: 12px; color: var(--muted); }
 .leg span { display: inline-flex; align-items: center; gap: 6px; }
 .leg i { display: inline-block; width: 18px; height: 10px; border-radius: 2px; }

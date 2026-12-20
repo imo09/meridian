@@ -173,16 +173,16 @@
       const actCol = tcol ? tcol : 'var(--g-actual)';
       if (CPM.isMile(a)) {
         const x = a.type === 'start' ? X(a.as ? U.dnOf(a.as) : r.es) : X(a.af ? U.dnOf(a.af) + 1 : r.ef);
-        g += '<path d="M' + x + ' ' + (y + 6) + 'l7 7 -7 7 -7 -7z" style="fill:' + (a.af || (a.type === 'start' && a.as) ? actCol : remCol) + '"/>';
+        g += '<path data-part="mile" d="M' + x + ' ' + (y + 6) + 'l7 7 -7 7 -7 -7z" style="fill:' + (a.af || (a.type === 'start' && a.as) ? actCol : remCol) + '"/>';
         g += '<text x="' + (x + 10) + '" y="' + (y + 18) + '" class="gtx">' + esc(U.fd(a.type === 'start' ? (a.as ? U.dnOf(a.as) : r.es) : (a.af ? U.dnOf(a.af) : r.ef - 1))) + '</text>';
       } else if (a.type === 'wbs') {
-        g += '<rect x="' + X(r.es) + '" y="' + (y + 9) + '" width="' + Math.max(2, X(r.ef) - X(r.es)) + '" height="8" style="fill:' + (tcol || 'var(--summary)') + '"/>';
+        g += '<rect data-part="sum" x="' + X(r.es) + '" y="' + (y + 9) + '" width="' + Math.max(2, X(r.ef) - X(r.es)) + '" height="8" style="fill:' + (tcol || 'var(--summary)') + '"/>';
       } else {
         if (a.as) {
           const ae = a.af ? U.dnOf(a.af) + 1 : Math.max(U.dnOf(a.as), DD + 1);
-          g += '<rect x="' + X(U.dnOf(a.as)) + '" y="' + (y + 6) + '" width="' + Math.max(2, X(ae) - X(U.dnOf(a.as))) + '" height="13" style="' + (a.type === 'loe' && !tcol ? 'fill:var(--g-loe);filter:brightness(.85)' : 'fill:' + actCol) + '" rx="1"/>';
+          g += '<rect data-part="' + (a.type === 'loe' ? 'sum' : 'act') + '" x="' + X(U.dnOf(a.as)) + '" y="' + (y + 6) + '" width="' + Math.max(2, X(ae) - X(U.dnOf(a.as))) + '" height="13" style="' + (a.type === 'loe' && !tcol ? 'fill:var(--g-loe);filter:brightness(.85)' : 'fill:' + actCol) + '" rx="1"/>';
         }
-        if (!a.af) { const rs = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (r.ef > rs) g += '<rect x="' + X(rs) + '" y="' + (y + 6) + '" width="' + Math.max(2, X(r.ef) - X(rs)) + '" height="13" style="fill:' + remCol + '" rx="1"/>'; }
+        if (!a.af) { const rs = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (r.ef > rs) { const rw = Math.max(2, X(r.ef) - X(rs)); g += '<rect data-part="' + (a.type === 'loe' ? 'sum' : 'rem') + '" x="' + X(rs) + '" y="' + (y + 6) + '" width="' + rw + '" height="13" style="fill:' + remCol + '" rx="1"/>'; if (a.type !== 'loe') g += '<rect data-part="edge" class="gedge" x="' + (X(rs) + rw - Math.min(6, rw / 2)) + '" y="' + (y + 4) + '" width="' + Math.min(6, rw / 2) + '" height="17"/>'; } }
         const endX = X(a.af ? U.dnOf(a.af) + 1 : r.ef);
         if (FZ !== 'year' && GO.labels !== 'none') g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(GO.labels === 'name' ? a.name : a.code) + '</text>';
       }
@@ -218,7 +218,8 @@
     const full = '<svg class="gantt" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Diagramma di Gantt">' + hd + g + '</svg>';
     const head = '<svg class="gantt" width="' + W + '" height="' + HH + '" viewBox="0 0 ' + W + ' ' + HH + '" aria-hidden="true">' + hd + '</svg>';
     const body = '<svg class="gantt" width="' + W + '" height="' + Math.max(1, H - HH) + '" viewBox="0 ' + HH + ' ' + W + ' ' + Math.max(1, H - HH) + '" role="img" aria-label="Diagramma di Gantt">' + g + '</svg>';
-    return { svg: full, head, body, X, t0, W };
+    const geom = { t0, px: z.px, HH, ROWH, rowIds: rows.map((row) => (row.g ? null : row.a.id)), rowWbs: rows.map((row) => (row.g ? (String(row.id).indexOf('w:') === 0 && row.id !== 'w:none' ? row.id.slice(2) : null) : row.a.wbsId)) };
+    return { svg: full, head, body, X, t0, W, geom };
   }
 
   function pathsBar(ctx) {
@@ -258,6 +259,7 @@
       if (view === 'net') content = M.Views.reticolo.render(ctx, tr);
       else {
         const gh = ganttHtml(ctx, rows, tr);
+        M.Views.attivita.geom = gh.geom;
         content = '<div class="gw" id="gw"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, rows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
           UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => [M.L('critPath') + ' ' + x.n, VH.pathColor(x.n)])).concat([[M.L('subcrit'), VH.SUBCOLOR], [M.L('baseline') + ' ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], [M.L('loe', 'esteso'), 'var(--g-loe)'], [M.L('dataDate') + ' ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
       }
@@ -300,6 +302,7 @@
         const save = U.debounce((w) => { pressed = false; if (w !== Number(S.pref('tableWidth'))) { S.setPref('tableWidth', w, { render: false }); gl.style.setProperty('--glw', w + 'px'); } }, 300);
         new ResizeObserver(() => { const w = Math.round(gl.getBoundingClientRect().width); if (w === last) return; last = w; if (pressed) save(w); }).observe(gl);
       }
+      if (gr && M.Gesture) M.Gesture.attach(gr.querySelector(':scope > svg.gantt'));
       if (S.ui.view === 'net' && M.Views.reticolo.after) M.Views.reticolo.after();
     },
     paste(text) { if (S.can('schedule')) M.Paste.open(text, 'activities'); },
