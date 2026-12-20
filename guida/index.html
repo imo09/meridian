@@ -243,11 +243,123 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h2 class="ch"><span class="n">1</span>Primi passi</h2>
 <div class="read">
 <h3 id="g-primi-passi-aprire"><span class="n">1.1</span>Aprire e installare meridian</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>meridian è una web app: si apre nel browser e non chiede installazioni né account. Puoi usarla dall'indirizzo online, installarla come app oppure scaricare la versione portable da tenere su una cartella o su una chiavetta.</p>
+
+<h4 id="g-primi-passi-aprire-browser">Aprire meridian nel browser</h4>
+<p><strong>Prima di cominciare</strong>: serve un browser aggiornato, su computer o tablet.</p>
+<ol class="steps">
+  <li><div>Apri l'indirizzo di meridian nel browser.</div></li>
+  <li><div>Al primo avvio meridian prepara i dati dimostrativi (ED-A, PK-B, VA-C) e apre il <span class="path">Portafoglio</span>.</div></li>
+  <li><div>Usa la barra laterale per passare da un modulo all'altro: <strong>Progetto aperto</strong> raccoglie Programma, Avanzamento, Controllo, Costi e ricavi e Risorse; <strong>Configurazione</strong> raccoglie Struttura, Scambio dati e Amministrazione.</div></li>
+  <li><div>Per le preferenze personali premi l'icona a ingranaggio <strong>Impostazioni</strong> nella barra superiore, oppure <kbd>Ctrl+,</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: meridian crea il suo archivio nel browser di quel dispositivo e da lì in poi salva da solo ogni modifica (vedi <a href="#g-primi-passi-dati">1.2</a>).</p>
+
+<h4 id="g-primi-passi-aprire-installare">Installare meridian come app</h4>
+<p><strong>Prima di cominciare</strong>: apri la versione online di meridian, da un indirizzo sicuro (https).</p>
+<ol class="steps">
+  <li><div>Nel menu del browser scegli <strong>Installa</strong> (computer) oppure <strong>Aggiungi a schermata Home</strong> (tablet e telefono).</div></li>
+  <li><div>Conferma: meridian compare tra le app del dispositivo con la sua icona.</div></li>
+  <li><div>Apri meridian dall'icona: si avvia in una finestra propria, senza la barra degli indirizzi.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: dopo la prima apertura i file dell'app restano sul dispositivo e meridian funziona anche senza connessione. Quando esce una versione nuova, l'app si aggiorna da sola quando la riapri con la rete disponibile.</p>
+<div class="box tip"><span class="lab">Buona pratica</span><p>Installare l'app aiuta il browser a concedere l'archiviazione protetta dei dati (vedi <a href="#g-primi-passi-dati-proteggere">Proteggere l'archivio</a>).</p></div>
+
+<h4 id="g-primi-passi-aprire-portable">Usare la versione portable</h4>
+<p><strong>Prima di cominciare</strong>: ti serve meridian aperto una volta, online o installato, per scaricare lo zip.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Amministrazione › Dati e backup</span>.</div></li>
+  <li><div>Nel riquadro <strong>Installazione e versione portable</strong> premi <strong>Scarica lo zip</strong>.</div></li>
+  <li><div>Estrai lo zip in una cartella qualsiasi, anche su una chiavetta USB.</div></li>
+  <li><div>Apri il file <code>meridian/index.html</code> con il browser.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: meridian si apre dai file sul disco, senza installazione e senza connessione. I dati restano nel browser di quel computer.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Ogni browser tiene un archivio separato per ogni indirizzo: la versione portable, la versione online e un altro browser sullo stesso computer non vedono gli stessi dati. Per spostarli usa <strong>Backup</strong> e <strong>Ripristina</strong> (vedi <a href="#g-primi-passi-dati">1.2</a>).</p></div>
+
+<h4 id="g-primi-passi-aprire-telefono">Consultare meridian dal telefono</h4>
+<p><strong>Prima di cominciare</strong>: sul telefono meridian è in sola lettura; per modificare il programma serve un tablet o un computer.</p>
+<ol class="steps">
+  <li><div>Apri meridian dal telefono: compare la vista ridotta con le schede <strong>Sintesi</strong>, <strong>Programma</strong> e <strong>Controllo</strong> in basso.</div></li>
+  <li><div>Scegli il lavoro da consultare nel campo <strong>Progetto</strong> in alto.</div></li>
+  <li><div>Per vedere come appare sul telefono mentre sei al computer, apri <span class="path">Impostazioni › Interfaccia</span> e premi <strong>Vista telefono</strong>; per uscire premi <strong>Torna alla vista completa</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nulla cambia nei dati; la vista telefono mostra sempre la versione confermata del programma.</p>
+
 <h3 id="g-primi-passi-dati"><span class="n">1.2</span>Dati nel browser e backup</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>meridian non usa un server: tutti i dati stanno nell'archivio del browser di questo dispositivo (IndexedDB) e si salvano da soli dopo ogni modifica. Con più schede aperte, ogni scheda riceve subito i salvataggi delle altre. Il backup è l'unico modo per avere una copia fuori dal browser.</p>
+<figure><div class="fig"><img src="img/amministrazione-dati-e-backup.png" alt="Pagina Amministrazione, Dati e backup: archivio nel browser, archiviazione protetta, spazio usato, ultimo backup e i pulsanti Backup, Ripristina e Ripristina demo; a destra il riquadro Installazione e versione portable con Scarica lo zip."></div><figcaption><b>Dati e backup.</b> Stato dell'archivio, backup, ripristino e versione portable in un'unica pagina.</figcaption></figure>
+
+<h4 id="g-primi-passi-dati-controllare">Controllare l'archivio</h4>
+<p><strong>Prima di cominciare</strong>: nessun requisito, la pagina si legge con qualsiasi ruolo.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Amministrazione › Dati e backup</span>.</div></li>
+  <li><div>Leggi le righe del riquadro <strong>Dati e backup</strong>: <strong>Archivio</strong>, <strong>Archiviazione protetta</strong>, <strong>Spazio usato</strong>, <strong>Ultimo backup</strong>, <strong>Ultimo salvataggio</strong> e <strong>Dati dimostrativi</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nulla cambia. Quando lo spazio usato si avvicina al limite, la campanella mostra l'avviso <strong>Spazio del browser quasi pieno</strong>.</p>
+<div class="box note"><span class="lab">Nota</span><p>Se il browser non offre l'archivio (per esempio in alcune finestre private), meridian lo segnala all'avvio e salva in un modo ridotto, con poco spazio. In quel caso scarica spesso un backup.</p></div>
+
+<h4 id="g-primi-passi-dati-proteggere">Proteggere l'archivio</h4>
+<p><strong>Prima di cominciare</strong>: guarda la riga <strong>Archiviazione protetta</strong>; se dice <strong>sì</strong> non serve altro.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Amministrazione › Dati e backup</span>.</div></li>
+  <li><div>Se <strong>Archiviazione protetta</strong> dice <strong>no</strong>, premi <strong>Richiedi di nuovo</strong>.</div></li>
+  <li><div>Se il browser risponde <strong>Il browser non ha concesso la protezione</strong>, installa meridian come app (vedi <a href="#g-primi-passi-aprire-installare">Installare meridian come app</a>) e riprova.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: con la protezione concessa, il browser non cancella i dati di meridian quando gli serve spazio. meridian la chiede già da solo al primo salvataggio di ogni avvio.</p>
+
+<h4 id="g-primi-passi-dati-backup">Scaricare un backup completo</h4>
+<p><strong>Prima di cominciare</strong>: il backup si scarica con qualsiasi ruolo.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Amministrazione › Dati e backup</span>.</div></li>
+  <li><div>Accanto a <strong>Scarica un backup completo (JSON) di tutto il database</strong> premi <strong>Backup</strong>.</div></li>
+  <li><div>Conserva il file .json in un posto sicuro, fuori dal dispositivo.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il file contiene tutto l'archivio, con ogni <span data-term="project" data-min></span>, i dati comuni, gli utenti e le preferenze personali. La riga <strong>Ultimo backup</strong> prende la data e l'ora del download.</p>
+<div class="box tip"><span class="lab">Buona pratica</span><p>Se l'ultimo backup è più vecchio dell'intervallo scelto e da allora ci sono modifiche, la campanella mostra <strong>Backup consigliato</strong>. L'intervallo si sceglie in <span class="path">Impostazioni › Interfaccia</span>, riga <strong>Promemoria del backup</strong>: 7, 14 (predefinito) o 30 giorni, oppure Mai.</p></div>
+
+<h4 id="g-primi-passi-dati-ripristinare">Ripristinare un backup</h4>
+<p><strong>Prima di cominciare</strong>: serve il ruolo Amministratore e un file di backup scaricato da meridian.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Amministrazione › Dati e backup</span>.</div></li>
+  <li><div>Accanto a <strong>Ripristina un backup (sostituisce i dati attuali)</strong> premi <strong>Ripristina</strong> e scegli il file .json.</div></li>
+  <li><div>Nella finestra <strong>Ripristinare il backup?</strong> controlla quanti lavori contiene il file e premi <strong>Ripristina</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: i dati del browser vengono sostituiti da quelli del file, meridian mostra <strong>Backup ripristinato.</strong> e torna al Portafoglio.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Il ripristino sostituisce tutto l'archivio, non lo unisce: quello che c'era prima va perso. Se ti serve, scarica prima un backup dei dati attuali. Lo stesso vale per <strong>Ripristina demo</strong>, che rimette i dati dimostrativi (ED-A, PK-B, VA-C).</p></div>
+<p>Per passare a qualcun altro un solo lavoro, con i calendari, le risorse e gli altri dati comuni che usa, non serve il backup completo: usa l'esportazione descritta in <a href="#g-scambio-progetto">10.3 Progetto meridian</a>.</p>
+
 <h3 id="g-primi-passi-aspetto"><span class="n">1.3</span>Palette e lessico</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>La palette cambia i colori dell'interfaccia ed è una preferenza personale. Il lessico sceglie le parole dei termini tecnici e vale per ogni <span data-term="project" data-min></span> separatamente.</p>
+<figure><div class="fig"><img src="img/impostazioni-aspetto-palette.png" alt="Impostazioni, Aspetto: le cinque palette Meridiana (predefinita), Terracotta, Petrolio, Cantiere e Indaco, con la palette attiva evidenziata."></div><figcaption><b>Palette.</b> Ogni scheda mostra un'anteprima della barra superiore e dei colori di accento.</figcaption></figure>
+
+<h4 id="g-primi-passi-aspetto-palette">Cambiare la palette</h4>
+<p><strong>Prima di cominciare</strong>: nessun requisito, ogni utente sceglie la sua.</p>
+<ol class="steps">
+  <li><div>Premi l'icona a ingranaggio <strong>Impostazioni</strong> nella barra superiore (o <kbd>Ctrl+,</kbd>) e apri <span class="path">Impostazioni › Aspetto</span>.</div></li>
+  <li><div>Nel riquadro <strong>Palette</strong> premi una delle schede: <strong>Meridiana (predefinita)</strong>, <strong>Terracotta</strong>, <strong>Petrolio</strong>, <strong>Cantiere</strong> o <strong>Indaco</strong>.</div></li>
+  <li><div>Se vuoi più righe sullo schermo, nella riga <strong>Densità</strong> scegli <strong>Compatta</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: cambiano subito barra superiore, pulsanti, marchio, animazione di avvio e linea della <a href="#g-gl-dataDate"><span data-term="dataDate" data-min></span></a>. I colori del Gantt che hanno un significato (consuntivo, rimanente, critiche, <span data-term="baseline" data-min></span>) restano uguali. La scelta vale per il tuo utente e finisce nel backup.</p>
+
+<h4 id="g-primi-passi-aspetto-lessico">Scegliere il lessico</h4>
+<p><strong>Prima di cominciare</strong>: apri il lavoro giusto; per cambiare il lessico serve il permesso di modificare la struttura.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Impostazioni › Lessico</span>.</div></li>
+  <li><div>Nella riga <strong>Lessico del progetto</strong> scegli <strong>Project management</strong> (i termini dei manuali di gestione dei progetti) o <strong>Costruzioni</strong> (le parole del cantiere).</div></li>
+  <li><div>Per usare lo stesso lessico come punto di partenza di ogni <span data-term="project" data-min></span> che crei da quel momento, premi <strong>Usa questo lessico per i nuovi progetti</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: etichette, esportazioni e stampe del lavoro aperto usano subito le nuove parole. Le date e i calcoli non cambiano.</p>
+
+<h4 id="g-primi-passi-aspetto-termine">Personalizzare un termine</h4>
+<p><strong>Prima di cominciare</strong>: come sopra, serve il permesso di modificare la struttura.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Impostazioni › Lessico</span>.</div></li>
+  <li><div>Nel riquadro <strong>Termini</strong> trova la voce nella colonna <strong>Forma breve</strong>.</div></li>
+  <li><div>Scrivi la tua parola nella colonna <strong>Personalizzata</strong> ed esci dal campo.</div></li>
+  <li><div>Per tornare alla parola del lessico premi <strong>Ripristina</strong> sulla riga, o <strong>Ripristina tutto</strong> sotto la tabella.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la parola personalizzata sostituisce quella del lessico in tutta l'app, ma solo per il lavoro aperto. Per le altre opzioni vedi <a href="#g-impostazioni-lessico">11.4 Lessico</a>.</p>
+
 <h3 id="g-primi-passi-percorso"><span class="n">1.4</span>Percorso guidato</h3>
 <p class="arrivo">Contenuto in arrivo.</p>
 </div>
