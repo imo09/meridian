@@ -404,6 +404,9 @@
         requestAnimationFrame(() => { if (gr.scrollTop !== gl.scrollTop) gr.scrollTop = gl.scrollTop; vUpdate(); });
       }
       fitHeight(); toolOverflow(); M.CellSel.mark();
+      /* la barra degli strumenti si ricalcola quando cambia larghezza (pannelli che si aprono, barra laterale) */
+      const pt = document.querySelector('.ptool');
+      if (pt && window.ResizeObserver) { if (M.Views.attivita._ro) M.Views.attivita._ro.disconnect(); let w0 = 0; M.Views.attivita._ro = new ResizeObserver((en) => { const w = Math.round(en[0].contentRect.width); if (w === w0) return; w0 = w; toolOverflow(); fitHeight(); }); M.Views.attivita._ro.observe(pt); }
       if (gl) { splitter(gl); headDrag(gl); }
       if (gr && M.Gesture) M.Gesture.attach(gr.querySelector(':scope > svg.gantt'));
       if (gl) M.Views.attivita.multi.mark();
@@ -1221,6 +1224,7 @@
   /* un carattere digitato sulla cella attiva apre la modifica e sostituisce il contenuto */
   M.Keys.typer((ev) => {
     if (ev.key === ' ' && ev.shiftKey) return false; /* Maiusc+Spazio seleziona la riga di celle */
+    if (ev.key === '=') return false; /* = apre il campo di calcolo della barra di stato */
     const r = M.App.route(); if (r.mod !== 'programma' || r.sub === 'schedulazione' || S.ui.view === 'net' || !S.ui.cell || editing) return false;
     if (!document.querySelector(cellSel(S.ui.cell.id, S.ui.cell.col))) return false;
     return cellEdit(ev.key);

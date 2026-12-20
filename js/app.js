@@ -131,6 +131,7 @@
         '<aside class="dock-r" aria-label="Pannelli a destra">' + pz.right + '</aside><div class="dock-b">' + pz.bottom + '</div><div class="floats">' + pz.float + '</div></div></div></div>';
       document.title = (v.title ? v.title + ' - ' : '') + 'meridian';
       const topEl = root.querySelector('.top'); if (topEl) document.documentElement.style.setProperty('--toph', topEl.offsetHeight + 'px');
+      if (M.StatusBar) M.StatusBar.attach(root);
       if (v.after) { try { v.after(); } catch (e) { console.error(e); } }
       M.Panels.after();
       if (M.Storage) M.Storage.fillImages(root);

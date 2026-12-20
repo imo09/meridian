@@ -79,14 +79,17 @@
   function set(r) { S.ui.range = r; emit(); }
 
   /* classe selc sulle celle disegnate dell'intervallo (le righe non disegnate la ricevono quando entrano in vista) */
-  function mark() {
+  let mark = function () {
     document.querySelectorAll('.selc').forEach((x) => x.classList.remove('selc'));
     const r = S.ui.range; if (!r) return;
     const { set: st, cells } = compute(); if (cells.length < 2) return;
     const p = prov(r.grid); if (!p) return;
     if (p.dom) { cells.forEach((c) => { const td = p.td(c.id, c.k); if (td) td.classList.add('selc'); }); return; }
     if (p.each) p.each((td, id, k) => { if (st.has(key(id, k))) td.classList.add('selc'); });
-  }
+  };
+  const markHooks = [];
+  const mark0 = mark;
+  mark = function () { mark0(); markHooks.forEach((f) => { try { f(); } catch (e) { console.error(e); } }); };
 
   /* testo per gli appunti: rettangolo pieno con tabulazioni e a capo, celle sparse un valore per riga */
   function copyText(o) {
@@ -173,7 +176,18 @@
     },
     /* Canc: svuota le celle modificabili che possono restare vuote */
     clearCells() { const r = S.ui.range; const p = r && prov(r.grid); if (!p || !p.clear) return null; return p.clear(compute().cells); },
-    mark,
+    mark: () => mark(),
+    /* dopo ogni disegno della selezione (lettere della barra di stato) */
+    onMark(fn) { markHooks.push(fn); },
+    provider: (name) => prov(name),
+    /* celle dell'intervallo già disegnate, nell'ordine di selezione: [{ id, k, td }] */
+    drawn() {
+      const r = S.ui.range; const p = r && prov(r.grid); if (!p) return [];
+      const cells = compute().cells;
+      if (p.dom) return cells.map((c) => ({ id: c.id, k: c.k, td: p.td(c.id, c.k) })).filter((x) => x.td);
+      const m = new Map(); if (p.each) p.each((td, id, k) => m.set(key(id, k), td));
+      return cells.map((c) => ({ id: c.id, k: c.k, td: m.get(key(c.id, c.k)) })).filter((x) => x.td);
+    },
     /* tabelle di UI.table: il nome della tabella dal suo posto nella pagina */
     gridOf(el) { const tb = el && el.closest && el.closest('table[data-grid]'); return tb ? tb.getAttribute('data-grid') : null; }
   };
