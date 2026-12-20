@@ -385,6 +385,8 @@ svg.gantt { display: block; font-family: var(--f-b); }
 /* gesti del Gantt (js/gestures.js) */
 .gedge { fill: transparent; cursor: ew-resize; }
 .gx { pointer-events: none; }
+.gxl { stroke: var(--dd); stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
+.gxt { fill: none; stroke: var(--dd); stroke-width: 2; } .gxt.no { stroke: var(--muted); stroke-dasharray: 3 3; }
 .gtip { position: fixed; z-index: 90; pointer-events: none; max-width: 320px; padding: 6px 10px; border-radius: 6px; background: var(--top); color: var(--top-fg); font-size: 12px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
 .gtip small { display: block; color: var(--top-muted); }
 body.gesturing, body.gesturing * { user-select: none; }

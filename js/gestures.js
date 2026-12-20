@@ -33,6 +33,15 @@
       return fine ? M.Cal.prevWorkEnd(cal, d) : M.Cal.nextWork(cal, d);
     },
     cal: calOf,
+    /* estremi della barra di un'attività nel disegno: { x1, x2, y } (y al centro della barra) */
+    barBox(id) {
+      const svg = st ? st.svg : document.querySelector('#gr svg[data-gx]');
+      const gb = svg && svg.querySelector('g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+      if (!gb) return null;
+      let x1 = Infinity, x2 = -Infinity, y = Number(gb.getAttribute('data-y')) || 0;
+      gb.querySelectorAll('[data-part]:not([data-part="edge"])').forEach((e) => { const b = e.getBBox(); x1 = Math.min(x1, b.x); x2 = Math.max(x2, b.x + b.width); });
+      return x1 === Infinity ? null : { x1, x2, y: y + 13 };
+    },
 
     /* gruppo sovrapposto e suggerimento */
     layer() {
@@ -87,7 +96,7 @@
     cancel() {
       if (!st) return;
       const d = defs[st.kind];
-      if (st.started && d && d.cancel) { try { d.cancel(st); } catch (e) { console.error(e); } }
+      if (st.started && d && d.cancel && !st.idle && !st.denied) { try { d.cancel(st); } catch (e) { console.error(e); } }
       finish();
     },
 
@@ -122,7 +131,7 @@
   function kindOf(s) {
     const g = geom();
     if (s.part === 'edge') return 'duration';
-    if (s.id && s.part === 'act') return 'progress';
+    if (s.id && s.part === 'act' && (S.pref('gestures') || {}).actualPart === 'pct' && Math.abs(s.y - s.y0) <= g.ROWH / 2) return 'progress';
     if (s.id && s.part && s.part !== 'sum') {
       if (Math.abs(s.y - s.y0) > g.ROWH / 2) return 'link';
       if (s.a && s.a.as && s.part === 'rem') return 'resume';
@@ -141,21 +150,33 @@
     if (!st.started) {
       if (Math.hypot(pt.x - st.x0, pt.y - st.y0) < MIN) return;
       st.started = true; mute = true;
-      st.kind = kindOf(st);
-      const d = defs[st.kind];
-      if (!d) { st.kind = null; return; }
-      const cap = typeof d.cap === 'function' ? d.cap(st) : d.cap || 'schedule';
-      if (!S.can(cap)) { st.denied = true; G.tip('<b>Gesto non disponibile</b><br>Il tuo ruolo non permette questa modifica.', ev); return; }
-      if (d.allow) { const why = d.allow(st); if (why !== true && why) { st.denied = true; G.tip('<b>Gesto non disponibile</b><br>' + U.esc(why), ev); return; } }
-      document.body.classList.add('gesturing');
-      M.Keys.capture((k) => { if (k.key === 'Escape') { k.preventDefault(); G.cancel(); } });
-      try { d.start(st); } catch (e) { console.error(e); G.cancel(); return; }
+      if (!begin(kindOf(st), ev)) return;
     }
     if (st.denied) { G.tip(tipEl ? tipEl.innerHTML : '', ev); return; }
+    /* da sposta a lega quando il puntatore lascia la riga */
+    if ((st.kind === 'move' || st.kind === 'resume') && defs.link && Math.abs(pt.y - st.y0) > geom().ROWH / 2) {
+      const d0 = defs[st.kind]; if (d0 && d0.cancel && !st.idle) { try { d0.cancel(st); } catch (e) { console.error(e); } }
+      G.draw('');
+      if (!begin('link', ev)) return;
+    }
     const d = defs[st.kind];
-    if (!d) return;
+    if (!d || st.idle) return;
     ev.preventDefault();
     try { d.move(st); } catch (e) { console.error(e); }
+  }
+
+  /* avvio di un gesto riconosciuto; senza definizione resta inerte (idle) */
+  function begin(kind, ev) {
+    st.kind = kind; st.idle = false;
+    const d = defs[kind];
+    if (!d) { st.idle = true; return false; }
+    const cap = typeof d.cap === 'function' ? d.cap(st) : d.cap || 'schedule';
+    if (!S.can(cap)) { st.denied = true; G.tip('<b>Gesto non disponibile</b><br>Il tuo ruolo non permette questa modifica.', ev); return false; }
+    if (d.allow) { const why = d.allow(st); if (why !== true && why) { st.denied = true; G.tip('<b>Gesto non disponibile</b><br>' + U.esc(why), ev); return false; } }
+    document.body.classList.add('gesturing');
+    M.Keys.capture((k) => { if (k.key === 'Escape') { k.preventDefault(); G.cancel(); } });
+    try { d.start(st); } catch (e) { console.error(e); G.cancel(); return false; }
+    return true;
   }
 
   function up(ev) {
@@ -163,7 +184,7 @@
     st.ev = ev; st.alt = ev.altKey;
     const d = defs[st.kind];
     const s = st;
-    if (s.started && d && !s.denied) {
+    if (s.started && d && !s.denied && !s.idle) {
       finish();
       try { d.end(s); } catch (e) { console.error(e); }
       return;
@@ -187,6 +208,67 @@
   /* il clic che chiude un gesto non seleziona la riga */
   window.addEventListener('click', (ev) => { if (mute) { mute = false; ev.stopPropagation(); ev.preventDefault(); } }, true);
   window.addEventListener('pointerdown', () => { if (!st) mute = false; }, true);
+
+  /* ---------- lega: trascinare una barra su un'altra crea il legame ---------- */
+  const code = (id) => (act(id) || {}).code || '';
+  const relType = (s, toId) => {
+    const pref = (S.pref('gestures') || {}).onBar || 'linkFS';
+    if (pref !== 'sides') return 'FS';
+    const b = G.barBox(toId);
+    const toStart = !b || s.x < (b.x1 + b.x2) / 2;
+    return (s.fromEnd ? 'F' : 'S') + (toStart ? 'S' : 'F');
+  };
+  function linkCheck(p, from, to) {
+    if (!to) return { why: '' };
+    if (to === from) return { why: 'Un\'attività non può essere legata a sé stessa.' };
+    const ex = p.rels.find((r) => (r.pred === from && r.succ === to) || (r.pred === to && r.succ === from));
+    if (ex) return { why: 'Il legame tra ' + code(ex.pred) + ' e ' + code(ex.succ) + ' esiste già.', ex };
+    const t = act(to);
+    if (t && t.type === 'wbs') return { why: 'I riassuntivi non hanno legami.' };
+    return { ok: true };
+  }
+  const addRel = (from, to, type) => (w) => { w.rels.push({ id: U.uid('r'), pred: from, succ: to, type, lag: 0 }); };
+  function linkDo(from, to, type) {
+    const p = S.P();
+    const c = U.clone(p); addRel(from, to, type)(c);
+    const sc = M.CPM.schedule(c, S.db, S.schedOpt());
+    if (!sc.ok && (sc.log || []).some((l) => l.code === 'loop')) { M.UI.toast('Legame rifiutato: ' + code(from) + ' → ' + code(to) + ' crea un legame circolare.', 'warn'); return; }
+    G.commit(addRel(from, to, type), 'Legame ' + type + ' ' + code(from) + ' → ' + code(to));
+  }
+  G.define('link', {
+    allow(s) { const a = s.a; return a && a.type === 'wbs' ? 'I riassuntivi non hanno legami.' : true; },
+    start(s) { const b = G.barBox(s.id) || { x1: s.x0, x2: s.x0, y: s.y0 }; s.fromEnd = s.x0 >= (b.x1 + b.x2) / 2; s.sx = s.fromEnd ? b.x2 : b.x1; s.sy = b.y; },
+    move(s) {
+      const g = geom(); const to = s.row >= 0 ? g.rowIds[s.row] : null;
+      const chk = linkCheck(S.P(), s.id, to);
+      let h = '<line x1="' + s.sx + '" y1="' + s.sy + '" x2="' + s.x + '" y2="' + s.y + '" class="gxl"/>';
+      const tb = to && to !== s.id ? G.barBox(to) : null;
+      if (tb) h += '<rect x="' + (tb.x1 - 2) + '" y="' + (tb.y - 9) + '" width="' + (tb.x2 - tb.x1 + 4) + '" height="18" rx="2" class="gxt' + (chk.ok ? '' : ' no') + '"/>';
+      G.draw(h);
+      if (!to) { G.tip('<b>Lega</b><small>porta il puntatore su un\'altra attività</small>'); return; }
+      if (!chk.ok) { G.tip('<b>Lega: ' + U.esc(code(s.id)) + ' → ' + U.esc(code(to)) + '</b><small>' + U.esc(chk.why) + '</small>'); return; }
+      const type = relType(s, to);
+      const head = '<b>Lega ' + type + ': ' + U.esc(code(s.id)) + ' → ' + U.esc(code(to)) + '</b>';
+      G.estimateLater(addRel(s.id, to, type), (r) => G.tip(head + '<small>' + G.deltaText(r) + '</small><small>Alt al rilascio: scegli il tipo</small>'));
+    },
+    end(s) {
+      const g = geom(); const to = s.row >= 0 ? g.rowIds[s.row] : null;
+      if (!to) return;
+      const chk = linkCheck(S.P(), s.id, to);
+      if (!chk.ok) {
+        if (chk.ex) M.UI.toast(chk.why, 'warn', { action: { label: 'Apri', run: () => { S.ui.sel = chk.ex.succ; S.saveUi(); S.setPref('panels.detail.tab', 'legami', { render: false }); M.Panels.open('detail'); M.App.render(true); } } });
+        else if (chk.why) M.UI.toast(chk.why, 'warn');
+        return;
+      }
+      const pref = (S.pref('gestures') || {}).onBar || 'linkFS';
+      if (s.alt || pref === 'ask') {
+        M.UI.contextMenu(s.ev.clientX, s.ev.clientY, ['FS', 'SS', 'FF', 'SF'].map((t) => ({ label: M.L('rel' + t, 'esteso'), run: () => linkDo(s.id, to, t) })));
+        return;
+      }
+      linkDo(s.id, to, relType(s, to));
+    },
+    cancel() {}
+  });
 
   M.Gesture = G;
 })(window.M = window.M || {});
