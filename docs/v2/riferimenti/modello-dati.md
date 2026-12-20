@@ -95,7 +95,7 @@ Valore atteso economico = `impact.cost × prob / 100` (i rischi) e `impact.cost`
   zoom: 'month', gantt: { baseline: true, links: false, progLine: false, nonWork: true, labels: 'code', rowH: 'normale', styles: {} } }
 ```
 
-Operatori delle condizioni: `=`, `≠`, `<`, `<=`, `>`, `>=`, `contiene`, `vuoto`, `non vuoto`, `tra` (date), `entro giorni dalla data date`.
+Operatori delle condizioni: `=`, `≠`, `<`, `<=`, `>`, `>=`, `contiene`, `vuoto`, `non vuoto`, `tra` (date), `tra i valori` (elenco di valori come si leggono nella colonna, da "Filtra per valore"), `entro giorni dalla data date`.
 
 ## 8. Interfaccia (`S.ui`)
 

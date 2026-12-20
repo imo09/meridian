@@ -1,15 +1,15 @@
-/* Meridian - Scambio dati: export con fedeltà, import guidato, incolla da Excel */
+/* meridian - Scambio dati: export con fedeltà, import guidato, incolla da Excel */
 (function (M) {
   'use strict';
-  const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;
+  const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc, L = M.L;
 
   /* ---------- tipi di tabella importabili ---------- */
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9%]+/g, ' ').trim();
   const KINDS = {
     activities: { label: 'Attività', key: 'code', fields: () => { const f = VH.fieldsAll(); const out = {}; Object.entries(f).forEach(([k, v]) => { if (v.set || v.setRels) out[k] = v.label; }); return out; } },
     rels: { label: 'Legami', key: 'succ', fields: () => ({ pred: 'Predecessore (ID)', succ: 'Successore (ID)', type: 'Tipo legame', lag: 'Lag (g)' }) },
-    assign: { label: 'Assegnazioni', key: 'act', fields: () => ({ act: 'ID attività', res: 'Risorsa (codice o nome)', upd: 'Unità per giorno', bud: 'Budgeted', actual: 'Actual', rem: 'Remaining' }) },
-    progress: { label: 'Avanzamento', key: 'code', fields: () => ({ code: 'ID attività', as: 'Inizio reale', af: 'Fine reale', pct: '% fisica', rd: 'Durata rimanente', actH: 'Actual (h)' }) },
+    assign: { label: 'Assegnazioni', key: 'act', fields: () => ({ act: 'ID attività', res: 'Risorsa (codice o nome)', upd: L('upd'), bud: L('budgeted'), actual: L('actual'), rem: L('remaining') }) },
+    progress: { label: 'Avanzamento', key: 'code', fields: () => ({ code: 'ID attività', as: L('as'), af: L('af'), pct: L('physPct'), rd: L('rd'), actH: 'Ore ' + M.Lex.low(L('actual')) }) },
     costs: { label: 'Righe di costo', key: 'act', fields: () => ({ act: 'ID attività', company: 'Impresa', desc: 'Descrizione', mat: 'Materiale', um: 'UM', qty: 'Quantità', unit: 'Costo unitario', qtyDone: 'Q.tà eseguita', actual: 'Consuntivo', dist: 'Distribuzione', kind: 'Natura', cbs: 'Conto' }) }
   };
   const SYN = { code: ['id', 'id attivita', 'activity id', 'codice', 'task code', 'id attivita'], name: ['nome', 'descrizione attivita', 'activity name', 'nome attivita', 'task name'], od: ['durata', 'dur', 'original duration', 'durata originale', 'dur orig'], rd: ['rimanente', 'remaining', 'durata rimanente', 'remaining duration', 'rim'], as: ['inizio reale', 'actual start', 'started'], af: ['fine reale', 'actual finish', 'finished'], pct: ['%', 'percentuale', '% fisica', 'physical %', 'physical % complete', '% completamento'], preds: ['predecessori', 'predecessors', 'legami'], wbs: ['wbs', 'codice wbs'], act: ['id attivita', 'attivita', 'activity id', 'id'], res: ['risorsa', 'resource'], pred: ['predecessore', 'pred', 'predecessor'], succ: ['successore', 'succ', 'successor'], type: ['tipo', 'tipo legame', 'relationship type'], lag: ['lag', 'ritardo'], qty: ['quantita', 'q ta'], unit: ['costo unitario', 'prezzo', 'prezzo unitario', 'costo unit'], company: ['impresa', 'fornitore', 'vendor'], desc: ['descrizione', 'descrizione lavoro'], mat: ['materiale', 'tipo materiale'], um: ['um', 'unita di misura', 'unita'], qtyDone: ['q ta eseguita', 'quantita eseguita', 'eseguito'], actual: ['consuntivo', 'actual', 'costo effettivo'], actH: ['actual h', 'ore effettive', 'actual'], upd: ['unita per giorno', 'units time', 'units/time'], bud: ['budgeted', 'budget'] };
@@ -124,7 +124,7 @@
       const cap = st.kind === 'costs' ? 'cost' : st.kind === 'progress' ? 'progress' : 'schedule';
       let rep = null;
       const affects = st.kind !== 'costs';
-      const ok = S.mutate((w) => { rep = applyTable(w, st.kind, objs, { addNew: st.addNew }); }, { cap, affects });
+      const ok = S.mutate((w) => { rep = applyTable(w, st.kind, objs, { addNew: st.addNew }); }, { cap, affects, origin: 'incolla' });
       UI.closeModal();
       if (!ok) return;
       Paste.report(rep, KINDS[st.kind].label);
@@ -148,7 +148,7 @@
       out.push(cks.map((k) => { const v = VH.cellValueForExcel(fields[k], ctx, r.a); return k === 'name' && r.lvl ? '  '.repeat(r.lvl) + v : v; }));
     });
     const l = A.layout();
-    const info = [[{ v: 'Meridian - export della vista', s: 1 }, ''], ['Progetto', ctx.p.code], ['Data date', { v: U.dnOf(ctx.p.dataDate), t: 'd' }], ['Layout', l.name], ['Filtro', S.ui.filter], ['Raggruppamento', S.ui.group], ['Esportato il', U.fts(U.nowStamp())], ['Ritorno', 'Modifica i campi e reimporta da Scambio dati: abbinamento per ID attività.']];
+    const info = [[{ v: 'meridian - export della vista', s: 1 }, ''], [L('project'), ctx.p.code], [L('dataDate'), { v: U.dnOf(ctx.p.dataDate), t: 'd' }], ['Layout', l.name], ['Filtro', S.ui.filter], ['Raggruppamento', S.ui.group], ['Esportato il', U.fts(U.nowStamp())], ['Ritorno', 'Modifica i campi e reimporta da Scambio dati: abbinamento per ID attività.']];
     U.download(U.slug(ctx.p.code) + '_' + U.slug(l.name) + '.xlsx', M.Zip.xlsx([{ name: 'Vista', rows: out, freeze: 1, autoFilter: true, cols: cks.map((k) => Math.max(8, Math.round((fields[k].w || 80) / 7))) }, { name: 'Info', rows: info, cols: [18, 60] }]));
     UI.toast('Vista esportata con colonne, filtro e raggruppamento correnti.', 'ok');
   };
@@ -162,11 +162,11 @@
     const actCols = ['code', 'name', 'wbs', 'type', 'od', 'rd', 'start', 'finish', 'as', 'af', 'pct', 'cstr', 'cal', 'preds', 'tf', 'drawings'].concat(Object.keys(f).filter((k) => k.startsWith('code_') || k.startsWith('udf_')));
     const sheet1 = [actCols.map((k) => ({ v: f[k].label, s: 1 }))].concat(p.activities.map((a) => actCols.map((k) => VH.cellValueForExcel(f[k], ctx, a))));
     const rels = [['Predecessore (ID)', 'Successore (ID)', 'Tipo legame', 'Lag (g)'].map((v) => ({ v, s: 1 }))].concat(p.rels.map((r) => [(ctx.byId.get(r.pred) || {}).code, (ctx.byId.get(r.succ) || {}).code, r.type, r.lag || 0]));
-    const asg = [['ID attività', 'Risorsa (codice o nome)', 'Unità per giorno', 'Budgeted', 'Actual', 'Remaining'].map((v) => ({ v, s: 1 }))];
+    const asg = [['ID attività', 'Risorsa (codice o nome)', L('upd'), L('budgeted'), L('actual'), L('remaining')].map((v) => ({ v, s: 1 }))];
     p.activities.forEach((a) => (a.assign || []).forEach((x) => asg.push([a.code, (S.res(x.resId) || {}).code, x.upd, x.bud, x.act || 0, x.rem || 0])));
     const costs = [['ID attività', 'Impresa', 'Descrizione', 'Materiale', 'UM', 'Quantità', 'Costo unitario', 'Q.tà eseguita', 'Consuntivo', 'Distribuzione', 'Natura', 'Conto'].map((v) => ({ v, s: 1 }))];
     p.activities.forEach((a) => (a.costs || []).forEach((l) => costs.push([a.code, l.company, l.desc, l.mat, l.um, Number(l.qty) || 0, Number(l.unit) || 0, Number(l.qtyDone) || 0, Number(l.actual) || 0, M.Costs.DIST[l.dist] || l.dist, l.kind, l.cbs])));
-    const prog = [['ID attività', 'Inizio reale', 'Fine reale', '% fisica', 'Durata rimanente', 'Actual (h)'].map((v) => ({ v, s: 1 }))].concat(p.activities.filter((a) => !a.af && a.type !== 'wbs').map((a) => [a.code, a.as ? { v: U.dnOf(a.as), t: 'd' } : '', '', Number(a.pct) || 0, a.as ? a.rd || 0 : '', U.sum((a.assign || []).filter((x) => (S.res(x.resId) || {}).type === 'Labor'), (x) => x.act || 0)]));
+    const prog = [['ID attività', L('as'), L('af'), L('physPct'), L('rd'), 'Ore ' + M.Lex.low(L('actual'))].map((v) => ({ v, s: 1 }))].concat(p.activities.filter((a) => !a.af && a.type !== 'wbs').map((a) => [a.code, a.as ? { v: U.dnOf(a.as), t: 'd' } : '', '', Number(a.pct) || 0, a.as ? a.rd || 0 : '', U.sum((a.assign || []).filter((x) => (S.res(x.resId) || {}).type === 'Labor'), (x) => x.act || 0)]));
     U.download('Modello_' + U.slug(p.code) + '.xlsx', M.Zip.xlsx([{ name: 'Attività', rows: sheet1, freeze: 1, autoFilter: true, cols: actCols.map((k) => Math.max(8, Math.round((f[k].w || 80) / 7))) }, { name: 'Legami', rows: rels, freeze: 1, cols: [16, 16, 12, 8] }, { name: 'Assegnazioni', rows: asg, freeze: 1, cols: [14, 22, 14, 12, 12, 12] }, { name: 'Righe di costo', rows: costs, freeze: 1, cols: [12, 26, 36, 18, 8, 10, 12, 12, 12, 12, 12, 10] }, { name: 'Avanzamento', rows: prog, freeze: 1, cols: [14, 13, 13, 10, 14, 12] }]));
     UI.toast('Modello completo scaricato: 5 fogli reimportabili uno per volta.', 'ok');
   }
@@ -175,8 +175,14 @@
   async function importFile(file) {
     const name = file.name.toLowerCase();
     try {
+      if (name.endsWith('.json')) {
+        let dati = null;
+        try { dati = JSON.parse(await U.readFile(file, true)); } catch (e) { throw new Error('il file non contiene dati leggibili'); }
+        if (!dati || dati.format !== 'meridian-progetto') throw new Error('il file .json non è un progetto meridian');
+        return transferImport(dati);
+      }
       if (name.endsWith('.xer')) { const text = await U.readFile(file, true); const t = M.Exchange.parseXer(text); return projectImport(M.Exchange.xerToProject(t, 0), 'XER', t.PROJECT.length); }
-      if (name.endsWith('.xml')) { const text = await U.readFile(file, true); if (/APIBusinessObjects/.test(text.slice(0, 600))) { UI.toast('L\'import dell\'XML di P6 non è ancora supportato: usa il formato XER.', 'warn'); return; } return projectImport(M.Exchange.parseMsp(text), 'XML di MS Project', 1); }
+      if (name.endsWith('.xml')) { const text = await U.readFile(file, true); if (/APIBusinessObjects/.test(text.slice(0, 600))) { UI.toast('L\'import del formato PMXML non è ancora supportato: usa il formato XER.', 'warn'); return; } return projectImport(M.Exchange.parseMsp(text), 'MSPDI (XML)', 1); }
       if (name.endsWith('.xlsx')) {
         const sheets = await M.Zip.readXlsx(await U.readFile(file));
         const pick = sheets.length > 1 ? sheets : null;
@@ -185,6 +191,18 @@
       }
       const text = await U.readFile(file, true); return Paste.open(text, 'activities');
     } catch (e) { console.error(e); UI.toast('Import non riuscito: ' + e.message, 'bad'); }
+  }
+  /* progetto meridian (.json): importa come copia e mostra cosa è stato aggiunto e cosa saltato */
+  async function transferImport(dati) {
+    if (!S.can('exchange')) { UI.toast('Il tuo ruolo non permette di importare.', 'warn'); return; }
+    const r = await M.Transfer.importProject(dati);
+    const NAMES = { calendars: 'Calendari', resources: 'Risorse', codeTypes: 'Tipi di codice', udfTypes: 'Campi personalizzati', curves: 'Curve', costAccounts: 'Conti di costo' };
+    const group = (list) => (list.length ? '<ul>' + Object.keys(NAMES).map((k) => { const xs = list.filter((x) => x.kind === k); return xs.length ? '<li><b>' + NAMES[k] + '</b>: ' + xs.map((x) => esc(x.name)).join(', ') + '</li>' : ''; }).join('') + '</ul>' : '<p class="muted">nessuno</p>');
+    UI.modal({ title: 'Progetto importato: ' + r.project.code, info: 'import', wide: true,
+      body: '<p>Il progetto è stato importato come copia nel nodo BKG, con ' + r.project.activities.length + ' attività e fine prevista ' + (r.project.sched && r.project.sched.finishDay !== undefined ? U.fd(r.project.sched.finishDay) : '-') + '.</p>' +
+        '<h3>Dati comuni aggiunti</h3>' + group(r.added) + '<h3>Dati comuni già presenti, non sovrascritti</h3>' + group(r.skipped),
+      foot: '<button type="button" class="btn" data-a="closeModal">Chiudi</button><button type="button" class="btn-p" data-a="transferOpen" data-id="' + esc(r.project.id) + '" data-r="programma/gantt">Apri il progetto</button>' });
+    M.App.render(true);
   }
   function guessKind(name, header) {
     const n = norm(name); const h = (header || []).map(norm).join(' ');
@@ -202,14 +220,15 @@
   M.Views.scambio = {
     title: 'Scambio dati',
     render() {
-      const p = S.P(); const t = S.ui.scambioTab || 'export';
+      const p = S.P(); const t = M.App.route().sub === 'import' ? 'import' : 'export';
       const can = S.can('exchange');
       const exp = '<div class="row">' + UI.card('Excel e CSV', '<ul class="actions"><li><span><b>Vista attività corrente</b>: colonne, filtri e raggruppamenti come a schermo</span><button type="button" class="btn sm" data-a="exportView">Excel</button></li><li><span><b>Modello completo</b>: attività, legami, assegnazioni, righe di costo, avanzamento (reimportabile)</span><button type="button" class="btn sm" data-a="exportTemplate">Excel</button></li><li><span><b>Attività in CSV</b> (separatore punto e virgola)</span><button type="button" class="btn sm" data-a="exportCsv">CSV</button></li><li><span><b>Righe di costo</b></span><button type="button" class="btn sm" data-a="costExport">Excel</button></li></ul>', { info: 'export', style: 'flex:1 1 420px' }) +
-        UI.card('Primavera P6 e MS Project', '<ul class="actions"><li><span><b>XER</b> di Primavera P6: progetto, calendari, WBS, attività, legami, risorse, assegnazioni, expenses, codici</span><button type="button" class="btn sm" data-a="exportXer">XER</button></li><li><span><b>XML di P6</b> (PMXML semplificato)</span><button type="button" class="btn sm" data-a="exportP6xml">XML</button></li><li><span><b>XML di MS Project</b> (MSPDI). Il formato .mpp è proprietario e non è supportato.</span><button type="button" class="btn sm" data-a="exportMsp">XML</button></li></ul><p class="help">Ogni export segnala cosa non è rappresentabile. Nessuna promessa di round trip perfetto con XER.</p>', { info: 'export', style: 'flex:1 1 420px' }) +
-        UI.card('PDF e immagini', '<ul class="actions"><li><span><b>PDF della vista</b>: stampa del Gantt o di qualsiasi pagina con il layout di stampa</span><button type="button" class="btn sm" data-a="printView">PDF</button></li><li><span><b>Immagine del Gantt</b> (PNG)</span><button type="button" class="btn sm" data-a="ganttPng">PNG</button></li><li><span><b>Immagine del reticolo</b>: dal Reticolo, pulsante Immagine</span><a class="btn sm" href="#/attivita" data-a="goNet">Apri</a></li></ul>', { style: 'flex:1 1 320px' }) + '</div>';
-      const imp = UI.card('Import guidato', '<div class="drop" id="drop"><p>' + UI.ic('up', 28) + '</p><p><b>Trascina qui un file</b> oppure scegli</p><input type="file" id="imp-file" accept=".xer,.xml,.xlsx,.csv,.txt" aria-label="Scegli il file da importare"' + (can ? '' : ' disabled') + '><p class="help">XER di Primavera P6, XML di MS Project, Excel (.xlsx) e CSV. Mappatura delle colonne, anteprima, errori per cella, simulazione a vuoto, unione per ID attività o nuovo progetto, report finale di ciò che non è stato importato.</p></div><div class="acts"><button type="button" class="btn" data-a="pasteOpen"' + (can ? '' : ' disabled') + '>' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') + '</div>', { info: 'import' }) +
-        UI.card('Ritorno da Excel', '<p>Esporta una vista o il modello, modifica i campi in Excel e reimporta: Meridian abbina le righe per ID attività e aggiorna solo i campi presenti. I campi calcolati (date Early e Late, float) vengono ignorati, come in P6.</p><p class="help">Per eliminare attività usa Meridian: l\'import aggiorna o aggiunge, non cancella.</p>');
-      return '<div class="head"><div><p class="ey">' + esc(p.code) + '</p><h1>Scambio dati</h1><p class="sub">Import, export e copia-incolla con Excel, Primavera P6 e MS Project.</p></div></div><div class="tabs" role="tablist">' + [['export', 'Export'], ['import', 'Import e incolla']].map(([k, l]) => '<button type="button" class="tab' + (k === t ? ' on' : '') + '" role="tab" aria-selected="' + (k === t) + '" data-a="scTab" data-t="' + k + '">' + l + '</button>').join('') + '</div>' + (t === 'export' ? exp : imp);
+        UI.card('Progetto meridian', '<ul class="actions"><li><span><b>Progetto meridian (.json)</b>: il progetto con i calendari, le risorse, i codici, le curve e i conti di costo che usa; si reimporta come copia</span><button type="button" class="btn sm" data-a="exportJson">JSON</button></li></ul>', { style: 'flex:1 1 320px' }) +
+        UI.card('Formati di scambio', '<ul class="actions"><li><span><b>XER</b>: progetto, calendari, WBS, attività, legami, risorse, assegnazioni, spese, codici</span><button type="button" class="btn sm" data-a="exportXer">XER</button></li><li><span><b>PMXML (XML)</b>, versione semplificata: progetto, WBS, attività, legami e calendari</span><button type="button" class="btn sm" data-a="exportP6xml">XML</button></li><li><span><b>MSPDI (XML)</b>: progetto, attività, legami e calendari. I file .mpp non sono supportati.</span><button type="button" class="btn sm" data-a="exportMsp">XML</button></li></ul><p class="help">Ogni export segnala cosa non è rappresentabile. Nessuna promessa di round trip perfetto con XER.</p>', { info: 'export', style: 'flex:1 1 420px' }) +
+        UI.card('PDF e immagini', '<ul class="actions"><li><span><b>PDF della vista</b>: stampa del Gantt o di qualsiasi pagina con il layout di stampa</span><button type="button" class="btn sm" data-a="printView">PDF</button></li><li><span><b>Immagine del Gantt</b> (PNG)</span><button type="button" class="btn sm" data-a="ganttPng">PNG</button></li><li><span><b>Immagine del reticolo</b>: dal Reticolo, pulsante Immagine</span><a class="btn sm" href="#/programma/reticolo">Apri</a></li></ul>', { style: 'flex:1 1 320px' }) + '</div>';
+      const imp = UI.card('Import guidato', '<div class="drop" id="drop"><p>' + UI.ic('up', 28) + '</p><p><b>Trascina qui un file</b> oppure scegli</p><input type="file" id="imp-file" accept=".xer,.xml,.xlsx,.csv,.txt,.json" aria-label="Scegli il file da importare"' + (can ? '' : ' disabled') + '><p class="help">XER, MSPDI (XML), Excel (.xlsx), CSV e progetto meridian (.json). Mappatura delle colonne, anteprima, errori per cella, simulazione a vuoto, unione per ID attività o nuovo progetto, report finale di ciò che non è stato importato.</p></div><div class="acts"><button type="button" class="btn" data-a="pasteOpen"' + (can ? '' : ' disabled') + '>' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') + '</div>', { info: 'import' }) +
+        UI.card('Ritorno da Excel', '<p>Esporta una vista o il modello, modifica i campi in Excel e reimporta: meridian abbina le righe per ID attività e aggiorna solo i campi presenti. I campi calcolati (date Early e Late, float) vengono ignorati.</p><p class="help">Per eliminare attività usa meridian: l\'import aggiorna o aggiunge, non cancella.</p>');
+      return '<div class="head"><div><p class="ey">' + esc(p.code) + '</p><h1>Scambio dati</h1><p class="sub">Import, export e copia-incolla con Excel, CSV e i formati XER, PMXML e MSPDI.</p></div></div>' + (t === 'export' ? exp : imp);
     },
     after() {
       const f = document.getElementById('imp-file'); if (f) f.addEventListener('change', () => { if (f.files[0]) importFile(f.files[0]); });
@@ -220,12 +239,17 @@
   };
 
   Object.assign(M.A, {
-    scTab(el) { S.ui.scambioTab = el.getAttribute('data-t'); S.saveUi(); M.App.render(); },
     pasteApply() { Paste.apply(); },
     undoImport() { UI.closeModal(); S.undoLast(); },
     reportCsv() { const r = Paste._lastRep; if (!r) return; const rows = [['Riga', 'Esito', 'Dettaglio']].concat(r.errors.map((e) => [e.row + 2, 'celle non importate', Object.entries(e.cols).map(([k, v]) => k + ': ' + v).join('; ')])).concat(r.skipped.map((e) => [e.row + 2, 'scartata', e.msg])); U.download('Report_import.csv', M.Zip.toCsv(rows)); },
     exportTemplate() { fullTemplate(); },
     exportCsv() { const ctx = VH.ctx(); const f = VH.fieldsAll(); const ks = ['code', 'name', 'wbs', 'od', 'rd', 'start', 'finish', 'as', 'af', 'pct', 'tf', 'preds']; const rows = [ks.map((k) => f[k].label)].concat(ctx.p.activities.map((a) => ks.map((k) => VH.cellValueForExcel(f[k], ctx, a)))); U.download(U.slug(ctx.p.code) + '_attivita.csv', M.Zip.toCsv(rows), 'text/csv'); },
+    transferOpen(el) { UI.closeModal(); M.A.openProject(el); },
+    async exportJson() {
+      const p = S.P();
+      try { const dati = await M.Transfer.exportProject(p); U.download(U.slug(p.code) + '.meridian.json', new Blob([JSON.stringify(dati)], { type: 'application/json' })); UI.toast('Progetto esportato con i dati comuni che usa.', 'ok'); }
+      catch (e) { UI.toast('Esportazione non riuscita: ' + e.message, 'bad'); }
+    },
     exportXer() { const r = M.Exchange.toXer(S.P(), S.db); U.download(r.name, r.blob); fidelity(r); },
     exportP6xml() { const r = M.Exchange.toP6Xml(S.P(), S.db); U.download(r.name, r.blob); fidelity(r); },
     exportMsp() { const r = M.Exchange.toMspXml(S.P(), S.db); U.download(r.name, r.blob); fidelity(r); },
@@ -251,7 +275,7 @@
           const idMap = {};
           res.project.activities.forEach((ia) => { const a = by.get(ia.code); if (a) { ['name', 'od', 'rd', 'as', 'af', 'pct', 'cstr', 'type'].forEach((k) => { if (ia[k] !== undefined) a[k] = ia[k]; }); idMap[ia.id] = a.id; rep.ok++; } else { const n = Object.assign({}, ia, { id: U.uid('a'), wbsId: (w.wbs.find((x) => !x.parent) || {}).id }); w.activities.push(n); idMap[ia.id] = n.id; rep.created++; } });
           res.project.rels.forEach((r) => { const pr = idMap[r.pred], su = idMap[r.succ]; if (!pr || !su) return; if (!w.rels.some((x) => x.pred === pr && x.succ === su)) w.rels.push({ id: U.uid('r'), pred: pr, succ: su, type: r.type, lag: r.lag }); });
-        });
+        }, { origin: 'import' });
         Paste.report(rep, 'unione per ID');
         return;
       }

@@ -1,4 +1,4 @@
-/* Meridian - dataset dimostrativo coerente (cantiere ED-A Edificio A, PK-B, VA-C).
+/* meridian - dataset dimostrativo coerente (cantiere ED-A Edificio A, PK-B, VA-C).
    I dati sono di esempio: servono a provare l'app con un caso realistico. */
 (function (M) {
   'use strict';
@@ -144,10 +144,10 @@
       criticalMode: 'LP', tfThreshold: 0, subOn: true, subThreshold: 10, recalcMode: 'manual', lagCal: 'pred', oos: 'retained',
       guideMode: true, expert: true, window: { before: 5, after: 3 }, evTechnique: 'pct', eacMethod: 'cpi', systemDate: '',
       dcma: { logic: 5, leads: 0, lags: 5, fs: 90, hard: 5, highFloat: 44, highFloatPct: 5, negFloat: 0, highDur: 44, highDurPct: 5, invalid: 0, resources: 5, missed: 5, cpli: 0.95, bei: 0.95 },
-      traceColors: { back: '#7a3fc4', fwd: '#0b7f86' }
+      traceColors: { back: 'var(--g-trace-back)', fwd: 'var(--g-trace-fwd)' }
     };
     const db = {
-      meta: { app: 'Meridian', schema: 1, createdAt: U.nowStamp(), demo: true },
+      meta: { app: 'meridian', schema: 1, createdAt: U.nowStamp(), demo: true },
       settings,
       users: [
         { id: 'u1', name: 'Simo', role: 'admin', obs: 'o1', email: '' },
@@ -331,5 +331,28 @@
     return s;
   }
 
-  M.Demo = { build, snapOf, strip };
+  /* progetto di prova grande, solo per i test di velocità: n attività in 20 WBS, catene FS con qualche SS, una parte iniziata.
+     Non entra nel database: chi lo usa lo aggiunge (es. M.Store.db.projects.push(M.Demo.big(3000))). */
+  function big(n, o) {
+    o = o || {};
+    n = Math.max(20, Number(n) || 1000);
+    const DD = o.dataDate || '2026-10-31', dd = U.dnOf(DD), st = dd - 120;
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const wbs = [{ id: 'BW-0', code: 'BIG', name: 'Progetto di prova', parent: null }];
+    for (let w = 1; w <= 20; w++) wbs.push({ id: 'BW-' + w, code: 'Z' + String(w).padStart(2, '0'), name: 'Zona ' + w, parent: 'BW-0' });
+    const acts = [], rels = [];
+    for (let i = 0; i < n; i++) {
+      const w = 1 + Math.floor(i * 20 / n);
+      const code = 'Z' + String(i + 1).padStart(5, '0');
+      const a = A(code, 'Lavorazione ' + (i + 1), 'BW-' + w, { od: 5 + Math.floor(rnd() * 36) });
+      if (i < n * 0.08) { a.as = U.isoOf(st + Math.floor(i * 100 / (n * 0.08))); a.pct = Math.round(20 + rnd() * 60); a.rd = Math.max(1, Math.round(a.od * (1 - a.pct / 100))); }
+      acts.push(a);
+      const prev = i > 0 ? acts[i - 1] : null;
+      if (prev && prev.wbsId === a.wbsId) rels.push(R(prev.id, a.id, i % 9 === 0 ? 'SS' : 'FS', i % 9 === 0 ? 2 : 0));
+      else if (prev) rels.push(R(acts[Math.max(0, i - 3)].id, a.id));
+    }
+    return project(Object.assign({ id: 'pBig' + n, code: 'BIG-' + n, name: 'Prova con ' + n + ' attività', work: 'BIG', workName: 'Prova velocità', status: 'BKG', epsId: null, obsId: '', plannedStart: U.isoOf(st), dataDate: DD, nextCutoff: DD, contractValue: 0, wbs, activities: acts, rels, lexicon: { base: 'pm', custom: {} }, focus: [], log: [], priceList: [], kind: 'normale', assumptions: [] }, o.project || {}));
+  }
+
+  M.Demo = { build, snapOf, strip, big };
 })(window.M = window.M || {});

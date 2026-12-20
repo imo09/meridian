@@ -1,8 +1,19 @@
-/* Meridian - funzioni comuni alle viste: contesto di calcolo, registro dei campi (colonne, export, import) */
+/* meridian - funzioni comuni alle viste: contesto di calcolo, registro dei campi (colonne, export, import) */
 (function (M) {
   'use strict';
-  const U = M.U, S = M.Store, CPM = M.CPM;
+  const U = M.U, S = M.Store, CPM = M.CPM, L = M.L, low = (k, f) => M.Lex.low(L(k, f));
   const VH = {};
+
+  /* valori tradotti con il lessico del progetto: tipi di durata, tipi di %, risposte ai rischi, ruoli delle baseline */
+  VH.DUR_TYPES = () => ['FDU', 'FDQ', 'FR', 'FQ'].map((k) => [k, L('dt' + k)]);
+  VH.durTypeLabel = (k) => L('dt' + (k || 'FDU'));
+  VH.PCT_TYPES = () => [['phys', L('physPct')], ['dur', L('durPct')], ['units', L('unitsPct')], ['qty', 'Quantità (righe di costo)']];
+  VH.pctTypeLabel = (k) => ({ phys: L('physPct'), dur: L('durPct'), units: L('unitsPct'), qty: 'Quantità' })[k || 'phys'];
+  VH.RESPONSES = () => ['Avoid', 'Mitigate', 'Transfer', 'Accept', 'Exploit', 'Enhance', 'Share'].map((k) => [k, L('resp' + k)]);
+  VH.responseLabel = (k) => (M.Lex.TERMS['resp' + k] ? L('resp' + k) : k || '');
+  /* tipo di driver del calcolo: il valore 'Data date' si mostra con il lessico */
+  VH.driverLabel = (d) => (d === 'Data date' ? L('dataDate') : d || '');
+  VH.BL_ROLES = () => [['project', L('blProject')], ['primary', L('blPrimary')], ['secondary', L('blSecondary')], ['tertiary', L('blTertiary')]];
 
   const evCache = new Map();
   VH.ctx = function (p) {
@@ -20,7 +31,7 @@
   };
   VH.wbsPath = function (ctx, wid) { const out = []; let w = ctx.wbsMap.get(wid); while (w) { out.unshift(w.code); w = ctx.wbsMap.get(w.parent); } return out.join('.'); };
 
-  /* date di visualizzazione come in P6: inizio reale (A) o previsto, fine reale o prevista */
+  /* date di visualizzazione: inizio reale (A) o previsto, fine reale o prevista */
   VH.dates = function (ctx, a) {
     const r = ctx.s.acts[a.id];
     const out = { start: null, finish: null, sA: false, fA: false };
@@ -37,10 +48,10 @@
     return { start: a.type === 'finish' ? null : r.es, finish: a.type === 'start' ? null : r.ef - 1 };
   };
   VH.status = (a) => (a.af ? 'Completata' : a.as ? 'In corso' : 'Non iniziata');
-  VH.statusChip = (a, r) => (a.af ? '<span class="chip ok">Completata</span>' : a.as ? '<span class="chip info">In corso</span>' : '<span class="chip neutral">Non iniziata</span>') + (r && r.crit ? ' <span class="chip bad">Critica</span>' : r && r.sub ? ' <span class="chip warn">Sub-critica</span>' : '');
+  VH.statusChip = (a, r) => (a.af ? '<span class="chip ok">Completata</span>' : a.as ? '<span class="chip info">In corso</span>' : '<span class="chip neutral">Non iniziata</span>') + (r && r.crit ? ' <span class="chip bad">' + L('crit') + '</span>' : r && r.sub ? ' <span class="chip warn">' + L('subcrit') + '</span>' : '');
   VH.relText = (r, ctx) => { const p = ctx.byId.get(r.pred); return (p ? p.code : r.pred) + ' ' + CPM.lagText(r); };
-  VH.pathColor = function (n) { return ['#cf3a3a', '#8e44ad', '#c2185b', '#a0522d', '#d35400', '#7b1fa2'][(n - 1) % 6]; };
-  VH.SUBCOLOR = '#e39b2e';
+  VH.pathColor = function (n) { return 'var(--g-crit-' + (((n - 1) % 6) + 1) + ')'; };
+  VH.SUBCOLOR = 'var(--g-sub)';
 
   /* parser dei legami scritti come testo: "A1020 FS+2; A1015 SS" */
   VH.parseRels = function (text, p, succId) {
@@ -61,60 +72,90 @@
   function setDate(a, k, v) { if (v === '' || v === null || v === undefined) { delete a[k]; return null; } const d = U.parseDate(v); if (d === null) return 'data non valida'; a[k] = U.isoOf(d); return null; }
   function setNum(a, k, v, min, max) { if (v === '' || v === null || v === undefined) return null; const n = U.parseNum(v); if (Number.isNaN(n)) return 'numero non valido'; if (min !== undefined && n < min) return 'minimo ' + min; if (max !== undefined && n > max) return 'massimo ' + max; a[k] = n; return null; }
 
-  /* registro dei campi: colonne delle viste, export Excel, import e incolla */
+  /* registro dei campi: colonne delle viste, export Excel, import e incolla; lab() dà etichetta e forma breve dal lessico */
   const F = {
     code: { label: 'ID attività', short: 'ID', w: 74, mono: 1, get: (c, a) => a.code, set: (a, v) => { if (!v) return 'obbligatorio'; a.code = String(v).trim(); return null; } },
     name: { label: 'Nome attività', short: 'Nome attività', w: 230, get: (c, a) => a.name, set: (a, v) => { a.name = String(v || ''); return null; } },
-    wbs: { label: 'WBS', w: 110, mono: 1, get: (c, a) => VH.wbsPath(c, a.wbsId), set: (a, v, c) => { const code = String(v || '').split('.').pop(); const w = (c.p.wbs || []).find((x) => x.code === code || VH.wbsPath(c, x.id) === v); if (!w) return 'WBS ' + v + ' inesistente'; a.wbsId = w.id; return null; } },
-    type: { label: 'Tipo attività', w: 120, get: (c, a) => CPM.TYPES[a.type], set: (a, v) => { const k = Object.keys(CPM.TYPES).find((x) => CPM.TYPES[x].toLowerCase() === String(v).toLowerCase() || x === v); if (!k) return 'tipo non riconosciuto'; a.type = k; return null; } },
+    wbs: { lab: () => [L('wbs')], w: 110, mono: 1, get: (c, a) => VH.wbsPath(c, a.wbsId), set: (a, v, c) => { const code = String(v || '').split('.').pop(); const w = (c.p.wbs || []).find((x) => x.code === code || VH.wbsPath(c, x.id) === v); if (!w) return 'WBS ' + v + ' inesistente'; a.wbsId = w.id; return null; } },
+    type: { label: 'Tipo attività', w: 120, get: (c, a) => CPM.TYPES[a.type], set: (a, v) => { const k = Object.keys(CPM.TYPES).find((x) => CPM.TYPES[x].toLowerCase() === String(v).toLowerCase() || x === v || OLD_TYPES[x] === v); if (!k) return 'tipo non riconosciuto'; a.type = k; return null; } },
     status: { label: 'Stato', w: 96, get: (c, a) => VH.status(a) },
-    od: { label: 'Durata originale', short: 'Dur.', w: 56, num: 1, get: (c, a) => (a.type === 'loe' ? (c.s.acts[a.id] || {}).odCalc : a.od), fmt: days, set: (a, v) => setNum(a, 'od', v, 0, 9999) },
-    rd: { label: 'Durata rimanente', short: 'Rim.', w: 56, num: 1, get: (c, a) => (a.af ? 0 : a.as ? a.rd : (c.s.acts[a.id] || {}).dur !== undefined && a.type === 'loe' ? (c.s.acts[a.id] || {}).dur : a.od), fmt: days, set: (a, v) => setNum(a, 'rd', v, 0, 9999) },
+    od: { lab: () => [L('od'), 'Dur.'], w: 56, num: 1, get: (c, a) => (a.type === 'loe' ? (c.s.acts[a.id] || {}).odCalc : a.od), fmt: days, set: (a, v) => setNum(a, 'od', v, 0, 9999) },
+    rd: { lab: () => [L('rd'), 'Rim.'], w: 56, num: 1, get: (c, a) => (a.af ? 0 : a.as ? a.rd : (c.s.acts[a.id] || {}).dur !== undefined && a.type === 'loe' ? (c.s.acts[a.id] || {}).dur : a.od), fmt: days, set: (a, v) => setNum(a, 'rd', v, 0, 9999) },
     start: { label: 'Inizio', w: 86, date: 1, get: (c, a) => VH.dates(c, a).start, fmt: dfmt, suffix: (c, a) => (VH.dates(c, a).sA ? ' A' : '') },
     finish: { label: 'Fine', w: 86, date: 1, get: (c, a) => VH.dates(c, a).finish, fmt: dfmt, suffix: (c, a) => (VH.dates(c, a).fA ? ' A' : '') },
-    as: { label: 'Inizio reale', w: 86, date: 1, get: (c, a) => U.dnOf(a.as), fmt: dfmt, set: (a, v) => setDate(a, 'as', v) },
-    af: { label: 'Fine reale', w: 86, date: 1, get: (c, a) => U.dnOf(a.af), fmt: dfmt, set: (a, v) => setDate(a, 'af', v) },
-    es: { label: 'Early start', w: 86, date: 1, get: (c, a) => (c.s.acts[a.id] || {}).es, fmt: dfmt },
-    ef: { label: 'Early finish', w: 86, date: 1, get: (c, a) => { const r = c.s.acts[a.id]; return r ? r.ef - 1 : null; }, fmt: dfmt },
-    ls: { label: 'Late start', w: 86, date: 1, get: (c, a) => (c.s.acts[a.id] || {}).ls, fmt: dfmt },
-    lf: { label: 'Late finish', w: 86, date: 1, get: (c, a) => { const r = c.s.acts[a.id]; return r && r.lf !== undefined ? r.lf - 1 : null; }, fmt: dfmt },
-    tf: { label: 'Total float', short: 'TF', w: 46, num: 1, get: (c, a) => (c.s.acts[a.id] || {}).tf, fmt: days, cls: (v) => (v < 0 ? 'neg' : '') },
-    ff: { label: 'Free float', short: 'FF', w: 46, num: 1, get: (c, a) => (c.s.acts[a.id] || {}).ff, fmt: days },
-    near: { label: 'Float verso la fine', short: 'Float fine', w: 60, num: 1, get: (c, a) => (c.s.acts[a.id] || {}).near, fmt: days },
-    pct: { label: '% fisica', short: '%', w: 64, num: 1, get: (c, a) => M.Costs.actPct(a, c.s.acts[a.id], S.db), fmt: (v) => (v === null || v === undefined ? '' : U.pct(v)), set: (a, v) => setNum(a, 'pct', v, 0, 100) },
-    pctType: { label: 'Tipo % completamento', w: 110, get: (c, a) => ({ phys: 'Physical', dur: 'Duration', units: 'Units', qty: 'Quantità' })[a.pctType || 'phys'] },
-    durType: { label: 'Tipo di durata', w: 120, get: (c, a) => ({ FDU: 'Fixed Duration and Units/Time', FDQ: 'Fixed Duration and Units', FR: 'Fixed Units/Time', FQ: 'Fixed Units' })[a.durType || 'FDU'] },
-    crit: { label: 'Critica', w: 56, get: (c, a) => ((c.s.acts[a.id] || {}).crit ? 'sì' : (c.s.acts[a.id] || {}).sub ? 'sub' : ''), set: null },
-    path: { label: 'Percorso critico', short: 'Perc.', w: 50, num: 1, get: (c, a) => (c.s.acts[a.id] || {}).path || '' },
-    driverPred: { label: 'Predecessore spingente', short: 'Pred. spingente', w: 92, mono: 1, get: (c, a) => ((c.s.acts[a.id] || {}).driverPreds || []).map((id) => (c.byId.get(id) || {}).code).join(', '), tip: (c, a) => (c.s.acts[a.id] || {}).why },
-    driverType: { label: 'Tipo di driver', w: 92, get: (c, a) => (c.s.acts[a.id] || {}).driverType || '', tip: (c, a) => (c.s.acts[a.id] || {}).why },
-    drivenCount: { label: 'Successori spinti', short: 'Succ. spinti', w: 60, num: 1, get: (c, a) => (c.s.acts[a.id] || {}).drivenCount },
+    as: { lab: () => [L('as')], w: 86, date: 1, get: (c, a) => U.dnOf(a.as), fmt: dfmt, set: (a, v) => setDate(a, 'as', v) },
+    af: { lab: () => [L('af')], w: 86, date: 1, get: (c, a) => U.dnOf(a.af), fmt: dfmt, set: (a, v) => setDate(a, 'af', v) },
+    es: { label: 'Inizio al più presto', w: 86, date: 1, get: (c, a) => (c.s.acts[a.id] || {}).es, fmt: dfmt },
+    ef: { label: 'Fine al più presto', w: 86, date: 1, get: (c, a) => { const r = c.s.acts[a.id]; return r ? r.ef - 1 : null; }, fmt: dfmt },
+    ls: { label: 'Inizio al più tardi', w: 86, date: 1, get: (c, a) => (c.s.acts[a.id] || {}).ls, fmt: dfmt },
+    lf: { label: 'Fine al più tardi', w: 86, date: 1, get: (c, a) => { const r = c.s.acts[a.id]; return r && r.lf !== undefined ? r.lf - 1 : null; }, fmt: dfmt },
+    tf: { lab: () => [L('tf', 'esteso'), L('tf')], w: 46, num: 1, get: (c, a) => (c.s.acts[a.id] || {}).tf, fmt: days, cls: (v) => (v < 0 ? 'neg' : '') },
+    ff: { lab: () => [L('ff', 'esteso'), L('ff')], w: 46, num: 1, get: (c, a) => (c.s.acts[a.id] || {}).ff, fmt: days },
+    near: { lab: () => [L('tf') + ' verso la fine', 'Float fine'], w: 60, num: 1, get: (c, a) => (c.s.acts[a.id] || {}).near, fmt: days },
+    pct: { lab: () => [L('physPct'), '%'], w: 64, num: 1, get: (c, a) => M.Costs.actPct(a, c.s.acts[a.id], S.db), fmt: (v) => (v === null || v === undefined ? '' : U.pct(v)), set: (a, v) => setNum(a, 'pct', v, 0, 100) },
+    pctType: { label: 'Tipo % completamento', w: 110, get: (c, a) => VH.pctTypeLabel(a.pctType) },
+    durType: { lab: () => [L('durType')], w: 120, get: (c, a) => VH.durTypeLabel(a.durType) },
+    crit: { lab: () => [L('crit')], w: 56, get: (c, a) => ((c.s.acts[a.id] || {}).crit ? 'sì' : (c.s.acts[a.id] || {}).sub ? 'sub' : ''), set: null },
+    path: { lab: () => [L('critPath'), 'Perc.'], w: 50, num: 1, get: (c, a) => (c.s.acts[a.id] || {}).path || '' },
+    driverPred: { lab: () => ['Predecessore ' + low('driving'), 'Pred. ' + low('driving')], w: 92, mono: 1, get: (c, a) => ((c.s.acts[a.id] || {}).driverPreds || []).map((id) => (c.byId.get(id) || {}).code).join(', '), tip: (c, a) => (c.s.acts[a.id] || {}).why },
+    driverType: { label: 'Tipo di driver', w: 92, get: (c, a) => VH.driverLabel((c.s.acts[a.id] || {}).driverType), tip: (c, a) => (c.s.acts[a.id] || {}).why },
+    drivenCount: { lab: () => ['Successori spinti', 'Succ. spinti'], short: 'Succ. spinti', w: 60, num: 1, get: (c, a) => (c.s.acts[a.id] || {}).drivenCount },
     margin: { label: 'Margine sul 2° vincolo', short: 'Margine 2°', w: 86, get: (c, a) => { const m = (c.s.acts[a.id] || {}).margin; return m ? m.days + ' g (' + m.by + ')' : ''; } },
-    cstr: { label: 'Vincolo', w: 130, get: (c, a) => (a.cstr && a.cstr.t ? a.cstr.t + (a.cstr.d ? ' ' + U.fd(a.cstr.d) : '') : ''), set: (a, v) => { if (!v) { delete a.cstr; return null; } const m = /^(SNET|FNET|SNLT|FNLT|SO|FO|MSO|MFO|ALAP)\s*(.*)$/i.exec(String(v).trim()); if (!m) return 'vincolo non valido (es. SNET 03/03/27)'; const d = m[2] ? U.parseDate(m[2]) : null; a.cstr = { t: m[1].toUpperCase(), d: d !== null ? U.isoOf(d) : '' }; return null; } },
+    cstr: { lab: () => [L('cstr')], w: 130, get: (c, a) => (a.cstr && a.cstr.t ? a.cstr.t + (a.cstr.d ? ' ' + U.fd(a.cstr.d) : '') : ''), set: (a, v) => { if (!v) { delete a.cstr; return null; } const m = /^(SNET|FNET|SNLT|FNLT|SO|FO|MSO|MFO|ALAP)\s*(.*)$/i.exec(String(v).trim()); if (!m) return 'vincolo non valido (es. SNET 03/03/27)'; const d = m[2] ? U.parseDate(m[2]) : null; a.cstr = { t: m[1].toUpperCase(), d: d !== null ? U.isoOf(d) : '' }; return null; } },
+    cstrD: { lab: () => ['Data ' + low('cstr')], w: 86, date: 1, get: (c, a) => (a.cstr && a.cstr.d ? U.dnOf(a.cstr.d) : null), fmt: dfmt },
     cal: { label: 'Calendario', w: 130, get: (c, a) => (S.cal(a.calId || c.p.calId) || {}).name, set: (a, v) => { const cal = S.db.calendars.find((x) => x.name === v || x.id === v); if (!cal) return 'calendario inesistente'; a.calId = cal.id; return null; } },
     preds: { label: 'Predecessori', w: 150, get: (c, a) => c.p.rels.filter((r) => r.succ === a.id).map((r) => VH.relText(r, c)).join('; '), setRels: true },
     succs: { label: 'Successori', w: 150, get: (c, a) => c.p.rels.filter((r) => r.pred === a.id).map((r) => { const s = c.byId.get(r.succ); return (s ? s.code : r.succ) + ' ' + CPM.lagText(r); }).join('; ') },
-    blStart: { label: 'Inizio baseline', short: 'Inizio BL', w: 86, date: 1, get: (c, a) => VH.blDates(c, a).start, fmt: dfmt },
-    blFinish: { label: 'Fine baseline', short: 'Fine BL', w: 86, date: 1, get: (c, a) => VH.blDates(c, a).finish, fmt: dfmt },
+    blStart: { lab: () => ['Inizio ' + low('baseline'), 'Inizio BL'], w: 86, date: 1, get: (c, a) => VH.blDates(c, a).start, fmt: dfmt },
+    blFinish: { lab: () => ['Fine ' + low('baseline'), 'Fine BL'], w: 86, date: 1, get: (c, a) => VH.blDates(c, a).finish, fmt: dfmt },
     varStart: { label: 'Variazione inizio (g)', short: 'Var. inizio', w: 66, num: 1, get: (c, a) => { const b = VH.blDates(c, a).start, d = VH.dates(c, a).start; return b !== undefined && b !== null && d !== null ? M.Cal.between(c.pcal, d, b) : null; }, fmt: days, cls: (v) => (v < 0 ? 'neg' : v > 0 ? 'pos' : '') },
     varFinish: { label: 'Variazione fine (g)', short: 'Var. fine', w: 66, num: 1, get: (c, a) => { const b = VH.blDates(c, a).finish, d = VH.dates(c, a).finish; return b !== undefined && b !== null && d !== null ? M.Cal.between(c.pcal, d + 1, b + 1) : null; }, fmt: days, cls: (v) => (v < 0 ? 'neg' : v > 0 ? 'pos' : '') },
     budget: { label: 'Budget (€)', short: 'Budget', w: 100, num: 1, get: (c, a) => (c.ev.per[a.id] || {}).bud, fmt: (v) => U.num(v) },
-    pv: { label: 'Planned Value (€)', short: 'PV', w: 100, num: 1, get: (c, a) => (c.ev.per[a.id] || {}).pv, fmt: (v) => U.num(v) },
-    ev: { label: 'Earned Value (€)', short: 'EV', w: 100, num: 1, get: (c, a) => (c.ev.per[a.id] || {}).ev, fmt: (v) => U.num(v) },
-    ac: { label: 'Actual Cost (€)', short: 'AC', w: 100, num: 1, get: (c, a) => (c.ev.per[a.id] || {}).ac, fmt: (v) => U.num(v) },
-    etc: { label: 'Costo rimanente (€)', short: 'Rimanente', w: 100, num: 1, get: (c, a) => (c.ev.per[a.id] || {}).rem, fmt: (v) => U.num(v) },
-    spi: { label: 'SPI', w: 50, num: 1, get: (c, a) => { const e = c.ev.per[a.id]; return e && e.pv ? e.ev / e.pv : null; }, fmt: (v) => (v === null ? '' : U.num(v)), cls: (v) => (v !== null && v < 0.9 ? 'neg' : '') },
-    cpi: { label: 'CPI', w: 50, num: 1, get: (c, a) => { const e = c.ev.per[a.id]; return e && e.ac ? e.ev / e.ac : null; }, fmt: (v) => (v === null ? '' : U.num(v)), cls: (v) => (v !== null && v < 0.9 ? 'neg' : '') },
+    pv: { lab: () => [L('pv', 'esteso') + ' (€)', L('pv')], w: 100, num: 1, get: (c, a) => (c.ev.per[a.id] || {}).pv, fmt: (v) => U.num(v) },
+    ev: { lab: () => [L('ev', 'esteso') + ' (€)', L('ev')], w: 100, num: 1, get: (c, a) => (c.ev.per[a.id] || {}).ev, fmt: (v) => U.num(v) },
+    ac: { lab: () => [L('ac', 'esteso') + ' (€)', L('ac')], w: 100, num: 1, get: (c, a) => (c.ev.per[a.id] || {}).ac, fmt: (v) => U.num(v) },
+    etc: { lab: () => [L('etc', 'esteso') + ' (€)', L('etc')], w: 100, num: 1, get: (c, a) => (c.ev.per[a.id] || {}).rem, fmt: (v) => U.num(v) },
+    spi: { lab: () => [L('spi', 'esteso'), L('spi')], w: 50, num: 1, get: (c, a) => { const e = c.ev.per[a.id]; return e && e.pv ? e.ev / e.pv : null; }, fmt: (v) => (v === null ? '' : U.num(v)), cls: (v) => (v !== null && v < 0.9 ? 'neg' : '') },
+    cpi: { lab: () => [L('cpi', 'esteso'), L('cpi')], w: 50, num: 1, get: (c, a) => { const e = c.ev.per[a.id]; return e && e.ac ? e.ev / e.ac : null; }, fmt: (v) => (v === null ? '' : U.num(v)), cls: (v) => (v !== null && v < 0.9 ? 'neg' : '') },
     resources: { label: 'Risorse', w: 160, get: (c, a) => (a.assign || []).map((x) => (S.res(x.resId) || {}).name).filter(Boolean).join(', ') },
     drawings: { label: 'Tavole', w: 120, get: (c, a) => (a.drawings || []).map((id) => ((c.p.drawings || []).find((d) => d.id === id) || {}).code).filter(Boolean).join(', '), set: (a, v, c) => { const codes = String(v || '').split(/[;,]+/).map((x) => x.trim()).filter(Boolean); const ids = []; for (const code of codes) { const d = (c.p.drawings || []).find((x) => x.code === code); if (!d) return 'tavola ' + code + ' non nel registro'; ids.push(d.id); } a.drawings = ids; return null; } },
     notes: { label: 'Ultima nota', w: 180, get: (c, a) => { const n = (a.notes || [])[a.notes.length - 1]; return n ? n.text : ''; } }
   };
+  /* modifica nelle celle della tabella: tipo, valore di partenza, scelte, controllo e applicazione (regole del pannello in M.Views.detail) */
+  const DT = () => M.Views.detail;
+  const ED = (type, key, o) => Object.assign({ type, key, value: (c, a) => a[key], check: (p, a, v) => DT().fieldError(p, a, key, v), apply: (w, a, v) => DT().applyField(a, key, v, w) }, o || {});
+  const pctCalc = (a) => (a.steps && a.steps.length && a.stepsDrive !== false && (a.pctType || 'phys') === 'phys') || (a.pctType && a.pctType !== 'phys');
+  const EDIT = {
+    code: ED('text', 'code'), name: ED('text', 'name'),
+    od: ED('number', 'od', { when: (a) => !CPM.isMile(a) && a.type !== 'loe' && a.type !== 'wbs' }),
+    rd: ED('number', 'rd', { when: (a) => !!a.as && !a.af && !CPM.isMile(a), value: (c, a) => (a.rd !== undefined ? a.rd : a.od) }),
+    as: ED('date', 'as'), af: ED('date', 'af', { when: (a) => !!a.as }),
+    pct: ED('number', 'pct', { when: (a) => !pctCalc(a) }),
+    wbs: ED('select', 'wbsId', { options: (c) => (c.p.wbs || []).map((w) => [w.id, VH.wbsPath(c, w.id) + ' ' + w.name]) }),
+    cal: ED('select', 'calId', { value: (c, a) => a.calId || '', options: (c) => [['', 'Del progetto']].concat(S.db.calendars.map((x) => [x.id, x.name])) }),
+    cstr: ED('select', 'cstrT', { value: (c, a) => (a.cstr || {}).t || '', options: () => [['', 'nessuno']].concat(Object.entries(CPM.CSTR)) }),
+    cstrD: ED('date', 'cstrD', { value: (c, a) => (a.cstr || {}).d || '', when: (a) => !!(a.cstr && a.cstr.t && a.cstr.t !== 'ALAP') }),
+    /* predecessori scritti come testo: i legami entranti diventano quelli scritti; con lo stesso predecessore il legame tiene il suo id */
+    preds: { type: 'text', key: 'preds', codes: true, value: (c, a) => F.preds.get(c, a),
+      check: (p, a, v) => { const r = VH.parseRels(v, p, a.id); return r.errs.length ? r.errs.join('; ') : null; },
+      apply: (w, a, v) => { const r = VH.parseRels(v, w, a.id); if (r.errs.length) return r.errs.join('; '); const old = w.rels.filter((x) => x.succ === a.id); w.rels = w.rels.filter((x) => x.succ !== a.id).concat(r.rels.map((n) => { const o = old.find((x) => x.pred === n.pred); return o ? Object.assign(o, { type: n.type, lag: n.lag }) : Object.assign({ id: U.uid('r'), succ: a.id }, n); })); return null; } }
+  };
+  /* modifica con la funzione set del campo (codici e campi personalizzati) */
+  const EDS = (f, type, options) => ({ type, key: null, options, value: (c, a) => { const v = f.get(c, a); return v === undefined || v === null ? '' : v; },
+    check: (p, a, v) => f.set(U.clone(a), v, VH.ctx(p)), apply: (w, a, v) => f.set(a, v, VH.ctx(w)) });
+
+  /* nomi in inglese della 1.0, accettati ancora all'import */
+  const OLD_TYPES = { task: 'Task Dependent', rsrc: 'Resource Dependent', start: 'Start Milestone', finish: 'Finish Milestone', loe: 'Level of Effort', wbs: 'WBS Summary' };
   VH.fieldsAll = function () {
-    const out = Object.assign({}, F);
+    const out = {};
+    Object.entries(F).forEach(([k, f]) => { if (EDIT[k] && !f.edit) f.edit = EDIT[k]; if (!f.lab) { out[k] = f; return; } const l = f.lab(); out[k] = Object.assign({}, f, { label: l[0], short: l[1] || (f.short !== undefined ? f.short : undefined) }); if (!out[k].short) delete out[k].short; });
     (S.db.codeTypes || []).forEach((t) => { out['code_' + t.id] = { label: 'Codice ' + t.name, short: t.name, w: 90, get: (c, a) => (a.codes || {})[t.id] || '', set: (a, v) => { if (!v) { delete (a.codes || {})[t.id]; return null; } if (!t.values.some((x) => x.code === v)) return 'valore ' + v + ' non ammesso per ' + t.name; a.codes = a.codes || {}; a.codes[t.id] = v; return null; } }; });
     (S.db.udfTypes || []).forEach((t) => { out['udf_' + t.id] = { label: 'UDF ' + t.name, short: t.name, w: 86, num: t.type === 'number' || t.type === 'cost' ? 1 : 0, get: (c, a) => (a.udf || {})[t.id], fmt: (v) => (v === undefined || v === null ? '' : t.type === 'number' || t.type === 'cost' ? U.num(v) : String(v)), set: (a, v) => { a.udf = a.udf || {}; if (t.type === 'number' || t.type === 'cost') { const n = U.parseNum(v); if (v !== '' && Number.isNaN(n)) return 'numero non valido'; a.udf[t.id] = v === '' ? undefined : n; } else a.udf[t.id] = v; return null; } }; });
+    Object.keys(out).forEach((k) => { const f = out[k]; if (f.edit) return; if (k.indexOf('code_') === 0) { const t = (S.db.codeTypes || []).find((x) => 'code_' + x.id === k); f.edit = EDS(f, 'select', () => [['', '-']].concat(t.values.map((v) => [v.code, v.code + ' ' + v.desc]))); } else if (k.indexOf('udf_') === 0) { const t = (S.db.udfTypes || []).find((x) => 'udf_' + x.id === k); f.edit = t.type === 'indicator' ? EDS(f, 'select', () => [['', '-'], ['Verde', 'Verde'], ['Giallo', 'Giallo'], ['Rosso', 'Rosso']]) : EDS(f, t.type === 'number' || t.type === 'cost' ? 'number' : t.type === 'date' ? 'date' : 'text'); } });
     return out;
   };
+  /* etichetta di un campo con il lessico del progetto (forma breve se short) */
+  VH.label = function (k, short) { const f = VH.fieldsAll()[k]; if (!f) return k; return short ? f.short || f.label : f.label; };
   VH.fmtField = function (f, c, a) { const v = f.get(c, a); let s = f.fmt ? f.fmt(v) : v === null || v === undefined ? '' : String(v); if (f.suffix && s) s += f.suffix(c, a); return s; };
   VH.cellValueForExcel = function (f, c, a) {
     const v = f.get(c, a);
