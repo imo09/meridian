@@ -730,7 +730,7 @@
   const codeOf = (id) => (actOf(id) || {}).code || '';
   const relLabel = (r) => codeOf(r.pred) + ' → ' + codeOf(r.succ);
   function relSet(id, fn, label) { S.mutate((w) => { const r = w.rels.find((x) => x.id === id); if (r) fn(r, w); }, { label, preview: !!S.ui.trace.on }); }
-  function relDelete(id) { const r = relOf(id); if (!r) return; UI.closePop(); relPop = null; S.mutate((w) => { w.rels = w.rels.filter((x) => x.id !== id); }, { label: 'Elimina legame ' + r.type + ' ' + relLabel(r), preview: !!S.ui.trace.on }); }
+  function relDelete(id) { const r = relOf(id); if (!r) return; UI.closePop(); relPop = null; if (S.mutate((w) => { w.rels = w.rels.filter((x) => x.id !== id); }, { label: 'Elimina legame ' + r.type + ' ' + relLabel(r), preview: !!S.ui.trace.on })) UI.toast('Eliminato il legame ' + relLabel(r), 'ok', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } }); }
   function relLag(id) { const r = relOf(id); if (!r) return; UI.prompt(M.L('lag', 'esteso') + ' ' + relLabel(r), 'Giorni lavorativi (anche negativi)', String(r.lag || 0), (v) => { const n = Math.round(U.parseNum(v)); if (Number.isNaN(n)) { UI.toast('Numero non valido.', 'warn'); return; } relSet(id, (x) => { x.lag = n; }, M.L('lag') + ' ' + relLabel(r) + ' ' + (r.lag || 0) + ' → ' + n + ' g'); }); }
   function relMenu(id) {
     const r = relOf(id); if (!r) return [];

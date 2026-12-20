@@ -200,10 +200,12 @@
   M.Keys.register({ id: 'info', group: 'Programma', label: 'Informazioni attività (pannello dettagli)', keys: ['Maiusc+F2'], when: () => !M.App.isPhone() && !!S.ui.sel, run: () => { S.setPref('panels.detail.tab', 'stato', { render: false }); M.Panels.open('detail'); } });
 
   /* applica una modifica all'attività selezionata */
+  /* messaggio con Annulla dopo un'eliminazione annullabile */
+  function undoToast(msg) { UI.toast(msg, 'ok', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } }); }
   function edit(fn, o) {
     o = o || {};
     const opts = Object.assign({ preview: !!S.ui.trace.on && o.affects !== false }, o);
-    S.mutate((w) => { const a = w.activities.find((x) => x.id === S.ui.sel); if (a) fn(a, w); }, opts);
+    return S.mutate((w) => { const a = w.activities.find((x) => x.id === S.ui.sel); if (a) fn(a, w); }, opts);
   }
   function recalcAssign(a, what, x) {
     const dt = a.durType || 'FDU';
@@ -264,10 +266,11 @@
     detTab(el) { S.setPref('panels.detail.tab', el.getAttribute('data-t'), { render: false }); M.Panels.refresh('detail'); },
     actDel() {
       const a = cur(S.P()); if (!a) return;
-      UI.confirm('Eliminare ' + a.code + '?', 'L\'attività e i suoi legami verranno eliminati. ' + (S.S().recalcMode === 'preview' ? 'La modifica va in anteprima.' : 'Puoi annullare con Ctrl+Z.'), 'Elimina', () => {
-        S.mutate((w) => { w.activities = w.activities.filter((x) => x.id !== a.id); w.rels = w.rels.filter((r) => r.pred !== a.id && r.succ !== a.id); });
-        S.ui.sel = null; S.saveUi(); M.App.render(true);
-      }, true);
+      /* annullabile: niente conferma, il messaggio ha Annulla */
+      const ok = S.mutate((w) => { w.activities = w.activities.filter((x) => x.id !== a.id); w.rels = w.rels.filter((r) => r.pred !== a.id && r.succ !== a.id); }, { label: 'Elimina ' + a.code, preview: !!S.ui.trace.on });
+      if (!ok) return;
+      S.ui.sel = null; S.saveUi(); M.App.render(true);
+      undoToast('Eliminata ' + a.code);
     },
     actDup() {
       const a = cur(S.P()); if (!a) return;
@@ -275,12 +278,12 @@
       UI.toast('Attività duplicata senza avanzamento.', 'ok');
     },
     asgAdd() { edit((a) => { const r = S.db.resources.find((x) => !x.group); a.assign = a.assign || []; const bud = U.round2((r.defUpd || 8) * (a.od || 0)); a.assign.push({ id: U.uid('as'), resId: r.id, upd: r.defUpd || 8, bud, act: 0, rem: bud, curve: 'uniform' }); }, { affects: false }); },
-    asgDel(el) { const i = Number(el.getAttribute('data-i')); edit((a) => { a.assign.splice(i, 1); }, { affects: false }); },
+    asgDel(el) { const i = Number(el.getAttribute('data-i')); const a0 = cur(S.P()); const r = a0 && a0.assign[i] && S.res(a0.assign[i].resId); if (edit((a) => { a.assign.splice(i, 1); }, { affects: false, label: 'Elimina assegnazione ' + (r ? r.name : '') + ' da ' + (a0 ? a0.code : '') })) undoToast('Eliminata l\'assegnazione' + (r ? ' di ' + r.name : '')); },
     clAdd() { edit((a) => { a.costs = a.costs || []; a.costs.push({ id: U.uid('c'), company: '', desc: 'Nuova riga', mat: '', um: 'a corpo', qty: 1, unit: 0, qtyDone: 0, actual: 0, dist: 'linear', kind: 'Materiale', cbs: '' }); }, { affects: false, cap: 'cost' }); },
-    clDel(el) { const i = Number(el.getAttribute('data-i')); edit((a) => { a.costs.splice(i, 1); }, { affects: false, cap: 'cost' }); },
+    clDel(el) { const i = Number(el.getAttribute('data-i')); const a0 = cur(S.P()); const l = a0 && a0.costs[i]; if (edit((a) => { a.costs.splice(i, 1); }, { affects: false, cap: 'cost', label: 'Elimina riga di costo ' + (l ? l.desc : '') + ' da ' + (a0 ? a0.code : '') })) undoToast('Eliminata la riga di costo' + (l && l.desc ? '  + l.desc + ' : '')); },
     pasteCosts() { M.Paste.open('', 'costs'); },
     stepAdd() { edit((a) => { a.steps = a.steps || []; a.steps.push({ name: 'Nuovo step', w: 10, pct: 0 }); }, { affects: false }); },
-    stepDel(el) { const i = Number(el.getAttribute('data-i')); edit((a) => { a.steps.splice(i, 1); }, { affects: false }); },
+    stepDel(el) { const i = Number(el.getAttribute('data-i')); const a0 = cur(S.P()); const s = a0 && a0.steps[i]; if (edit((a) => { a.steps.splice(i, 1); }, { affects: false, label: 'Elimina step ' + (s ? s.name : '') + ' da ' + (a0 ? a0.code : '') })) undoToast('Eliminato lo step' + (s ? '  + s.name + ' : '')); },
     relAdd(el) {
       const dir = el.getAttribute('data-dir'); const inp = U.$('#reladd-' + dir); const p = S.P(); const a = cur(p);
       const t = inp.value.trim(); if (!t) return;
@@ -296,7 +299,7 @@
       S.mutate((w) => splitDo(w, id, move), { label: 'Dividi ' + a.code, preview: !!S.ui.trace.on });
       const n = S.P().activities.find((x) => x.splitFrom === id && x.code === a.code + '-2'); if (n) { S.ui.sel = n.id; S.saveUi(); M.App.render(true); }
     },
-    relDel(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { w.rels = w.rels.filter((r) => r.id !== id); }, { preview: !!S.ui.trace.on }); },
+    relDel(el) { const id = el.getAttribute('data-id'); const p = S.P(); const r = p.rels.find((x) => x.id === id); const cd = (x) => (p.activities.find((y) => y.id === x) || {}).code || ''; if (S.mutate((w) => { w.rels = w.rels.filter((x) => x.id !== id); }, { preview: !!S.ui.trace.on, label: r ? 'Elimina legame ' + r.type + ' ' + cd(r.pred) + ' → ' + cd(r.succ) : 'Elimina legame' }) && r) undoToast('Eliminato il legame ' + cd(r.pred) + ' → ' + cd(r.succ)); },
     noteAdd() { const t = (U.$('#note-new') || {}).value; if (!t) return; const per = (S.db.periods || []).find((x) => U.dnOf(x.start) <= U.dnOf(S.P().dataDate) && U.dnOf(x.end) >= U.dnOf(S.P().dataDate)); edit((a) => { a.notes = a.notes || []; a.notes.push({ at: U.nowStamp(), by: S.user().name, text: t, period: per ? per.id : '' }); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'progress' }); }
   });
 
