@@ -98,11 +98,11 @@
     return '<td class="' + cls + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + esc(s) + (tip && s ? '<span class="tipdot" aria-hidden="true"></span>' : '') + '</td>';
   }
 
-  function tableHtml(ctx, rows, tr, cks) {
+  function tableHtml(ctx, rows, tr, cks, win) {
     const fields = VH.fieldsAll(); fields.level = { label: 'Livello', short: 'Liv.', w: 44, num: 1, get: () => null };
     const fw = M.Focus.effective().widths || {};
     const head = '<tr>' + cks.map((k) => { const f = fields[k]; const srt = M.Focus.effective().sort || {}; const on = srt.col === k; const w = Number(fw[k]) || f.w || 80; return '<th style="width:' + w + 'px;min-width:' + w + 'px" class="' + (f.num ? 'n' : '') + '" data-ctx="col" data-k="' + k + '"><span class="thr" data-k="' + k + '" aria-hidden="true"></span><button type="button" class="thb" data-a="sortBy" data-k="' + k + '" title="' + esc(f.label) + '">' + esc(f.short || f.label) + (on ? (srt.dir > 0 ? ' ▲' : ' ▼') : '') + '</button>' + (k === 'driverPred' ? UI.i('driverPred') : k === 'driverType' ? UI.i('driverType') : k === 'tf' ? UI.i('tf') : k === 'level' ? UI.i('trace') : '') + '</th>'; }).join('') + '</tr>';
-    const body = rows.map((row) => {
+    const rowHtml = (row) => {
       if (row.q) return quickHtml(row, cks.length);
       if (row.g) {
         const sm = groupSummary(ctx, row.members);
@@ -115,14 +115,28 @@
       }
       const a = row.a;
       const lvl = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null;
-      const cls = (a.id === S.ui.sel ? 'sel ' : '') + (tr ? (lvl === null ? 'dim' : lvl < 0 ? 'tback' : lvl > 0 ? 'tfwd' : 'tsel') : '');
+      const cls = (a.id === S.ui.sel ? 'sel ' : '') + (Array.isArray(S.ui.multi) && S.ui.multi.includes(a.id) ? 'msel ' : '') + (tr ? (lvl === null ? 'dim' : lvl < 0 ? 'tback' : lvl > 0 ? 'tfwd' : 'tsel') : '');
       return '<tr class="ar ' + cls + '" draggable="true" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" tabindex="-1" aria-selected="' + (a.id === S.ui.sel) + '">' + cks.map((k, i) => { let c = cellHtml(k, fields[k], ctx, a, tr); if (i === 1 && k === 'name') c = c.replace('<td class="nm"', '<td class="nm" style="padding-left:' + (8 + row.lvl * 14) + 'px"'); return c.replace('<td', '<td data-col="' + k + '"' + (S.ui.cell && S.ui.cell.id === a.id && S.ui.cell.col === k ? ' data-on="1"' : '')); }).join('') + '</tr>';
-    }).join('');
-    return '<table class="gt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+    };
+    M.Views.attivita._tbody = (w) => tbody(rows, w, cks.length, rowHtml);
+    return '<table class="gt"><thead>' + head + '</thead><tbody>' + tbody(rows, win, cks.length, rowHtml) + '</tbody></table>';
+  }
+  /* corpo della tabella: solo le righe della finestra, con lo spazio delle altre sopra e sotto */
+  function tbody(rows, win, n, rowHtml) {
+    win = win || { from: 0, to: rows.length };
+    const sp = (k, h) => (h > 0 ? '<tr class="vsp vsp-' + k + '" aria-hidden="true"><td colspan="' + n + '"><div style="height:' + h + 'px"></div></td></tr>' : '');
+    return sp('top', win.from * ROWH) + rows.slice(win.from, win.to).map(rowHtml).join('') + sp('bot', (rows.length - win.to) * ROWH);
   }
 
+  /* altezza delle righe di tabella e Gantt */
+  const rowHeight = (GO) => (GO.rowH === 'ampia' ? 34 : GO.rowH === 'compatta' || (S.pref('density') === 'compatta' && GO.rowH !== 'normale') ? 22 : 28);
+  /* finestra di righe da disegnare: quelle visibili più 20 sopra e 20 sotto */
+  const VMARGIN = 20;
+  function winFor(top, h, n) { const f = Math.floor(top / ROWH), l = Math.ceil((top + h) / ROWH); return { from: Math.max(0, f - VMARGIN), to: Math.min(n, l + VMARGIN) }; }
+
   /* ---------- Gantt in SVG ---------- */
-  function ganttHtml(ctx, rows, tr) {
+  function ganttHtml(ctx, rows, tr, win) {
+    win = win || { from: 0, to: rows.length };
     const fg = M.Focus.effective(), FZ = fg.zoom || 'month', GO = fg.gantt || {};
     const p = ctx.p, DD = U.dnOf(p.dataDate);
     let lo = Infinity, hi = -Infinity;
@@ -132,7 +146,7 @@
     const k0 = U.monthKey(lo) - 1, k1 = U.monthKey(hi) + 1;
     const t0 = U.monthStart(k0), t1 = U.lastOfMonth(U.monthStart(k1)) + 1;
     const X = (d) => Math.round((d - t0) * z.px * 10) / 10;
-    ROWH = GO.rowH === 'ampia' ? 34 : GO.rowH === 'compatta' || (S.pref('density') === 'compatta' && GO.rowH !== 'normale') ? 22 : 28;
+    ROWH = rowHeight(GO);
     const W = X(t1) + 2, HH = 44, H = HH + rows.length * ROWH;
     let g = '', hd = '';
     /* intestazione temporale (svg separato e fisso in alto) */
@@ -153,11 +167,13 @@
       }
     }
     if (grid === 'settimane') for (let d = t0; d < t1; d++) if (U.weekday(d) === 0) g += '<line x1="' + X(d) + '" x2="' + X(d) + '" y1="' + HH + '" y2="' + H + '" class="gwl"/>';
-    /* righe */
-    const ypos = new Map();
+    /* righe: si disegnano solo quelle della finestra [from, to); le posizioni valgono per tutte */
+    const ypos = new Map(); rows.forEach((row, i) => { if (row.a) ypos.set(row.a.id, HH + i * ROWH); });
     const selIdx = rows.findIndex((row) => row.a && row.a.id === S.ui.sel);
     g += '<rect id="gsel" x="0" y="' + (selIdx >= 0 ? HH + selIdx * ROWH : -ROWH) + '" width="' + W + '" height="' + ROWH + '" class="gsel"' + (selIdx >= 0 ? '' : ' visibility="hidden"') + '/>';
-    rows.forEach((row, i) => {
+    const drawRows = (from, to) => {
+    let g = '';
+    for (let i = Math.max(0, from); i < Math.min(rows.length, to); i++) { const row = rows[i]; (() => {
       const y = HH + i * ROWH;
       if (row.q) return;
       if (row.g) {
@@ -166,11 +182,11 @@
         if (sm.start !== null && sm.finish !== null) g += '<path d="M' + X(sm.start) + ' ' + (y + 10) + 'h' + Math.max(2, X(sm.finish + 1) - X(sm.start)) + 'v8l-4 -4h' + (-(Math.max(2, X(sm.finish + 1) - X(sm.start)) - 8)) + 'l-4 4z" class="gsum"/>';
         return;
       }
-      const a = row.a; ypos.set(a.id, y);
+      const a = row.a;
       const r = ctx.s.acts[a.id];
       const lvl = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null;
       const dim = tr && lvl === null ? ' op' : '';
-      g += '<g class="gb' + dim + '" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" data-y="' + y + '">';
+      g += '<g class="gb' + dim + (Array.isArray(S.ui.multi) && S.ui.multi.includes(a.id) ? ' msel' : '') + '" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" data-y="' + y + '">';
       const bl = GO.baseline ? VH.blDates(ctx, a) : {};
       const blSt = (GO.styles || {}).bl; const blc = blSt && blSt.color ? ' style="fill:' + blSt.color + '"' : '';
       if (bl.start !== undefined || bl.finish !== undefined) { const bs = bl.start !== null && bl.start !== undefined ? bl.start : bl.finish, bf = bl.finish !== null && bl.finish !== undefined ? bl.finish : bl.start; if (CPM.isMile(a)) g += '<path d="M' + X(bs + (a.type === 'finish' ? 1 : 0)) + ' ' + (y + 19) + 'l4 4 -4 4 -4 -4z" class="gbl"' + blc + '/>'; else g += '<rect x="' + X(bs) + '" y="' + (y + 21) + '" width="' + Math.max(2, X(bf + 1) - X(bs)) + '" height="' + (blSt && blSt.shape === 'sottile' ? 2 : 4) + '" class="gbl"' + blc + '/>'; }
@@ -199,11 +215,12 @@
         if (FZ !== 'year' && lab !== 'none') { const dd = VH.dates(ctx, a); g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(lab === 'name' ? a.name : lab === 'dates' ? U.fd(dd.start) + ' - ' + U.fd(dd.finish) : a.code) + '</text>'; }
       }
       g += '</g>';
-    });
-    /* legami */
+    })(); }
+    /* legami: se almeno una delle due attività è nella finestra */
     if (GO.links) {
       p.rels.forEach((rel) => {
         const yp = ypos.get(rel.pred), ys = ypos.get(rel.succ); if (yp === undefined || ys === undefined) return;
+        const y0 = HH + from * ROWH, y9 = HH + to * ROWH; if ((yp < y0 || yp >= y9) && (ys < y0 || ys >= y9)) return;
         const P = ctx.s.acts[rel.pred], Sx = ctx.s.acts[rel.succ]; if (!P || !Sx) return;
         const drv = ctx.s.rels && ctx.s.rels[rel.id] && ctx.s.rels[rel.id].driving;
         const x1 = rel.type === 'SS' || rel.type === 'SF' ? X(P.es) : X(P.ef);
@@ -213,6 +230,11 @@
         const dp = 'M' + x1 + ' ' + y1 + 'H' + mx + 'V' + y2 + 'H' + x2;
         g += '<path d="' + dp + '" class="glk' + (drv ? ' drv' : '') + '" data-rel="' + esc(rel.id) + '" marker-end="url(#arr)"/><path d="' + dp + '" class="glkh" data-a="relSel" data-ctx="rel" data-id="' + esc(rel.id) + '"/>';
       });
+    }
+    return g;
+    };
+    g += '<g id="grows">' + drawRows(win.from, win.to) + '</g>';
+    if (GO.links) {
       g += '<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--muted)"/></marker></defs>';
     }
     /* linea di avanzamento */
@@ -234,7 +256,7 @@
     const head = '<svg class="gantt" data-ctx="gantt-time" width="' + W + '" height="' + HH + '" viewBox="0 0 ' + W + ' ' + HH + '" aria-hidden="true">' + hd + '</svg>';
     const body = '<svg class="gantt" data-ctx="gantt-area" width="' + W + '" height="' + Math.max(1, H - HH) + '" viewBox="0 ' + HH + ' ' + W + ' ' + Math.max(1, H - HH) + '" role="img" aria-label="Diagramma di Gantt">' + g + '</svg>';
     const geom = { t0, days: t1 - t0, W, px: z.px, HH, ROWH, rowIds: rows.map((row) => (row.a ? row.a.id : null)), rowWbs: rows.map((row) => (row.q ? row.wbsId : row.g ? (String(row.id).indexOf('w:') === 0 && row.id !== 'w:none' ? row.id.slice(2) : null) : row.a.wbsId)) };
-    return { svg: full, head, body, X, t0, W, geom };
+    return { svg: full, head, body, X, t0, W, geom, drawRows };
   }
 
   function pathsBar(ctx) {
@@ -274,9 +296,16 @@
       if (view === 'net') content = M.Views.reticolo.render(ctx, tr);
       else {
         const vrows = withQuick(rows, tr);
-        const gh = ganttHtml(ctx, vrows, tr);
+        M.Views.attivita.rows = vrows;
+        ROWH = rowHeight(M.Focus.effective().gantt || {});
+        const gl0 = document.getElementById('gl');
+        let top0 = gl0 ? gl0.scrollTop : 0; const h0 = gl0 ? gl0.clientHeight : Math.max(600, window.innerHeight - 300);
+        if (M.Views.attivita._scrollToSel) { const si = vrows.findIndex((r) => r.a && r.a.id === S.ui.sel); if (si >= 0) { top0 = Math.max(0, si * ROWH - h0 / 2); M.Views.attivita._topTo = top0; } }
+        const win = winFor(top0, h0, vrows.length);
+        const gh = ganttHtml(ctx, vrows, tr, win);
         M.Views.attivita.geom = gh.geom;
-        content = '<div class="gw" id="gw" style="--rowh:' + ROWH + 'px"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, vrows, tr, cks) + '</div><div class="gsplit" id="gsplit" role="separator" aria-orientation="vertical" aria-label="Divisore tra tabella e Gantt: trascina, doppio clic per cambiare la disposizione" title="Trascina per cambiare la larghezza; doppio clic: metà, solo tabella, solo Gantt"><i></i></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
+        M.Views.attivita._win = win; M.Views.attivita._draw = gh.drawRows;
+        content = '<div class="gw" id="gw" style="--rowh:' + ROWH + 'px"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, vrows, tr, cks, win) + '</div><div class="gsplit" id="gsplit" role="separator" aria-orientation="vertical" aria-label="Divisore tra tabella e Gantt: trascina, doppio clic per cambiare la disposizione" title="Trascina per cambiare la larghezza; doppio clic: metà, solo tabella, solo Gantt"><i></i></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
           UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => [M.L('critPath') + ' ' + x.n, VH.pathColor(x.n)])).concat([[M.L('subcrit'), VH.SUBCOLOR], [M.L('baseline') + ' ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], [M.L('loe', 'esteso'), 'var(--g-loe)'], [M.L('dataDate') + ' ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
       }
       return '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Attività e Gantt</h1></div><div class="acts">' + changes +
@@ -291,6 +320,7 @@
     select(id) {
       S.ui.sel = id; S.saveUi();
       if (S.ui.trace.on || S.ui.view === 'net' || !document.getElementById('gl')) { M.App.render(true); return; }
+      if (!document.querySelector('#gl tr[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]')) reveal(id);
       U.$$('#gl tr[data-id]').forEach((tr) => { const on = tr.getAttribute('data-id') === id; tr.classList.toggle('sel', on); tr.setAttribute('aria-selected', on); });
       const gs = document.getElementById('gsel'), gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
       if (gs) { if (gb) { gs.setAttribute('y', gb.getAttribute('data-y')); gs.removeAttribute('visibility'); } else gs.setAttribute('visibility', 'hidden'); }
@@ -308,8 +338,10 @@
           const dd = gr.querySelector('.gtop .gdd'); if (dd) gr.scrollLeft = Math.max(0, Number(dd.getAttribute('x1')) - gr.clientWidth * 0.35);
           void DD;
         }
-        const sel = gl.querySelector('tr.sel');
-        if (sel && M.Views.attivita._scrollToSel) { M.Views.attivita._scrollToSel = false; const top = sel.offsetTop - gl.clientHeight / 2; gl.scrollTop = top; gr.scrollTop = top; }
+        if (M.Views.attivita._scrollToSel) { M.Views.attivita._scrollToSel = false; const t = M.Views.attivita._topTo; M.Views.attivita._topTo = null; if (t !== null && t !== undefined) { gl.scrollTop = t; gr.scrollTop = t; } }
+        vScroll(gl);
+        /* dopo il ripristino dello scorrimento della pagina le due metà tornano allineate */
+        requestAnimationFrame(() => { if (gr.scrollTop !== gl.scrollTop) gr.scrollTop = gl.scrollTop; vUpdate(); });
       }
       if (gl) { splitter(gl); headDrag(gl); }
       if (gr && M.Gesture) M.Gesture.attach(gr.querySelector(':scope > svg.gantt'));
@@ -425,9 +457,9 @@
   /* seleziona, centra ed evidenzia un'attività nel Gantt; se il filtro o un gruppo chiuso la nascondono, mostra tutto */
   function focusAct(id) {
     const V = M.Views.attivita;
-    const shown = () => document.querySelector('#gl tr[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    const shown = () => { if (!document.querySelector('#gl tr[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]') && (V.rows || []).some((r) => r.a && r.a.id === id)) reveal(id); return document.querySelector('#gl tr[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); };
     S.ui.sel = id; S.saveUi(); V._scrollToSel = true;
-    if (!shown()) { M.Focus.setDraft({ filter: { logic: 'E', conds: [] } }, { render: false }); S.ui.collapsed = {}; if (S.ui.trace.on) S.ui.trace.hide = false; S.saveUi(); }
+    if (!(V.rows || []).some((r) => r.a && r.a.id === id)) { M.Focus.setDraft({ filter: { logic: 'E', conds: [] } }, { render: false }); S.ui.collapsed = {}; if (S.ui.trace.on) S.ui.trace.hide = false; S.saveUi(); }
     M.App.render(true);
     const tr = shown(); if (!tr) return;
     tr.classList.add('flash'); setTimeout(() => tr.classList.remove('flash'), 2000);
@@ -890,7 +922,7 @@
   }
   function cellSet(id, col) { S.ui.cell = { id, col }; if (S.ui.sel !== id) M.Views.attivita.select(id); else S.saveUi(); cellMark(); }
   const editOf = (col, a) => { const f = VH.fieldsAll()[col]; const e = f && f.edit; return e && (!e.when || e.when(a)) ? e : null; };
-  function visRows() { return [...document.querySelectorAll('#gl tr.ar[data-id]')].map((tr) => tr.getAttribute('data-id')); }
+  function visRows() { return (M.Views.attivita.rows || []).filter((r) => r.a).map((r) => r.a.id); }
   function cellMove(dr, dc) {
     const c = S.ui.cell; if (!c) return false;
     const cs = cols(); const ids = visRows();
@@ -1108,6 +1140,36 @@
   M.Keys.register({ id: 'insert', group: 'Programma', label: 'Nuova attività sotto la selezione', keys: ['Insert'], when: () => onTab() && S.can('schedule'), run: () => M.A.addAct() });
   M.Keys.register({ id: 'copy', group: 'Tabella', label: 'Copia le righe', keys: ['Ctrl+c'], when: () => onTab() && !String(window.getSelection ? window.getSelection() : '') && selIds().length > 0, run: copySel });
   M.Keys.register({ id: 'delete', group: 'Tabella', label: 'Elimina (annullabile)', keys: ['Delete'], when: () => onTab() && S.can('schedule') && selIds().length > 0, run: delSel });
+
+  /* ---------- solo le righe visibili: allo scorrimento si ridisegnano righe e barre, non la pagina ---------- */
+  function vUpdate(force) {
+    const V = M.Views.attivita; const gl = document.getElementById('gl'); if (!gl || !V._draw || !V.rows || !V._tbody) return;
+    if (editing) return;
+    const n = V.rows.length; const top = gl.scrollTop, h = gl.clientHeight;
+    const f = Math.floor(top / ROWH), l = Math.ceil((top + h) / ROWH);
+    const w = V._win || { from: 0, to: n };
+    if (!force && f >= w.from && Math.min(n, l) <= w.to) return;
+    const nw = winFor(top, h, n);
+    const tb = gl.querySelector('tbody'), gg = document.getElementById('grows');
+    if (tb) tb.innerHTML = V._tbody(nw);
+    if (gg) gg.innerHTML = V._draw(nw.from, nw.to);
+    V._win = nw;
+  }
+  function vScroll(gl) {
+    let raf = 0;
+    gl.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; vUpdate(); }); });
+  }
+  /* porta in vista una riga anche se non è ancora disegnata: posizione dall'indice, poi disegno */
+  function reveal(id) {
+    const V = M.Views.attivita; const gl = document.getElementById('gl'), gr = document.getElementById('gr'); if (!gl || !V.rows) return false;
+    const i = V.rows.findIndex((r) => r.a && r.a.id === id); if (i < 0) return false;
+    const y = i * ROWH;
+    if (y < gl.scrollTop || y + ROWH > gl.scrollTop + gl.clientHeight) { const t = Math.max(0, y - gl.clientHeight / 2); gl.scrollTop = t; if (gr) gr.scrollTop = t; }
+    vUpdate(true);
+    return true;
+  }
+  M.Views.attivita.reveal = reveal;
+  M.Views.attivita.vUpdate = vUpdate;
 
   /* ---------- intestazioni attive e divisore ---------- */
   /* filtro per valore: i valori presenti nella colonna con le caselle; condizione "tra i valori" nella bozza del Focus */

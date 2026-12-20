@@ -197,7 +197,7 @@
     if (type !== 'act' || r.sub === 'schedulazione') return null;
     const V = M.Views.attivita;
     const q = () => document.querySelector('#main [data-ctx="act"][data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
-    if (r.sub === 'gantt' && !q()) { M.Focus.setDraft({ filter: { logic: 'E', conds: [] } }, { render: false }); S.ui.collapsed = {}; if (S.ui.trace.on) S.ui.trace.hide = false; S.ui.sel = id; S.saveUi(); App().render(true); }
+    if (r.sub === 'gantt' && !q() && !((V && V.rows) || []).some((x) => x.a && x.a.id === id)) { M.Focus.setDraft({ filter: { logic: 'E', conds: [] } }, { render: false }); S.ui.collapsed = {}; if (S.ui.trace.on) S.ui.trace.hide = false; S.ui.sel = id; S.saveUi(); App().render(true); }
     if (V && V.select) V.select(id);
     const el = q();
     const gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"] rect'), gr = document.getElementById('gr');
