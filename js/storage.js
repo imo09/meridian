@@ -54,7 +54,43 @@
         (copy.projects || []).forEach((p) => { const last = (p.versions || [])[(p.versions || []).length - 1] || {}; versions[p.id] = { version: p.version || 0, by: last.by, at: last.at }; });
         try { Storage.channel.postMessage({ type: 'db-saved', at: U.nowStamp(), versions }); } catch (e) { /* */ }
       }
+      if (!Storage._protectAsked) Storage.protect();
       return true;
+    },
+
+    /* ---------- protezione dei dati ---------- */
+    persisted: null, estimate: null, _protectAsked: false,
+    /* chiede al browser di non cancellare i dati per fare spazio; una volta per avvio, e mai se già concesso */
+    async protect(force) {
+      Storage._protectAsked = true;
+      const st = typeof navigator !== 'undefined' && navigator.storage;
+      try {
+        if (st && st.persisted) Storage.persisted = await st.persisted();
+        if (st && st.persist && (!Storage.persisted || force)) Storage.persisted = await st.persist();
+      } catch (e) { /* il browser non lo permette */ }
+      await Storage.info();
+      return Storage.persisted;
+    },
+    /* spazio usato e disponibile: { persisted, usage, quota } (valori null se il browser non li dà) */
+    async info() {
+      const st = typeof navigator !== 'undefined' && navigator.storage;
+      try { if (st && st.estimate) { const e = await st.estimate(); Storage.estimate = { usage: e.usage || 0, quota: e.quota || 0 }; } } catch (e) { /* */ }
+      try { if (st && st.persisted && Storage.persisted === null) Storage.persisted = await st.persisted(); } catch (e) { /* */ }
+      return { persisted: Storage.persisted, usage: Storage.estimate ? Storage.estimate.usage : null, quota: Storage.estimate ? Storage.estimate.quota : null };
+    },
+    /* promemoria: backup più vecchio dell'intervallo scelto con immissioni nel frattempo; spazio oltre l'80% */
+    reminders(db) {
+      const out = [];
+      const every = Number(M.Store.pref('backup.every') === undefined ? 14 : M.Store.pref('backup.every'));
+      const last = db.meta && db.meta.lastBackupAt;
+      if (every > 0) {
+        const old = !last || (Date.now() - Date.parse(last)) > every * 86400000;
+        const changed = (db.projects || []).some((p) => (p.log || []).some((l) => !last || l.at > last));
+        if (old && changed) out.push({ kind: 'backup', title: 'Backup consigliato', text: last ? 'Ultimo backup ' + U.fts(last) + '; da allora ci sono modifiche.' : 'Non hai ancora esportato un backup e ci sono modifiche.' });
+      }
+      const e = Storage.estimate;
+      if (e && e.quota && e.usage / e.quota > 0.8) out.push({ kind: 'space', title: 'Spazio del browser quasi pieno', text: 'Usato ' + U.num(e.usage / 1048576) + ' MB di ' + U.num(e.quota / 1048576) + ' MB.' });
+      return out;
     },
 
     /* immagini e altri file: restituisce l'id */

@@ -224,7 +224,8 @@
       const entries = (p.progress || []).filter((x) => x.status === 'Inviato');
       const props = (p.proposals || []).filter((x) => x.status === 'Inviata');
       const issues = (p.issues || []).filter((x) => x.source === 'soglia' && x.status !== 'Chiuso' && !seen.includes(x.id));
-      return { entries, props, issues, count: entries.length + props.length + issues.length };
+      const sys = M.Storage && M.Storage.reminders ? M.Storage.reminders(S.db) : [];
+      return { entries, props, issues, sys, count: entries.length + props.length + issues.length + sys.length };
     },
     topCog() { const on = App.route().mod === 'impostazioni'; return '<a class="tib' + (on ? ' on' : '') + '" href="#/impostazioni" title="Impostazioni (' + esc(M.Keys.label('settings')) + ')" aria-label="Impostazioni"' + (on ? ' aria-current="page"' : '') + '>' + UI.ic('cog', 17) + '</a>'; },
 
@@ -352,8 +353,9 @@
       const ent = d.entries.map((e) => { const a = act(e.actId) || { code: '', name: '' }; return '<div class="bit"><span><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '</span><span class="muted">' + esc(user(e.by)) + ' - ' + U.fts(e.at) + '</span><span>' + esc(AV.entryText(e)) + '</span>' + btns('e', e.id, canA, a.code) + '</div>'; }).join('');
       const prp = d.props.map((x) => { const a = act(x.actId); return '<div class="bit"><span>' + (a ? '<span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) : esc(x.kind)) + '</span><span class="muted">' + esc(user(x.by)) + ' - ' + U.fts(x.at) + '</span><span>' + esc(x.text) + '</span>' + btns('p', x.id, canS, a ? a.code : '') + '</div>'; }).join('');
       const iss = d.issues.map((i) => '<div class="bit"><span><span class="mono">' + esc(i.id) + '</span> ' + esc(i.title) + '</span><span class="muted">Issue da soglia - ' + U.fd(i.created) + '</span><div class="bact"><a class="btn sm" href="#/controllo/issue-rischi">Apri</a></div></div>').join('');
+      const sys = (d.sys || []).map((x) => '<div class="bit"><span><b>' + esc(x.title) + '</b></span><span class="muted">' + esc(x.text) + '</span><div class="bact">' + (x.kind === 'backup' ? '<button type="button" class="btn sm" data-a="backup">Esporta ora</button>' : '') + '<a class="btn sm" href="#/amministrazione/dati">Dati e backup</a></div></div>').join('');
       UI.popover(el, '<b class="pt">Notifiche e approvazioni</b><div class="bell">' +
-        (d.count ? (ent ? '<h3>Inserimenti da campo</h3>' + ent : '') + (prp ? '<h3>Proposte di modifica</h3>' + prp : '') + (iss ? '<h3>Nuovi issue da soglia</h3>' + iss : '') : '<p class="muted">Niente in attesa.</p>') + '</div>');
+        (d.count ? (sys ? '<h3>Dati</h3>' + sys : '') + (ent ? '<h3>Inserimenti da campo</h3>' + ent : '') + (prp ? '<h3>Proposte di modifica</h3>' + prp : '') + (iss ? '<h3>Nuovi issue da soglia</h3>' + iss : '') : '<p class="muted">Niente in attesa.</p>') + '</div>');
       /* gli issue mostrati contano come visti: il contatore scende al prossimo disegno */
       if (d.issues.length) { const seen = Object.assign({}, S.pref('bell.seen') || {}); seen[p.id] = (seen[p.id] || []).concat(d.issues.map((i) => i.id)); S.setPref('bell.seen', seen, { render: false }); }
     },
