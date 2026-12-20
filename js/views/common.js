@@ -119,6 +119,8 @@
     cpi: { lab: () => [L('cpi', 'esteso'), L('cpi')], w: 50, num: 1, get: (c, a) => { const e = c.ev.per[a.id]; return e && e.ac ? e.ev / e.ac : null; }, fmt: (v) => (v === null ? '' : U.num(v)), cls: (v) => (v !== null && v < 0.9 ? 'neg' : '') },
     resources: { label: 'Risorse', w: 160, get: (c, a) => (a.assign || []).map((x) => (S.res(x.resId) || {}).name).filter(Boolean).join(', ') },
     drawings: { label: 'Tavole', w: 120, get: (c, a) => (a.drawings || []).map((id) => ((c.p.drawings || []).find((d) => d.id === id) || {}).code).filter(Boolean).join(', '), set: (a, v, c) => { const codes = String(v || '').split(/[;,]+/).map((x) => x.trim()).filter(Boolean); const ids = []; for (const code of codes) { const d = (c.p.drawings || []).find((x) => x.code === code); if (!d) return 'tavola ' + code + ' non nel registro'; ids.push(d.id); } a.drawings = ids; return null; } },
+    /* curva previsionale: quella dell'attività, oppure "Mista" se le righe ne hanno di diverse */
+    curve: { label: 'Curva', w: 120, get: (c, a) => { const own = M.Curves.resolve(a.curve || 'costante', S.db).name; const names = new Set((a.assign || []).map((x) => M.Costs.totalCurve(S.db, a, x.curve).name).concat((a.costs || []).map((l) => M.Costs.totalCurve(S.db, a, l.curve, l.dist).name))); return !names.size || (names.size === 1 && names.has(own)) ? own : 'Mista'; } },
     notes: { label: 'Ultima nota', w: 180, get: (c, a) => { const n = (a.notes || [])[a.notes.length - 1]; return n ? n.text : ''; } }
   };
   /* modifica nelle celle della tabella: tipo, valore di partenza, scelte, controllo e applicazione (regole del pannello in M.Views.detail) */
@@ -154,7 +156,7 @@
     status: 'segue le date reali: si cambia con inizio e fine reali', type: 'si cambia nel pannello dettagli, scheda Generale', pctType: 'si cambia nel pannello dettagli, scheda Stato', durType: 'si cambia nel pannello dettagli, scheda Generale',
     succs: 'si scrive nella colonna Predecessori delle attività che seguono', blStart: 'viene dalla baseline', blFinish: 'viene dalla baseline', varStart: 'confronto con la baseline', varFinish: 'confronto con la baseline',
     budget: 'si cambia dalle righe di costo e dalle risorse nel pannello dettagli', pv: 'calcolato dai costi e dalle date', ev: 'calcolato dai costi e dall\'avanzamento', ac: 'si cambia con i consuntivi delle righe di costo e delle risorse', etc: 'calcolato dai costi e dall\'avanzamento',
-    spi: 'indice calcolato', cpi: 'indice calcolato', resources: 'si cambia dalle assegnazioni nel pannello dettagli, scheda Risorse', drawings: 'si collega nel pannello dettagli, scheda Tavole', notes: 'si aggiunge nel pannello dettagli, scheda Note', level: 'livello della Traccia' };
+    spi: 'indice calcolato', cpi: 'indice calcolato', resources: 'si cambia dalle assegnazioni nel pannello dettagli, scheda Risorse', curve: 'si cambia nel pannello dettagli, scheda Costi e ricavi', drawings: 'si collega nel pannello dettagli, scheda Tavole', notes: 'si aggiunge nel pannello dettagli, scheda Note', level: 'livello della Traccia' };
   VH.FIELD_TYPES = TYPES;
   VH.FIELD_RO = RO;
 

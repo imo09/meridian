@@ -900,3 +900,7 @@ td[data-letter]::after { content: attr(data-letter); position: absolute; top: 1p
 .cvt .cvin.bad { border-color: var(--bad); background: var(--bad-bg); }
 .cvt tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
 .modal-f .sp { flex: 1 1 auto; }
+/* curve nel pannello (T-93) */
+.dsec.acurve { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.cvsel { display: inline-flex; align-items: center; gap: 2px; }
+.cvsel select { max-width: 190px; }

@@ -142,7 +142,7 @@
     const c0 = M.Curves.resolve(o.curve, S.db);
     ed = { o, orig: JSON.parse(JSON.stringify(c0)), origName: c0.name, curve: M.Curves.resample(c0, 10), n: 10, days, periods: periodsOf(days), raf: 0 };
     ed.curve.name = c0.name; ed.curve.id = c0.id; ed.curve.kind = c0.kind; ed.curve.start = c0.start; ed.curve.end = c0.end;
-    const what = o.mode === 'residua' ? 'il ' + M.Lex.low(M.L('remaining')) + ' di ' + U.num(o.amount) + ' € dal ' + U.fd(days[0]) + ' al ' + U.fd(days[days.length - 1]) + (o.actual ? ' (' + M.Lex.low(M.L('actual')) + ' ' + U.num(o.actual) + ' €)' : '') : 'il totale di ' + U.num(o.amount) + ' € dal ' + U.fd(days[0]) + ' al ' + U.fd(days[days.length - 1]);
+    const what = o.mode === 'residua' ? 'il residuo di ' + U.num(o.amount) + ' € dal ' + U.fd(days[0]) + ' al ' + U.fd(days[days.length - 1]) + (o.actual ? ' (consuntivo ' + U.num(o.actual) + ' €)' : '') : 'il totale di ' + U.num(o.amount) + ' € dal ' + U.fd(days[0]) + ' al ' + U.fd(days[days.length - 1]);
     UI.modal({
       title: o.title || 'Curva previsionale', xwide: true, sticky: true,
       body: '<div class="cvpre" role="list" aria-label="Preset e curve della libreria">' + presetList() + '</div>' +

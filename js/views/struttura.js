@@ -75,9 +75,12 @@
   }
 
   function tabCurves() {
-    const all = Object.entries(M.Costs.CURVES).map(([id, c]) => ({ id, name: c.name, w: c.w, std: true })).concat((S.db.curves || []).map((c) => Object.assign({ std: false }, c)));
-    const spark = (w) => { const mx = Math.max.apply(null, w); return '<svg class="spark" viewBox="0 0 100 30" aria-hidden="true">' + w.map((v, i) => '<rect x="' + (i * 10 + 1) + '" y="' + (30 - (v / mx) * 28) + '" width="8" height="' + ((v / mx) * 28) + '" style="fill:var(--primary)"/>').join('') + '</svg>'; };
-    const curves = UI.table(['Curva', 'Profilo (10 tratti, %)', ''], all.map((c) => '<tr><td>' + esc(c.name) + (c.std ? ' <span class="muted small">standard</span>' : '') + '</td><td>' + (c.std ? c.w.join(' - ') : c.w.map((v, i) => '<input class="inp xxs" type="number" value="' + v + '" data-c="curveW" data-id="' + c.id + '" data-i="' + i + '"' + dis() + ' aria-label="Tratto ' + (i + 1) + '">').join('')) + '</td><td>' + spark(c.w) + '</td></tr>'));
+    /* libreria: preset in sola lettura (si duplicano), curve personalizzate modificabili con l'editor */
+    const thumb = (c) => { const pts = []; for (let k = 0; k <= 20; k++) pts.push((2 + k * 4.8).toFixed(1) + ',' + (28 - (M.CurveEditor.lineAt(c, k / 20) / 100) * 26).toFixed(1)); return '<svg class="spark" viewBox="0 0 100 30" aria-hidden="true"><polyline points="' + pts.join(' ') + '" style="fill:none;stroke:var(--primary);stroke-width:2"/></svg>'; };
+    const btn = (a, id, t, ic) => '<button type="button" class="ibx" data-a="' + a + '" data-id="' + esc(id) + '" aria-label="' + t + '" title="' + t + '">' + UI.ic(ic, 15) + '</button>';
+    const rows = M.Curves.PRESETS.map((pr) => { const c = M.Curves.resolve(pr.id); return '<tr><td>' + esc(c.name) + ' <span class="muted small">predefinita</span><br><span class="small muted">' + esc(pr.descr) + '</span></td><td>' + thumb(c) + '</td><td>' + (can() ? btn('curveDup', pr.id, 'Duplica', 'copy') : '') + '</td></tr>'; })
+      .concat((S.db.curves || []).map((x) => { const c = M.Curves.resolve(x.id, S.db); return '<tr><td>' + esc(c.name) + ' <span class="muted small">personalizzata</span></td><td>' + thumb(c) + '</td><td>' + (can() ? btn('curveEditLib', x.id, 'Modifica', 'edit') + btn('curveRen', x.id, 'Rinomina', 'note') + btn('curveDup', x.id, 'Duplica', 'copy') + btn('curveDel', x.id, 'Elimina', 'trash') : '') + '</td></tr>'; }));
+    const curves = UI.table(['Curva', 'Forma', ''], rows);
     const cbs = UI.table(['Codice', 'Nome', ''], (S.db.costAccounts || []).map((c, i) => '<tr><td><input class="inp xs mono" value="' + esc(c.code) + '" data-c="cbsF" data-i="' + i + '" data-k="code"' + dis() + '></td><td><input class="inp" value="' + esc(c.name) + '" data-c="cbsF" data-i="' + i + '" data-k="name"' + dis() + '></td><td>' + (can() ? '<button type="button" class="ibx" data-a="cbsDel" data-i="' + i + '" aria-label="Elimina">' + UI.ic('trash', 15) + '</button>' : '') + '</td></tr>'));
     return '<div class="row">' + UI.card('Curve di distribuzione', curves + (can() ? '<div class="acts"><button type="button" class="btn sm" data-a="curveAdd">+ Curva personalizzata</button></div>' : ''), { info: 'curves', style: 'flex:1 1 480px' }) + UI.card('Conti di costo (CBS)', cbs + (can() ? '<div class="acts"><button type="button" class="btn sm" data-a="cbsAdd">+ Conto</button></div>' : ''), { info: 'cbs', style: 'flex:1 1 380px' }) + '</div>';
   }
@@ -155,7 +158,25 @@
     codeTypeAdd() { if (!guard()) return; UI.prompt('Nuovo tipo di codice', 'Nome (es. Disciplina)', '', (n) => { if (!n) return; S.db.codeTypes.push({ id: U.slug(n).toUpperCase().slice(0, 8) || U.uid('CT'), name: n, scope: 'global', values: [] }); sv(); }); },
     udfAdd() { if (!guard()) return; S.db.udfTypes.push({ id: U.uid('u'), name: 'Nuovo campo', type: 'text' }); sv(); },
     udfDel(el) { if (!guard()) return; S.db.udfTypes.splice(Number(el.getAttribute('data-i')), 1); sv(); },
-    curveAdd() { if (!guard()) return; S.db.curves = S.db.curves || []; S.db.curves.push({ id: U.uid('cv'), name: 'Curva personalizzata ' + (S.db.curves.length + 1), w: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10] }); sv(); },
+    curveAdd() { if (!guard()) return; S.db.curves = S.db.curves || []; const c = M.Curves.resolve('costante'); const item = { id: U.uid('cv'), name: 'Curva personalizzata ' + (S.db.curves.length + 1), start: 0, end: 0, points: c.points.slice() }; S.db.curves.push(item); sv(); M.A.curveEditLib({ getAttribute: () => item.id }); },
+    curveDup(el) { if (!guard()) return; const c = M.Curves.resolve(el.getAttribute('data-id'), S.db); S.db.curves = S.db.curves || []; S.db.curves.push({ id: U.uid('cv'), name: c.name + ' (copia)', start: c.start || 0, end: c.end || 0, points: c.points.slice() }); sv(); },
+    /* modifica di una curva della libreria con l'editor, su un importo di esempio di 100.000,00 € in 12 mesi */
+    curveEditLib(el) {
+      const id = el.getAttribute('data-id'); const x = (S.db.curves || []).find((c) => c.id === id); if (!x) return;
+      const p = S.P(); const cal = S.cal(p.calId) || M.CPM.DEFAULT_CAL; const s0 = U.dnOf(p.dataDate) + 1; const e0 = U.lastOfMonth(U.monthStart(U.monthKey(s0) + 11)) + 1;
+      const days = []; for (let d = s0; d < e0; d++) if (M.Cal.isWork(cal, d)) days.push(d);
+      M.CurveEditor.open({ title: 'Curva della libreria: ' + x.name, curve: id, amount: 100000, days, mode: 'totale', onApply: (c) => { if (!guard()) return; const r0 = M.Curves.resolve(c.kind === 'mano' ? c : c.id, S.db); x.start = r0.start || 0; x.end = r0.end || 0; x.points = r0.points.slice(); delete x.w; sv(); } });
+    },
+    curveRen(el) { const x = (S.db.curves || []).find((c) => c.id === el.getAttribute('data-id')); if (!x) return; UI.prompt('Rinomina la curva', 'Nome', x.name, (v) => { v = String(v || '').trim(); if (!v || !guard()) return; x.name = v; sv(); }); },
+    /* elimina solo se nessuna riga la usa; altrimenti elenca le righe */
+    curveDel(el) {
+      const id = el.getAttribute('data-id'); const x = (S.db.curves || []).find((c) => c.id === id); if (!x) return;
+      const uses = (r) => r === id || (r && typeof r === 'object' && (r.id === id || r.base === id));
+      const users = [];
+      S.db.projects.forEach((p) => (p.activities || []).forEach((a) => { if (uses(a.curve)) users.push(p.code + ' ' + a.code + ' (attività)'); (a.assign || []).forEach((g) => { if (uses(g.curve)) users.push(p.code + ' ' + a.code + ' ' + ((S.res(g.resId) || {}).name || 'risorsa')); }); (a.costs || []).forEach((l) => { if (uses(l.curve) || l.dist === id) users.push(p.code + ' ' + a.code + ' ' + (l.desc || 'riga di costo')); }); }));
+      if (users.length) { UI.modal({ title: 'La curva "' + x.name + '" è in uso', body: '<p>Non si elimina finché queste righe la usano:</p><ul>' + users.slice(0, 40).map((u) => '<li>' + esc(u) + '</li>').join('') + '</ul>' + (users.length > 40 ? '<p class="muted">e altre ' + (users.length - 40) + '</p>' : ''), foot: '<button type="button" class="btn" data-a="closeModal">Chiudi</button>' }); return; }
+      if (!guard()) return; S.db.curves = S.db.curves.filter((c) => c.id !== id); sv(); UI.toast('Curva "' + x.name + '" eliminata.', 'ok');
+    },
     cbsAdd() { if (!guard()) return; const n = (S.db.costAccounts || []).length + 1; S.db.costAccounts.push({ id: 'CBS-' + String(n).padStart(2, '0') + U.uid('').slice(-3), code: 'CBS-' + String(n).padStart(2, '0'), name: 'Nuovo conto' }); sv(); },
     cbsDel(el) { if (!guard()) return; S.db.costAccounts.splice(Number(el.getAttribute('data-i')), 1); sv(); },
     fpBatch() { if (!guard()) return; const to = U.$('#fp-to').value; if (!to) return; const end = U.monthKey(U.dnOf(to + '-01')); const last = S.db.periods.length ? U.monthKey(U.dnOf(S.db.periods[S.db.periods.length - 1].start)) : U.monthKey(U.todayDn()) - 1; for (let k = last + 1; k <= end; k++) { const s = U.monthStart(k); S.db.periods.push({ id: 'fp' + k, name: U.MONTHS_L[k % 12] + ' ' + Math.floor(k / 12), start: U.isoOf(s), end: U.isoOf(U.lastOfMonth(s)), stored: false }); } sv(); },

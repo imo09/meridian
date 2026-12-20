@@ -1,5 +1,5 @@
 /* meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
-const VERSION = 'meridian-2e898c26c7';
+const VERSION = 'meridian-a25c509420';
 const ASSETS = [
   'index.html',
   'css/app.css',

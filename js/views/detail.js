@@ -49,7 +49,7 @@
     const rows = (a.assign || []).map((x, i) => {
       const r = S.res(x.resId) || {}; const pr = Number(x.price !== undefined ? x.price : r.price) || 0;
       const atc = (x.act || 0) + (x.rem || 0);
-      return '<tr><td><select class="inp sm" data-c="asg" data-i="' + i + '" data-k="resId"' + dis() + '>' + opt(res.map((y) => [y.id, y.name]), x.resId) + '</select></td><td>' + esc(r.type || '') + '</td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.upd || 0) + '" data-c="asg" data-i="' + i + '" data-k="upd"' + dis() + '> ' + esc(r.unit || 'h') + '/g</td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.bud || 0) + '" data-c="asg" data-i="' + i + '" data-k="bud"' + dis() + '></td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.act || 0) + '" data-c="asg" data-i="' + i + '" data-k="act"' + dis('progress') + '></td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.rem || 0) + '" data-c="asg" data-i="' + i + '" data-k="rem"' + dis('progress') + '></td><td class="n ' + (atc > (x.bud || 0) + 0.01 ? 'neg' : '') + '">' + U.num(atc, 0) + '</td><td class="n">' + U.eur(pr) + '</td><td class="n">' + U.eur((x.bud || 0) * pr) + '</td>' + (xp ? '<td><select class="inp sm" data-c="asg" data-i="' + i + '" data-k="curve"' + dis() + '>' + opt(Object.entries(M.Costs.CURVES).map(([k, v]) => [k, v.name]).concat((S.db.curves || []).map((c) => [c.id, c.name])), x.curve || 'uniform') + '</select></td>' : '') + '<td>' + (S.can('schedule') ? '<button type="button" class="ibx" data-a="asgDel" data-i="' + i + '" aria-label="Rimuovi assegnazione">' + UI.ic('trash', 16) + '</button>' : '') + '</td></tr>';
+      return '<tr><td><select class="inp sm" data-c="asg" data-i="' + i + '" data-k="resId"' + dis() + '>' + opt(res.map((y) => [y.id, y.name]), x.resId) + '</select></td><td>' + esc(r.type || '') + '</td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.upd || 0) + '" data-c="asg" data-i="' + i + '" data-k="upd"' + dis() + '> ' + esc(r.unit || 'h') + '/g</td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.bud || 0) + '" data-c="asg" data-i="' + i + '" data-k="bud"' + dis() + '></td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.act || 0) + '" data-c="asg" data-i="' + i + '" data-k="act"' + dis('progress') + '></td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.rem || 0) + '" data-c="asg" data-i="' + i + '" data-k="rem"' + dis('progress') + '></td><td class="n ' + (atc > (x.bud || 0) + 0.01 ? 'neg' : '') + '">' + U.num(atc, 0) + '</td><td class="n">' + U.eur(pr) + '</td><td class="n">' + U.eur((x.bud || 0) * pr) + '</td>' + (xp ? '<td>' + curveSel('asg', i, x.curve || 'attivita', dis('cost')) + '</td>' : '') + '<td>' + (S.can('schedule') ? '<button type="button" class="ibx" data-a="asgDel" data-i="' + i + '" aria-label="Rimuovi assegnazione">' + UI.ic('trash', 16) + '</button>' : '') + '</td></tr>';
     });
     return '<div class="pane col">' + UI.table(['Risorsa', 'Tipo', { t: L('upd'), n: 1 }, { t: L('budgeted'), n: 1 }, { t: L('actual'), n: 1 }, { t: L('remaining'), n: 1 }, { t: L('atCompletion'), n: 1 }, { t: 'Prezzo', n: 1 }, { t: 'Costo budget', n: 1 }].concat(xp ? ['Curva'] : []).concat(['']), rows, { empty: 'Nessuna risorsa assegnata' }) + '<div class="acts">' + (S.can('schedule') ? '<button type="button" class="btn sm" data-a="asgAdd">' + UI.ic('plus', 16) + 'Assegna risorsa</button>' : '') + '<a class="btn sm" href="#/risorse">Apri in Risorse</a>' + UI.i('assignments') + '<span class="help">' + L('durType') + ': <b>' + VH.durTypeLabel(a.durType) + '</b>. Cambiando durata, unità o ritmo meridian ricalcola la grandezza non fissa.</span></div></div>';
   }
@@ -65,6 +65,16 @@
   }
   function tabLegami(ctx, a) { return '<div class="pane"><div class="pblk wide"><p class="ey">Predecessori ' + UI.i('relTypes') + '</p>' + relTable(ctx, a, 'pred') + '</div><div class="pblk wide"><p class="ey">Successori</p>' + relTable(ctx, a, 'succ') + '</div></div>'; }
 
+  /* menu della curva: Come l'attività (non per l'attività), preset, libreria, Personalizzata; più il pulsante Modifica */
+  function curveSel(w, i, ref, d) {
+    const isObj = ref && typeof ref === 'object';
+    const val = isObj ? (ref.kind === 'mano' || ref.points ? '__mano' : ref.id) : ref === 'uniform' || ref === 'linear' ? 'costante' : ref === 'start' ? 'inizio' : ref === 'end' ? 'fine' : ref;
+    const opts = (w === 'act' ? [] : [['attivita', 'Come l\'attività']]).concat(M.Curves.PRESETS.map((p) => [p.id, p.name]))
+      .concat(Object.keys(M.Curves.LEGACY).filter((k) => k === val).map((k) => [k, M.Curves.LEGACY[k].name]))
+      .concat((S.db.curves || []).map((c) => [c.id, c.name + ' (libreria)']))
+      .concat(isObj ? [['__mano', (ref.name || 'Personalizzata') + (ref.mode === 'residua' ? ' (sul residuo)' : '')]] : []);
+    return '<span class="cvsel"><select class="inp sm" data-c="lcurve" data-w="' + w + '" data-i="' + i + '"' + (d || '') + ' aria-label="Curva">' + opt(opts, val) + '</select><button type="button" class="ibx" data-a="curveEdit" data-w="' + w + '" data-i="' + i + '"' + (d || '') + ' aria-label="Modifica la curva" title="Modifica la curva">' + UI.ic('edit', 15) + '</button></span>';
+  }
   function tabCosti(ctx, a) {
     const c = M.Costs.actCost(a, S.db);
     const comps = [...new Set(S.db.projects.flatMap((p) => p.activities.flatMap((x) => (x.costs || []).map((l) => l.company))).filter(Boolean))].sort();
@@ -74,11 +84,11 @@
     const rows = (a.costs || []).map((l, i) => {
       const amt = M.Costs.lineAmount(l);
       const I = (k, v, t, w) => '<input class="inp ' + (w || 'sm') + '"' + (t ? ' type="' + t + '" step="0.01"' : '') + ' value="' + esc(v === undefined || v === null ? '' : v) + '" data-c="cl" data-i="' + i + '" data-k="' + k + '"' + (k === 'company' ? ' list="dl-comp"' : k === 'mat' ? ' list="dl-mat"' : '') + cd + ' aria-label="' + k + '">';
-      return '<tr><td>' + I('company', l.company) + '</td><td>' + I('desc', l.desc, '', 'md') + '</td><td>' + I('mat', l.mat) + '</td><td>' + I('um', l.um, '', 'xs') + '</td><td class="n">' + I('qty', l.qty, 'number', 'xs') + '</td><td class="n">' + I('unit', l.unit, 'number', 'xs') + '</td><td class="n"><b>' + U.num(amt) + '</b></td><td class="n">' + I('qtyDone', l.qtyDone, 'number', 'xs') + '</td><td class="n">' + I('actual', l.actual, 'number', 'xs') + '</td><td><select class="inp sm" data-c="cl" data-i="' + i + '" data-k="dist"' + cd + '>' + opt(Object.entries(M.Costs.DIST).concat((S.db.curves || []).map((x) => [x.id, x.name])), l.dist || 'linear') + '</select></td><td><select class="inp sm" data-c="cl" data-i="' + i + '" data-k="kind"' + cd + '>' + opt(['Materiale', 'Subappalto', 'Nolo', 'Servizio', 'Spesa'].map((x) => [x, x]), l.kind || 'Materiale') + '</select></td><td><select class="inp sm" data-c="cl" data-i="' + i + '" data-k="cbs"' + cd + '>' + opt([['', '-']].concat((S.db.costAccounts || []).map((x) => [x.id, x.code])), l.cbs || '') + '</select></td><td><label class="ck"><input type="checkbox" data-c="cl" data-i="' + i + '" data-k="withLabor"' + (l.withLabor ? ' checked' : '') + cd + '> sì</label></td><td>' + (S.can('cost') ? '<button type="button" class="ibx" data-a="clDel" data-i="' + i + '" aria-label="Elimina riga">' + UI.ic('trash', 16) + '</button>' : '') + '</td></tr>';
+      return '<tr><td>' + I('company', l.company) + '</td><td>' + I('desc', l.desc, '', 'md') + '</td><td>' + I('mat', l.mat) + '</td><td>' + I('um', l.um, '', 'xs') + '</td><td class="n">' + I('qty', l.qty, 'number', 'xs') + '</td><td class="n">' + I('unit', l.unit, 'number', 'xs') + '</td><td class="n"><b>' + U.num(amt) + '</b></td><td class="n">' + I('qtyDone', l.qtyDone, 'number', 'xs') + '</td><td class="n">' + I('actual', l.actual, 'number', 'xs') + '</td><td>' + curveSel('cl', i, l.curve !== undefined && l.curve !== null && l.curve !== '' ? l.curve : l.dist === 'linear' ? 'costante' : l.dist || 'attivita', cd) + '</td><td><select class="inp sm" data-c="cl" data-i="' + i + '" data-k="kind"' + cd + '>' + opt(['Materiale', 'Subappalto', 'Nolo', 'Servizio', 'Spesa'].map((x) => [x, x]), l.kind || 'Materiale') + '</select></td><td><select class="inp sm" data-c="cl" data-i="' + i + '" data-k="cbs"' + cd + '>' + opt([['', '-']].concat((S.db.costAccounts || []).map((x) => [x.id, x.code])), l.cbs || '') + '</select></td><td><label class="ck"><input type="checkbox" data-c="cl" data-i="' + i + '" data-k="withLabor"' + (l.withLabor ? ' checked' : '') + cd + '> sì</label></td><td>' + (S.can('cost') ? '<button type="button" class="ibx" data-a="clDel" data-i="' + i + '" aria-label="Elimina riga">' + UI.ic('trash', 16) + '</button>' : '') + '</td></tr>';
     });
     return '<div class="pane col"><datalist id="dl-comp">' + comps.map((x) => '<option value="' + esc(x) + '">').join('') + '</datalist><datalist id="dl-mat">' + mats.map((x) => '<option value="' + esc(x) + '">').join('') + '</datalist>' +
       '<div class="kpis sm"><div class="kpi"><p class="ey">Budget attività</p><div class="v">' + U.eur(c.bud) + '</div><p>risorse ' + U.eur(c.budRes) + ', righe ' + U.eur(c.budLines) + '</p></div><div class="kpi"><p class="ey">Consuntivo</p><div class="v">' + U.eur(c.act) + '</div></div><div class="kpi"><p class="ey">Rimanente</p><div class="v">' + U.eur(c.rem) + '</div></div><div class="kpi"><p class="ey">A finire</p><div class="v ' + (c.atc > c.bud ? 'neg' : '') + '">' + U.eur(c.atc) + '</div></div></div>' +
-      UI.table(['Impresa', 'Descrizione lavoro', 'Materiale', 'UM', { t: 'Quantità', n: 1 }, { t: 'Costo unit.', n: 1 }, { t: 'Importo', n: 1 }, { t: 'Q.tà eseguita', n: 1 }, { t: 'Consuntivo €', n: 1 }, 'Distribuzione', 'Natura', 'Conto', 'Con manodopera', ''], rows, { empty: 'Nessuna riga di costo', cls: 'compact' }) +
+      UI.table(['Impresa', 'Descrizione lavoro', 'Materiale', 'UM', { t: 'Quantità', n: 1 }, { t: 'Costo unit.', n: 1 }, { t: 'Importo', n: 1 }, { t: 'Q.tà eseguita', n: 1 }, { t: 'Consuntivo €', n: 1 }, 'Curva', 'Natura', 'Conto', 'Con manodopera', ''], rows, { empty: 'Nessuna riga di costo', cls: 'compact' }) +
       (dc.length ? '<p class="warnbox">' + UI.ic('alert', 16) + ' Possibile doppio conteggio: ' + dc.map((x) => esc(x.res.name)).join(', ') + ' con prezzo su un\'attività che ha un subappalto comprensivo di manodopera. ' + UI.i('doubleCount', true) + '</p>' : '') +
       '<div class="acts">' + (S.can('cost') ? '<button type="button" class="btn sm" data-a="clAdd">' + UI.ic('plus', 16) + 'Riga di costo</button><button type="button" class="btn sm" data-a="pasteCosts">' + UI.ic('paste', 16) + 'Incolla righe da Excel</button>' : '') + UI.i('costLines') + '<span class="help">Con tipo % "Quantità" le quantità eseguite calcolano la ' + low('physPct') + ' dell\'attività.</span></div></div>';
   }
@@ -111,7 +121,7 @@
     stato: (ctx, a) => tabStato(ctx, a) + '<div class="dsec"><p class="ey">Step</p>' + tabPassi(ctx, a) + '</div>',
     generale: (ctx, a) => tabGenerale(ctx, a) + '<details class="dsec"' + (S.ui.detCodesOpen ? ' open' : '') + ' data-k="detCodesOpen"><summary>Codici e campi personalizzati</summary>' + tabCodici(ctx, a) + '</details>',
     legami: (ctx, a) => tabLegami(ctx, a),
-    costi: (ctx, a) => '<div class="dsec"><p class="ey">Risorse assegnate</p>' + tabRisorse(ctx, a) + '</div><div class="dsec"><p class="ey">Righe di costo</p>' + tabCosti(ctx, a) + '</div>',
+    costi: (ctx, a) => '<div class="dsec acurve"><span class="lbl">Curva dell\'attività</span>' + curveSel('act', -1, a.curve || 'costante', dis('cost')) + '<span class="help">' + (a.as && !a.af ? 'In corso: la curva distribuisce il residuo dopo la ' + low('dataDate') + '.' : 'Distribuisce il budget tra inizio e fine previsti.') + ' Vale per le righe impostate su "Come l\'attività".</span></div><div class="dsec"><p class="ey">Risorse assegnate</p>' + tabRisorse(ctx, a) + '</div><div class="dsec"><p class="ey">Righe di costo</p>' + tabCosti(ctx, a) + '</div>',
     note: (ctx, a) => tabNote(ctx, a) + '<div class="dsec"><p class="ey">Tavole</p>' + tabTavole(ctx, a) + '</div>'
   };
   const tabOf = () => { const t = S.pref('panels.detail.tab'); return TABS.some(([k]) => k === t) ? t : 'stato'; };
@@ -277,9 +287,9 @@
       S.mutate((w) => { const n = U.clone(w.activities.find((x) => x.id === a.id)); const base = VH.newActivity(w); n.id = U.uid('a'); n.code = base.code; n.name = a.name + ' (copia)'; delete n.as; delete n.af; delete n.rd; n.pct = 0; (n.assign || []).forEach((x) => { x.id = U.uid('as'); x.act = 0; x.rem = x.bud; }); (n.costs || []).forEach((l) => { l.id = U.uid('c'); l.qtyDone = 0; l.actual = 0; }); n.notes = []; w.activities.push(n); S.ui.sel = n.id; });
       UI.toast('Attività duplicata senza avanzamento.', 'ok');
     },
-    asgAdd() { edit((a) => { const r = S.db.resources.find((x) => !x.group); a.assign = a.assign || []; const bud = U.round2((r.defUpd || 8) * (a.od || 0)); a.assign.push({ id: U.uid('as'), resId: r.id, upd: r.defUpd || 8, bud, act: 0, rem: bud, curve: 'uniform' }); }, { affects: false }); },
+    asgAdd() { edit((a) => { const r = S.db.resources.find((x) => !x.group); a.assign = a.assign || []; const bud = U.round2((r.defUpd || 8) * (a.od || 0)); a.assign.push({ id: U.uid('as'), resId: r.id, upd: r.defUpd || 8, bud, act: 0, rem: bud, curve: 'attivita' }); }, { affects: false }); },
     asgDel(el) { const i = Number(el.getAttribute('data-i')); const a0 = cur(S.P()); const r = a0 && a0.assign[i] && S.res(a0.assign[i].resId); if (edit((a) => { a.assign.splice(i, 1); }, { affects: false, label: 'Elimina assegnazione ' + (r ? r.name : '') + ' da ' + (a0 ? a0.code : '') })) undoToast('Eliminata l\'assegnazione' + (r ? ' di ' + r.name : '')); },
-    clAdd() { edit((a) => { a.costs = a.costs || []; a.costs.push({ id: U.uid('c'), company: '', desc: 'Nuova riga', mat: '', um: 'a corpo', qty: 1, unit: 0, qtyDone: 0, actual: 0, dist: 'linear', kind: 'Materiale', cbs: '' }); }, { affects: false, cap: 'cost' }); },
+    clAdd() { edit((a) => { a.costs = a.costs || []; a.costs.push({ id: U.uid('c'), company: '', desc: 'Nuova riga', mat: '', um: 'a corpo', qty: 1, unit: 0, qtyDone: 0, actual: 0, curve: 'attivita', kind: 'Materiale', cbs: '' }); }, { affects: false, cap: 'cost' }); },
     clDel(el) { const i = Number(el.getAttribute('data-i')); const a0 = cur(S.P()); const l = a0 && a0.costs[i]; if (edit((a) => { a.costs.splice(i, 1); }, { affects: false, cap: 'cost', label: 'Elimina riga di costo ' + (l ? l.desc : '') + ' da ' + (a0 ? a0.code : '') })) undoToast('Eliminata la riga di costo' + (l && l.desc ? '  + l.desc + ' : '')); },
     pasteCosts() { M.Paste.open('', 'costs'); },
     stepAdd() { edit((a) => { a.steps = a.steps || []; a.steps.push({ name: 'Nuovo step', w: 10, pct: 0 }); }, { affects: false }); },
@@ -299,11 +309,40 @@
       S.mutate((w) => splitDo(w, id, move), { label: 'Dividi ' + a.code, preview: !!S.ui.trace.on });
       const n = S.P().activities.find((x) => x.splitFrom === id && x.code === a.code + '-2'); if (n) { S.ui.sel = n.id; S.saveUi(); M.App.render(true); }
     },
+    curveEdit(el) {
+      const w = el.getAttribute('data-w'), i = Number(el.getAttribute('data-i'));
+      const p = S.P(); const a = cur(p); if (!a) return;
+      const r = p.sched && p.sched.acts[a.id]; if (!r) { UI.toast('Schedula prima il programma (F9): servono le date previste.', 'info'); return; }
+      const line = w === 'asg' ? (a.assign || [])[i] : w === 'cl' ? (a.costs || [])[i] : null;
+      const DD = U.dnOf(p.dataDate); const started = !!a.as && !a.af;
+      const cal = S.cal(a.calId || p.calId) || CPM.DEFAULT_CAL;
+      const s0 = started ? Math.max(r.rs !== null && r.rs !== undefined ? r.rs : r.es, DD + 1) : r.es, e0 = started ? Math.max(r.ef, DD + 2) : r.ef;
+      const days = []; for (let d = s0; d < e0; d++) if (M.Cal.isWork(cal, d)) days.push(d);
+      let amount = 0, actual = 0, label;
+      if (w === 'asg') { const res = S.res(line.resId) || {}; const pr = Number(line.price !== undefined ? line.price : res.price) || 0; amount = (started ? (line.rem !== undefined ? line.rem : Math.max(0, (line.bud || 0) - (line.act || 0))) : line.bud || 0) * pr; actual = (line.act || 0) * pr; label = res.name || 'risorsa'; }
+      else if (w === 'cl') { const amt = M.Costs.lineAmount(line); const done = (Number(line.qtyDone) || 0) * (Number(line.unit) || 0); amount = started ? Math.max(0, amt - done) : amt; actual = Number(line.actual) || 0; label = line.desc || line.company || 'riga di costo'; }
+      else { const c = M.Costs.actCost(a, S.db); amount = started ? c.rem : c.bud; actual = c.act; label = 'attività'; }
+      const curve = M.Costs.curveOf(S.db, p, a, line, started ? 'residua' : 'totale');
+      const stored = line ? line.curve : a.curve;
+      if (stored && typeof stored === 'object' && stored.mode === 'residua' && stored.dataDate !== p.dataDate) UI.toast('La curva era disegnata sul residuo al ' + U.fd(stored.dataDate) + ': ora parte dalla curva sul totale. Applicala per riadattarla.', 'info');
+      M.CurveEditor.open({ title: 'Curva ' + label + ' ' + a.code, curve, amount, actual, days, mode: started ? 'residua' : 'totale',
+        onApply: (c) => { if (c.mode === 'residua') { const t = line ? M.Costs.totalCurve(S.db, a, line.curve, line.dist) : M.Curves.resolve(a.curve && a.curve.mode !== 'residua' ? a.curve : 'costante', S.db); c.base = t.kind === 'mano' ? { kind: 'mano', name: t.name, start: t.start, end: t.end, points: t.points } : t.id; } setCurve(w, i, c.kind === 'mano' ? c : c.id, c.name); } });
+    },
     relDel(el) { const id = el.getAttribute('data-id'); const p = S.P(); const r = p.rels.find((x) => x.id === id); const cd = (x) => (p.activities.find((y) => y.id === x) || {}).code || ''; if (S.mutate((w) => { w.rels = w.rels.filter((x) => x.id !== id); }, { preview: !!S.ui.trace.on, label: r ? 'Elimina legame ' + r.type + ' ' + cd(r.pred) + ' → ' + cd(r.succ) : 'Elimina legame' }) && r) undoToast('Eliminato il legame ' + cd(r.pred) + ' → ' + cd(r.succ)); },
     noteAdd() { const t = (U.$('#note-new') || {}).value; if (!t) return; const per = (S.db.periods || []).find((x) => U.dnOf(x.start) <= U.dnOf(S.P().dataDate) && U.dnOf(x.end) >= U.dnOf(S.P().dataDate)); edit((a) => { a.notes = a.notes || []; a.notes.push({ at: U.nowStamp(), by: S.user().name, text: t, period: per ? per.id : '' }); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'progress' }); }
   });
 
+  /* salva la curva di attività (w = act), assegnazione (asg) o riga di costo (cl) */
+  function setCurve(w, i, val, name) {
+    const p = S.P(); const a = cur(p); if (!a) return;
+    const line = w === 'asg' ? (a.assign || [])[i] : w === 'cl' ? (a.costs || [])[i] : null;
+    const what = w === 'act' ? 'attività' : w === 'asg' ? (S.res((line || {}).resId) || {}).name || 'risorsa' : (line || {}).desc || 'riga di costo';
+    const nm = name || (val === 'attivita' ? 'Come l\'attività' : M.Curves.resolve(val, S.db).name);
+    S.mutate((wp) => { const x = wp.activities.find((y) => y.id === a.id); if (!x) return; if (w === 'act') { if (val === 'costante') delete x.curve; else x.curve = val; return; } const l = w === 'asg' ? (x.assign || [])[i] : (x.costs || [])[i]; if (!l) return; l.curve = val; if (w === 'cl') delete l.dist; }, { cap: 'cost', affects: false, label: 'Curva ' + what + ' ' + a.code + ': ' + nm });
+  }
+  M.Views.detail.setCurve = setCurve;
   Object.assign(M.C, {
+    lcurve(el) { const v = el.value; if (v === '__mano') return; setCurve(el.getAttribute('data-w'), Number(el.getAttribute('data-i')), v); },
     af(el) {
       const k = el.getAttribute('data-k'); const v = el.type === 'checkbox' ? el.checked : el.value;
       const p = S.P(); const a0 = cur(p); if (!a0) return;
