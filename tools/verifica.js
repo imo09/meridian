@@ -26,6 +26,22 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
     await page.waitForTimeout(700);
     await page.screenshot({ path: path.join(out, r.replace(/\//g, '_') + '.png') });
   }
+  /* Programma compatto (T-104): a 1.280 x 720 con le righe chiuse la tabella comincia entro 190 px; con una riga aperta il Gantt resta alto almeno 300 px */
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(BASE + '#/programma/gantt');
+  await page.reload();
+  await page.waitForTimeout(700);
+  const misura = () => page.evaluate(() => { const gl = document.getElementById('gl'), gr = document.getElementById('gr'); return gl && gr ? { top: Math.round(gl.getBoundingClientRect().top), h: Math.round(Math.min(gr.getBoundingClientRect().bottom, window.innerHeight) - gr.getBoundingClientRect().top) } : null; });
+  const chiuse = await misura();
+  if (!chiuse || chiuse.top > 190) errori.push('programma/gantt 1280x720 - la tabella comincia a ' + (chiuse ? chiuse.top : '?') + ' px (massimo 190)');
+  await page.screenshot({ path: path.join(out, 'programma_compatto.png') });
+  await page.click('.fbar .fold');
+  await page.waitForTimeout(300);
+  const aperta = await misura();
+  if (!aperta || aperta.h < 300) errori.push('programma/gantt 1280x720 - con la riga Focus aperta il Gantt è alto ' + (aperta ? aperta.h : '?') + ' px (minimo 300)');
+  await page.screenshot({ path: path.join(out, 'programma_focus_aperti.png') });
+  await page.click('.fbar .fold');
+  await page.setViewportSize({ width: 1600, height: 1000 });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(BASE + '#/portafoglio');
   await page.reload();

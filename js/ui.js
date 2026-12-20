@@ -220,21 +220,25 @@
     const t = document.createElement('div');
     t.className = 'toast ' + (kind || 'ok');
     const out = () => { t.classList.add('out'); setTimeout(() => t.remove(), 400); };
-    if (o.action) {
+    /* uno o più pulsanti: o.action oppure o.actions */
+    const acts = o.actions || (o.action ? [o.action] : []);
+    if (acts.length) {
       const sp = document.createElement('span'); sp.textContent = msg; t.appendChild(sp);
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'tact'; b.textContent = o.action.label;
-      b.addEventListener('click', (e) => { e.stopPropagation(); out(); try { o.action.run(); } catch (er) { console.error(er); } });
-      t.appendChild(b);
+      acts.forEach((ac) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'tact'; b.textContent = ac.label;
+        b.addEventListener('click', (e) => { e.stopPropagation(); out(); try { ac.run(); } catch (er) { console.error(er); } });
+        t.appendChild(b);
+      });
     } else t.textContent = msg;
     box.appendChild(t);
-    setTimeout(out, o.action ? 6000 : kind === 'bad' ? 7000 : 3800);
+    setTimeout(out, acts.length ? 6000 : kind === 'bad' ? 7000 : 3800);
   };
 
   /* elementi ricorrenti */
   UI.chip = (txt, cls) => '<span class="chip ' + (cls || 'info') + '">' + esc(txt) + '</span>';
   UI.card = (title, body, o) => { o = o || {}; return '<section class="card ' + (o.cls || '') + '"' + (o.style ? ' style="' + o.style + '"' : '') + (o.id ? ' id="' + o.id + '"' : '') + '>' + (title ? '<div class="card-h"><h2>' + esc(title) + (o.info ? ' ' + UI.i(o.info) : '') + '</h2>' + (o.tools ? '<div class="tools">' + o.tools + '</div>' : '') + '</div>' : '') + body + '</section>'; };
   UI.kpi = (label, val, sub, cls, info) => '<div class="kpi"><p class="ey">' + esc(label) + (info ? ' ' + UI.i(info) : '') + '</p><div class="v ' + (cls || '') + '">' + val + '</div>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>';
-  UI.table = (heads, rows, o) => { o = o || {}; return '<div class="tw"><table class="tb ' + (o.cls || '') + '"><thead><tr>' + heads.map((h) => { const hh = typeof h === 'string' ? { t: h } : h; return '<th' + (hh.n ? ' class="n"' : '') + '>' + hh.t + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + heads.length + '" class="empty">' + esc(o.empty || 'Nessun dato') + '</td></tr>') + '</tbody></table></div>'; };
+  UI.table = (heads, rows, o) => { o = o || {}; return '<div class="tw"><table class="tb ' + (o.cls || '') + '"' + (o.grid ? ' data-grid="' + esc(o.grid) + '"' : '') + '><thead><tr>' + heads.map((h) => { const hh = typeof h === 'string' ? { t: h } : h; const ty = hh.type || (hh.n ? 'num' : ''); return '<th' + (hh.n ? ' class="n"' : '') + (ty ? ' data-t="' + ty + '"' : '') + '>' + hh.t + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + heads.length + '" class="empty">' + esc(o.empty || 'Nessun dato') + '</td></tr>') + '</tbody></table></div>'; };
   UI.light = (l) => (l ? '<span class="dotl ' + l + '" aria-label="' + ({ ok: 'verde', warn: 'giallo', bad: 'rosso' })[l] + '"></span>' : '');
   UI.sel = (name, opts, val, attrs) => '<select class="inp" ' + (attrs || '') + ' data-c="' + name + '">' + opts.map((o) => { const oo = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(oo[0]) + '"' + (String(oo[0]) === String(val) ? ' selected' : '') + '>' + esc(oo[1]) + '</option>'; }).join('') + '</select>';
   UI.dayCls = (v) => (v < 0 ? 'neg' : v > 0 ? 'pos' : '');

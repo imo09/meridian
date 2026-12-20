@@ -11,13 +11,10 @@
   };
   const DIST = { linear: 'Lineare', start: 'A inizio', end: 'A fine', bell: 'Curva a S', front: 'Anticipata', back: 'Posticipata' };
 
-  function curveW(db, id) {
-    if (CURVES[id]) return CURVES[id].w;
-    const c = (db && db.curves || []).find((x) => x.id === id);
-    return c ? c.w : CURVES.uniform.w;
-  }
+  /* involucro: la curva normalizzata di M.Curves (preset, libreria, curve della 1.0) */
+  function curveW(db, id) { return M.Curves.resolve(id, db); }
 
-  /* distribuisce amount sui giorni lavorativi [s, e) secondo una curva; cb(giorno, valore) */
+  /* distribuisce amount sui giorni lavorativi [s, e) secondo una curva (oggetto curva o 10 pesi della 1.0); cb(giorno, valore) */
   function spread(amount, s, e, cal, w, cb, mode) {
     if (!amount) return;
     if (mode === 'start' || s >= e) { cb(Cal.nextWork(cal, s), amount); return; }
@@ -25,10 +22,40 @@
     const days = [];
     for (let d = s; d < e; d++) if (Cal.isWork(cal, d)) days.push(d);
     if (!days.length) { cb(s, amount); return; }
-    const n = days.length;
-    let tot = 0;
-    const ws = days.map((d, i) => { const x = w[Math.min(9, Math.floor(((i + 0.5) / n) * 10))]; tot += x; return x; });
-    days.forEach((d, i) => cb(d, (amount * ws[i]) / tot));
+    const c = Array.isArray(w) ? M.Curves.resolve(w) : w && w.points ? w : M.Curves.resolve(w);
+    const q = M.Curves.shares(c, days.length);
+    days.forEach((d, i) => { if (q[i]) cb(d, amount * q[i]); });
+  }
+
+  /* ---------- curva previsionale di una riga (assegnazione o riga di costo) o dell'attività ---------- */
+  /* riferimento effettivo: quello della riga, il vecchio campo dist delle righe di costo, oppure la curva dell'attività ("attivita" o assente) */
+  function curveRef(a, ref, dist) {
+    let r = ref;
+    if (r === undefined || r === null || r === '') r = dist === 'linear' ? 'costante' : dist || 'attivita';
+    if (r === 'attivita') r = a.curve || 'costante';
+    return r;
+  }
+  /* curva sul totale: una curva disegnata sul residuo vale solo per la previsione; per il resto si usa quella da cui è nata */
+  function totalCurve(db, a, ref, dist) {
+    const c = M.Curves.resolve(curveRef(a, ref, dist), db);
+    if (c.mode !== 'residua') return c;
+    return M.Curves.resolve(c.base || (a.curve && a.curve.mode !== 'residua' ? a.curve : 'costante'), db);
+  }
+  /* curva sul residuo di un'attività in corso: la residua disegnata alla data date di oggi, altrimenti la parte della curva sul totale dalla frazione già trascorsa */
+  function residualCurve(db, project, a, r, ref, dist) {
+    const c = M.Curves.resolve(curveRef(a, ref, dist), db);
+    if (c.mode === 'residua' && c.dataDate === project.dataDate) return c;
+    const t = totalCurve(db, a, ref, dist);
+    if (!a.as) return t;
+    const cal = calOf(db, project, a); const DD = U.dnOf(project.dataDate); const as = U.dnOf(a.as);
+    const n = Cal.between(cal, as, Math.max(as + 1, r.ef)); const done = Math.max(0, Math.min(n, Cal.between(cal, as, DD + 1)));
+    return n ? M.Curves.portion(t, done / n, 1) : t;
+  }
+  /* curva della riga per l'uso: 'totale' o 'residua' (la seconda solo se l'attività è iniziata) */
+  function curveOf(db, project, a, line, mode) {
+    const ref = line ? line.curve : a.curve, dist = line ? line.dist : undefined;
+    if (mode === 'residua' && a.as && !a.af) { const r = (project.sched && project.sched.acts[a.id]) || { ef: U.dnOf(project.dataDate) + 1 }; return residualCurve(db, project, a, r, line ? ref : a.curve, dist); }
+    return line ? totalCurve(db, a, ref, dist) : M.Curves.resolve(a.curve || 'costante', db);
   }
 
   function calOf(db, project, a) {
@@ -97,11 +124,10 @@
       const s = r.es, e = r.ef;
       (a.assign || []).forEach((x) => {
         const res = resOf(db, x.resId); const p = res ? Number(x.price !== undefined ? x.price : res.price) || 0 : 0;
-        spread((x.bud || 0) * p, s, e, cal, curveW(db, x.curve || 'uniform'), (d, v) => { if (upto === undefined || d <= upto) pv += v; if (buckets) add(buckets, U.monthKey(d), v); });
+        spread((x.bud || 0) * p, s, e, cal, totalCurve(db, a, x.curve), (d, v) => { if (upto === undefined || d <= upto) pv += v; if (buckets) add(buckets, U.monthKey(d), v); });
       });
       (a.costs || []).forEach((l) => {
-        const mode = l.dist === 'start' ? 'start' : l.dist === 'end' ? 'end' : null;
-        spread(lineAmount(l), s, e, cal, curveW(db, l.dist === 'linear' ? 'uniform' : l.dist), (d, v) => { if (upto === undefined || d <= upto) pv += v; if (buckets) add(buckets, U.monthKey(d), v); }, mode);
+        spread(lineAmount(l), s, e, cal, totalCurve(db, a, l.curve, l.dist), (d, v) => { if (upto === undefined || d <= upto) pv += v; if (buckets) add(buckets, U.monthKey(d), v); });
       });
       void c;
     });
@@ -116,8 +142,8 @@
       if (a.type === 'wbs') return;
       const r = sched && sched.acts[a.id]; if (!r) return;
       const cal = calOf(db, project, a);
-      (a.assign || []).forEach((x) => { const res = resOf(db, x.resId); const p = res ? Number(x.price !== undefined ? x.price : res.price) || 0 : 0; spread((x.bud || 0) * p, r.es, r.ef, cal, curveW(db, x.curve || 'uniform'), (d, v) => add(m, d, v)); });
-      (a.costs || []).forEach((l) => { const mode = l.dist === 'start' ? 'start' : l.dist === 'end' ? 'end' : null; spread(lineAmount(l), r.es, r.ef, cal, curveW(db, l.dist === 'linear' ? 'uniform' : l.dist), (d, v) => add(m, d, v), mode); });
+      (a.assign || []).forEach((x) => { const res = resOf(db, x.resId); const p = res ? Number(x.price !== undefined ? x.price : res.price) || 0 : 0; spread((x.bud || 0) * p, r.es, r.ef, cal, totalCurve(db, a, x.curve), (d, v) => add(m, d, v)); });
+      (a.costs || []).forEach((l) => { spread(lineAmount(l), r.es, r.ef, cal, totalCurve(db, a, l.curve, l.dist), (d, v) => add(m, d, v)); });
     });
     const days = [...m.keys()].sort((a, b) => a - b);
     let cum = 0; const out = days.map((d) => { cum += m.get(d); return [d, cum]; });
@@ -205,7 +231,11 @@
       const p = evr.per[a.id]; if (!p) return;
       const left = Math.max(0, p.bud - p.ev); if (!left) return;
       remTot += left;
-      spread(left, Math.max(r.rs !== null && r.rs !== undefined ? r.rs : r.es, DD + 1), Math.max(r.ef, DD + 2), calOf(db, project, a), CURVES.uniform.w, (d, v) => add(remB, U.monthKey(d), v));
+      const s0 = Math.max(r.rs !== null && r.rs !== undefined ? r.rs : r.es, DD + 1), e0 = Math.max(r.ef, DD + 2), cal = calOf(db, project, a);
+      const lines = (a.assign || []).map((x) => { const res = resOf(db, x.resId); const pr = res ? Number(x.price !== undefined ? x.price : res.price) || 0 : 0; return { amt: (x.bud || 0) * pr, ref: x.curve }; }).concat((a.costs || []).map((l) => ({ amt: lineAmount(l), ref: l.curve, dist: l.dist })));
+      const tot = lines.reduce((t, x) => t + x.amt, 0);
+      if (!tot) { spread(left, s0, e0, cal, M.Curves.resolve(a.curve || 'costante', db), (d, v) => add(remB, U.monthKey(d), v)); return; }
+      lines.forEach((x) => { if (x.amt) spread((left * x.amt) / tot, s0, e0, cal, a.as ? residualCurve(db, project, a, r, x.ref, x.dist) : totalCurve(db, a, x.ref, x.dist), (d, v) => add(remB, U.monthKey(d), v)); });
     });
     const scale = remTot ? evr.ETC / remTot : 1;
     const keys = new Set([...pvB.keys(), ...curB.keys(), ...remB.keys()]);
@@ -245,7 +275,7 @@
         const put = (d, v) => { const k = U.monthKey(d); if (!months.has(k)) months.set(k, {}); const m = months.get(k); m[p.id] = (m[p.id] || 0) + v; daily.set(d, (daily.get(d) || 0) + v); };
         if (x.act && a.as) spread(x.act, U.dnOf(a.as), a.af ? U.dnOf(a.af) + 1 : DD + 1, cal, CURVES.uniform.w, put);
         const rem = x.rem !== undefined ? x.rem : Math.max(0, (x.bud || 0) - (x.act || 0));
-        if (rem && !a.af) spread(rem, r.rs !== null && r.rs !== undefined ? r.rs : r.es, r.ef, cal, curveW(db, x.curve || 'uniform'), put);
+        if (rem && !a.af) spread(rem, r.rs !== null && r.rs !== undefined ? r.rs : r.es, r.ef, cal, a.as ? residualCurve(db, p, a, r, x.curve) : totalCurve(db, a, x.curve), put);
       }));
     });
     const ks = [...months.keys()].sort((a, b) => a - b);
@@ -276,8 +306,7 @@
         if (!groups.has(k)) groups.set(k, { mat: l.mat, um: l.um, plan: new Map(), done: new Map(), tot: 0, doneTot: 0 });
         const g = groups.get(k);
         g.tot += Number(l.qty) || 0; g.doneTot += Number(l.qtyDone) || 0;
-        const mode = l.dist === 'start' ? 'start' : l.dist === 'end' ? 'end' : null;
-        spread(Number(l.qty) || 0, r.es, r.ef, cal, curveW(db, l.dist === 'linear' ? 'uniform' : l.dist), (d, v) => add(g.plan, U.monthKey(d), v), mode);
+        spread(Number(l.qty) || 0, r.es, r.ef, cal, totalCurve(db, a, l.curve, l.dist), (d, v) => add(g.plan, U.monthKey(d), v));
         if (l.qtyDone && a.as) spread(Number(l.qtyDone), U.dnOf(a.as), a.af ? U.dnOf(a.af) + 1 : DD + 1, cal, CURVES.uniform.w, (d, v) => add(g.done, U.monthKey(d), v));
       });
     });
@@ -324,5 +353,5 @@
     return out;
   }
 
-  M.Costs = { CURVES, DIST, spread, actCost, actPct, evPct, ev, indices, curves, plannedSpread, pvDaily, earnedSchedule, resourceProfile, materialCurves, aggregate, doubleCount, lineAmount, wbsFilter, curveW };
+  M.Costs = { CURVES, DIST, spread, curveRef, curveOf, totalCurve, residualCurve, actCost, actPct, evPct, ev, indices, curves, plannedSpread, pvDaily, earnedSchedule, resourceProfile, materialCurves, aggregate, doubleCount, lineAmount, wbsFilter, curveW };
 })(window.M = window.M || {});

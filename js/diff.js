@@ -3,7 +3,7 @@
   'use strict';
   const U = M.U;
 
-  const ACT_FIELDS = ['code', 'name', 'od', 'rd', 'pct', 'as', 'af', 'wbsId', 'calId', 'type', 'cstr', 'durType', 'pctType', 'obs', 'susp', 'splitFrom', 'codes', 'udf', 'steps', 'assign', 'costs', 'rev', 'drawings', 'notes'];
+  const ACT_FIELDS = ['code', 'name', 'od', 'rd', 'pct', 'as', 'af', 'wbsId', 'calId', 'type', 'cstr', 'durType', 'pctType', 'obs', 'susp', 'splitFrom', 'curve', 'codes', 'udf', 'steps', 'assign', 'costs', 'rev', 'drawings', 'notes'];
   const PROJ_FIELDS = ['dataDate', 'mustFinish', 'calId', 'lexicon'];
 
   /* nomi dei campi che non hanno una colonna in VH.fieldsAll */

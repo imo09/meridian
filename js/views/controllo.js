@@ -57,6 +57,134 @@
     return UI.table(['Periodo', { t: L('pv') + ' cum.', n: 1 }, { t: L('ev') + ' cum.', n: 1 }, { t: L('ac') + ' cum.', n: 1 }, { t: L('spi') + ' cum.', n: 1 }, { t: L('cpi') + ' cum.', n: 1 }, { t: L('ev') + ' del periodo', n: 1 }, { t: L('ac') + ' del periodo', n: 1 }, { t: L('spi') + ' del periodo', n: 1 }, { t: L('cpi') + ' del periodo', n: 1 }], rows, { cls: 'compact' }) + '<p class="help">Confronto periodo contro periodo dai valori storicizzati (' + L('periodStore') + '). Gli indici del periodo leggono solo il lavoro del mese.</p>';
   }
 
+  /* ---------- issue e rischi: permesso, filtro, identificativi, comandi ---------- */
+  const canIR = () => S.can('baseline') || S.can('cost');
+  const capIR = () => (S.can('baseline') ? 'baseline' : 'cost');
+  const isOpen = (x) => x.status !== 'Chiuso';
+  const irFilter = () => S.ui.irFilter || 'aperti';
+  const shown = (x) => { const f = irFilter(); return f === 'tutti' || (f === 'chiusi' ? !isOpen(x) : isOpen(x)); };
+  /* prossimo identificativo libero (I-nnn, R-nn), anche dopo le eliminazioni */
+  function nextId(list, pre, base, pad) { let n = base; (list || []).forEach((x) => { const m = new RegExp('^' + pre + '-(\\d+)$').exec(x.id || ''); if (m) n = Math.max(n, Number(m[1])); }); return pre + '-' + String(n + 1).padStart(pad, '0'); }
+  const irName = (kind) => (kind === 'iss' ? L('issue') : 'Rischio');
+  const irList = (w, kind) => (kind === 'iss' ? (w.issues = w.issues || []) : (w.risks = w.risks || []));
+  function irSet(kind, id, fn, label) { return S.mutate((w) => { const x = irList(w, kind).find((y) => y.id === id); if (x) fn(x, w); }, { affects: false, cap: capIR(), label }); }
+
+  /* ---------- registro di issue e rischi: filtri, tabella, matrice cliccabile ---------- */
+  const irKind = (x) => (M.Risk.isRisk(x) ? x.type : 'issue');
+  const irTypeLabel = (x) => (M.Risk.isRisk(x) ? (x.type === 'opportunità' ? L('opportunity') : 'Minaccia') : L('issue'));
+  /* elementi del registro con i filtri: stato, solo accesi, tipo, testo, casella della matrice */
+  function irItems(p) {
+    const f = S.ui.irf || {}; const q = String(S.ui.irQ || '').trim().toLowerCase();
+    const codeOf = (id) => ((p.activities || []).find((a) => a.id === id) || {}).code || '';
+    return (p.issues || []).map((x) => ({ x, kind: 'iss' })).concat((p.risks || []).map((x) => ({ x, kind: 'risk' }))).filter(({ x }) => {
+      if (!shown(x)) return false;
+      if (f.on && !x.on) return false;
+      if (f.type && f.type !== 'tutti' && irKind(x) !== f.type) return false;
+      if (S.ui.irCell) { const [pp, ii] = S.ui.irCell.split('|').map(Number); if (!M.Risk.isRisk(x) || x.p !== pp || x.i !== ii) return false; }
+      if (q) { const t = [x.id, x.title, x.owner, x.note, x.response, codeOf((x.impact || {}).actId || x.actId)].join(' ').toLowerCase(); if (!t.includes(q)) return false; }
+      return true;
+    });
+  }
+  function registry(ctx) {
+    const p = ctx.p; const f = S.ui.irf || {};
+    const list = irItems(p);
+    const codeOf = (id) => ((p.activities || []).find((a) => a.id === id) || {});
+    const can = canIR(); const d = can ? '' : ' disabled';
+    const rows = list.map(({ x, kind }) => {
+      const im = x.impact || {}; const actId = im.actId || x.actId || (x.acts || [])[0]; const a = actId ? codeOf(actId) : null;
+      const q = M.Risk.quantified(x), ev = M.Risk.expected(x), opp = x.type === 'opportunità';
+      return '<tr data-ctx="' + kind + '" data-id="' + esc(x.id) + '" class="' + (isOpen(x) ? '' : 'closed') + '"><td class="mono">' + esc(x.id) + '</td><td>' + UI.chip(irTypeLabel(x), kind === 'iss' ? (x.prio === 'Alta' ? 'bad' : x.prio === 'Media' ? 'warn' : 'info') : opp ? 'ok' : 'warn') + '</td><td>' + esc(x.title) + (q ? '' : ' ' + UI.chip('Solo formalizzato', 'info')) + (x.source === 'soglia' ? ' <span class="small muted">da soglia</span>' : '') + '</td><td>' + esc(x.owner || '') + '</td><td>' + esc(x.status || 'Aperto') + (isOpen(x) ? '' : '<br><span class="small muted">' + U.fd(x.closedAt) + '</span>') + '</td>' +
+        '<td><label class="ck"><input type="checkbox" data-c="irOn" data-k="' + kind + '" data-id="' + esc(x.id) + '"' + (x.on ? ' checked' : '') + d + ' aria-label="Acceso ' + esc(x.id) + '"></label></td>' +
+        '<td class="n">' + (kind === 'risk' ? U.pct(x.prob || 0) : '-') + '</td><td class="n">' + (im.days ? (opp ? '-' : '+') + im.days : '') + '</td><td class="n">' + (im.cost ? U.num(im.cost) : '') + '</td><td class="n ' + (ev < 0 ? 'pos' : ev > 0 ? 'neg' : '') + '">' + (q ? U.num(ev) : '') + '</td>' +
+        '<td>' + (a && a.id ? '<button type="button" class="lnk mono" data-a="selAct" data-id="' + esc(a.id) + '" data-r="attivita" title="Apri nel Gantt">' + esc(a.code) + '</button>' : '') + '</td><td class="small">' + esc(kind === 'risk' ? VH.responseLabel(x.response) : x.note || '') + '</td><td>' + U.fd(x.created) + '</td>' +
+        '<td>' + (can ? '<button type="button" class="ibx" data-a="irEdit" data-k="' + kind + '" data-id="' + esc(x.id) + '" aria-label="Modifica ' + esc(x.id) + '" title="Modifica">' + UI.ic('edit', 15) + '</button>' : '') + '</td></tr>';
+    });
+    const res = M.Risk.reserve(p);
+    const shownOn = list.filter(({ x }) => x.on && isOpen(x));
+    rows.push('<tr class="tot"><td colspan="8"><b>Totale degli elementi mostrati</b> <span class="small muted">' + list.length + ' elementi, ' + shownOn.length + ' accesi</span></td><td class="n"><b>' + U.num(U.sum(list, ({ x }) => Number((x.impact || {}).cost) || 0)) + '</b></td><td class="n"><b>' + U.num(U.sum(shownOn, ({ x }) => M.Risk.expected(x))) + '</b></td><td colspan="4"><b>' + esc(L('contingency')) + ' ' + U.eur(res) + '</b></td></tr>');
+    const tsel = [['tutti', 'Tutti i tipi'], ['issue', L('issue')], ['minaccia', 'Minacce'], ['opportunità', 'Opportunità']];
+    const tools = '<div class="tool card irtool"><div class="seg" role="group" aria-label="Filtro per stato">' + [['aperti', 'Aperti'], ['chiusi', 'Chiusi'], ['tutti', 'Tutti']].map(([k, l]) => '<button type="button" class="btn sm' + (irFilter() === k ? ' on' : '') + '" aria-pressed="' + (irFilter() === k) + '" data-a="irFilter" data-k="' + k + '">' + l + '</button>').join('') + '</div>' +
+      '<label class="sw"><input type="checkbox" data-c="irfOn"' + (f.on ? ' checked' : '') + '> Solo accesi</label><label class="lbl">Tipo ' + UI.sel('irfType', tsel, f.type || 'tutti') + '</label><input class="inp sm" type="search" placeholder="Cerca nel testo" value="' + esc(S.ui.irQ || '') + '" data-i="irQ" aria-label="Cerca in issue e rischi">' +
+      (S.ui.irCell ? '<span class="chip info">P' + S.ui.irCell.replace('|', ' x I') + ' <button type="button" class="ibx" data-a="irCell" data-k="" aria-label="Togli il filtro della matrice">' + UI.ic('x', 13) + '</button></span>' : '') + '</div>';
+    const heat = (function () { let h = '<div class="heat" role="grid" aria-label="Matrice probabilità per impatto: clic per filtrare">'; for (let pr = 5; pr >= 1; pr--) { for (let im = 1; im <= 5; im++) { const n = (p.risks || []).filter((r) => isOpen(r) && r.p === pr && r.i === im); const sc = pr * im; const k = pr + '|' + im; h += '<button type="button" class="hc ' + (sc >= 15 ? 'bad' : sc >= 8 ? 'warn' : 'ok') + (S.ui.irCell === k ? ' on' : '') + '" data-a="irCell" data-k="' + (S.ui.irCell === k ? '' : k) + '" title="P' + pr + ' x I' + im + (n.length ? ': ' + n.map((r) => r.id).join(', ') : '') + '" aria-pressed="' + (S.ui.irCell === k) + '">' + (n.length ? n.map((r) => esc(r.id)).join(' ') : '') + '</button>'; } } return h + '</div><p class="small muted">Righe: probabilità 5 → 1. Colonne: impatto 1 → 5. Rischi aperti.</p>'; })();
+    return '<div class="kpis sm"><div class="kpi"><p class="ey">' + esc(L('contingency')) + '</p><div class="v">' + U.keur(res) + '</div><p>' + (M.Risk.active(p).length === 1 ? '1 elemento acceso e aperto' : M.Risk.active(p).length + ' elementi accesi e aperti') + '</p></div><div class="kpi"><p class="ey">' + esc(L('eac', 'esteso')) + ' con rischi</p><div class="v">' + U.keur(M.Risk.eacWithRisk(p, ctx)) + '</div></div><div class="kpi"><p class="ey">Aperti</p><div class="v">' + (p.issues || []).concat(p.risks || []).filter(isOpen).length + '</div><p>' + (p.issues || []).filter(isOpen).length + ' ' + esc(low('issue')) + ', ' + (p.risks || []).filter(isOpen).length + ' rischi</p></div></div>' + tools +
+      '<div class="row">' + UI.card('Registro', UI.table(['ID', 'Tipo', 'Titolo', 'Responsabile', 'Stato', 'Acceso', { t: 'Probabilità', n: 1 }, { t: 'Giorni', n: 1 }, { t: 'Euro', n: 1 }, { t: L('expected'), n: 1 }, 'Attività', 'Risposta o azione', 'Creato', ''], rows, { cls: 'compact irreg', empty: 'Nessun elemento con questi filtri' }) + '<p class="help">Clic destro su una riga: Modifica, Accendi o spegni, Chiudi o Riapri, Elimina, Apri in. Gli elementi accesi e aperti formano la ' + low('contingency') + '; per le opportunità giorni ed euro sono risparmi.</p>', { info: 'issues', style: 'flex:4 1 760px' }) +
+      UI.card('Matrice probabilità per impatto', heat, { info: 'risks', style: 'flex:1 1 260px' }) + '</div>';
+  }
+
+  /* ---------- risultato di commessa: ricavi, costi, opportunità e rischi, tempi ---------- */
+  function resultData(ctx) {
+    const p = ctx.p, rv = M.Revenue.project(p, ctx);
+    const blBac = ctx.bl ? U.sum((ctx.bl.activities || []).filter((a) => a.type !== 'wbs'), (a) => M.Costs.actCost(a, S.db).bud) : ctx.ev.BAC;
+    const act = M.Risk.active(p);
+    const opp = U.sum(act.filter((x) => x.type === 'opportunità'), (x) => -M.Risk.expected(x));
+    const thr = U.sum(act.filter((x) => x.type === 'minaccia'), (x) => M.Risk.expected(x));
+    const iss = U.sum(act.filter((x) => !M.Risk.isRisk(x)), (x) => M.Risk.expected(x));
+    const rev0 = Number(p.contractValue) || 0, cost0 = blBac, res0 = rev0 - cost0;
+    const rev1 = rv.total, cost1 = ctx.ev.EAC, res1 = rev1 - cost1;
+    const fin1 = res1 + opp - thr - iss;
+    return { p, rv, rev0, rev1, cost0, cost1, res0, res1, opp, thr, iss, fin0: res0, fin1, pct: (v, r) => (r ? (v / r) * 100 : null) };
+  }
+  /* cascata: ricavi, meno costi, risultato, più opportunità, meno rischi e issue, risultato finale */
+  function waterfall(d) {
+    const steps = [{ l: L('revenue'), v: d.rev1, tot: true }, { l: 'Costi', v: -d.cost1 }, { l: 'Risultato', v: d.res1, tot: true }, { l: 'Opportunità', v: d.opp }, { l: 'Rischi e ' + low('issue'), v: -(d.thr + d.iss) }, { l: 'Risultato finale', v: d.fin1, tot: true }];
+    let run = 0; const bars = steps.map((s) => { let y0, y1; if (s.tot) { y0 = 0; y1 = s.v; run = s.v; } else { y0 = run; y1 = run + s.v; run = y1; } return Object.assign({}, s, { y0, y1 }); });
+    const W = 760, H = 300, ml = 70, mr = 16, mt = 24, mb = 34, iw = W - ml - mr, ih = H - mt - mb;
+    let lo = 0, hi = 0; bars.forEach((b) => { lo = Math.min(lo, b.y0, b.y1); hi = Math.max(hi, b.y0, b.y1); }); if (hi === lo) hi = lo + 1; const pad = (hi - lo) * 0.08; hi += pad; if (lo < 0) lo -= pad;
+    const X = (i) => ml + (i + 0.5) * (iw / bars.length), Y = (v) => mt + ih - ((v - lo) / (hi - lo)) * ih, bw = Math.min(70, (iw / bars.length) * 0.6), kf = (v) => U.num(v / 1000, 0) + ' k€';
+    let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="Cascata del ' + esc(low('result')) + '">';
+    for (let k = 0; k <= 4; k++) { const v = lo + ((hi - lo) * k) / 4; g += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="cgl"/><text x="' + (ml - 8) + '" y="' + (Y(v) + 4) + '" class="ax" text-anchor="end">' + esc(kf(v)) + '</text>'; }
+    if (lo < 0) g += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" style="stroke:var(--muted)"/>';
+    bars.forEach((b, i) => {
+      const top = Math.max(b.y0, b.y1), bot = Math.min(b.y0, b.y1); const col = b.tot ? 'var(--summary)' : b.v >= 0 ? 'var(--c-2)' : 'var(--c-3)';
+      g += '<rect x="' + (X(i) - bw / 2) + '" y="' + Y(top) + '" width="' + bw + '" height="' + Math.max(1, Y(bot) - Y(top)) + '" style="fill:' + col + '"><title>' + esc(b.l + ': ' + U.eur(b.v)) + '</title></rect>';
+      g += '<text x="' + X(i) + '" y="' + (Y(top) - 6) + '" class="lbl" text-anchor="middle">' + esc((b.tot || b.v < 0 ? '' : '+') + kf(b.v)) + '</text><text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(b.l) + '</text>';
+      if (i < bars.length - 1) g += '<line x1="' + (X(i) + bw / 2) + '" x2="' + (X(i + 1) - bw / 2) + '" y1="' + Y(b.y1) + '" y2="' + Y(b.y1) + '" style="stroke:var(--muted)" stroke-dasharray="3 3"/>';
+    });
+    return g + '</svg>';
+  }
+  function result(ctx) {
+    const d = resultData(ctx), p = ctx.p;
+    const go = (html, a, v) => '<button type="button" class="klink" data-a="' + a + '" data-v="' + esc(v || '') + '" title="Mostra l\'elenco">' + html + '</button>';
+    const pct = (v, r) => (r ? ' <span class="small muted">' + U.pct((v / r) * 100) + '</span>' : '');
+    const row = (lab, v0, v1, link, o) => { o = o || {}; const dv = v0 === null ? null : v1 - v0; return '<tr class="' + (o.cls || '') + '"><td>' + (o.b ? '<b>' + lab + '</b>' : lab) + '</td><td class="n">' + (v0 === null ? '-' : U.num(v0) + (o.p ? pct(v0, d.rev0) : '')) + '</td><td class="n ' + (o.sign && v1 < 0 ? 'neg' : '') + '">' + (link ? go(U.num(v1), link[0], link[1]) : U.num(v1)) + (o.p ? pct(v1, d.rev1) : '') + '</td><td class="n ' + (dv === null || !dv ? '' : (o.inv ? -dv : dv) < 0 ? 'neg' : 'pos') + '">' + (dv === null ? '' : U.num(dv)) + '</td></tr>'; };
+    const rows = [row(L('revTotal'), d.rev0, d.rev1, ['resGo', 'ricavi']), row('Costi totali', d.cost0, d.cost1, ['resGo', 'sintesi'], { inv: 1 }), row('Risultato', d.res0, d.res1, null, { b: 1, p: 1, sign: 1, cls: 'sub' }),
+      row('Opportunità accese', null, d.opp, ['resRisk', 'opportunità']), row('Rischi accesi', null, -d.thr, ['resRisk', 'minaccia']), row(L('issue') + ' accesi', null, -d.iss, ['resRisk', 'issue']), row('Risultato con opportunità e rischi', d.fin0, d.fin1, null, { b: 1, p: 1, sign: 1, cls: 'tot' })];
+    /* tempi */
+    const MF = p.mustFinish ? U.dnOf(p.mustFinish) : null, fin = ctx.s.finishDay, wi = M.Views.controllo.lastWhatIf && M.Views.controllo.lastWhatIf.pid === p.id ? M.Views.controllo.lastWhatIf : null;
+    const wd = (a, b) => (a === null || b === null || a === undefined || b === undefined ? null : M.Cal.between(ctx.pcal, a + 1, b + 1));
+    const tv = (v) => (v === null ? '' : '<span class="' + UI.dayCls(-v) + '">' + U.signed(v) + ' g</span>');
+    const times = '<dl class="kv"><dt>' + L('mustFinish') + '</dt><dd>' + (MF ? U.fd(MF) : '<span class="muted">non indicata</span>') + '</dd><dt>Fine prevista</dt><dd><b>' + U.fd(fin) + '</b> ' + tv(wd(MF, fin)) + '</dd><dt>Fine con rischi accesi</dt><dd>' + (wi && !wi.error ? '<b>' + U.fd(wi.finishRisk) + '</b> ' + tv(wd(MF, wi.finishRisk)) + ' <span class="small muted">(+' + wi.delta + ' g sulla prevista, calcolata alle ' + new Date(wi.at).toTimeString().slice(0, 5) + ')</span>' : '<span class="muted">da calcolare</span>') + ' <button type="button" class="btn sm" data-a="resCalc">Calcola</button></dd></dl><p class="help">Scostamenti in giorni lavorativi rispetto alla ' + low('mustFinish') + ': positivo significa più tardi.</p>';
+    /* curve EV cumulate con previsione e previsione con riserva */
+    const cr = M.Costs.curves(p, ctx.s, ctx.bl, ctx.bls, S.db, ctx.ev);
+    const R = M.Risk.reserve(p), ETC = ctx.ev.ETC || 0, ddKey = U.monthKey(U.dnOf(p.dataDate));
+    const ddi = cr.findIndex((r) => r.key === ddKey);
+    const showRev = !!S.ui.resRev; const revK = showRev ? new Map(M.Revenue.curve(p, ctx).map((r) => [r.key, r])) : null;
+    const kf = (v) => U.num(v / 1000, 0);
+    const series = [
+      { name: L('pv'), color: 'var(--c-4)', pts: cr.map((r, i) => [i, r.pv]), endFmt: (v) => L('pv') + ' ' + kf(v) },
+      { name: L('ev'), color: 'var(--c-2)', w: 3, pts: cr.map((r, i) => (r.ev !== undefined ? [i, r.ev] : null)), label: false },
+      { name: L('ac'), color: 'var(--c-3)', w: 3, pts: cr.map((r, i) => (r.ac !== undefined ? [i, r.ac] : null)), label: false },
+      { name: 'Previsione', color: 'var(--c-3)', dash: '4 4', pts: cr.map((r, i) => (r.fc !== undefined ? [i, r.fc] : null)), endFmt: (v) => L('eac') + ' ' + kf(v) },
+      { name: 'Previsione con ' + low('contingency'), color: 'var(--c-6)', dash: '2 5', pts: cr.map((r, i) => (r.fc !== undefined ? [i, ETC ? r.fc + ((r.fc - ctx.ev.AC) / ETC) * R : r.fc] : null)), endFmt: (v) => 'con rischi ' + kf(v) }
+    ].concat(showRev ? [{ name: L('prodPlan'), color: 'var(--c-5)', dash: '6 4', pts: cr.map((r, i) => (revK.has(r.key) ? [i, revK.get(r.key).planCum] : null)), endFmt: (v) => L('prodPlan') + ' ' + kf(v) }, { name: L('prod'), color: 'var(--c-5)', w: 3, pts: cr.map((r, i) => (revK.has(r.key) && revK.get(r.key).prodCum !== null ? [i, revK.get(r.key).prodCum] : null)), label: false }] : []);
+    const chart = UI.lineChart({ w: 1000, h: 380, mr: 170, labels: cr.map((r) => U.monthLabel(r.key, true)), yFmt: (v) => U.num(v / 1000, 0), series, vline: ddi, vlabel: L('dataDate'), aria: 'Curve cumulate con previsione e riserva per rischi' });
+    /* i cinque elementi con il valore atteso più alto */
+    const top = (p.issues || []).concat(p.risks || []).filter((x) => M.Risk.isOpen(x) && M.Risk.quantified(x)).sort((a, b) => Math.abs(M.Risk.expected(b)) - Math.abs(M.Risk.expected(a))).slice(0, 5)
+      .map((x) => '<tr data-ctx="' + (M.Risk.isRisk(x) ? 'risk' : 'iss') + '" data-id="' + esc(x.id) + '"><td>' + go('<span class="mono">' + esc(x.id) + '</span>', 'resItem', x.id) + '</td><td>' + esc(x.title) + '</td><td>' + (x.on ? UI.chip('acceso', 'warn') : UI.chip('spento', 'info')) + '</td><td class="n ' + (M.Risk.expected(x) < 0 ? 'pos' : 'neg') + '">' + U.num(M.Risk.expected(x)) + '</td></tr>');
+    return '<div class="kpis">' + UI.kpi('Risultato', go(U.keur(d.res1), 'resGo', 'ricavi'), d.rev1 ? U.pct((d.res1 / d.rev1) * 100) + ' dei ricavi' : '', d.res1 < 0 ? 'neg' : 'pos') + UI.kpi('Risultato con opportunità e rischi', U.keur(d.fin1), d.rev1 ? U.pct((d.fin1 / d.rev1) * 100) + ' dei ricavi' : '', d.fin1 < 0 ? 'neg' : 'pos') + UI.kpi(L('contingency'), go(U.keur(R), 'resRisk', ''), 'elementi accesi') + UI.kpi('Fine prevista', U.fd(fin), MF ? 'contrattuale ' + U.fd(MF) : '') + '</div>' +
+      '<div class="row">' + UI.card('Prospetto', UI.table(['', { t: 'Budget iniziale', n: 1 }, { t: 'Previsione attuale', n: 1 }, { t: 'Variazione', n: 1 }], rows, { cls: 'compact' }) + '<p class="help">' + fill('Budget iniziale: valore contrattuale e {bac} della {~baseline}. Previsione: ricavi con le varianti approvate e {eac}. Opportunità, rischi e {~issue} accesi al valore atteso. Importi in euro; ogni numero apre l\'elenco che lo genera.') + (d.rv.estimated ? ' Ricavi stimati: il progetto non ha righe di ricavo.' : '') + '</p>', { info: 'contract', style: 'flex:3 1 560px' }) +
+      UI.card('Tempi', times, { style: 'flex:2 1 360px' }) + '</div>' +
+      '<div class="row">' + UI.card('Dal ricavo al risultato', waterfall(d) + UI.legend([['Positivi', 'var(--c-2)'], ['Negativi', 'var(--c-3)'], ['Totali', 'var(--summary)']]), { style: 'flex:3 1 560px' }) +
+      UI.card('Elementi con il valore atteso più alto', UI.table(['ID', 'Titolo', 'Stato', { t: L('expected'), n: 1 }], top, { cls: 'compact', empty: 'Nessun elemento quantificato' }) + '<p class="help">Clic destro su una riga per Apri in...</p>', { style: 'flex:2 1 360px' }) + '</div>' +
+      UI.card('Curve cumulate (k€)', '<label class="sw"><input type="checkbox" data-c="resRev"' + (showRev ? ' checked' : '') + '> Mostra ' + low('prodPlan') + ' e ' + low('prod') + '</label>' + chart + '<p class="help">' + fill('Previsione a finire fino al {eac}; tratteggiata a punti la stessa previsione con la {~contingency} (') + U.keur(R) + ').</p>', { info: 'EV' });
+  }
+
+  /* riserva per rischi e costo a vita intera con rischi, separati dagli indici (che non cambiano) */
+  function riskRow(p, e) {
+    const r = M.Risk.reserve(p), n = M.Risk.active(p).length;
+    return '<div class="kpis sm"><div class="kpi"><p class="ey">' + esc(L('contingency')) + '</p><div class="v">' + M.Links.num(U.keur(r), 'iss') + '</div><p>' + n + (n === 1 ? ' elemento acceso' : ' elementi accesi') + '</p></div><div class="kpi"><p class="ey">' + esc(L('eac', 'esteso')) + ' con rischi</p><div class="v">' + U.keur((e.EAC || 0) + r) + '</div><p>' + esc(L('eac')) + ' ' + U.keur(e.EAC) + ' più la ' + esc(low('contingency')) + '</p></div></div>';
+  }
   M.Views.controllo = {
     title: 'Controllo',
     render() {
@@ -85,9 +213,6 @@
       /* scostamenti sulla fine */
       const fld = VH.fieldsAll();
       const varRows = p.activities.map((a) => ({ a, v: fld.varFinish.get(ctx, a) })).filter((x) => x.v !== null && x.v < 0).sort((x, y) => x.v - y.v).slice(0, 8).map((x) => '<tr data-ctx="act" data-id="' + esc(x.a.id) + '"><td><span class="mono">' + esc(x.a.code) + '</span> ' + esc(x.a.name) + '</td><td>' + U.fd(fld.blFinish.get(ctx, x.a)) + '</td><td>' + U.fd(fld.finish.get(ctx, x.a)) + (x.a.af ? ' A' : '') + '</td><td class="n neg">' + U.signed(x.v) + ' g</td></tr>');
-      const issues = (p.issues || []).map((i, n) => '<li class="iss" data-ctx="iss" data-id="' + esc(i.id) + '"><span class="chip ' + (i.prio === 'Alta' ? 'bad' : i.prio === 'Media' ? 'warn' : 'info') + '">' + esc(i.prio) + '</span><span><span class="mono">' + esc(i.id) + '</span> ' + esc(i.title) + '<br><span class="small muted">' + esc(i.source === 'soglia' ? 'da soglia' : 'manuale') + ' - ' + esc(i.owner) + ' - ' + U.fd(i.created) + '</span></span>' + UI.sel('issSt', ['Aperto', 'In corso', 'Chiuso'], i.status, 'data-i="' + n + '" aria-label="Stato ' + esc(low('issue')) + '"' + (S.can('cost') || S.can('schedule') ? '' : ' disabled')) + '</li>').join('');
-      const risks = (p.risks || []).slice().sort((a, b) => b.p * b.i - a.p * a.i).map((r) => '<li class="iss" data-ctx="risk" data-id="' + esc(r.id) + '"><span class="score ' + (r.type === 'opportunità' ? 'opp' : r.p * r.i >= 15 ? 'bad' : r.p * r.i >= 8 ? 'warn' : 'ok') + '">' + r.p * r.i + '</span><span><span class="mono">' + esc(r.id) + '</span> ' + esc(r.title) + '<br><span class="small muted">' + esc(r.type) + ' - P' + r.p + ' x I' + r.i + ' - risposta: ' + esc(VH.responseLabel(r.response)) + ' - ' + esc(r.owner || '') + '</span>' + (r.note ? '<br><span class="small">' + esc(r.note) + '</span>' : '') + '</span></li>').join('');
-      const heat = (function () { let h = '<div class="heat" aria-label="Matrice probabilità per impatto">'; for (let pr = 5; pr >= 1; pr--) { for (let im = 1; im <= 5; im++) { const n = (p.risks || []).filter((r) => r.p === pr && r.i === im); const sc = pr * im; h += '<span class="hc ' + (sc >= 15 ? 'bad' : sc >= 8 ? 'warn' : 'ok') + '" title="P' + pr + ' x I' + im + '">' + (n.length ? n.map((r) => esc(r.id)).join(' ') : '') + '</span>'; } } return h + '</div><p class="small muted">Righe: probabilità 5 → 1. Colonne: impatto 1 → 5.</p>'; })();
       const ths = UI.table(['Parametro', L('wbs'), 'Condizione', 'Priorità', 'Responsabile', ''], (p.thresholds || []).map((t, i) => '<tr><td>' + UI.sel('thF', [['SPI', L('spi')], ['CPI', L('cpi')], ['TF', L('tf')], ['VarFine', 'Variazione fine']], t.param, 'data-i="' + i + '" data-k="param"') + '</td><td>' + UI.sel('thF', (p.wbs || []).map((w) => [w.id, VH.wbsPath(ctx, w.id)]), t.wbsId, 'data-i="' + i + '" data-k="wbsId"') + '</td><td>' + UI.sel('thF', ['<', '>'], t.op, 'data-i="' + i + '" data-k="op"') + ' <input class="inp xs" type="number" step="0.01" value="' + t.value + '" data-c="thF" data-i="' + i + '" data-k="value"></td><td>' + UI.sel('thF', ['Alta', 'Media', 'Bassa'], t.prio, 'data-i="' + i + '" data-k="prio"') + '</td><td><input class="inp sm" value="' + esc(t.owner) + '" data-c="thF" data-i="' + i + '" data-k="owner"></td><td><button type="button" class="ibx" data-a="thDel" data-i="' + i + '" aria-label="Elimina soglia">' + UI.ic('trash', 15) + '</button></td></tr>'));
       const cmpMode = S.ui.cmpMode || 'prog';
       const sub = M.App.route().sub;
@@ -95,12 +220,12 @@
       if (sub === 'baseline') return head(L('baseline'), '<button type="button" class="btn" data-a="saveBaseline"' + (canB ? '' : ' disabled') + '>Salva nuova ' + low('baseline') + '</button>') +
         '<div class="row">' + UI.card(L('baseline') + ' per ruolo', bls + '<p class="help">' + fill('Ogni {~variation} approvata diventa una nuova {~baseline} nel nodo BASE: la contrattuale non si sovrascrive.') + '</p>', { info: 'baselines', style: 'flex:1 1 380px' }) +
         UI.card('Scostamenti sulla fine', UI.table(['Attività', 'Fine BL', 'Fine', { t: 'Var.', n: 1 }], varRows, { empty: 'Nessun ritardo sulla ' + low('baseline') }) + '<div class="acts"><a class="btn sm" href="#/attivita">Apri nel Gantt</a></div>', { style: 'flex:2 1 480px' }) + '</div>';
-      if (sub === 'issue-rischi') return head(L('issue') + ' e rischi') +
-        '<div class="row">' + UI.card(L('issue'), '<ul class="isslist">' + (issues || '<li class="muted">Nessuna voce</li>') + '</ul><div class="acts"><button type="button" class="btn sm" data-a="issAdd">+ ' + L('issue') + '</button></div>', { info: 'issues', style: 'flex:1 1 380px' }) + UI.card('Rischi principali', heat + '<ul class="isslist">' + risks + '</ul><div class="acts"><button type="button" class="btn sm" data-a="riskAdd">+ Rischio</button></div><p class="help">Registro qualitativo. La simulazione Monte Carlo (P50, P80) richiede uno strumento dedicato.</p>', { info: 'risks', style: 'flex:1 1 380px' }) + '</div>';
+      if (sub === 'issue-rischi') return head(L('issue') + ' e rischi', '<button type="button" class="btn" data-a="issAdd"' + (canIR() ? '' : ' disabled') + '>' + UI.ic('plus', 16) + 'Nuovo ' + low('issue') + '</button><button type="button" class="btn" data-a="riskAdd"' + (canIR() ? '' : ' disabled') + '>' + UI.ic('plus', 16) + 'Nuovo rischio</button><button type="button" class="btn" data-a="whatIfOpen">' + UI.ic('clock', 16) + 'Anteprima tempi con rischi accesi</button><button type="button" class="btn" data-a="irExport">' + UI.ic('down', 16) + 'Esporta in Excel</button>') + registry(ctx);
+      if (sub === 'risultato') return head(L('result'), '<button type="button" class="btn" data-a="whatIfOpen">' + UI.ic('clock', 16) + 'Anteprima tempi con rischi accesi</button><button type="button" class="btn" data-a="resExport">' + UI.ic('down', 16) + 'Esporta in Excel</button>') + result(ctx);
       if (sub === 'soglie') return head('Soglie', '<button type="button" class="btn" data-a="monitorTh">Monitora soglie</button>' + UI.i('thresholds')) +
         UI.card('Soglie', ths + '<div class="acts"><button type="button" class="btn sm" data-a="thAdd">+ Soglia</button><button type="button" class="btn-p sm" data-a="monitorTh">Monitora ora</button></div>', { info: 'thresholds', style: 'flex:1 1 420px' });
       return head('Earned Value') +
-        UI.card('Earned Value', '<div class="tool flat"><label class="lbl">' + L('wbs') + ' ' + UI.sel('evWbs', [['', 'Tutto il progetto']].concat((p.wbs || []).filter((w) => w.parent).map((w) => [w.id, VH.wbsPath(ctx, w.id) + ' ' + w.name])), wbs) + '</label><span class="chip info">Tecnica: ' + ({ pct: '% di completamento dell\'attività', '0/100': '0/100', '50/50': '50/50' })[S.S().evTechnique] + '</span><span class="chip info">' + L('eac') + ': ' + fill(({ cpi: '{bac} / {cpi}', rem: '{ac} + costo rimanente', cpispi: '{ac} + ({bac} - {ev}) / ({cpi} x {spi})', pf1: '{ac} + ({bac} - {ev})' })[S.S().eacMethod]) + '</span></div><div class="evg">' + cards + '</div>', { style: 'flex:3 1 640px' }) +
+        UI.card('Earned Value', '<div class="tool flat"><label class="lbl">' + L('wbs') + ' ' + UI.sel('evWbs', [['', 'Tutto il progetto']].concat((p.wbs || []).filter((w) => w.parent).map((w) => [w.id, VH.wbsPath(ctx, w.id) + ' ' + w.name])), wbs) + '</label><span class="chip info">Tecnica: ' + ({ pct: '% di completamento dell\'attività', '0/100': '0/100', '50/50': '50/50' })[S.S().evTechnique] + '</span><span class="chip info">' + L('eac') + ': ' + fill(({ cpi: '{bac} / {cpi}', rem: '{ac} + costo rimanente', cpispi: '{ac} + ({bac} - {ev}) / ({cpi} x {spi})', pf1: '{ac} + ({bac} - {ev})' })[S.S().eacMethod]) + '</span></div><div class="evg">' + cards + '</div>' + riskRow(p, e), { style: 'flex:3 1 640px' }) +
         '<div class="row">' + UI.card('Curve cumulate (k€)', chart + '<p class="help">' + fill('Valori scritti sulle curve. Alla {~dataDate}: la distanza {pv}-{ev} è lo scostamento di tempo ({sv}), quella {ev}-{ac} lo scostamento di costo ({cv}).') + '</p>', { info: 'EV', style: 'flex:3 1 640px' }) +
         UI.card('Dove siamo', matrix(e) + '<p>' + esc(M.Info.EVI.TCPI.say(e)) + '</p>' + (es ? '<h3 class="h3">Tempo e costo ' + UI.i('es') + '</h3><dl class="kv"><dt>' + L('sv') + ' in euro</dt><dd class="' + UI.dayCls(e.SV) + '">' + U.keur(e.SV) + '</dd><dt>' + L('sv') + ' in giorni (' + L('es', 'esteso') + ')</dt><dd class="' + UI.dayCls(es.SVt) + '">' + U.signed(es.SVt) + ' g lavorativi</dd><dt>' + L('spi') + '(t)</dt><dd>' + U.num(es.SPIt) + '</dd><dt>Fine prevista da ' + L('es') + '</dt><dd>' + U.fd(es.forecastFinish) + '</dd><dt>Fine da CPM</dt><dd>' + U.fd(ctx.s.finishDay) + ' (' + U.signed(ctx.bls ? M.Cal.between(ctx.pcal, ctx.s.finish, ctx.bls.finish) : 0) + ' g)</dd><dt>' + L('cv') + ' in euro</dt><dd class="' + UI.dayCls(e.CV) + '">' + U.keur(e.CV) + '</dd></dl><p class="help">' + fill('L\'indicatore {es|esteso} misura il ritardo come tempo: è il momento in cui la {~baseline} prevedeva il valore oggi prodotto (') + U.fd(es.esDay) + ').</p>' : ''), { info: 'matrix', style: 'flex:1 1 340px' }) + '</div>' +
         UI.card('Andamento di ' + L('spi') + ' e ' + L('cpi') + ' per periodo', trend + UI.legend([[L('spi'), 'var(--c-1)'], [L('cpi'), 'var(--c-3)'], ['Fascia di riferimento 0,95 - 1,05', 'var(--ok-bg)']]), { style: 'flex:1 1 460px' }) +
@@ -109,8 +234,30 @@
   };
 
   /* calcolo delle soglie e generazione degli issue */
+  /* issue da soglia senza thresholdId (dati dimostrativi e progetti esistenti): abbinati alla soglia con lo stesso parametro e la stessa WBS letti dal titolo */
+  const PARAM_WORDS = { SPI: ['spi'], CPI: ['cpi'], TF: ['tf', 'total float', 'float totale'], VarFine: ['variazione fine'] };
+  const LEX_KEY = { SPI: 'spi', CPI: 'cpi', TF: 'tf' };
+  function paramWords(param) {
+    const t = M.Lex.TERMS[LEX_KEY[param]];
+    return (PARAM_WORDS[param] || []).concat(t ? [t.pm[0], t.pm[1], t.cos[0], t.cos[1]].map((x) => String(x).toLowerCase()) : []);
+  }
+  function linkLegacy(c, ctx) {
+    (c.issues || []).forEach((i) => {
+      if (i.source !== 'soglia' || i.thresholdId) return;
+      if (i.thId) { i.thresholdId = i.thId; delete i.thId; return; }
+      const title = String(i.title || '').toLowerCase();
+      const k = title.lastIndexOf(' su '); const where = k >= 0 ? title.slice(k + 4).trim() : '';
+      const t = (c.thresholds || []).find((th) => {
+        const w = ctx.wbsMap.get(th.wbsId) || {};
+        const okW = where && [w.code, VH.wbsPath(ctx, th.wbsId)].filter(Boolean).some((x) => String(x).toLowerCase() === where);
+        return okW && paramWords(th.param).some((x) => title.indexOf(x) === 0 || title.indexOf(' ' + x + ' ') >= 0);
+      });
+      if (t) i.thresholdId = t.id;
+    });
+  }
   function monitor() {
     const c = S.confirmed(); const ctx = VH.ctx(c);
+    linkLegacy(c, ctx);
     const out = [];
     (c.thresholds || []).forEach((t) => {
       let v = null, where = (ctx.wbsMap.get(t.wbsId) || {}).code || '';
@@ -124,14 +271,74 @@
     let n = 0;
     out.forEach(({ t, v, where }) => {
       const title = ({ SPI: L('spi'), CPI: L('cpi'), TF: L('tf'), VarFine: 'Variazione fine' })[t.param] + ' ' + (['SPI', 'CPI'].includes(t.param) ? U.num(v) : v + ' g') + (t.op === '<' ? ' sotto' : ' sopra') + ' soglia ' + (['SPI', 'CPI'].includes(t.param) ? U.num(t.value) : t.value) + ' su ' + where;
-      if ((c.issues || []).some((i) => i.source === 'soglia' && i.status !== 'Chiuso' && i.thId === t.id)) return;
+      const same = (c.issues || []).filter((i) => i.source === 'soglia' && (i.thresholdId || i.thId) === t.id);
+      /* già aperto: niente doppioni; chiuso: si ricrea solo con una nuova data date */
+      if (same.some(isOpen) || same.some((i) => !isOpen(i) && (i.closedDataDate || c.dataDate) === c.dataDate)) return;
       c.issues = c.issues || [];
-      c.issues.push({ id: 'I-' + String(100 + c.issues.length + 1), title, prio: t.prio, status: 'Aperto', owner: t.owner, source: 'soglia', created: c.dataDate, thId: t.id });
+      c.issues.push({ id: nextId(c.issues, 'I', 100, 3), title, prio: t.prio, status: 'Aperto', owner: t.owner, source: 'soglia', created: c.dataDate, thresholdId: t.id, on: false, impact: { days: 0, cost: 0, actId: '' } });
       n++;
     });
     S.save();
     return { hits: out.length, created: n };
   }
+
+  /* finestra di modifica di un issue o di un rischio con tutti i campi */
+  M.Views.controllo.editIR = function (kind, id) {
+    const p = S.P(); const x = (kind === 'iss' ? p.issues : p.risks || []).find((y) => y.id === id); if (!x) return;
+    const acts = [['', '-']].concat(p.activities.filter((a) => a.type !== 'wbs').map((a) => [a.id, a.code + ' ' + a.name]));
+    const F = (lab, html) => '<label class="fld">' + lab + html + '</label>';
+    const inp = (k, v, t) => '<input class="inp" id="ir-' + k + '"' + (t ? ' type="' + t + '"' : '') + ' value="' + esc(v === undefined || v === null ? '' : v) + '">';
+    const body = kind === 'iss'
+      ? F('Titolo', inp('title', x.title)) + '<div class="grid3">' + F('Priorità', UI.sel('noop', ['Alta', 'Media', 'Bassa'], x.prio, 'id="ir-prio"')) + F('Stato', UI.sel('noop', ['Aperto', 'In corso', 'Chiuso'], x.status, 'id="ir-status"')) + F('Responsabile', inp('owner', x.owner)) + '</div>' + F('Attività', UI.sel('noop', acts, x.actId || '', 'id="ir-act"')) + F('Note', '<textarea class="inp" id="ir-note" rows="3">' + esc(x.note || '') + '</textarea>')
+      : F('Titolo', inp('title', x.title)) + '<div class="grid3">' + F('Tipo', UI.sel('noop', ['minaccia', 'opportunità'], x.type, 'id="ir-type"')) + F('Probabilità (1-5)', inp('p', x.p, 'number')) + F('Impatto (1-5)', inp('i', x.i, 'number')) + '</div><div class="grid3">' + F('Risposta', UI.sel('noop', VH.RESPONSES(), x.response, 'id="ir-resp"')) + F('Stato', UI.sel('noop', ['Aperto', 'Chiuso'], x.status || 'Aperto', 'id="ir-status"')) + F('Responsabile', inp('owner', x.owner)) + '</div>' + F('Attività interessate (ID separati da virgola)', inp('acts', (x.acts || []).map((a) => (p.activities.find((y) => y.id === a) || {}).code || a).join(', '))) + F('Note', '<textarea class="inp" id="ir-note" rows="3">' + esc(x.note || '') + '</textarea>');
+    const im = x.impact || {};
+    const quant = '<h3 class="h3">Quantificazione</h3><label class="sw"><input type="checkbox" id="ir-on"' + (x.on ? ' checked' : '') + '> Acceso: entra nella ' + low('contingency') + ' e nell\'anteprima dei tempi</label>' +
+      '<div class="grid3">' + F('Impatto sui tempi (giorni lavorativi)', inp('days', im.days || 0, 'number')) + F('Attività interessata', UI.sel('noop', acts, im.actId || '', 'id="ir-iact"')) + F('Impatto economico (€)', inp('cost', im.cost || 0, 'number')) + '</div>' +
+      (kind === 'risk' ? '<div class="grid3">' + F('Probabilità (%)', inp('prob', x.prob === undefined ? 50 : x.prob, 'number')) + '</div>' : '') +
+      '<p class="help">' + (kind === 'risk' ? 'Valore atteso = impatto economico × probabilità. Per le opportunità giorni ed euro sono risparmi.' : 'Un ' + low('issue') + ' è certo: il valore atteso è l\'impatto economico.') + ' Senza impatti l\'elemento resta "Solo formalizzato".</p>';
+    UI.modal({ title: 'Modifica ' + irName(kind).toLowerCase() + ' ' + id, info: kind === 'iss' ? 'issues' : 'risks', body: body + quant, foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="irEditOk" data-k="' + kind + '" data-id="' + esc(id) + '">Salva</button>' });
+  };
+  M.Views.controllo.saveIR = function (kind, id) {
+    const v = (k) => { const e = U.$('#ir-' + k); return e ? e.value : undefined; };
+    const title = String(v('title') || '').trim(); if (!title) { UI.toast('Il titolo è obbligatorio.', 'warn'); return; }
+    const p = S.P(); const codes = new Map(p.activities.map((a) => [String(a.code).toLowerCase(), a.id]));
+    let bad = '';
+    const acts = kind === 'risk' ? String(v('acts') || '').split(/[;,\s]+/).filter(Boolean).map((c) => { const a = codes.get(c.toLowerCase()); if (!a) bad = c; return a; }).filter(Boolean) : null;
+    if (bad) { UI.toast('Attività ' + bad + ' inesistente.', 'warn'); return; }
+    const num = (k) => U.parseNum(String(v(k) === undefined ? '' : v(k)) || '0');
+    const days = num('days'), cost = num('cost'), prob = kind === 'risk' ? num('prob') : null;
+    if ([days, cost].some((n) => Number.isNaN(n) || n < 0)) { UI.toast('Impatti non validi: giorni ed euro sono numeri positivi (per le opportunità sono risparmi).', 'warn'); return; }
+    if (prob !== null && (Number.isNaN(prob) || prob < 0 || prob > 100)) { UI.toast('Probabilità tra 0 e 100.', 'warn'); return; }
+    const on = !!(U.$('#ir-on') || {}).checked, iact = v('iact') || '';
+    /* tutti i valori si leggono prima di chiudere la finestra */
+    const val = {}; ['owner', 'note', 'status', 'prio', 'act', 'type', 'p', 'i', 'resp'].forEach((k) => { val[k] = v(k); });
+    UI.closeModal();
+    irSet(kind, id, (x, w) => {
+      x.title = title; x.owner = val.owner || ''; x.note = val.note || '';
+      const st = val.status; if (st === 'Chiuso' && isOpen(x)) { x.closedAt = U.isoOf(U.todayDn()); x.closedDataDate = w.dataDate; } if (st !== 'Chiuso') { delete x.closedAt; delete x.closedDataDate; } x.status = st;
+      x.on = on; x.impact = { days: Math.round(days), cost: Math.round(cost * 100) / 100, actId: iact }; if (prob !== null) x.prob = Math.round(prob * 100) / 100;
+      if (kind === 'iss') { x.prio = val.prio; x.actId = val.act || ''; }
+      else { x.type = val.type; x.p = U.clamp(Math.round(Number(val.p) || 3), 1, 5); x.i = U.clamp(Math.round(Number(val.i) || 3), 1, 5); x.response = val.resp; x.acts = acts; }
+    }, 'Modifica ' + irName(kind).toLowerCase() + ' ' + id);
+  };
+
+  /* ---------- anteprima what-if dei tempi: finestra a parte, il programma corrente non cambia ---------- */
+  M.Views.controllo.whatIf = function () {
+    const c = S.confirmed();
+    const r = M.Risk.whatIf(c); M.Views.controllo.lastWhatIf = r;
+    if (r.error) { UI.toast('Il calcolo con i rischi accesi segnala errori: controlla il log della schedulazione.', 'bad'); return; }
+    const pc = S.cal(c.calId) || M.CPM.DEFAULT_CAL; void pc;
+    const all = M.Risk.active(c), timed = M.Risk.timed(c);
+    const items = r.items.map((x) => '<tr><td class="mono">' + esc(x.id) + '</td><td>' + esc(x.title) + '</td><td class="n ' + UI.dayCls(-(x.delta || 0)) + '">' + (x.delta === null ? '-' : U.signed(x.delta) + ' g') + '</td></tr>');
+    const moved = r.moved.slice(0, 40).map((m) => '<tr data-ctx="act" data-id="' + esc(m.id) + '"><td class="mono">' + esc(m.code) + '</td><td>' + esc(m.name) + '</td><td>' + U.fd(m.f1) + '</td><td>' + U.fd(m.f2) + '</td><td class="n ' + UI.dayCls(-m.df) + '">' + U.signed(m.df) + ' g</td></tr>');
+    const body = '<div class="kpis sm"><div class="kpi"><p class="ey">Fine di oggi</p><div class="v">' + U.fd(r.finishBase) + '</div></div><div class="kpi"><p class="ey">Fine con rischi accesi</p><div class="v ' + (r.delta > 0 ? 'neg' : r.delta < 0 ? 'pos' : '') + '">' + U.fd(r.finishRisk) + '</div></div><div class="kpi"><p class="ey">Scostamento</p><div class="v ' + (r.delta > 0 ? 'neg' : r.delta < 0 ? 'pos' : '') + '">' + U.signed(r.delta) + ' g</div><p>giorni lavorativi</p></div><div class="kpi"><p class="ey">Percorso critico</p><div class="v">' + (r.critChanged ? 'cambiato' : 'invariato') + '</div></div></div>' +
+      (timed.length ? '' : '<p class="warnbox">' + UI.ic('alert', 16) + ' Nessun elemento acceso con giorni e attività' + (all.length ? ' (' + all.length + ' accesi senza impatto sui tempi)' : '') + ': accendi un rischio o un ' + low('issue') + ' e indica i giorni nella finestra Modifica.</p>') +
+      '<h3 class="h3">Elementi applicati</h3>' + UI.table(['ID', 'Titolo', { t: 'Effetto da solo', n: 1 }], items, { empty: 'Nessuno', cls: 'compact' }) + (r.items.length > 20 ? '<p class="help">Oltre 20 elementi: solo l\'effetto totale.</p>' : '') +
+      '<h3 class="h3">Attività spostate (' + r.moved.length + ')</h3>' + UI.table(['ID', 'Attività', 'Fine oggi', 'Fine con rischi', { t: 'Var. fine', n: 1 }], moved, { empty: 'Nessuna attività spostata', cls: 'compact' }) +
+      '<label class="fld">Altre assunzioni (per il progetto di studio)<textarea class="inp" id="wi-extra" rows="2" placeholder="Es. squadre e turni invariati, nessuna sospensione invernale"></textarea></label>' +
+      '<p class="help">Calcolato su una copia del programma confermato il ' + U.fts(r.at) + ': il programma corrente non cambia. Non iniziata: la durata cresce dei giorni dell\'elemento; iniziata: cresce la durata rimanente; le opportunità tolgono giorni (mai sotto 1).</p>';
+    UI.modal({ title: 'Anteprima tempi con rischi accesi', info: 'risks', xwide: true, body, foot: '<button type="button" class="btn" data-a="whatIfExport">' + UI.ic('down', 16) + 'Esporta il confronto</button><button type="button" class="btn" data-a="closeModal">Chiudi</button><button type="button" class="btn-p" data-a="whatIfStudy"' + (timed.length ? '' : ' disabled') + '>Crea progetto di studio</button>' });
+  };
 
   Object.assign(M.A, {
     cmpMode(el) { S.ui.cmpMode = el.getAttribute('data-k'); S.saveUi(); M.App.render(true); },
@@ -155,9 +362,52 @@
       cb.p.activities.forEach((b) => { const a = A.activities.find((x) => x.id === b.id); if (!a) return; const da = VH.dates(ca, a), dbb = VH.dates(cb, b); rows.push([b.code, b.name, da.start !== null ? { v: da.start, t: 'd' } : '', dbb.start !== null ? { v: dbb.start, t: 'd' } : '', da.start !== null && dbb.start !== null ? M.Cal.between(ctx.pcal, dbb.start, da.start) : '', da.finish !== null ? { v: da.finish, t: 'd' } : '', dbb.finish !== null ? { v: dbb.finish, t: 'd' } : '', da.finish !== null && dbb.finish !== null ? M.Cal.between(ctx.pcal, dbb.finish + 1, da.finish + 1) : '', (ca.s.acts[a.id] || {}).tf, (cb.s.acts[b.id] || {}).tf, (ca.ev.per[a.id] || {}).bud || 0, (cb.ev.per[b.id] || {}).bud || 0, (ca.ev.per[a.id] || {}).ev || 0, (cb.ev.per[b.id] || {}).ev || 0]); });
       U.download('Confronto_' + U.slug(A.code) + '_vs_' + U.slug(B.code) + '.xlsx', M.Zip.xlsx([{ name: 'Confronto', rows, freeze: 1, autoFilter: true, cols: [10, 32, 11, 11, 9, 11, 11, 9, 7, 7, 13, 13, 13, 13] }]));
     },
-    issAdd() { UI.prompt(L('issue') + ': nuova voce', 'Descrizione del problema', '', (t) => { if (!t) return; S.mutate((w) => { w.issues = w.issues || []; w.issues.push({ id: 'I-' + String(100 + w.issues.length + 1), title: t, prio: 'Media', status: 'Aperto', owner: S.user().name, source: 'manuale', created: U.isoOf(U.todayDn()) }); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); }); },
+    issAdd() { UI.prompt(L('issue') + ': nuova voce', 'Descrizione del problema', '', (t) => { if (!t) return; S.mutate((w) => { w.issues = w.issues || []; w.issues.push({ id: nextId(w.issues, 'I', 100, 3), title: t, prio: 'Media', status: 'Aperto', owner: S.user().name, source: 'manuale', created: U.isoOf(U.todayDn()), on: false, impact: { days: 0, cost: 0, actId: '' } }); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); }); },
     riskAdd() { UI.modal({ title: 'Nuovo rischio', info: 'risks', body: '<label class="fld">Titolo<input class="inp" id="rk-t"></label><div class="grid3"><label class="fld">Tipo' + UI.sel('noop', ['minaccia', 'opportunità'], 'minaccia', 'id="rk-k"') + '</label><label class="fld">Probabilità (1-5)<input class="inp" type="number" min="1" max="5" value="3" id="rk-p"></label><label class="fld">Impatto (1-5)<input class="inp" type="number" min="1" max="5" value="3" id="rk-i"></label></div><label class="fld">Risposta' + UI.sel('noop', VH.RESPONSES(), 'Mitigate', 'id="rk-r"') + '</label>', foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="riskAddOk">Aggiungi</button>' }); },
-    riskAddOk() { const t = U.$('#rk-t').value; if (!t) return; const r = { id: 'R-' + String((S.P().risks || []).length + 10), title: t, type: U.$('#rk-k').value, p: U.clamp(Number(U.$('#rk-p').value) || 3, 1, 5), i: U.clamp(Number(U.$('#rk-i').value) || 3, 1, 5), response: U.$('#rk-r').value, owner: S.user().name }; UI.closeModal(); S.mutate((w) => { w.risks = w.risks || []; w.risks.push(r); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); },
+    riskAddOk() { const t = U.$('#rk-t').value; if (!t) return; const r = { id: nextId(S.P().risks, 'R', 9, 2), created: U.isoOf(U.todayDn()), status: 'Aperto', on: false, prob: 50, impact: { days: 0, cost: 0, actId: '' }, acts: [], title: t, type: U.$('#rk-k').value, p: U.clamp(Number(U.$('#rk-p').value) || 3, 1, 5), i: U.clamp(Number(U.$('#rk-i').value) || 3, 1, 5), response: U.$('#rk-r').value, owner: S.user().name }; UI.closeModal(); S.mutate((w) => { w.risks = w.risks || []; w.risks.push(r); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); },
+    irCell(el) { S.ui.irCell = el.getAttribute('data-k') || ''; S.saveUi(); M.App.render(true); },
+    irExport() {
+      const p = S.P(); const list = irItems(p);
+      const codeOf = (id) => ((p.activities || []).find((a) => a.id === id) || {}).code || '';
+      const rows = [['ID', 'Tipo', 'Titolo', 'Responsabile', 'Stato', 'Acceso', 'Probabilità %', 'Giorni', 'Euro', L('expected'), 'Attività', 'Risposta o azione', 'Creato', 'Chiuso'].map((h) => ({ v: h, s: 1 }))];
+      list.forEach(({ x, kind }) => { const im = x.impact || {}; rows.push([x.id, irTypeLabel(x), x.title, x.owner || '', x.status || 'Aperto', x.on ? 'sì' : 'no', kind === 'risk' ? Number(x.prob) || 0 : '', Number(im.days) || 0, Number(im.cost) || 0, Math.round(M.Risk.expected(x) * 100) / 100, codeOf(im.actId || x.actId || (x.acts || [])[0]), kind === 'risk' ? VH.responseLabel(x.response) : x.note || '', x.created ? { v: U.dnOf(x.created), t: 'd' } : '', x.closedAt ? { v: U.dnOf(x.closedAt), t: 'd' } : '']); });
+      U.download('Issue_e_rischi_' + U.slug(p.code) + '.xlsx', M.Zip.xlsx([{ name: 'Issue e rischi', rows, freeze: 1, autoFilter: true, cols: [8, 12, 40, 18, 10, 8, 12, 8, 12, 14, 10, 24, 11, 11] }]));
+    },
+    resGo(el) { M.App.go('costi', el.getAttribute('data-v') || 'sintesi'); },
+    resRisk(el) { const t = el.getAttribute('data-v'); S.ui.irf = { on: true, type: t || 'tutti' }; S.ui.irFilter = 'aperti'; S.ui.irCell = ''; S.ui.irQ = ''; S.saveUi(); M.App.go('controllo', 'issue-rischi'); },
+    resItem(el) { S.ui.irf = {}; S.ui.irFilter = 'tutti'; S.ui.irCell = ''; S.ui.irQ = el.getAttribute('data-v'); S.saveUi(); M.App.go('controllo', 'issue-rischi'); },
+    resCalc() { const c = S.confirmed(); const r = M.Risk.whatIf(c); r.pid = c.id; M.Views.controllo.lastWhatIf = r; if (r.error) UI.toast('Il calcolo con i rischi accesi segnala errori.', 'bad'); M.App.render(true); },
+    resExport() {
+      const ctx = VH.ctx(); const d = resultData(ctx); const p = ctx.p;
+      const n = (v) => Math.round(v * 100) / 100;
+      const rows = [['Voce', 'Budget iniziale', 'Previsione attuale', 'Variazione'].map((h) => ({ v: h, s: 1 })), [L('revTotal'), n(d.rev0), n(d.rev1), n(d.rev1 - d.rev0)], ['Costi totali', n(d.cost0), n(d.cost1), n(d.cost1 - d.cost0)], ['Risultato', n(d.res0), n(d.res1), n(d.res1 - d.res0)], ['Opportunità accese', '', n(d.opp), ''], ['Rischi accesi', '', n(-d.thr), ''], [L('issue') + ' accesi', '', n(-d.iss), ''], ['Risultato con opportunità e rischi', n(d.fin0), n(d.fin1), n(d.fin1 - d.fin0)], [], ['Tempi', 'Data'].map((h) => ({ v: h, s: 1 })), [L('mustFinish'), p.mustFinish ? { v: U.dnOf(p.mustFinish), t: 'd' } : ''], ['Fine prevista', { v: ctx.s.finishDay, t: 'd' }]];
+      const wi = M.Views.controllo.lastWhatIf; if (wi && wi.pid === p.id && !wi.error) rows.push(['Fine con rischi accesi', { v: wi.finishRisk, t: 'd' }]);
+      U.download('Risultato_' + U.slug(p.code) + '.xlsx', M.Zip.xlsx([{ name: 'Risultato', rows, freeze: 1, cols: [36, 16, 18, 14] }]));
+    },
+    whatIfOpen() { M.Views.controllo.whatIf(); if (M.Views.controllo.lastWhatIf) M.Views.controllo.lastWhatIf.pid = S.confirmed().id; },
+    whatIfExport() {
+      const c = S.confirmed(); const r = M.Views.controllo.lastWhatIf || M.Risk.whatIf(c); if (!r || r.error) return;
+      const base = U.clone(c); base.sched = M.CPM.schedule(base, S.db, S.schedOpt());
+      const w = Object.assign(r.work, { code: c.code + ' con rischi accesi' });
+      U.download('What-if_' + U.slug(c.code) + '.xlsx', M.Zip.xlsx([M.Risk.compareSheet(base, w)]));
+    },
+    whatIfStudy() {
+      const c = S.confirmed(); const extra = (U.$('#wi-extra') || {}).value || '';
+      if (!S.can('schedule') && !S.can('baseline')) { UI.toast('Il tuo ruolo non permette di creare progetti.', 'warn'); return; }
+      const st = M.Risk.createStudy(c, extra); UI.closeModal();
+      UI.toast('Progetto di studio ' + st.code + ' creato nel nodo BKG con ' + st.assumptions.length + (st.assumptions.length === 1 ? ' assunzione.' : ' assunzioni.'), 'ok', { action: { label: 'Apri', run: () => { S.setActive(st.id); M.App.go('programma', 'gantt'); } } });
+      M.App.render(true);
+    },
+    irFilter(el) { S.ui.irFilter = el.getAttribute('data-k'); S.saveUi(); M.App.render(true); },
+    irClose(el) { const k = el.getAttribute('data-k'), id = el.getAttribute('data-id'); if (irSet(k, id, (x, w) => { x.status = 'Chiuso'; x.closedAt = U.isoOf(U.todayDn()); x.closedDataDate = w.dataDate; }, 'Chiudi ' + irName(k).toLowerCase() + ' ' + id)) UI.toast(irName(k) + ' ' + id + ' chiuso: lo trovi con il filtro Chiusi.', 'ok'); },
+    irReopen(el) { const k = el.getAttribute('data-k'), id = el.getAttribute('data-id'); irSet(k, id, (x) => { x.status = 'Aperto'; delete x.closedAt; delete x.closedDataDate; }, 'Riapri ' + irName(k).toLowerCase() + ' ' + id); },
+    irDel(el) {
+      const k = el.getAttribute('data-k'), id = el.getAttribute('data-id');
+      if (S.mutate((w) => { const l = irList(w, k); const i = l.findIndex((y) => y.id === id); if (i >= 0) l.splice(i, 1); }, { affects: false, cap: capIR(), label: 'Elimina ' + irName(k).toLowerCase() + ' ' + id }))
+        UI.toast('Eliminato ' + id + '.', 'ok', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } });
+    },
+    irEdit(el) { M.Views.controllo.editIR(el.getAttribute('data-k'), el.getAttribute('data-id')); },
+    irEditOk(el) { M.Views.controllo.saveIR(el.getAttribute('data-k'), el.getAttribute('data-id')); },
     thAdd() { S.mutate((w) => { w.thresholds = w.thresholds || []; w.thresholds.push({ id: U.uid('th'), param: 'SPI', wbsId: (w.wbs.find((x) => !x.parent) || {}).id, op: '<', value: 0.9, prio: 'Media', owner: S.user().name }); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); },
     thDel(el) { const i = Number(el.getAttribute('data-i')); S.mutate((w) => { w.thresholds.splice(i, 1); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); }
   });
@@ -168,7 +418,24 @@
     ctrlB(el) { S.ui.ctrlB = el.value; S.saveUi(); M.App.render(true); },
     ctrlWbs(el) { S.ui.ctrlWbs = el.value; S.saveUi(); M.App.render(true); },
     ctrlAll(el) { S.ui.ctrlAll = el.checked; S.saveUi(); M.App.render(true); },
-    issSt(el) { const i = Number(el.getAttribute('data-i')); S.mutate((w) => { w.issues[i].status = el.value; }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); },
+    irOn(el) { const k = el.getAttribute('data-k'), id = el.getAttribute('data-id'), on = el.checked; irSet(k, id, (x) => { x.on = on; }, (on ? 'Accendi ' : 'Spegni ') + id); },
+    resRev(el) { S.ui.resRev = el.checked; S.saveUi(); M.App.render(true); },
+    irfOn(el) { S.ui.irf = Object.assign({}, S.ui.irf, { on: el.checked }); S.saveUi(); M.App.render(true); },
+    irfType(el) { S.ui.irf = Object.assign({}, S.ui.irf, { type: el.value }); S.saveUi(); M.App.render(true); },
     thF(el) { const i = Number(el.getAttribute('data-i')), k = el.getAttribute('data-k'); S.mutate((w) => { w.thresholds[i][k] = k === 'value' ? Number(el.value) || 0 : el.value; }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); }
+  });
+  /* ricerca nel testo del registro */
+  M.I.irQ = function (el) { S.ui.irQ = el.value; S.saveUi(); M.App.render(true); const i = U.$('[data-i="irQ"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } };
+  /* menu contestuale delle righe del registro: comandi propri più "Apri in..." del registro dei collegamenti */
+  ['iss', 'risk'].forEach((kind) => {
+    const base = M.Ctx.get(kind);
+    M.Ctx.register(kind, (el, ev) => {
+      const more = base ? base(el, ev) : [];
+      if (!el.closest('.irreg')) return more;
+      const id = el.getAttribute('data-id'); const x = (kind === 'iss' ? S.P().issues : S.P().risks || []).find((y) => y.id === id); if (!x) return more;
+      const b = (a) => { const e = document.createElement('button'); e.setAttribute('data-k', kind); e.setAttribute('data-id', id); return () => M.A[a](e); };
+      const deny = (it) => (canIR() ? it : Object.assign({}, it, { disabled: true, reason: 'Il tuo ruolo non lo permette' }));
+      return [deny({ label: 'Modifica', icon: 'edit', run: b('irEdit') }), deny({ label: x.on ? 'Spegni' : 'Accendi', run: () => irSet(kind, id, (y) => { y.on = !y.on; }, (x.on ? 'Spegni ' : 'Accendi ') + id) }), deny({ label: isOpen(x) ? 'Chiudi' : 'Riapri', run: b(isOpen(x) ? 'irClose' : 'irReopen') }), deny({ label: 'Elimina', icon: 'trash', run: b('irDel') }), { sep: true }].concat(more);
+    });
   });
 })(window.M = window.M || {});

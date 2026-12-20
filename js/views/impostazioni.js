@@ -56,7 +56,11 @@
       opt('Barra laterale', 'Il bordo si trascina; ' + M.Keys.label('toggleSidebar') + ' la chiude a icone', seg('sidebar.collapsed', [['false', 'Espansa'], ['true', 'Solo icone']], String(!!S.pref('sidebar.collapsed')))) +
       opt('Sottopagine a fisarmonica', 'Una sezione aperta alla volta nella barra laterale', tog('sidebar.accordion', S.pref('sidebar.accordion') !== false, 'Sottopagine a fisarmonica')) +
       opt('Livello', 'Base nasconde i campi avanzati: tipo di durata, tipo di percentuale, curve, Leve, colonne e parametri avanzati', seg('expert', [['false', 'Base'], ['true', 'Esperto']], String(!!S.pref('expert')))) +
+      opt('Promemoria del backup', 'Nella campanella, se il backup è più vecchio e ci sono modifiche', seg('backup.every', [['7', '7 giorni'], ['14', '14 giorni'], ['30', '30 giorni'], ['0', 'Mai']], String(S.pref('backup.every') === undefined ? 14 : S.pref('backup.every')))) +
       opt('Vista telefono', 'Prova l\'app come sul telefono, in sola lettura', '<button type="button" class="btn sm" data-a="phonePreview">' + UI.ic('phone', 15) + 'Vista telefono</button>')) +
+      box('Barra di stato', '<p class="help">Riga fissa in fondo alla pagina: con più celle selezionate mostra i calcoli; un clic su una voce la copia. Voci da mostrare per i numeri:</p>' +
+        '<div class="ckcol">' + [['conteggio', 'Conteggio'], ['somma', 'Somma'], ['media', 'Media'], ['min', 'Min'], ['max', 'Max'], ['mediana', 'Mediana'], ['diff', 'Differenza (il primo meno gli altri)'], ['prod', 'Prodotto'], ['rapp', 'Rapporto (primo diviso secondo)'], ['var', 'Variazione % (dal primo al secondo)']].map(([k, l]) => '<label class="ck"><input type="checkbox" data-c="sbItemPref" data-k="' + k + '"' + ((S.pref('statusBar.items') || ['conteggio', 'somma', 'media', 'min', 'max']).includes(k) ? ' checked' : '') + '> ' + esc(l) + '</label>').join('') + '</div>' +
+        opt('Campo di calcolo', 'Espressioni tra le celle selezionate (A, B, C) e tra date, con ' + esc(M.Keys.label('calc') || '=') + ' o il pulsante fx', tog('statusBar.calc', S.pref('statusBar.calc') !== false, 'Mostra il campo di calcolo'))) +
       box('Ordine dei moduli', ord + '<p class="help">Trascina per riordinare, anche direttamente nella barra laterale.</p><div class="acts"><button type="button" class="btn sm" data-a="resetLayout">Ripristina disposizione predefinita</button></div>') + '</div>';
   }
 
@@ -215,6 +219,7 @@
     }
   });
   Object.assign(M.C, {
+    sbItemPref(el) { const k = el.getAttribute('data-k'); const on = (S.pref('statusBar.items') || ['conteggio', 'somma', 'media', 'min', 'max']).filter((x) => x !== k); if (el.checked) on.push(k); S.setPref('statusBar.items', on, { render: false }); if (M.StatusBar) M.StatusBar.update(); },
     setToggle(el) { S.setPref(el.getAttribute('data-k'), !!el.checked); },
     gestPref(el) { S.setPref('gestures', Object.assign({}, S.pref('gestures') || {}, { [el.getAttribute('data-k')]: el.value })); },
     lexSet(el) { const c = Object.assign({}, (S.P().lexicon || {}).custom); const v = el.value.trim(); if (v) c[el.getAttribute('data-k')] = v; else delete c[el.getAttribute('data-k')]; lexSave(null, c); }

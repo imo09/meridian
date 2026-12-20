@@ -5,7 +5,7 @@ meridian by **nautargo** è una web app statica (HTML, CSS, JavaScript senza dip
 ## Rami
 
 1. **`v2`** è il ramo fisso di sviluppo della 2.0: contiene tutti i blocchi fatti. **`main`** è la versione pubblicata e riceve `v2` solo alla fine di ogni fase.
-2. **All'inizio della sessione**: `git fetch origin v2` e unisci `origin/v2` nel ramo della sessione (`git merge --no-edit origin/v2`), prima di leggere il diario.
+2. **All'inizio della sessione**: `git fetch origin v2` e unisci `origin/v2` nel ramo della sessione (`git merge --no-edit origin/v2`), prima di leggere il diario. Se `v2` non esiste più (GitHub lo cancella dopo l'unione in `main`), si ricrea da `main`: `git fetch origin main`, `git merge --no-edit origin/main`, `git push origin HEAD:refs/heads/v2`.
 3. **Alla fine di ogni blocco** (e dopo ogni task, se possibile): oltre al push sul ramo della sessione, porta il lavoro su `v2` con `git push origin HEAD:v2` (deve essere un avanzamento semplice: se viene rifiutato, unisci di nuovo `origin/v2` e riprova; mai forzare).
 4. **Alla fine di una fase**: apri una richiesta di unione da `v2` a `main` con il titolo `Fase n: <nome>`; l'unione la fa chi segue il progetto.
 

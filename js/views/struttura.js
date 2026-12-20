@@ -3,7 +3,7 @@
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc, L = M.L, low = (k, f) => M.Lex.low(L(k, f)), fill = (t) => M.Lex.fill(t);
   /* sottopagina dell'indirizzo -> sezione della struttura */
-  const SUBS = { eps: 'eps', wbs: 'wbs', calendari: 'cal', risorse: 'res', codici: 'codes', curve: 'curves', periodi: 'fp', tavole: 'draw' };
+  const SUBS = { eps: 'eps', wbs: 'wbs', calendari: 'cal', risorse: 'res', codici: 'codes', curve: 'curves', periodi: 'fp', tavole: 'draw', prezzi: 'prices' };
   const can = () => S.can('structure');
   const dis = () => (can() ? '' : ' disabled');
   const DAYS = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
@@ -32,7 +32,7 @@
     };
     (kids.get('__') || []).forEach((w) => walk(w, 0));
     const def = p.defaults || {};
-    const projForm = '<dl class="kv wide"><dt>Codice ' + low('project') + '</dt><dd><input class="inp mono" value="' + esc(p.code) + '" data-c="projF" data-k="code"' + d2 + '></dd><dt>Nome</dt><dd><input class="inp" value="' + esc(p.name) + '" data-c="projF" data-k="name"' + d2 + '></dd><dt>Nodo EPS</dt><dd>' + UI.chip(p.status, p.status === 'CURR' ? 'ok' : 'info') + ' sotto ' + esc(p.work || '') + '</dd><dt>Responsabile (OBS)</dt><dd>' + UI.sel('projF', S.db.obs.map((o) => [o.id, o.name]), p.obsId, 'data-k="obsId"' + d2) + '</dd><dt>' + L('plannedStart') + '</dt><dd><input class="inp" type="date" value="' + esc(p.plannedStart) + '" data-c="projF" data-k="plannedStart"' + d2 + '></dd><dt>' + L('mustFinish') + ' ' + UI.i('mustFinish') + '</dt><dd><input class="inp" type="date" value="' + esc(p.mustFinish || '') + '" data-c="projF" data-k="mustFinish"' + d2 + '></dd><dt>' + L('dataDate') + '</dt><dd>' + U.fd(p.dataDate) + ' <span class="muted small">(si cambia nel ciclo di aggiornamento)</span></dd><dt>Calendario</dt><dd>' + UI.sel('projF', S.db.calendars.map((c) => [c.id, c.name]), p.calId, 'data-k="calId"' + d2) + '</dd><dt>Tipo di tariffa</dt><dd>' + esc(!p.rateType || p.rateType === 'Price/Unit' ? L('unitPrice') : p.rateType) + '</dd><dt>' + L('fperiods') + '</dt><dd>' + esc(p.periodsCal || 'Mensile') + '</dd><dt>Valore contrattuale</dt><dd><input class="inp" type="number" step="0.01" value="' + (p.contractValue || 0) + '" data-c="projF" data-k="contractValue"' + (S.can('cost') ? '' : ' disabled') + '> €</dd><dt>Prossimo cut-off</dt><dd><input class="inp" type="date" value="' + esc(p.nextCutoff || '') + '" data-c="projF" data-k="nextCutoff"' + d2 + '></dd></dl>' +
+    const projForm = '<dl class="kv wide"><dt>Codice ' + low('project') + '</dt><dd><input class="inp mono" value="' + esc(p.code) + '" data-c="projF" data-k="code"' + d2 + '></dd><dt>Nome</dt><dd><input class="inp" value="' + esc(p.name) + '" data-c="projF" data-k="name"' + d2 + '></dd><dt>Nodo EPS</dt><dd>' + UI.chip(p.status, p.status === 'CURR' ? 'ok' : 'info') + ' sotto ' + esc(p.work || '') + '</dd><dt>Responsabile (OBS)</dt><dd>' + UI.sel('projF', S.db.obs.map((o) => [o.id, o.name]), p.obsId, 'data-k="obsId"' + d2) + '</dd><dt>' + L('plannedStart') + '</dt><dd><input class="inp" type="date" value="' + esc(p.plannedStart) + '" data-c="projF" data-k="plannedStart"' + d2 + '></dd><dt>' + L('mustFinish') + ' ' + UI.i('mustFinish') + '</dt><dd><input class="inp" type="date" value="' + esc(p.mustFinish || '') + '" data-c="projF" data-k="mustFinish"' + d2 + '></dd><dt>' + L('dataDate') + '</dt><dd>' + U.fd(p.dataDate) + ' <span class="muted small">(si cambia nel ciclo di aggiornamento)</span></dd><dt>Calendario</dt><dd>' + UI.sel('projF', S.db.calendars.map((c) => [c.id, c.name]), p.calId, 'data-k="calId"' + d2) + '</dd><dt>Tipo di tariffa</dt><dd>' + esc(!p.rateType || p.rateType === 'Price/Unit' ? L('unitPrice') : p.rateType) + '</dd><dt>' + L('fperiods') + '</dt><dd>' + esc(p.periodsCal || 'Mensile') + '</dd><dt>Valore contrattuale</dt><dd><input class="inp" type="number" step="0.01" value="' + (p.contractValue || 0) + '" data-c="projF" data-k="contractValue"' + (S.can('cost') ? '' : ' disabled') + '> €</dd><dt>Giorni di pagamento</dt><dd><input class="inp xs" type="number" min="0" step="1" value="' + (p.payDays === undefined ? 60 : p.payDays) + '" data-c="projF" data-k="payDays"' + (S.can('cost') ? '' : ' disabled') + '> g <span class="muted small">(dalla produzione all\'incasso, per il cash flow)</span></dd><dt>Prossimo cut-off</dt><dd><input class="inp" type="date" value="' + esc(p.nextCutoff || '') + '" data-c="projF" data-k="nextCutoff"' + d2 + '></dd></dl>' +
       '<h3 class="h3">Default per le nuove attività ' + UI.i('projDefaults') + '</h3><div class="grid2"><label class="fld adv">' + L('durType') + UI.sel('projDef', VH.DUR_TYPES(), def.durType || 'FDU', 'data-k="durType"' + d2) + '</label><label class="fld">Tipo di % completamento' + UI.sel('projDef', VH.PCT_TYPES(), def.pctType || 'phys', 'data-k="pctType"' + d2) + '</label><label class="fld">Tipo di attività' + UI.sel('projDef', Object.entries(M.CPM.TYPES), def.actType || 'task', 'data-k="actType"' + d2) + '</label></div>';
     return '<div class="row">' + UI.card(L('project'), projForm, { style: 'flex:1 1 360px' }) + UI.card(L('wbs'), UI.table(['Codice e nome', 'Codice', { t: 'Attività', n: 1 }, 'Inizio', 'Fine', { t: 'Budget', n: 1 }], rows) + '<p class="help">Seleziona un nodo per spostarlo. Il codice completo è la catena dei padri; un nodo WBS non ha durata propria e prende le date dalle attività che contiene.</p>', { info: 'wbs', style: 'flex:2 1 520px', tools: canS ? '<button type="button" class="btn sm" data-a="wbsAdd">+ Nodo</button><button type="button" class="btn sm" data-a="wbsMove" data-d="out" aria-label="Sposta a sinistra">←</button><button type="button" class="btn sm" data-a="wbsMove" data-d="in" aria-label="Sposta a destra">→</button><button type="button" class="btn sm" data-a="wbsMove" data-d="up" aria-label="Sposta su">↑</button><button type="button" class="btn sm" data-a="wbsMove" data-d="down" aria-label="Sposta giù">↓</button><button type="button" class="btn sm" data-a="wbsDel" aria-label="Elimina nodo">' + UI.ic('trash', 15) + '</button>' : '' }) + '</div>';
   }
@@ -75,9 +75,12 @@
   }
 
   function tabCurves() {
-    const all = Object.entries(M.Costs.CURVES).map(([id, c]) => ({ id, name: c.name, w: c.w, std: true })).concat((S.db.curves || []).map((c) => Object.assign({ std: false }, c)));
-    const spark = (w) => { const mx = Math.max.apply(null, w); return '<svg class="spark" viewBox="0 0 100 30" aria-hidden="true">' + w.map((v, i) => '<rect x="' + (i * 10 + 1) + '" y="' + (30 - (v / mx) * 28) + '" width="8" height="' + ((v / mx) * 28) + '" style="fill:var(--primary)"/>').join('') + '</svg>'; };
-    const curves = UI.table(['Curva', 'Profilo (10 tratti, %)', ''], all.map((c) => '<tr><td>' + esc(c.name) + (c.std ? ' <span class="muted small">standard</span>' : '') + '</td><td>' + (c.std ? c.w.join(' - ') : c.w.map((v, i) => '<input class="inp xxs" type="number" value="' + v + '" data-c="curveW" data-id="' + c.id + '" data-i="' + i + '"' + dis() + ' aria-label="Tratto ' + (i + 1) + '">').join('')) + '</td><td>' + spark(c.w) + '</td></tr>'));
+    /* libreria: preset in sola lettura (si duplicano), curve personalizzate modificabili con l'editor */
+    const thumb = (c) => { const pts = []; for (let k = 0; k <= 20; k++) pts.push((2 + k * 4.8).toFixed(1) + ',' + (28 - (M.CurveEditor.lineAt(c, k / 20) / 100) * 26).toFixed(1)); return '<svg class="spark" viewBox="0 0 100 30" aria-hidden="true"><polyline points="' + pts.join(' ') + '" style="fill:none;stroke:var(--primary);stroke-width:2"/></svg>'; };
+    const btn = (a, id, t, ic) => '<button type="button" class="ibx" data-a="' + a + '" data-id="' + esc(id) + '" aria-label="' + t + '" title="' + t + '">' + UI.ic(ic, 15) + '</button>';
+    const rows = M.Curves.PRESETS.map((pr) => { const c = M.Curves.resolve(pr.id); return '<tr><td>' + esc(c.name) + ' <span class="muted small">predefinita</span><br><span class="small muted">' + esc(pr.descr) + '</span></td><td>' + thumb(c) + '</td><td>' + (can() ? btn('curveDup', pr.id, 'Duplica', 'copy') : '') + '</td></tr>'; })
+      .concat((S.db.curves || []).map((x) => { const c = M.Curves.resolve(x.id, S.db); return '<tr><td>' + esc(c.name) + ' <span class="muted small">personalizzata</span></td><td>' + thumb(c) + '</td><td>' + (can() ? btn('curveEditLib', x.id, 'Modifica', 'edit') + btn('curveRen', x.id, 'Rinomina', 'note') + btn('curveDup', x.id, 'Duplica', 'copy') + btn('curveDel', x.id, 'Elimina', 'trash') : '') + '</td></tr>'; }));
+    const curves = UI.table(['Curva', 'Forma', ''], rows);
     const cbs = UI.table(['Codice', 'Nome', ''], (S.db.costAccounts || []).map((c, i) => '<tr><td><input class="inp xs mono" value="' + esc(c.code) + '" data-c="cbsF" data-i="' + i + '" data-k="code"' + dis() + '></td><td><input class="inp" value="' + esc(c.name) + '" data-c="cbsF" data-i="' + i + '" data-k="name"' + dis() + '></td><td>' + (can() ? '<button type="button" class="ibx" data-a="cbsDel" data-i="' + i + '" aria-label="Elimina">' + UI.ic('trash', 15) + '</button>' : '') + '</td></tr>'));
     return '<div class="row">' + UI.card('Curve di distribuzione', curves + (can() ? '<div class="acts"><button type="button" class="btn sm" data-a="curveAdd">+ Curva personalizzata</button></div>' : ''), { info: 'curves', style: 'flex:1 1 480px' }) + UI.card('Conti di costo (CBS)', cbs + (can() ? '<div class="acts"><button type="button" class="btn sm" data-a="cbsAdd">+ Conto</button></div>' : ''), { info: 'cbs', style: 'flex:1 1 380px' }) + '</div>';
   }
@@ -88,6 +91,23 @@
     return UI.card(L('fperiods') + ' (mensili)', UI.table(['Periodo', 'Inizio', 'Fine', 'Stato'], rows) + (can() ? '<div class="acts"><label class="lbl">Crea periodi mensili fino a <input class="inp sm" type="month" id="fp-to"></label><button type="button" class="btn sm" data-a="fpBatch">Batch create</button></div>' : '') + '<p class="help">I periodi sono globali e non si modificano dopo l\'uso: un mese già storicizzato non si divide più in settimane.</p>', { info: 'fperiods' });
   }
 
+  /* elenco prezzi contrattuale del progetto: voci modificabili, quantità e importi dalle righe di ricavo (T-60) */
+  function tabPrices() {
+    const p = S.P(); const can = S.can('cost'); const d = can ? '' : ' disabled';
+    const uses = new Map();
+    (p.activities || []).forEach((a) => (a.rev || []).forEach((rv) => { const u = uses.get(rv.itemId) || { qty: 0, done: 0 }; u.qty += Number(rv.qty) || 0; u.done += Number(rv.qtyDone) || 0; uses.set(rv.itemId, u); }));
+    const bad = M.Views.struttura._priceErr || {};
+    let tq = 0, td = 0;
+    const rows = (p.priceList || []).map((x, i) => {
+      const u = uses.get(x.id) || { qty: 0, done: 0 }; const pr = Number(x.price) || 0; tq += u.qty * pr; td += u.done * pr;
+      const inp = (k, cls, v) => '<input class="inp ' + cls + (bad.i === i && bad.k === k ? ' bad' : '') + '" value="' + esc(v) + '" data-c="priceF" data-i="' + i + '" data-k="' + k + '"' + d + (bad.i === i && bad.k === k ? ' aria-invalid="true" title="' + esc(bad.msg) + '"' : '') + ' aria-label="' + k + ' ' + esc(x.code) + '">';
+      return '<tr data-ctx="item" data-id="' + esc(x.id) + '"><td>' + inp('code', 'xs mono', x.code) + (bad.i === i && bad.k === 'code' ? '<span class="cmsg0">' + esc(bad.msg) + '</span>' : '') + '</td><td>' + inp('desc', 'md', x.desc || '') + '</td><td>' + inp('um', 'xxs', x.um || '') + '</td><td class="n">' + inp('price', 'xs n', U.num(pr)) + '</td><td class="n" data-v="' + u.qty + '" data-t="num">' + U.num(u.qty) + '</td><td class="n" data-v="' + (u.qty * pr) + '" data-t="eur">' + U.num(u.qty * pr) + '</td><td class="n" data-v="' + u.done + '" data-t="num">' + U.num(u.done) + '</td><td class="n" data-v="' + (u.done * pr) + '" data-t="eur">' + U.num(u.done * pr) + '</td><td>' + (can ? '<button type="button" class="ibx" data-a="priceDel" data-i="' + i + '" aria-label="Elimina la voce ' + esc(x.code) + '">' + UI.ic('trash', 15) + '</button>' : '') + '</td></tr>';
+    });
+    if (rows.length) rows.push('<tr class="tot"><td colspan="5"><b>Totale</b> (' + rows.length + ' voci)</td><td class="n"><b>' + U.num(tq) + '</b></td><td></td><td class="n"><b>' + U.num(td) + '</b></td><td></td></tr>');
+    return UI.card('Elenco prezzi - ' + p.code, UI.table(['Codice', 'Descrizione', 'UM', { t: 'Prezzo unitario', n: 1 }, { t: 'Quantità contrattuale', n: 1 }, { t: 'Importo', n: 1 }, { t: 'Quantità eseguita', n: 1 }, { t: 'Prodotto', n: 1 }, ''], rows, { empty: 'Nessuna voce: aggiungine una o incolla l\'elenco da Excel', cls: 'compact' }) +
+      (can ? '<div class="acts"><button type="button" class="btn sm" data-a="priceAdd">' + UI.ic('plus', 15) + 'Voce</button><button type="button" class="btn sm" data-a="pricePaste">' + UI.ic('paste', 15) + 'Incolla da Excel</button><button type="button" class="btn sm" data-a="pricesExport">' + UI.ic('down', 15) + 'Esporta Excel</button></div>' : '') +
+      '<p class="help">Codici unici. Quantità e importi contrattuali vengono dalle righe di ricavo delle attività che usano la voce.</p>');
+  }
   function tabDraw() {
     const ctx = VH.ctx(); const p = ctx.p;
     const lastF9 = ctx.s.ranAt ? ctx.s.ranAt.slice(0, 10) : '';
@@ -104,7 +124,7 @@
     title: 'Struttura',
     render() {
       const t = SUBS[M.App.route().sub] || 'wbs';
-      const body = { eps: tabEps, wbs: tabWbs, cal: tabCal, res: tabRes, codes: tabCodes, curves: tabCurves, fp: tabFp, draw: tabDraw }[t]();
+      const body = { eps: tabEps, wbs: tabWbs, cal: tabCal, res: tabRes, codes: tabCodes, curves: tabCurves, fp: tabFp, draw: tabDraw, prices: tabPrices }[t]();
       const p = S.P();
       return '<div class="head"><div><p class="ey">Enterprise › ' + esc(p.work || '') + ' › ' + esc(p.status) + '</p><h1>Struttura</h1><p class="sub">Si imposta in quest\'ordine: EPS e OBS, anagrafiche comuni, poi progetto e WBS.</p></div><div class="acts"><a class="btn" href="#/scambio">Importa XER o XML</a><a class="btn-p" href="#/attivita">Vai alle attività</a></div></div>' + body;
     }
@@ -155,7 +175,37 @@
     codeTypeAdd() { if (!guard()) return; UI.prompt('Nuovo tipo di codice', 'Nome (es. Disciplina)', '', (n) => { if (!n) return; S.db.codeTypes.push({ id: U.slug(n).toUpperCase().slice(0, 8) || U.uid('CT'), name: n, scope: 'global', values: [] }); sv(); }); },
     udfAdd() { if (!guard()) return; S.db.udfTypes.push({ id: U.uid('u'), name: 'Nuovo campo', type: 'text' }); sv(); },
     udfDel(el) { if (!guard()) return; S.db.udfTypes.splice(Number(el.getAttribute('data-i')), 1); sv(); },
-    curveAdd() { if (!guard()) return; S.db.curves = S.db.curves || []; S.db.curves.push({ id: U.uid('cv'), name: 'Curva personalizzata ' + (S.db.curves.length + 1), w: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10] }); sv(); },
+    priceAdd() {
+      const p = S.P(); let n = (p.priceList || []).length + 1; let code = 'EP.' + String(n).padStart(3, '0');
+      while ((p.priceList || []).some((x) => x.code === code)) { n++; code = 'EP.' + String(n).padStart(3, '0'); }
+      S.mutate((w) => { w.priceList = (w.priceList || []).concat([{ id: U.uid('pz'), code, desc: '', um: '', price: 0 }]); }, { cap: 'cost', affects: false, label: 'Nuova voce di elenco prezzi ' + code });
+      setTimeout(() => { const i = U.$$('[data-c="priceF"][data-k="desc"]').pop(); if (i) i.focus(); }, 40);
+    },
+    pricePaste() { M.Paste.open('', 'prices'); },
+    priceDel(el) {
+      const i = Number(el.getAttribute('data-i')); const it = (S.P().priceList || [])[i]; if (!it) return;
+      if (S.mutate((w) => { w.priceList = (w.priceList || []).filter((x) => x.id !== it.id); }, { cap: 'cost', affects: false, label: 'Elimina voce ' + it.code }))
+        UI.toast('Eliminata la voce ' + it.code + '.', 'ok', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } });
+    },
+    curveAdd() { if (!guard()) return; S.db.curves = S.db.curves || []; const c = M.Curves.resolve('costante'); const item = { id: U.uid('cv'), name: 'Curva personalizzata ' + (S.db.curves.length + 1), start: 0, end: 0, points: c.points.slice() }; S.db.curves.push(item); sv(); M.A.curveEditLib({ getAttribute: () => item.id }); },
+    curveDup(el) { if (!guard()) return; const c = M.Curves.resolve(el.getAttribute('data-id'), S.db); S.db.curves = S.db.curves || []; S.db.curves.push({ id: U.uid('cv'), name: c.name + ' (copia)', start: c.start || 0, end: c.end || 0, points: c.points.slice() }); sv(); },
+    /* modifica di una curva della libreria con l'editor, su un importo di esempio di 100.000,00 € in 12 mesi */
+    curveEditLib(el) {
+      const id = el.getAttribute('data-id'); const x = (S.db.curves || []).find((c) => c.id === id); if (!x) return;
+      const p = S.P(); const cal = S.cal(p.calId) || M.CPM.DEFAULT_CAL; const s0 = U.dnOf(p.dataDate) + 1; const e0 = U.lastOfMonth(U.monthStart(U.monthKey(s0) + 11)) + 1;
+      const days = []; for (let d = s0; d < e0; d++) if (M.Cal.isWork(cal, d)) days.push(d);
+      M.CurveEditor.open({ title: 'Curva della libreria: ' + x.name, curve: id, amount: 100000, days, mode: 'totale', onApply: (c) => { if (!guard()) return; const r0 = M.Curves.resolve(c.kind === 'mano' ? c : c.id, S.db); x.start = r0.start || 0; x.end = r0.end || 0; x.points = r0.points.slice(); delete x.w; sv(); } });
+    },
+    curveRen(el) { const x = (S.db.curves || []).find((c) => c.id === el.getAttribute('data-id')); if (!x) return; UI.prompt('Rinomina la curva', 'Nome', x.name, (v) => { v = String(v || '').trim(); if (!v || !guard()) return; x.name = v; sv(); }); },
+    /* elimina solo se nessuna riga la usa; altrimenti elenca le righe */
+    curveDel(el) {
+      const id = el.getAttribute('data-id'); const x = (S.db.curves || []).find((c) => c.id === id); if (!x) return;
+      const uses = (r) => r === id || (r && typeof r === 'object' && (r.id === id || r.base === id));
+      const users = [];
+      S.db.projects.forEach((p) => (p.activities || []).forEach((a) => { if (uses(a.curve)) users.push(p.code + ' ' + a.code + ' (attività)'); (a.assign || []).forEach((g) => { if (uses(g.curve)) users.push(p.code + ' ' + a.code + ' ' + ((S.res(g.resId) || {}).name || 'risorsa')); }); (a.costs || []).forEach((l) => { if (uses(l.curve) || l.dist === id) users.push(p.code + ' ' + a.code + ' ' + (l.desc || 'riga di costo')); }); }));
+      if (users.length) { UI.modal({ title: 'La curva "' + x.name + '" è in uso', body: '<p>Non si elimina finché queste righe la usano:</p><ul>' + users.slice(0, 40).map((u) => '<li>' + esc(u) + '</li>').join('') + '</ul>' + (users.length > 40 ? '<p class="muted">e altre ' + (users.length - 40) + '</p>' : ''), foot: '<button type="button" class="btn" data-a="closeModal">Chiudi</button>' }); return; }
+      if (!guard()) return; S.db.curves = S.db.curves.filter((c) => c.id !== id); sv(); UI.toast('Curva "' + x.name + '" eliminata.', 'ok');
+    },
     cbsAdd() { if (!guard()) return; const n = (S.db.costAccounts || []).length + 1; S.db.costAccounts.push({ id: 'CBS-' + String(n).padStart(2, '0') + U.uid('').slice(-3), code: 'CBS-' + String(n).padStart(2, '0'), name: 'Nuovo conto' }); sv(); },
     cbsDel(el) { if (!guard()) return; S.db.costAccounts.splice(Number(el.getAttribute('data-i')), 1); sv(); },
     fpBatch() { if (!guard()) return; const to = U.$('#fp-to').value; if (!to) return; const end = U.monthKey(U.dnOf(to + '-01')); const last = S.db.periods.length ? U.monthKey(U.dnOf(S.db.periods[S.db.periods.length - 1].start)) : U.monthKey(U.todayDn()) - 1; for (let k = last + 1; k <= end; k++) { const s = U.monthStart(k); S.db.periods.push({ id: 'fp' + k, name: U.MONTHS_L[k % 12] + ' ' + Math.floor(k / 12), start: U.isoOf(s), end: U.isoOf(U.lastOfMonth(s)), stored: false }); } sv(); },
@@ -174,10 +224,20 @@
     }
   });
   Object.assign(M.C, {
+    /* modifica sul posto di una voce: il codice doppio resta in rosso con il motivo */
+    priceF(el) {
+      const i = Number(el.getAttribute('data-i')), k = el.getAttribute('data-k'); const p = S.P(); const it = (p.priceList || [])[i]; if (!it) return;
+      let v = el.value;
+      const fail = (msg) => { M.Views.struttura._priceErr = { i, k, msg }; el.classList.add('bad'); el.title = msg; el.setAttribute('aria-invalid', 'true'); UI.toast(msg, 'warn'); };
+      if (k === 'code') { v = String(v).trim(); if (!v) return fail('Il codice non può essere vuoto.'); if (p.priceList.some((x, j) => j !== i && String(x.code).trim().toLowerCase() === v.toLowerCase())) return fail('Codice ' + v + ' già usato da un\'altra voce.'); }
+      if (k === 'price') { const n = U.parseNum(v); if (Number.isNaN(n) || n < 0) return fail('Prezzo non valido: un numero da 0 in su.'); v = Math.round(n * 100) / 100; }
+      M.Views.struttura._priceErr = null;
+      S.mutate((w) => { const x = (w.priceList || []).find((y) => y.id === it.id); if (x) x[k] = v; }, { cap: 'cost', affects: false, label: 'Voce ' + it.code + ': ' + ({ code: 'codice', desc: 'descrizione', um: 'unità di misura', price: 'prezzo' })[k] });
+    },
     obsName(el) { if (!guard()) return; const o = S.db.obs.find((x) => x.id === el.getAttribute('data-id')); if (o) o.name = el.value; svq(); },
     wbsName(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const n = w.wbs.find((x) => x.id === id); if (n) n.name = el.value; }, { affects: false }); },
     wbsCode(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const n = w.wbs.find((x) => x.id === id); if (n) n.code = el.value.trim(); }, { affects: false }); },
-    projF(el) { const k = el.getAttribute('data-k'); const affects = ['plannedStart', 'mustFinish', 'calId'].includes(k); S.mutate((w) => { w[k] = k === 'contractValue' ? Number(el.value) || 0 : el.value; }, { affects, cap: k === 'contractValue' ? 'cost' : 'schedule' }); },
+    projF(el) { const k = el.getAttribute('data-k'); const affects = ['plannedStart', 'mustFinish', 'calId'].includes(k); const money = k === 'contractValue' || k === 'payDays'; S.mutate((w) => { w[k] = k === 'contractValue' ? Number(el.value) || 0 : k === 'payDays' ? Math.max(0, Math.round(Number(el.value) || 0)) : el.value; }, { affects, cap: money ? 'cost' : 'schedule' }); },
     projDef(el) { const k = el.getAttribute('data-k'); S.mutate((w) => { w.defaults = w.defaults || {}; w.defaults[k] = el.value; }, { affects: false }); },
     calF(el) { if (!guard()) return; const c = S.cal(S.ui.calSel); c[el.getAttribute('data-k')] = el.value; svq(); M.App.render(true); },
     calWeek(el) { if (!guard()) return; const c = S.cal(S.ui.calSel); c.week = (c.week || [0, 0, 0, 0, 0, 0, 0]).slice(); c.week[Number(el.getAttribute('data-i'))] = U.clamp(Number(el.value) || 0, 0, 24); c.hoursDay = c.week.find((h) => h > 0) || 8; touchCal(c.id); sv(); },

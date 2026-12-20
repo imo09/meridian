@@ -39,6 +39,7 @@
     groups.push(['Pagine', pick(pages, q, (x) => [x.t, x.s || '']).map((x) => ({ label: esc(x.t), run: () => App.go(x.mod, x.sub) }))]);
     const cmds = M.Commands.list().filter((c) => { try { return c.when(); } catch (e) { return false; } });
     groups.push(['Comandi', pick(cmds, q, (c) => [c.label].concat(c.keys ? (M.Keys.bindings()[c.keys] || []).map((k) => M.Keys.labelOf(k)) : [])).map((c) => ({ label: esc(c.label), keys: c.keys ? M.Keys.label(c.keys) : '', run: () => c.run({}) }))]);
+    if (App.route().mod === 'programma' && M.Views.attivita && M.Views.attivita.textFilter) groups.push(['Filtro', [{ label: 'Filtra le righe con "' + esc(text.trim()) + '"', sub: 'nel Focus attivo, Ripristina lo toglie', run: () => M.Views.attivita.textFilter(text.trim()) }]]);
     return groups.filter(([, l]) => l.length);
   }
 
