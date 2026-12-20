@@ -38,6 +38,7 @@
     return '<div class="pane flexw">' +
       '<div class="pblk"><p class="ey">Durata (giorni)</p><dl class="kv"><dt>' + L('od') + '</dt><dd>' + (a.type === 'loe' ? U.int(r.odCalc || 0) + ' <span class="muted small">dai legami</span>' : mile ? '0' : '<input class="inp xs" type="number" min="0" value="' + (a.od || 0) + '" data-c="af" data-k="od"' + dis() + ' aria-label="' + L('od') + '">') + '</dd><dt>' + L('ad') + '</dt><dd>' + U.int(actualDur) + '</dd><dt>' + L('rd') + '</dt><dd>' + (a.as && !a.af && !mile && a.type !== 'loe' ? '<input class="inp xs" type="number" min="0" value="' + rem + '" data-c="af" data-k="rd"' + dis('progress') + ' aria-label="' + L('rd') + '">' : U.int(a.type === 'loe' ? r.dur || 0 : rem || 0)) + '</dd><dt>' + L('atc') + '</dt><dd' + (actualDur + (rem || 0) > (a.od || 0) && a.as && !mile ? ' class="neg"' : '') + '>' + U.int(actualDur + (rem || 0)) + '</dd></dl></div>' +
       '<div class="pblk"><p class="ey">Stato ' + UI.i('progressEntry') + '</p><dl class="kv"><dt><label><input type="checkbox" data-c="af" data-k="started"' + (a.as ? ' checked' : '') + dis('progress') + '> ' + L('started') + '</label></dt><dd>' + (a.as ? '<input class="inp sm" type="date" value="' + a.as + '" data-c="af" data-k="as"' + dis('progress') + ' aria-label="' + L('as') + '">' : '<span class="muted">-</span>') + '</dd><dt><label><input type="checkbox" data-c="af" data-k="finished"' + (a.af ? ' checked' : '') + dis('progress') + (a.as ? '' : ' disabled') + '> ' + L('finished') + '</label></dt><dd>' + (a.af ? '<input class="inp sm" type="date" value="' + a.af + '" data-c="af" data-k="af"' + dis('progress') + ' aria-label="' + L('af') + '">' : '<span class="muted">da compilare</span>') + '</dd><dt>' + VH.pctTypeLabel(a.pctType) + '</dt><dd>' + (byCalc ? '<b>' + U.pct(pct) + '</b> <span class="muted small">calcolata</span>' : '<input class="inp xs" type="number" min="0" max="100" step="0.01" value="' + (Number(a.pct) || 0) + '" data-c="af" data-k="pct"' + dis('progress') + ' aria-label="Percentuale">') + '</dd></dl></div>' +
+      (a.as && !a.af && !mile ? '<div class="pblk"><p class="ey">' + L('susp') + '</p><dl class="kv"><dt>Sospesa dal</dt><dd><input class="inp sm" type="date" value="' + esc((a.susp && a.susp.from) || '') + '" data-c="af" data-k="suspFrom"' + dis('progress') + ' aria-label="Sospesa dal"></dd><dt>Riprende il</dt><dd><input class="inp sm" type="date" value="' + esc((a.susp && a.susp.to) || '') + '" data-c="af" data-k="suspTo"' + dis('progress') + ' aria-label="Riprende il"></dd></dl><div class="acts">' + (a.susp && S.can('progress') ? '<button type="button" class="btn sm" data-a="suspDel">Togli sospensione</button>' : '') + (S.can('schedule') ? '<button type="button" class="btn sm" data-a="actSplit">Dividi attività</button>' : '') + '</div></div>' : '') +
       '<div class="pblk"><p class="ey">' + L('cstr') + ' e float ' + UI.i('constraint') + '</p><dl class="kv"><dt>' + L('cstr') + ' primario</dt><dd><select class="inp sm" data-c="af" data-k="cstrT"' + dis() + '>' + opt([['', 'nessuno']].concat(Object.entries(CPM.CSTR)), cstr.t || '') + '</select></dd>' + (cstr.t && cstr.t !== 'ALAP' ? '<dt>Data ' + low('cstr') + '</dt><dd><input class="inp sm" type="date" value="' + (cstr.d || '') + '" data-c="af" data-k="cstrD"' + dis() + '></dd>' : '') + '<dt>' + L('tf', 'esteso') + '</dt><dd class="' + (r.tf < 0 ? 'neg' : '') + '">' + (r.tf === null || r.tf === undefined ? '-' : U.int(r.tf)) + '</dd><dt>' + L('ff', 'esteso') + '</dt><dd>' + (r.ff === null || r.ff === undefined ? '-' : U.int(r.ff)) + '</dd><dt>Sul ' + low('longest') + '</dt><dd>' + (r.dist === 0 ? 'sì' : r.dist === null || r.dist === undefined ? '-' : 'no (' + U.int(r.dist) + ' g)') + '</dd><dt>' + L('critPath') + '</dt><dd>' + (r.crit ? '<i class="pdot" style="background:' + VH.pathColor(r.path) + '"></i>P' + r.paths.join(', P') : r.sub ? low('subcrit') : 'no') + '</dd></dl></div>' +
       '<div class="pblk why"><p class="ey">Perché è qui ' + UI.i('driverType') + '</p><p>' + esc(r.why || 'Non ancora schedulata: lancia F9.') + '</p>' + (r.margin ? '<p class="small">Margine sul secondo vincolo: <b>' + r.margin.days + ' g</b> (' + esc(r.margin.by) + ').</p>' : '') + '<p class="small muted">Prima la spunta, poi la data. Le date reali devono stare entro la ' + low('dataDate') + ' (' + U.fd(ctx.p.dataDate) + '), le rimanenti dopo.' + (S.ui.trace.on ? ' In Traccia le modifiche vanno in anteprima.' : '') + '</p></div></div>';
   }
@@ -154,6 +155,45 @@
   });
   /* aggiorna il pannello dopo un cambio di selezione: solo il contenuto se è già nella pagina */
   M.Views.detail.recalcAssign = recalcAssign;
+
+  /* ---------- Dividi attività: chiude l'attività alla data date e crea la ripresa ---------- */
+  function splitPlan(p, a) {
+    const DD = U.dnOf(p.dataDate);
+    const cal = S.cal(a.calId || p.calId) || CPM.DEFAULT_CAL;
+    const rem = a.rd !== undefined && a.rd !== null ? Number(a.rd) : Number(a.od) || 0;
+    const gap = a.susp && a.susp.to ? Math.max(0, M.Cal.between(cal, DD + 1, U.dnOf(a.susp.to))) : 0;
+    const f = U.clamp(Number(M.Costs.actPct(a, (p.sched && p.sched.acts || {})[a.id], S.db)) || 0, 0, 100) / 100;
+    const lines = (a.costs || []).map((l) => { const q = Number(l.qty) || 0; const done = l.qtyDone !== undefined && l.qtyDone !== null && l.qtyDone !== '' ? Math.min(q, Number(l.qtyDone) || 0) : U.round2(q * f); return { done, rest: U.round2(q - done) }; });
+    const actDur = M.Cal.between(cal, U.dnOf(a.as), DD + 1);
+    return { DD, rem, gap, lines, actDur, code: a.code + '-2', succ: p.rels.filter((r) => r.pred === a.id).length };
+  }
+  function splitDo(w, id, moveSucc) {
+    const a = w.activities.find((x) => x.id === id); if (!a || !a.as || a.af) return;
+    const pl = splitPlan(w, a);
+    const n = U.clone(a);
+    Object.assign(n, { id: U.uid('a'), code: pl.code, name: a.name + ' (ripresa)', od: pl.rem, pct: 0, splitFrom: a.id, steps: [], notes: [] });
+    delete n.as; delete n.af; delete n.rd; delete n.susp; delete n.cstr;
+    n.assign = (a.assign || []).map((x) => Object.assign({}, x, { bud: U.round2((Number(x.bud) || 0) - (Number(x.act) || 0)), act: 0, rem: Number(x.rem) || 0 }));
+    n.costs = (a.costs || []).map((l, i) => Object.assign({}, l, { id: U.uid('c'), qty: pl.lines[i].rest, qtyDone: 0, actual: 0 }));
+    (a.assign || []).forEach((x) => { x.bud = Number(x.act) || 0; x.rem = 0; });
+    (a.costs || []).forEach((l, i) => { l.qty = pl.lines[i].done; l.qtyDone = pl.lines[i].done; });
+    a.af = U.isoOf(pl.DD); a.rd = 0; a.pct = 100; a.od = pl.actDur; delete a.susp;
+    w.activities.splice(w.activities.indexOf(a) + 1, 0, n);
+    if (moveSucc) w.rels.forEach((r) => { if (r.pred === a.id) r.pred = n.id; });
+    w.rels.push({ id: U.uid('r'), pred: a.id, succ: n.id, type: 'FS', lag: pl.gap });
+  }
+  M.Views.detail.split = function (id) {
+    const p = S.P(); const a = p.activities.find((x) => x.id === id);
+    if (!a || !a.as || a.af) { UI.toast('Si dividono solo le attività iniziate e non concluse.', 'warn'); return; }
+    const pl = splitPlan(p, a);
+    const ct = M.Costs.actCost(a, S.db);
+    UI.modal({ title: 'Dividi ' + a.code, body: '<input type="hidden" id="sp-id" value="' + esc(a.id) + '"><ul class="plain">' +
+      '<li><b>' + esc(a.code) + '</b> si chiude alla ' + esc(low('dataDate')) + ' ' + U.fd(pl.DD) + ' con il consuntivo di oggi (' + U.eur(ct.act) + ', ' + pl.actDur + ' g lavorati).</li>' +
+      '<li>Nasce <b>' + esc(pl.code) + '</b> "' + esc(a.name) + ' (ripresa)" nella stessa ' + esc(low('wbs')) + ', con ' + esc(low('rd')) + ' ' + pl.rem + ' g e i costi rimanenti (' + U.eur(ct.rem) + '), legata FS a ' + esc(a.code) + (pl.gap ? ' con ' + esc(low('lag')) + ' ' + pl.gap + ' g (giorni di sospensione)' : '') + '.</li></ul>' +
+      '<label class="sw"><input type="checkbox" id="sp-succ" checked> Sposta i successori (' + pl.succ + ') sulla nuova attività</label>' +
+      '<p class="warnbox">' + UI.ic('alert', 16) + ' La nuova attività non ha ' + esc(low('baseline')) + ': gli scostamenti si leggono sulla ' + esc(L('wbs')) + '.</p>',
+    foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="actSplitOk">Dividi</button>' });
+  };
   M.Views.detail.refresh = function () { if (document.querySelector('[data-pbody="detail"]')) M.Panels.refresh('detail'); else M.Panels.refresh(); };
 
   M.Keys.register({ id: 'toggleDetail', group: 'Navigazione', label: 'Pannello dettagli', keys: ['Ctrl+j'], when: () => !M.App.isPhone(), run: () => M.Panels.toggle('detail') });
@@ -201,6 +241,14 @@
       if (parsed.errs.length) { UI.toast(parsed.errs.join('; '), 'warn'); return; }
       S.mutate((w) => { parsed.rels.forEach((r) => { const rel = dir === 'pred' ? { id: U.uid('r'), pred: r.pred, succ: a.id, type: r.type, lag: r.lag } : { id: U.uid('r'), pred: a.id, succ: r.pred, type: r.type, lag: r.lag }; if (!w.rels.some((x) => x.pred === rel.pred && x.succ === rel.succ)) w.rels.push(rel); }); }, { preview: !!S.ui.trace.on });
     },
+    suspDel() { const a = cur(S.P()); if (!a) return; S.mutate((w) => { const x = w.activities.find((y) => y.id === a.id); if (x) delete x.susp; }, { cap: S.can('schedule') ? 'schedule' : 'progress', label: 'Togli sospensione ' + a.code, preview: !!S.ui.trace.on }); },
+    actSplit(el) { const id = el && el.getAttribute('data-id'); M.Views.detail.split(id || S.ui.sel); },
+    actSplitOk() {
+      const id = U.$('#sp-id').value, move = U.$('#sp-succ').checked; UI.closeModal();
+      const a = S.P().activities.find((x) => x.id === id); if (!a) return;
+      S.mutate((w) => splitDo(w, id, move), { label: 'Dividi ' + a.code, preview: !!S.ui.trace.on });
+      const n = S.P().activities.find((x) => x.splitFrom === id && x.code === a.code + '-2'); if (n) { S.ui.sel = n.id; S.saveUi(); M.App.render(true); }
+    },
     relDel(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { w.rels = w.rels.filter((r) => r.id !== id); }, { preview: !!S.ui.trace.on }); },
     noteAdd() { const t = (U.$('#note-new') || {}).value; if (!t) return; const per = (S.db.periods || []).find((x) => U.dnOf(x.start) <= U.dnOf(S.P().dataDate) && U.dnOf(x.end) >= U.dnOf(S.P().dataDate)); edit((a) => { a.notes = a.notes || []; a.notes.push({ at: U.nowStamp(), by: S.user().name, text: t, period: per ? per.id : '' }); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'progress' }); }
   });
@@ -214,7 +262,8 @@
       if (k === 'as' && v && U.dnOf(v) > DD) UI.toast('Attenzione: ' + low('as') + ' dopo la ' + low('dataDate') + ' ' + U.fd(DD) + '.', 'warn');
       if (k === 'af' && v && U.dnOf(v) > DD) UI.toast('Attenzione: ' + low('af') + ' dopo la ' + low('dataDate') + ' ' + U.fd(DD) + '.', 'warn');
       if (k === 'af' && v && a0.as && U.dnOf(v) < U.dnOf(a0.as)) { UI.toast('La fine reale non può precedere l\'inizio reale.', 'bad'); M.App.render(true); return; }
-      const progressKeys = ['started', 'finished', 'as', 'af', 'rd', 'pct'];
+      if (k === 'suspTo' && v && U.dnOf(v) <= DD) { UI.toast('La ripresa deve essere dopo la ' + low('dataDate') + ' ' + U.fd(DD) + '.', 'warn'); M.App.render(true); return; }
+      const progressKeys = ['started', 'finished', 'as', 'af', 'rd', 'pct', 'suspFrom', 'suspTo'];
       const cap = progressKeys.includes(k) && !S.can('schedule') ? 'progress' : 'schedule';
       const affects = !['name', 'obs', 'pctType', 'stepsDrive'].includes(k);
       edit((a) => {
@@ -228,6 +277,7 @@
         else if (k === 'cstrD') { a.cstr = a.cstr || { t: 'SNET' }; a.cstr.d = v; }
         else if (k === 'calId') { if (v) a.calId = v; else delete a.calId; }
         else if (k === 'stepsDrive') a.stepsDrive = !!v;
+        else if (k === 'suspFrom' || k === 'suspTo') { const s = Object.assign({ from: p.dataDate, to: '' }, a.susp || {}); s[k === 'suspFrom' ? 'from' : 'to'] = v; if (!s.to) delete a.susp; else a.susp = s; }
         else if (k === 'type') { a.type = v; if (CPM.isMile(a)) a.od = 0; }
         else a[k] = v;
       }, { cap, affects });

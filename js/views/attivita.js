@@ -182,6 +182,7 @@
           const ae = a.af ? U.dnOf(a.af) + 1 : Math.max(U.dnOf(a.as), DD + 1);
           g += '<rect data-part="' + (a.type === 'loe' ? 'sum' : 'act') + '" x="' + X(U.dnOf(a.as)) + '" y="' + (y + 6) + '" width="' + Math.max(2, X(ae) - X(U.dnOf(a.as))) + '" height="13" style="' + (a.type === 'loe' && !tcol ? 'fill:var(--g-loe);filter:brightness(.85)' : 'fill:' + actCol) + '" rx="1"/>';
         }
+        if (a.as && !a.af && a.susp && a.susp.to) { const ae = Math.max(U.dnOf(a.as), DD + 1), rs0 = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (rs0 > ae) g += '<rect x="' + X(ae) + '" y="' + (y + 8) + '" width="' + (X(rs0) - X(ae)) + '" height="9" class="gsusp"/><text x="' + (X(ae) + 3) + '" y="' + (y + 4) + '" class="gtx gsusp-t">sospesa fino al ' + U.fd(U.dnOf(a.susp.to)).slice(0, 5) + '</text>'; }
         if (!a.af) { const rs = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (r.ef > rs) { const rw = Math.max(2, X(r.ef) - X(rs)); g += '<rect data-part="' + (a.type === 'loe' ? 'sum' : 'rem') + '" x="' + X(rs) + '" y="' + (y + 6) + '" width="' + rw + '" height="13" style="fill:' + remCol + '" rx="1"/>'; if (a.type !== 'loe') g += '<rect data-part="edge" class="gedge" x="' + (X(rs) + rw - Math.min(6, rw / 2)) + '" y="' + (y + 4) + '" width="' + Math.min(6, rw / 2) + '" height="17"/>'; } }
         const endX = X(a.af ? U.dnOf(a.af) + 1 : r.ef);
         if (FZ !== 'year' && GO.labels !== 'none') g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(GO.labels === 'name' ? a.name : a.code) + '</text>';

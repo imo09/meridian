@@ -384,6 +384,7 @@ svg.gantt { display: block; font-family: var(--f-b); }
 .gb { cursor: pointer; } .gb.op { opacity: .22; }
 /* gesti del Gantt (js/gestures.js) */
 .gedge { fill: transparent; cursor: ew-resize; }
+.gsusp { fill: none; stroke: var(--g-susp); stroke-width: 1.5; stroke-dasharray: 4 3; } .gsusp-t { font-size: 9px; }
 .gx { pointer-events: none; }
 .gxl { stroke: var(--dd); stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
 .gxs { fill: none; stroke: var(--dd); stroke-width: 1.5; stroke-dasharray: 4 3; }

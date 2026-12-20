@@ -300,7 +300,7 @@
       if (!a) return 'Nessuna attività.';
       if (pref === 'off') return 'Lo spostamento delle barre è spento in Impostazioni > Gesti.';
       if (a.type === 'wbs' || a.type === 'loe') return 'Riassuntivi e attività di supporto prendono le date dalle altre attività.';
-      if (a.as) return 'L\'attività è iniziata: le date reali non si spostano.';
+      if (a.as) return 'Le date reali si cambiano nel pannello.';
       if (!moveInfo(s)) return 'Lancia F9 prima di spostare le barre.';
       return true;
     },
@@ -434,6 +434,42 @@
       const m = pctInfo(s); if (!m || m.pct === Number(s.a.pct)) return;
       const id = s.id, v = m.pct;
       G.commit((w) => { const a = w.activities.find((x) => x.id === id); if (a) a.pct = v; }, M.L('physPct') + ' ' + s.a.code + ' ' + U.pct(Number(s.a.pct) || 0) + ' → ' + U.pct(v), { cap: S.can('progress') ? 'progress' : 'schedule' });
+    },
+    cancel() {}
+  });
+
+  /* ---------- sospendi e riprendi: la parte rimanente di un'attività iniziata ---------- */
+  function resumeInfo(s) {
+    const p = S.P(); const r = (p.sched && p.sched.acts || {})[s.id]; if (!r) return null;
+    const from = r.rs !== null && r.rs !== undefined ? r.rs : r.es;
+    const DD = U.dnOf(p.dataDate);
+    const to = G.snap(from + (s.day - s.day0), s.a);
+    return { from, to, DD, off: to <= DD + 1 || (to <= from && !s.a.susp) };
+  }
+  const setSusp = (id, dd, to) => (w) => { const a = w.activities.find((x) => x.id === id); if (!a) return; if (to === null) delete a.susp; else a.susp = { from: U.isoOf(dd), to: U.isoOf(to) }; };
+  G.define('resume', {
+    cap() { return S.can('schedule') ? 'schedule' : 'progress'; },
+    allow(s) {
+      if ((S.pref('gestures') || {}).startedRem === 'off') return 'La sospensione dal Gantt è spenta in Impostazioni > Gesti.';
+      if (!s.a || s.a.af) return 'L\'attività è conclusa.';
+      return resumeInfo(s) ? true : 'Lancia F9 prima di sospendere dal Gantt.';
+    },
+    start(s) { s.bar = G.barBox(s.id); const gb = s.svg.querySelector('g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(s.id) : s.id) + '"]'); s.by = gb ? Number(gb.getAttribute('data-y')) : s.y0; const rr = s.svg.querySelector('g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(s.id) : s.id) + '"] [data-part="rem"]'); s.rw = rr ? Number(rr.getAttribute('width')) : 10; },
+    move(s) {
+      const m = resumeInfo(s); if (!m) return;
+      const x = G.xOf(m.to), ax = G.xOf(m.DD + 1);
+      let h = '<rect x="' + x + '" y="' + (s.by + 6) + '" width="' + Math.max(2, s.rw) + '" height="13" rx="1" class="gxs"/>';
+      if (x > ax) h += '<rect x="' + ax + '" y="' + (s.by + 8) + '" width="' + (x - ax) + '" height="9" class="gsusp"/>';
+      G.draw(h);
+      if (m.to <= m.DD + 1) { G.tip('<b>' + (s.a.susp ? 'Togli sospensione' : 'Sospendi') + '</b><small>' + (s.a.susp ? 'il rimanente riparte dopo la ' + U.esc(lo('dataDate')) : 'la ripresa deve essere dopo la ' + U.esc(lo('dataDate'))) + '</small>'); return; }
+      const head = '<b>Sospendi: riprende il ' + U.fd(m.to) + '</b>';
+      G.estimateLater(setSusp(s.id, m.DD, m.to), (r) => G.tip(head + '<small>' + G.deltaText(r) + '</small>'));
+    },
+    end(s) {
+      const m = resumeInfo(s); if (!m || m.to === m.from) return;
+      const cap = S.can('schedule') ? 'schedule' : 'progress';
+      if (m.to <= m.DD + 1) { if (s.a.susp) G.commit(setSusp(s.id, m.DD, null), 'Togli sospensione ' + s.a.code, { cap }); return; }
+      G.commit(setSusp(s.id, m.DD, m.to), 'Sospendi ' + s.a.code + ': riprende il ' + U.fd(m.to), { cap });
     },
     cancel() {}
   });

@@ -3,13 +3,13 @@
   'use strict';
   const U = M.U;
 
-  const ACT_FIELDS = ['code', 'name', 'od', 'rd', 'pct', 'as', 'af', 'wbsId', 'calId', 'type', 'cstr', 'durType', 'pctType', 'obs', 'susp', 'codes', 'udf', 'steps', 'assign', 'costs', 'rev', 'drawings', 'notes'];
+  const ACT_FIELDS = ['code', 'name', 'od', 'rd', 'pct', 'as', 'af', 'wbsId', 'calId', 'type', 'cstr', 'durType', 'pctType', 'obs', 'susp', 'splitFrom', 'codes', 'udf', 'steps', 'assign', 'costs', 'rev', 'drawings', 'notes'];
   const PROJ_FIELDS = ['dataDate', 'mustFinish', 'calId', 'lexicon'];
 
   /* nomi dei campi che non hanno una colonna in VH.fieldsAll */
   const NAMES = {
     wbsId: 'WBS', calId: 'Calendario', type: 'Tipo', cstr: 'Vincolo', durType: 'Tipo di durata', pctType: 'Tipo di percentuale', obs: 'Responsabile',
-    susp: 'Sospensione', codes: 'Codici', udf: 'Campi personalizzati', steps: 'Passi', assign: 'Risorse assegnate', costs: 'Righe di costo', rev: 'Righe di ricavo',
+    susp: 'Sospensione', splitFrom: 'Divisa da', codes: 'Codici', udf: 'Campi personalizzati', steps: 'Passi', assign: 'Risorse assegnate', costs: 'Righe di costo', rev: 'Righe di ricavo',
     drawings: 'Tavole', notes: 'Note', lag: 'Ritardo del legame', parent: 'Nodo padre', dataDate: 'Data date', mustFinish: 'Fine obbligatoria', lexicon: 'Lessico',
     title: 'Titolo', status: 'Stato', prio: 'Priorità', owner: 'Responsabile', p: 'Probabilità', i: 'Impatto', prob: 'Probabilità', impact: 'Impatto stimato',
     response: 'Risposta', note: 'Nota', desc: 'Descrizione', um: 'Unità di misura', price: 'Prezzo', name: 'Nome', code: 'Codice', on: 'Attivo'

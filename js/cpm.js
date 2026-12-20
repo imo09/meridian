@@ -72,7 +72,7 @@
     }
 
     /* ---------- passaggio in avanti ---------- */
-    const PRIO = { rel: 5, Vincolo: 4, Risorsa: 3, 'Data date': 2, 'Inizio progetto': 1 };
+    const PRIO = { rel: 5, Sospensione: 4, Vincolo: 4, Risorsa: 3, 'Data date': 2, 'Inizio progetto': 1 };
     topo.forEach((id) => {
       const a = byId.get(id), cal = calOf(a), st = statusOf(a);
       const r = { id, st, cal: cal.id };
@@ -113,6 +113,8 @@
         else { t = addLag(rel, P.es); k = 'f'; }
         cands.push({ src: 'rel', relId: rel.id, pred: rel.pred, t, k, label: p.code + ' ' + lagText(rel) });
       });
+      /* sospensione: il rimanente di un'attività iniziata non riparte prima della ripresa */
+      if (st === 'active' && a.susp && a.susp.to) { const to = U.dnOf(a.susp.to); cands.push({ src: 'Sospensione', t: to, k: 's', label: 'Ripresa ' + U.fd(to) }); }
       /* inizio equivalente agganciato al calendario dell'attività */
       cands.forEach((c) => {
         let s = c.k === 'f' ? (dur ? Cal.sub(cal, c.t, dur) : c.t) : c.t;
@@ -376,6 +378,7 @@
       return t + '.';
     }
     if (r.driverType === 'Vincolo') return verbo + ' per il vincolo ' + r.driverLabel + '.';
+    if (r.driverType === 'Sospensione') return verbo + ': l\'attività è sospesa e la ripresa è fissata al ' + U.fd(a.susp.to) + '.';
     if (r.driverType === 'Data date') return verbo + ' perché il lavoro rimanente non può partire prima della ' + lo('dataDate') + ' ' + U.fd(DD) + '.';
     if (r.driverType === 'Risorsa') return verbo + ' per il livellamento delle risorse.';
     return verbo + ' dall\'inizio pianificato del progetto.';
