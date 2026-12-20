@@ -877,3 +877,26 @@ td[data-letter]::after { content: attr(data-letter); position: absolute; top: 1p
 #toasts { bottom: calc(var(--sbh) + 12px); }
 @media print { .sbar { display: none !important; } #app { padding-bottom: 0; } }
 .ckcol { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; margin: 4px 0 10px; }
+
+/* editor della curva (T-92) */
+.cvpre { display: flex; flex-wrap: wrap; gap: 6px; max-height: 132px; overflow: auto; padding: 2px; }
+.cvp { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 6px; padding: 3px 8px 3px 4px; font: 12.5px var(--f-b); cursor: pointer; }
+.cvp.on { border-color: var(--primary); background: var(--on-bg); color: var(--on-fg); }
+.cvp small { color: var(--muted); }
+.cvth { width: 40px; height: 18px; flex: none; }
+.cvth polyline { fill: none; stroke: var(--primary); stroke-width: 1.6; }
+.cvsum { margin: 10px 0 4px; }
+.cvtools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 6px; }
+.cvchart { width: 100%; height: auto; max-height: 260px; touch-action: none; user-select: none; }
+.cvchart .cvbar { fill: var(--c-1); opacity: .55; }
+.cvchart .cvline { fill: none; stroke: var(--primary); stroke-width: 2.4; }
+.cvchart .cvk { fill: var(--surface); stroke: var(--bar); stroke-width: 2.4; cursor: ns-resize; }
+.cvchart .cvk:focus { outline: none; stroke: var(--focus); stroke-width: 3.5; }
+.cvchart .cvk.q { fill: var(--bar); }
+.cvchart .cvq { fill: var(--bar); opacity: .35; }
+.cvchart .cvact { fill: var(--muted); }
+.cvt .cvin { width: 96px; text-align: right; }
+.cvt .cvin.chg { background: var(--sel); transition: background .1s; }
+.cvt .cvin.bad { border-color: var(--bad); background: var(--bad-bg); }
+.cvt tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
+.modal-f .sp { flex: 1 1 auto; }
