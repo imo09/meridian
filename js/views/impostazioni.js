@@ -8,6 +8,7 @@
     aspetto: 'La palette cambia barra superiore, pulsanti, marchio, splash e linea della data date. I colori del Gantt con un significato restano uguali.',
     interfaccia: 'Disposizione di barre e pannelli. Quasi tutto si cambia anche trascinando; qui si ritrovano le scelte e si torna al predefinito.',
     scorciatoie: 'Clic su una combinazione per cambiarla. Le combinazioni riservate dal browser non si possono assegnare.',
+    gesti: 'Cosa succede trascinando le barre del Gantt. Ogni gesto si può spegnere.',
     lessico: 'Le parole usate da etichette, esportazioni e stampe del progetto aperto. Una voce personalizzata vale solo per questo progetto.'
   };
   /* gruppi nell'ordine di docs/v2/riferimenti/scorciatoie.md */
@@ -87,6 +88,23 @@
       '<div class="kgrid">' + (list.length ? keyTables(list, true) : '<p class="muted">Nessun comando trovato.</p>') + '</div>';
   }
 
+  /* ---------- Gesti del Gantt (preferenze in prefs.gestures; il primo valore è il predefinito) ---------- */
+  const GESTI = [
+    ['onBar', 'Su un\'altra barra', 'Trascinando una barra su un\'altra', [['linkFS', 'Lega fine-inizio (FS)'], ['ask', 'Lega e chiedi il tipo'], ['sides', 'Tipo dai lati di partenza e arrivo'], ['off', 'Disattivato']]],
+    ['sameRow', 'Sulla stessa riga', 'Trascinando una barra non iniziata lungo la sua riga', [['moveConstraint', 'Sposta con vincolo "Inizio non prima del"'], ['moveLag', 'Sposta con lag sul legame spingente'], ['ask', 'Chiedi ogni volta'], ['off', 'Disattivato']]],
+    ['startedRem', 'Attività iniziata, parte rimanente', 'Trascinando la parte rimanente lungo la riga', [['resume', 'Sospendi e riprendi'], ['off', 'Disattivato']]],
+    ['rightEdge', 'Bordo destro', 'Trascinando la fine della barra', [['duration', 'Cambia la durata'], ['off', 'Disattivato']]],
+    ['emptyRow', 'Riga vuota', 'Trascinando dove non ci sono barre', [['create', 'Crea un\'attività'], ['off', 'Disattivato']]],
+    ['actualPart', 'Parte consuntivata', 'Trascinando dentro la parte già eseguita', [['off', 'Disattivato'], ['pct', 'Imposta la percentuale']]],
+    ['alt', 'Alt durante il gesto', 'Tenendo premuto Alt al rilascio', [['ask', 'Chiedi cosa fare'], ['alt', 'Azione alternativa']]],
+    ['snap', 'Aggancio', 'Dove si fermano le date trascinando', [['workdays', 'Giorni lavorativi'], ['calendar', 'Giorni di calendario']]]
+  ];
+  function gesti() {
+    const g = S.pref('gestures') || {};
+    return '<p class="help">Le modifiche seguono la modalità di ricalcolo: anteprima da confermare oppure Da ricalcolare. Esc annulla sempre il gesto in corso.</p>' +
+      box('Gesti del Gantt', GESTI.map(([k, t, d, opts]) => opt(t, d, '<select class="inp" data-c="gestPref" data-k="' + k + '" aria-label="' + esc(t) + '">' + opts.map(([v, l], i) => '<option value="' + v + '"' + ((g[k] || opts[0][0]) === v ? ' selected' : '') + '>' + esc(l + (i ? '' : ' (predefinito)')) + '</option>').join('') + '</select>')).join(''));
+  }
+
   /* ---------- Lessico (del progetto aperto) ---------- */
   function lessico() {
     const p = S.P(); const lx = p.lexicon || { base: 'pm', custom: {} }; const custom = lx.custom || {};
@@ -115,7 +133,7 @@
       const nav = '<nav class="setnav" aria-label="Sezioni delle impostazioni"><p class="hint">Personali: valgono per te e vanno nel backup.</p>' +
         subs.map((k) => '<a href="#/impostazioni/' + k + '" class="' + (k === sec ? 'on' : '') + '"' + (k === sec ? ' aria-current="page"' : '') + '>' + UI.ic(ICONS[k] || 'cog', 16) + esc(M.Router.label('impostazioni', k)) + '</a>').join('') +
         (adm ? '<p class="sgl">Amministrazione</p>' + [['calcolo', 'clock'], ['utenti', 'users'], ['dati', 'exchange']].map(([k, ic]) => '<a href="#/amministrazione/' + k + '">' + UI.ic(ic, 16) + esc(M.Router.label('amministrazione', k)) + '<span class="ext">' + UI.ic('chevR', 12) + '</span></a>').join('') : '') + '</nav>';
-      const body = ({ aspetto, interfaccia, scorciatoie, lessico }[sec] || aspetto)();
+      const body = ({ aspetto, interfaccia, scorciatoie, gesti, lessico }[sec] || aspetto)();
       return '<div class="head"><div><h1>Impostazioni</h1><p class="sub">' + esc(DESC[sec] || '') + '</p></div></div><div class="setw">' + nav + '<div class="setm"><h2 class="h3">' + esc(M.Router.label('impostazioni', sec)) + '</h2>' + body + '</div></div>';
     },
     after() {
@@ -198,6 +216,7 @@
   });
   Object.assign(M.C, {
     setToggle(el) { S.setPref(el.getAttribute('data-k'), !!el.checked); },
+    gestPref(el) { S.setPref('gestures', Object.assign({}, S.pref('gestures') || {}, { [el.getAttribute('data-k')]: el.value })); },
     lexSet(el) { const c = Object.assign({}, (S.P().lexicon || {}).custom); const v = el.value.trim(); if (v) c[el.getAttribute('data-k')] = v; else delete c[el.getAttribute('data-k')]; lexSave(null, c); }
   });
   M.I.keyQ = function (el) { S.ui.keyQ = el.value; S.saveUi(); M.App.render(true); const i = U.$('[data-i="keyQ"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } };

@@ -28,7 +28,7 @@
     yOf(i) { const g = geom(); return g ? g.HH + i * g.ROWH : 0; },
     /* aggancio ai giorni lavorativi del calendario dell'attività (preferenza gestures.snap) */
     snap(d, a, fine) {
-      if ((S.pref('gestures') || {}).snap === 'off') return d;
+      const sn = (S.pref('gestures') || {}).snap; if (sn === 'calendar' || sn === 'off') return d;
       const cal = calOf(a);
       return fine ? M.Cal.prevWorkEnd(cal, d) : M.Cal.nextWork(cal, d);
     },
@@ -236,7 +236,7 @@
     G.commit(addRel(from, to, type), 'Legame ' + type + ' ' + code(from) + ' → ' + code(to));
   }
   G.define('link', {
-    allow(s) { const a = s.a; return a && a.type === 'wbs' ? 'I riassuntivi non hanno legami.' : true; },
+    allow(s) { const a = s.a; return (S.pref('gestures') || {}).onBar === 'off' ? 'Il gesto per legare è spento in Impostazioni > Gesti.' : a && a.type === 'wbs' ? 'I riassuntivi non hanno legami.' : true; },
     start(s) { const b = G.barBox(s.id) || { x1: s.x0, x2: s.x0, y: s.y0 }; s.fromEnd = s.x0 >= (b.x1 + b.x2) / 2; s.sx = s.fromEnd ? b.x2 : b.x1; s.sy = b.y; },
     move(s) {
       const g = geom(); const to = s.row >= 0 ? g.rowIds[s.row] : null;
@@ -261,6 +261,8 @@
         return;
       }
       const pref = (S.pref('gestures') || {}).onBar || 'linkFS';
+      const altAsk = (S.pref('gestures') || {}).alt !== 'alt';
+      if (s.alt && !altAsk) { s.fromEnd = s.fromEnd !== undefined ? s.fromEnd : true; const b = G.barBox(to); const toStart = !b || s.x < (b.x1 + b.x2) / 2; linkDo(s.id, to, pref === 'sides' ? 'FS' : (s.fromEnd ? 'F' : 'S') + (toStart ? 'S' : 'F')); return; }
       if (s.alt || pref === 'ask') {
         M.UI.contextMenu(s.ev.clientX, s.ev.clientY, ['FS', 'SS', 'FF', 'SF'].map((t) => ({ label: M.L('rel' + t, 'esteso'), run: () => linkDo(s.id, to, t) })));
         return;
@@ -314,7 +316,8 @@
       let h = mile ? '<path d="M' + (b.x1 + (b.x2 - b.x1) / 2 + dx) + ' ' + (y + 6) + 'l7 7 -7 7 -7 -7z" class="gxs"/>' : '<rect x="' + (b.x1 + dx) + '" y="' + (y + 6) + '" width="' + Math.max(2, b.x2 - b.x1) + '" height="13" rx="1" class="gxs"/>';
       if (dx) { const x0 = mile ? b.x1 + (b.x2 - b.x1) / 2 : b.x1, x1 = x0 + dx, yy = y + 24, d = dx > 0 ? -5 : 5; h += '<path d="M' + x0 + ' ' + yy + 'H' + x1 + 'M' + (x1 + d) + ' ' + (yy - 4) + 'L' + x1 + ' ' + yy + 'L' + (x1 + d) + ' ' + (yy + 4) + '" class="gxa"/>'; }
       G.draw(h);
-      const head = '<b>Sposta: ' + U.esc(M.Lex.low(M.CPM.CSTR.SNET)) + ' ' + U.fd(m.to) + '</b>';
+      const pref0 = (S.pref('gestures') || {}).sameRow || 'moveConstraint';
+      const head = '<b>Sposta: ' + (pref0 === 'moveLag' && m.drv ? 'inizio il' : U.esc(M.Lex.low(M.CPM.CSTR.SNET))) + ' ' + U.fd(m.to) + '</b>';
       if (m.before) { G.tip(head + '<small>prima della ' + U.esc(lo('dataDate')) + ': il rilascio non cambia nulla</small>'); return; }
       const pref = (S.pref('gestures') || {}).sameRow || 'moveConstraint';
       const what = pref === 'moveLag' ? (m.drv ? lo('lag') + ' ' + (m.days > 0 ? '+' : '') + m.days + ' g sul legame che la comanda' : 'nessun legame che la comanda: crea un vincolo') : pref === 'ask' ? 'al rilascio: vincolo o ' + lo('lag') : 'crea un vincolo';
@@ -324,6 +327,7 @@
     end(s) {
       const m = moveInfo(s); if (!m || m.before || m.to === m.from) return;
       const pref = (S.pref('gestures') || {}).sameRow || 'moveConstraint';
+      if (s.alt && (S.pref('gestures') || {}).alt === 'alt') { moveDo(s, m, pref === 'moveLag' ? 'cstr' : 'lag'); return; }
       if (pref === 'ask' || s.alt) {
         M.UI.contextMenu(s.ev.clientX, s.ev.clientY, [
           { label: 'Vincolo: ' + M.Lex.low(M.CPM.CSTR.SNET) + ' ' + U.fd(m.to), run: () => moveDo(s, m, 'cstr') },

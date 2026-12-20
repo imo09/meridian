@@ -24,7 +24,7 @@
     amministrazione: { view: 'admin', label: 'Amministrazione', ready: true, subs: ['utenti', 'calcolo', 'dati', 'catalogo'], views: { catalogo: 'catalogo' },
       pages: { utenti: { label: 'Utenti e permessi' }, calcolo: { label: 'Calcolo e regole' }, dati: { label: 'Dati e backup' }, catalogo: { label: 'Catalogo info' } } },
     impostazioni: { view: 'impostazioni', label: 'Impostazioni', ready: true, subs: ['aspetto', 'interfaccia', 'scorciatoie', 'gesti', 'guida', 'lessico'],
-      pages: { aspetto: { label: 'Aspetto' }, interfaccia: { label: 'Interfaccia' }, scorciatoie: { label: 'Scorciatoie' }, gesti: { label: 'Gesti', ready: false }, guida: { label: 'Guida', ready: false }, lessico: { label: 'Lessico' } } },
+      pages: { aspetto: { label: 'Aspetto' }, interfaccia: { label: 'Interfaccia' }, scorciatoie: { label: 'Scorciatoie' }, gesti: { label: 'Gesti' }, guida: { label: 'Guida', ready: false }, lessico: { label: 'Lessico' } } },
     finestra: { view: 'finestra', label: 'Finestra separata', ready: false, subs: null }
   };
 
