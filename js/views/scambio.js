@@ -11,9 +11,10 @@
     assign: { label: 'Assegnazioni', key: 'act', fields: () => ({ act: 'ID attività', res: 'Risorsa (codice o nome)', upd: L('upd'), bud: L('budgeted'), actual: L('actual'), rem: L('remaining') }) },
     progress: { label: 'Avanzamento', key: 'code', fields: () => ({ code: 'ID attività', as: L('as'), af: L('af'), pct: L('physPct'), rd: L('rd'), actH: 'Ore ' + M.Lex.low(L('actual')) }) },
     prices: { label: 'Elenco prezzi', key: 'code', fields: () => ({ code: 'Codice', desc: 'Descrizione', um: 'UM', price: 'Prezzo unitario' }) },
+    rev: { label: 'Righe di ricavo', key: 'act', fields: () => ({ act: 'ID attività', item: 'Voce (codice)', qty: 'Quantità contrattuale', qtyDone: 'Quantità eseguita' }) },
     costs: { label: 'Righe di costo', key: 'act', fields: () => ({ act: 'ID attività', company: 'Impresa', desc: 'Descrizione', mat: 'Materiale', um: 'UM', qty: 'Quantità', unit: 'Costo unitario', qtyDone: 'Q.tà eseguita', actual: 'Consuntivo', dist: 'Distribuzione', kind: 'Natura', cbs: 'Conto' }) }
   };
-  const SYN = { code: ['id', 'id attivita', 'activity id', 'codice', 'task code', 'id attivita'], name: ['nome', 'descrizione attivita', 'activity name', 'nome attivita', 'task name'], od: ['durata', 'dur', 'original duration', 'durata originale', 'dur orig'], rd: ['rimanente', 'remaining', 'durata rimanente', 'remaining duration', 'rim'], as: ['inizio reale', 'actual start', 'started'], af: ['fine reale', 'actual finish', 'finished'], pct: ['%', 'percentuale', '% fisica', 'physical %', 'physical % complete', '% completamento'], preds: ['predecessori', 'predecessors', 'legami'], wbs: ['wbs', 'codice wbs'], act: ['id attivita', 'attivita', 'activity id', 'id'], res: ['risorsa', 'resource'], pred: ['predecessore', 'pred', 'predecessor'], succ: ['successore', 'succ', 'successor'], type: ['tipo', 'tipo legame', 'relationship type'], lag: ['lag', 'ritardo'], qty: ['quantita', 'q ta'], unit: ['costo unitario', 'prezzo', 'prezzo unitario', 'costo unit'], company: ['impresa', 'fornitore', 'vendor'], desc: ['descrizione', 'descrizione lavoro'], mat: ['materiale', 'tipo materiale'], um: ['um', 'unita di misura', 'unita'], qtyDone: ['q ta eseguita', 'quantita eseguita', 'eseguito'], actual: ['consuntivo', 'actual', 'costo effettivo'], actH: ['actual h', 'ore effettive', 'actual'], upd: ['unita per giorno', 'units time', 'units/time'], bud: ['budgeted', 'budget'] , desc: ['descrizione', 'descrizione voce', 'voce', 'lavorazione'], um: ['um', 'u m', 'unita di misura', 'unita'], price: ['prezzo', 'prezzo unitario', 'importo unitario', 'euro um', 'prezzo euro'] };
+  const SYN = { code: ['id', 'id attivita', 'activity id', 'codice', 'task code', 'id attivita'], name: ['nome', 'descrizione attivita', 'activity name', 'nome attivita', 'task name'], od: ['durata', 'dur', 'original duration', 'durata originale', 'dur orig'], rd: ['rimanente', 'remaining', 'durata rimanente', 'remaining duration', 'rim'], as: ['inizio reale', 'actual start', 'started'], af: ['fine reale', 'actual finish', 'finished'], pct: ['%', 'percentuale', '% fisica', 'physical %', 'physical % complete', '% completamento'], preds: ['predecessori', 'predecessors', 'legami'], wbs: ['wbs', 'codice wbs'], act: ['id attivita', 'attivita', 'activity id', 'id'], res: ['risorsa', 'resource'], pred: ['predecessore', 'pred', 'predecessor'], succ: ['successore', 'succ', 'successor'], type: ['tipo', 'tipo legame', 'relationship type'], lag: ['lag', 'ritardo'], qty: ['quantita', 'q ta'], unit: ['costo unitario', 'prezzo', 'prezzo unitario', 'costo unit'], company: ['impresa', 'fornitore', 'vendor'], desc: ['descrizione', 'descrizione lavoro'], mat: ['materiale', 'tipo materiale'], um: ['um', 'unita di misura', 'unita'], qtyDone: ['q ta eseguita', 'quantita eseguita', 'eseguito'], actual: ['consuntivo', 'actual', 'costo effettivo'], actH: ['actual h', 'ore effettive', 'actual'], upd: ['unita per giorno', 'units time', 'units/time'], bud: ['budgeted', 'budget'] , desc: ['descrizione', 'descrizione voce', 'voce', 'lavorazione'], um: ['um', 'u m', 'unita di misura', 'unita'], price: ['prezzo', 'prezzo unitario', 'importo unitario', 'euro um', 'prezzo euro'], item: ['voce', 'codice voce', 'codice', 'articolo', 'voce di elenco prezzi'] };
   function autoMap(kind, headers) {
     const fields = KINDS[kind].fields();
     return headers.map((h) => {
@@ -77,6 +78,18 @@
           if (row.um !== undefined && row.um !== '') it.um = String(row.um);
           if (price !== undefined) it.price = Math.round(price * 100) / 100;
         }
+      } else if (kind === 'rev') {
+        /* righe di ricavo: abbinamento per attività e voce; la stessa voce sull'attività si aggiorna */
+        const a = map.get(String(row.act || '').trim().toLowerCase()); if (!a) errs.act = 'attività inesistente';
+        const code = String(row.item || '').trim().toLowerCase();
+        const it = (p.priceList || []).find((x) => String(x.code).trim().toLowerCase() === code); if (!it) errs.item = 'voce non nell\'elenco prezzi';
+        const nums = {}; ['qty', 'qtyDone'].forEach((k) => { if (row[k] !== undefined && row[k] !== '') { const n = U.parseNum(row[k]); if (Number.isNaN(n) || n < 0) errs[k] = 'numero non valido'; else nums[k] = n; } });
+        if (!Object.keys(errs).length) {
+          a.rev = a.rev || [];
+          let l = a.rev.find((x) => x.itemId === it.id);
+          if (!l) { l = { id: U.uid('rv'), itemId: it.id, qty: 0, curve: 'attivita' }; a.rev.push(l); rep.created++; }
+          Object.assign(l, nums);
+        }
       } else if (kind === 'costs') {
         const a = map.get(String(row.act || '').trim().toLowerCase()); if (!a) errs.act = 'attività inesistente';
         const nums = {}; ['qty', 'unit', 'qtyDone', 'actual'].forEach((k) => { if (row[k] !== undefined && row[k] !== '') { const n = U.parseNum(row[k]); if (Number.isNaN(n)) errs[k] = 'numero non valido'; else nums[k] = n; } });
@@ -136,9 +149,9 @@
     apply() {
       const st = Paste.state; const parsed = Paste.parse(); if (!parsed) return;
       const objs = Paste.objs(parsed);
-      const cap = st.kind === 'costs' || st.kind === 'prices' ? 'cost' : st.kind === 'progress' ? 'progress' : 'schedule';
+      const cap = st.kind === 'costs' || st.kind === 'prices' || st.kind === 'rev' ? 'cost' : st.kind === 'progress' ? 'progress' : 'schedule';
       let rep = null;
-      const affects = st.kind !== 'costs' && st.kind !== 'prices';
+      const affects = st.kind !== 'costs' && st.kind !== 'prices' && st.kind !== 'rev';
       const ok = S.mutate((w) => { rep = applyTable(w, st.kind, objs, { addNew: st.addNew }); }, { cap, affects, origin: 'incolla', label: st.kind === 'prices' ? 'Incolla elenco prezzi (' + objs.length + ' righe)' : undefined });
       UI.closeModal();
       if (!ok) return;

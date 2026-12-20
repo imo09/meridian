@@ -93,6 +93,22 @@
       '<div class="acts">' + (S.can('cost') ? '<button type="button" class="btn sm" data-a="clAdd">' + UI.ic('plus', 16) + 'Riga di costo</button><button type="button" class="btn sm" data-a="pasteCosts">' + UI.ic('paste', 16) + 'Incolla righe da Excel</button>' : '') + UI.i('costLines') + '<span class="help">Con tipo % "Quantità" le quantità eseguite calcolano la ' + low('physPct') + ' dell\'attività.</span></div></div>';
   }
 
+  /* righe di ricavo: voce dell'elenco prezzi, quantità contrattuale ed eseguita; la produzione segue la quantità eseguita o la % fisica */
+  function tabRicavi(ctx, a) {
+    const p = ctx.p, cd = dis('cost'), pd = dis('progress'), sres = ctx.s.acts[a.id];
+    const items = p.priceList || [];
+    let tAmt = 0, tProd = 0;
+    const rows = (a.rev || []).map((l, i) => {
+      const r = VH.revLine(l, p, a, sres); tAmt += r.amount; tProd += r.prod;
+      const it = r.item;
+      return '<tr><td><input class="inp sm mono" list="dl-voci" value="' + esc(it ? it.code : '') + '" placeholder="codice o descrizione" data-c="rv" data-i="' + i + '" data-k="item"' + cd + ' aria-label="Voce"></td><td>' + esc(it ? it.desc : '') + (it ? '' : ' <span class="chip warn">voce mancante</span>') + '</td><td>' + esc(it ? it.um : '') + '</td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + esc(l.qty === undefined || l.qty === null ? '' : l.qty) + '" data-c="rv" data-i="' + i + '" data-k="qty"' + cd + ' aria-label="Quantità contrattuale"></td><td class="n">' + U.num(r.price) + '</td><td class="n"><b>' + U.num(r.amount) + '</b></td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + esc(r.fromPct ? '' : l.qtyDone) + '" placeholder="-" data-c="rv" data-i="' + i + '" data-k="qtyDone"' + pd + ' aria-label="Quantità eseguita"></td><td class="n">' + U.num(r.prod) + (r.fromPct ? ' <span class="muted small">da % fisica</span>' : '') + '</td><td>' + curveSel('rv', i, l.curve !== undefined && l.curve !== null && l.curve !== '' ? l.curve : 'attivita', cd) + '</td><td>' + (S.can('cost') ? '<button type="button" class="ibx" data-a="rvDel" data-i="' + i + '" aria-label="Elimina riga di ricavo">' + UI.ic('trash', 16) + '</button>' : '') + '</td></tr>';
+    });
+    if (rows.length > 1) rows.push('<tr class="tot"><td colspan="5"><b>Totale</b></td><td class="n"><b>' + U.num(tAmt) + '</b></td><td></td><td class="n"><b>' + U.num(tProd) + '</b></td><td colspan="2"></td></tr>');
+    return '<div class="pane col"><datalist id="dl-voci">' + items.map((x) => '<option value="' + esc(x.code) + '">' + esc(x.desc + (x.um ? ' (' + x.um + ')' : '')) + '</option>').join('') + '</datalist>' +
+      UI.table(['Voce', 'Descrizione', 'UM', { t: 'Quantità contrattuale', n: 1 }, { t: 'Prezzo', n: 1 }, { t: 'Importo', n: 1 }, { t: 'Q.tà eseguita', n: 1 }, { t: 'Prodotto', n: 1 }, 'Curva', ''], rows, { empty: items.length ? 'Nessuna riga di ricavo' : 'Nessuna riga di ricavo: prima compila l\'elenco prezzi in Struttura', cls: 'compact' }) +
+      '<div class="acts">' + (S.can('cost') ? '<button type="button" class="btn sm" data-a="rvAdd"' + (items.length ? '' : ' disabled') + '>' + UI.ic('plus', 16) + 'Riga di ricavo</button><button type="button" class="btn sm" data-a="pasteRev">' + UI.ic('paste', 16) + 'Incolla righe da Excel</button>' : '') + '<span class="help">Con la quantità eseguita il prodotto è quantità per prezzo; senza, segue la ' + low('physPct') + ' dell\'attività.</span></div></div>';
+  }
+
   function tabCodici(ctx, a) {
     return '<div class="pane"><div class="pblk"><p class="ey">Codici attività ' + UI.i('codes') + '</p><dl class="kv">' + (S.db.codeTypes || []).map((t) => '<dt>' + esc(t.id + ' - ' + t.name) + '</dt><dd><select class="inp sm" data-c="acode" data-t="' + t.id + '"' + dis() + '>' + opt([['', '-']].concat(t.values.map((v) => [v.code, v.code + ' ' + v.desc])), (a.codes || {})[t.id] || '') + '</select></dd>').join('') + '</dl></div><div class="pblk"><p class="ey">Campi personalizzati (UDF) ' + UI.i('udf') + '</p><dl class="kv">' + (S.db.udfTypes || []).map((t) => { const v = (a.udf || {})[t.id]; return '<dt>' + esc(t.name) + '</dt><dd>' + (t.type === 'indicator' ? '<select class="inp sm" data-c="audf" data-t="' + t.id + '"' + dis() + '>' + opt([['', '-'], ['Verde', 'Verde'], ['Giallo', 'Giallo'], ['Rosso', 'Rosso']], v || '') + '</select>' + (v ? ' <span class="chip ' + ({ Verde: 'ok', Giallo: 'warn', Rosso: 'bad' })[v] + '">' + esc(v) + '</span>' : '') : '<input class="inp sm" ' + (t.type === 'number' || t.type === 'cost' ? 'type="number" step="0.01"' : t.type === 'date' ? 'type="date"' : '') + ' value="' + esc(v === undefined || v === null ? '' : v) + '" data-c="audf" data-t="' + t.id + '"' + dis() + '>' + (t.unit ? ' ' + esc(t.unit) : '')) + '</dd>'; }).join('') + '</dl></div></div>';
   }
@@ -121,7 +137,7 @@
     stato: (ctx, a) => tabStato(ctx, a) + '<div class="dsec"><p class="ey">Step</p>' + tabPassi(ctx, a) + '</div>',
     generale: (ctx, a) => tabGenerale(ctx, a) + '<details class="dsec"' + (S.ui.detCodesOpen ? ' open' : '') + ' data-k="detCodesOpen"><summary>Codici e campi personalizzati</summary>' + tabCodici(ctx, a) + '</details>',
     legami: (ctx, a) => tabLegami(ctx, a),
-    costi: (ctx, a) => '<div class="dsec acurve"><span class="lbl">Curva dell\'attività</span>' + curveSel('act', -1, a.curve || 'costante', dis('cost')) + '<span class="help">' + (a.as && !a.af ? 'In corso: la curva distribuisce il residuo dopo la ' + low('dataDate') + '.' : 'Distribuisce il budget tra inizio e fine previsti.') + ' Vale per le righe impostate su "Come l\'attività".</span></div><div class="dsec"><p class="ey">Risorse assegnate</p>' + tabRisorse(ctx, a) + '</div><div class="dsec"><p class="ey">Righe di costo</p>' + tabCosti(ctx, a) + '</div>',
+    costi: (ctx, a) => '<div class="dsec acurve"><span class="lbl">Curva dell\'attività</span>' + curveSel('act', -1, a.curve || 'costante', dis('cost')) + '<span class="help">' + (a.as && !a.af ? 'In corso: la curva distribuisce il residuo dopo la ' + low('dataDate') + '.' : 'Distribuisce il budget tra inizio e fine previsti.') + ' Vale per le righe impostate su "Come l\'attività".</span></div><div class="dsec"><p class="ey">Risorse assegnate</p>' + tabRisorse(ctx, a) + '</div><div class="dsec"><p class="ey">Righe di costo</p>' + tabCosti(ctx, a) + '</div><div class="dsec"><p class="ey">' + L('revenue') + '</p>' + tabRicavi(ctx, a) + '</div>',
     note: (ctx, a) => tabNote(ctx, a) + '<div class="dsec"><p class="ey">Tavole</p>' + tabTavole(ctx, a) + '</div>'
   };
   const tabOf = () => { const t = S.pref('panels.detail.tab'); return TABS.some(([k]) => k === t) ? t : 'stato'; };
@@ -151,7 +167,7 @@
     }
   };
   function cnt(a, k) {
-    const n = k === 'costi' ? (a.assign || []).length + (a.costs || []).length : k === 'note' ? (a.notes || []).length + (a.drawings || []).length : 0;
+    const n = k === 'costi' ? (a.assign || []).length + (a.costs || []).length + (a.rev || []).length : k === 'note' ? (a.notes || []).length + (a.drawings || []).length : 0;
     return n ? ' <em class="cnt">' + n + '</em>' : '';
   }
 
@@ -292,6 +308,9 @@
     clAdd() { edit((a) => { a.costs = a.costs || []; a.costs.push({ id: U.uid('c'), company: '', desc: 'Nuova riga', mat: '', um: 'a corpo', qty: 1, unit: 0, qtyDone: 0, actual: 0, curve: 'attivita', kind: 'Materiale', cbs: '' }); }, { affects: false, cap: 'cost' }); },
     clDel(el) { const i = Number(el.getAttribute('data-i')); const a0 = cur(S.P()); const l = a0 && a0.costs[i]; if (edit((a) => { a.costs.splice(i, 1); }, { affects: false, cap: 'cost', label: 'Elimina riga di costo ' + (l ? l.desc : '') + ' da ' + (a0 ? a0.code : '') })) undoToast('Eliminata la riga di costo' + (l && l.desc ? '  + l.desc + ' : '')); },
     pasteCosts() { M.Paste.open('', 'costs'); },
+    rvAdd() { const it = (S.P().priceList || [])[0]; if (!it) { UI.toast('L\'elenco prezzi è vuoto: aggiungi prima le voci in Struttura.', 'info'); return; } edit((a) => { a.rev = a.rev || []; a.rev.push({ id: U.uid('rv'), itemId: it.id, qty: 0, curve: 'attivita' }); }, { affects: false, cap: 'cost', label: 'Nuova riga di ricavo ' + it.code + ' su ' + (cur(S.P()) || {}).code }); },
+    rvDel(el) { const i = Number(el.getAttribute('data-i')); const p = S.P(); const a0 = cur(p); const l = a0 && (a0.rev || [])[i]; const it = l && (p.priceList || []).find((x) => x.id === l.itemId); if (edit((a) => { a.rev.splice(i, 1); }, { affects: false, cap: 'cost', label: 'Elimina riga di ricavo ' + (it ? it.code : '') + ' da ' + (a0 ? a0.code : '') })) undoToast('Eliminata la riga di ricavo' + (it ? ' ' + it.code : '')); },
+    pasteRev() { M.Paste.open('', 'rev'); },
     stepAdd() { edit((a) => { a.steps = a.steps || []; a.steps.push({ name: 'Nuovo step', w: 10, pct: 0 }); }, { affects: false }); },
     stepDel(el) { const i = Number(el.getAttribute('data-i')); const a0 = cur(S.P()); const s = a0 && a0.steps[i]; if (edit((a) => { a.steps.splice(i, 1); }, { affects: false, label: 'Elimina step ' + (s ? s.name : '') + ' da ' + (a0 ? a0.code : '') })) undoToast('Eliminato lo step' + (s ? '  + s.name + ' : '')); },
     relAdd(el) {
@@ -313,7 +332,7 @@
       const w = el.getAttribute('data-w'), i = Number(el.getAttribute('data-i'));
       const p = S.P(); const a = cur(p); if (!a) return;
       const r = p.sched && p.sched.acts[a.id]; if (!r) { UI.toast('Schedula prima il programma (F9): servono le date previste.', 'info'); return; }
-      const line = w === 'asg' ? (a.assign || [])[i] : w === 'cl' ? (a.costs || [])[i] : null;
+      const line = w === 'asg' ? (a.assign || [])[i] : w === 'cl' ? (a.costs || [])[i] : w === 'rv' ? (a.rev || [])[i] : null;
       const DD = U.dnOf(p.dataDate); const started = !!a.as && !a.af;
       const cal = S.cal(a.calId || p.calId) || CPM.DEFAULT_CAL;
       const s0 = started ? Math.max(r.rs !== null && r.rs !== undefined ? r.rs : r.es, DD + 1) : r.es, e0 = started ? Math.max(r.ef, DD + 2) : r.ef;
@@ -321,6 +340,7 @@
       let amount = 0, actual = 0, label;
       if (w === 'asg') { const res = S.res(line.resId) || {}; const pr = Number(line.price !== undefined ? line.price : res.price) || 0; amount = (started ? (line.rem !== undefined ? line.rem : Math.max(0, (line.bud || 0) - (line.act || 0))) : line.bud || 0) * pr; actual = (line.act || 0) * pr; label = res.name || 'risorsa'; }
       else if (w === 'cl') { const amt = M.Costs.lineAmount(line); const done = (Number(line.qtyDone) || 0) * (Number(line.unit) || 0); amount = started ? Math.max(0, amt - done) : amt; actual = Number(line.actual) || 0; label = line.desc || line.company || 'riga di costo'; }
+      else if (w === 'rv') { const rl = VH.revLine(line, p, a, r); amount = started ? Math.max(0, rl.amount - rl.prod) : rl.amount; actual = rl.prod; label = 'ricavo ' + (rl.item ? rl.item.code : ''); }
       else { const c = M.Costs.actCost(a, S.db); amount = started ? c.rem : c.bud; actual = c.act; label = 'attività'; }
       const curve = M.Costs.curveOf(S.db, p, a, line, started ? 'residua' : 'totale');
       const stored = line ? line.curve : a.curve;
@@ -335,10 +355,10 @@
   /* salva la curva di attività (w = act), assegnazione (asg) o riga di costo (cl) */
   function setCurve(w, i, val, name) {
     const p = S.P(); const a = cur(p); if (!a) return;
-    const line = w === 'asg' ? (a.assign || [])[i] : w === 'cl' ? (a.costs || [])[i] : null;
-    const what = w === 'act' ? 'attività' : w === 'asg' ? (S.res((line || {}).resId) || {}).name || 'risorsa' : (line || {}).desc || 'riga di costo';
+    const line = w === 'asg' ? (a.assign || [])[i] : w === 'cl' ? (a.costs || [])[i] : w === 'rv' ? (a.rev || [])[i] : null;
+    const what = w === 'act' ? 'attività' : w === 'asg' ? (S.res((line || {}).resId) || {}).name || 'risorsa' : w === 'rv' ? 'ricavo ' + (((p.priceList || []).find((x) => x.id === (line || {}).itemId) || {}).code || '') : (line || {}).desc || 'riga di costo';
     const nm = name || (val === 'attivita' ? 'Come l\'attività' : M.Curves.resolve(val, S.db).name);
-    S.mutate((wp) => { const x = wp.activities.find((y) => y.id === a.id); if (!x) return; if (w === 'act') { if (val === 'costante') delete x.curve; else x.curve = val; return; } const l = w === 'asg' ? (x.assign || [])[i] : (x.costs || [])[i]; if (!l) return; l.curve = val; if (w === 'cl') delete l.dist; }, { cap: 'cost', affects: false, label: 'Curva ' + what + ' ' + a.code + ': ' + nm });
+    S.mutate((wp) => { const x = wp.activities.find((y) => y.id === a.id); if (!x) return; if (w === 'act') { if (val === 'costante') delete x.curve; else x.curve = val; return; } const l = w === 'asg' ? (x.assign || [])[i] : w === 'rv' ? (x.rev || [])[i] : (x.costs || [])[i]; if (!l) return; l.curve = val; if (w === 'cl') delete l.dist; }, { cap: 'cost', affects: false, label: 'Curva ' + what + ' ' + a.code + ': ' + nm });
   }
   M.Views.detail.setCurve = setCurve;
   Object.assign(M.C, {
@@ -360,6 +380,20 @@
       const i = Number(el.getAttribute('data-i')), k = el.getAttribute('data-k');
       const v = el.type === 'checkbox' ? el.checked : ['qty', 'unit', 'qtyDone', 'actual'].includes(k) ? Number(el.value) || 0 : el.value;
       edit((a) => { const l = a.costs[i]; if (l) l[k] = v; }, { cap: k === 'qtyDone' && !S.can('cost') ? 'progress' : 'cost', affects: false });
+    },
+    /* riga di ricavo: voce (codice o descrizione), quantità contrattuale (permesso cost), quantità eseguita (permesso progress; vuota = segue la % fisica) */
+    rv(el) {
+      const i = Number(el.getAttribute('data-i')), k = el.getAttribute('data-k'), p = S.P();
+      if (k === 'item') {
+        const t = String(el.value || '').trim().toLowerCase(); const items = p.priceList || [];
+        const it = items.find((x) => String(x.code).toLowerCase() === t) || items.find((x) => String(x.desc).toLowerCase() === t) || items.find((x) => t && String(x.desc).toLowerCase().includes(t));
+        if (!it) { UI.toast('Voce "' + el.value + '" non trovata nell\'elenco prezzi.', 'warn'); M.App.render(true); return; }
+        edit((a) => { const l = (a.rev || [])[i]; if (l) l.itemId = it.id; }, { affects: false, cap: 'cost' });
+        return;
+      }
+      const raw = String(el.value).trim(); const n = raw === '' ? null : U.parseNum(raw);
+      if (n !== null && (Number.isNaN(n) || n < 0)) { UI.toast('Quantità non valida.', 'warn'); M.App.render(true); return; }
+      edit((a) => { const l = (a.rev || [])[i]; if (!l) return; if (k === 'qtyDone' && n === null) delete l.qtyDone; else l[k] = n === null ? 0 : n; }, { affects: false, cap: k === 'qtyDone' ? 'progress' : 'cost' });
     },
     rel(el) {
       const id = el.getAttribute('data-id'), k = el.getAttribute('data-k');

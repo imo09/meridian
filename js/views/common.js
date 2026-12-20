@@ -121,6 +121,10 @@
     drawings: { label: 'Tavole', w: 120, get: (c, a) => (a.drawings || []).map((id) => ((c.p.drawings || []).find((d) => d.id === id) || {}).code).filter(Boolean).join(', '), set: (a, v, c) => { const codes = String(v || '').split(/[;,]+/).map((x) => x.trim()).filter(Boolean); const ids = []; for (const code of codes) { const d = (c.p.drawings || []).find((x) => x.code === code); if (!d) return 'tavola ' + code + ' non nel registro'; ids.push(d.id); } a.drawings = ids; return null; } },
     /* curva previsionale: quella dell'attività, oppure "Mista" se le righe ne hanno di diverse */
     curve: { label: 'Curva', w: 120, get: (c, a) => { const own = M.Curves.resolve(a.curve || 'costante', S.db).name; const names = new Set((a.assign || []).map((x) => M.Costs.totalCurve(S.db, a, x.curve).name).concat((a.costs || []).map((l) => M.Costs.totalCurve(S.db, a, l.curve, l.dist).name))); return !names.size || (names.size === 1 && names.has(own)) ? own : 'Mista'; } },
+    /* ricavi, produzione e margine dell'attività dalle righe di ricavo (vuoti senza righe) */
+    revAmt: { lab: () => [L('revenue') + ' (€)', L('revenue')], w: 100, num: 1, get: (c, a) => { const r = VH.revAct(c.p, a, c.s.acts[a.id]); return r ? r.amount : null; }, fmt: (v) => (v === null || v === undefined ? '' : U.num(v)) },
+    revProd: { lab: () => [L('prod') + ' (€)', L('prod')], w: 100, num: 1, get: (c, a) => { const r = VH.revAct(c.p, a, c.s.acts[a.id]); return r ? r.prod : null; }, fmt: (v) => (v === null || v === undefined ? '' : U.num(v)) },
+    revMargin: { lab: () => [L('margin') + ' dell\'attività (€)', L('margin')], w: 100, num: 1, get: (c, a) => { const r = VH.revAct(c.p, a, c.s.acts[a.id]); return r ? r.margin : null; }, fmt: (v) => (v === null || v === undefined ? '' : U.num(v)), cls: (v) => (v !== null && v < 0 ? 'neg' : '') },
     notes: { label: 'Ultima nota', w: 180, get: (c, a) => { const n = (a.notes || [])[a.notes.length - 1]; return n ? n.text : ''; } }
   };
   /* modifica nelle celle della tabella: tipo, valore di partenza, scelte, controllo e applicazione (regole del pannello in M.Views.detail) */
@@ -149,14 +153,14 @@
   /* tipo del valore di ogni colonna (per copia, incolla e calcoli sulla selezione) */
   const TYPES = { od: 'giorni', rd: 'giorni', tf: 'giorni', ff: 'giorni', near: 'giorni', varStart: 'giorni', varFinish: 'giorni', path: 'int', drivenCount: 'int', pct: 'pct',
     start: 'data', finish: 'data', as: 'data', af: 'data', es: 'data', ef: 'data', ls: 'data', lf: 'data', cstrD: 'data', blStart: 'data', blFinish: 'data',
-    budget: 'eur', pv: 'eur', ev: 'eur', ac: 'eur', etc: 'eur', spi: 'num', cpi: 'num' };
+    budget: 'eur', pv: 'eur', ev: 'eur', ac: 'eur', etc: 'eur', spi: 'num', cpi: 'num', revAmt: 'eur', revProd: 'eur', revMargin: 'eur' };
   /* perché una colonna non si modifica nella cella */
   const SCHED = 'calcolato dalla schedulazione: si cambia con durate, legami e vincoli';
   const RO = { start: SCHED, finish: SCHED, es: SCHED, ef: SCHED, ls: SCHED, lf: SCHED, tf: SCHED, ff: SCHED, near: SCHED, crit: SCHED, path: SCHED, driverPred: SCHED, driverType: SCHED, drivenCount: SCHED, margin: SCHED,
     status: 'segue le date reali: si cambia con inizio e fine reali', type: 'si cambia nel pannello dettagli, scheda Generale', pctType: 'si cambia nel pannello dettagli, scheda Stato', durType: 'si cambia nel pannello dettagli, scheda Generale',
     succs: 'si scrive nella colonna Predecessori delle attività che seguono', blStart: 'viene dalla baseline', blFinish: 'viene dalla baseline', varStart: 'confronto con la baseline', varFinish: 'confronto con la baseline',
     budget: 'si cambia dalle righe di costo e dalle risorse nel pannello dettagli', pv: 'calcolato dai costi e dalle date', ev: 'calcolato dai costi e dall\'avanzamento', ac: 'si cambia con i consuntivi delle righe di costo e delle risorse', etc: 'calcolato dai costi e dall\'avanzamento',
-    spi: 'indice calcolato', cpi: 'indice calcolato', resources: 'si cambia dalle assegnazioni nel pannello dettagli, scheda Risorse', curve: 'si cambia nel pannello dettagli, scheda Costi e ricavi', drawings: 'si collega nel pannello dettagli, scheda Tavole', notes: 'si aggiunge nel pannello dettagli, scheda Note', level: 'livello della Traccia' };
+    spi: 'indice calcolato', cpi: 'indice calcolato', resources: 'si cambia dalle assegnazioni nel pannello dettagli, scheda Risorse', curve: 'si cambia nel pannello dettagli, scheda Costi e ricavi', revAmt: 'si cambia con le righe di ricavo nel pannello dettagli, scheda Costi e ricavi', revProd: 'segue le quantità eseguite delle righe di ricavo o la % fisica', revMargin: 'ricavi meno costo a vita intera dell\'attività', drawings: 'si collega nel pannello dettagli, scheda Tavole', notes: 'si aggiunge nel pannello dettagli, scheda Note', level: 'livello della Traccia' };
   VH.FIELD_TYPES = TYPES;
   VH.FIELD_RO = RO;
 
@@ -201,6 +205,23 @@
     });
     void isNew;
     return errs;
+  };
+
+  /* riga di ricavo: con quantità eseguita prodotto = qtyDone × prezzo, senza = importo × % fisica / 100 (fromPct) */
+  VH.revLine = function (l, p, a, sres) {
+    const it = (p.priceList || []).find((x) => x.id === l.itemId) || null;
+    const price = it ? Number(it.price) || 0 : 0;
+    const amount = (Number(l.qty) || 0) * price;
+    const has = l.qtyDone !== undefined && l.qtyDone !== null && l.qtyDone !== '';
+    const prod = has ? (Number(l.qtyDone) || 0) * price : (amount * M.Costs.actPct(a, sres, S.db)) / 100;
+    return { item: it, price, amount, prod, fromPct: !has };
+  };
+  /* somme dell'attività: ricavi, prodotto, margine (ricavi meno costo a vita intera); null senza righe di ricavo */
+  VH.revAct = function (p, a, sres) {
+    if (!(a.rev || []).length) return null;
+    let amount = 0, prod = 0;
+    a.rev.forEach((l) => { const r = VH.revLine(l, p, a, sres); amount += r.amount; prod += r.prod; });
+    return { amount, prod, margin: amount - M.Costs.actCost(a, S.db).atc };
   };
 
   VH.newActivity = function (p, o) {
