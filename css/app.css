@@ -349,9 +349,15 @@ body:not(.expert) .adv { display: none !important; }
 
 /* tabella e Gantt */
 .gw { display: flex; height: calc(100vh - 330px); min-height: 380px; border-bottom: 1px solid var(--line); }
-.gl { flex: 0 0 auto; width: var(--glw, min(58%, 900px)); min-width: 280px; max-width: 80%; overflow: auto; resize: horizontal; border-right: 2px solid var(--line); }
+.gl { flex: 0 0 auto; width: min(var(--glw, 560px), calc(100% - 10px)); min-width: 0; overflow: auto; position: relative; }
 .gr { flex: 1 1 auto; overflow: auto; background: var(--surface); }
-.gsplit { display: none; }
+.gsplit { flex: 0 0 8px; cursor: col-resize; background: var(--line-2); border-left: 1px solid var(--line); border-right: 1px solid var(--line); display: flex; align-items: center; justify-content: center; touch-action: none; }
+.gsplit i { display: block; width: 2px; height: 28px; border-left: 2px dotted var(--muted); }
+.gsplit:hover, .gsplit.on { background: var(--on-bg); }
+.gt thead th { position: sticky; }
+.thr { position: absolute; right: 0; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 3; } .thr:hover { background: var(--line); }
+th.thdrag { opacity: .55; } .thline { position: absolute; top: 0; height: 44px; width: 2px; background: var(--bar); z-index: 4; pointer-events: none; }
+.vflt { display: grid; gap: 4px; max-height: 50vh; overflow: auto; }
 table.gt { border-collapse: separate; border-spacing: 0; font-size: 13px; table-layout: fixed; width: max-content; }
 .gt thead th { position: sticky; top: 0; z-index: 2; height: 44px; background: var(--head); border-bottom: 1px solid var(--line); text-align: left; padding: 0 4px; font: 600 13px var(--f-c); color: var(--muted); white-space: nowrap; overflow: hidden; }
 .gt th.n { text-align: right; }
@@ -635,6 +641,7 @@ ul.checks li span { color: var(--fg); }
   .band { padding: 8px 12px; top: 0; position: relative; }
   .gw { flex-direction: column; height: auto; }
   .gl { width: 100%; max-width: none; height: 46vh; resize: none; border-right: 0; border-bottom: 2px solid var(--line); }
+  .gsplit { display: none; }
   .gr { height: 46vh; }
   h1 { font-size: 30px; }
 }

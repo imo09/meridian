@@ -101,7 +101,7 @@
   function tableHtml(ctx, rows, tr, cks) {
     const fields = VH.fieldsAll(); fields.level = { label: 'Livello', short: 'Liv.', w: 44, num: 1, get: () => null };
     const fw = M.Focus.effective().widths || {};
-    const head = '<tr>' + cks.map((k) => { const f = fields[k]; const srt = M.Focus.effective().sort || {}; const on = srt.col === k; const w = Number(fw[k]) || f.w || 80; return '<th style="width:' + w + 'px;min-width:' + w + 'px" class="' + (f.num ? 'n' : '') + '" data-ctx="col" data-k="' + k + '"><button type="button" class="thb" data-a="sortBy" data-k="' + k + '" title="' + esc(f.label) + '">' + esc(f.short || f.label) + (on ? (srt.dir > 0 ? ' ▲' : ' ▼') : '') + '</button>' + (k === 'driverPred' ? UI.i('driverPred') : k === 'driverType' ? UI.i('driverType') : k === 'tf' ? UI.i('tf') : k === 'level' ? UI.i('trace') : '') + '</th>'; }).join('') + '</tr>';
+    const head = '<tr>' + cks.map((k) => { const f = fields[k]; const srt = M.Focus.effective().sort || {}; const on = srt.col === k; const w = Number(fw[k]) || f.w || 80; return '<th style="width:' + w + 'px;min-width:' + w + 'px" class="' + (f.num ? 'n' : '') + '" data-ctx="col" data-k="' + k + '"><span class="thr" data-k="' + k + '" aria-hidden="true"></span><button type="button" class="thb" data-a="sortBy" data-k="' + k + '" title="' + esc(f.label) + '">' + esc(f.short || f.label) + (on ? (srt.dir > 0 ? ' ▲' : ' ▼') : '') + '</button>' + (k === 'driverPred' ? UI.i('driverPred') : k === 'driverType' ? UI.i('driverType') : k === 'tf' ? UI.i('tf') : k === 'level' ? UI.i('trace') : '') + '</th>'; }).join('') + '</tr>';
     const body = rows.map((row) => {
       if (row.q) return quickHtml(row, cks.length);
       if (row.g) {
@@ -276,7 +276,7 @@
         const vrows = withQuick(rows, tr);
         const gh = ganttHtml(ctx, vrows, tr);
         M.Views.attivita.geom = gh.geom;
-        content = '<div class="gw" id="gw" style="--rowh:' + ROWH + 'px"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, vrows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
+        content = '<div class="gw" id="gw" style="--rowh:' + ROWH + 'px"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, vrows, tr, cks) + '</div><div class="gsplit" id="gsplit" role="separator" aria-orientation="vertical" aria-label="Divisore tra tabella e Gantt: trascina, doppio clic per cambiare la disposizione" title="Trascina per cambiare la larghezza; doppio clic: metà, solo tabella, solo Gantt"><i></i></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
           UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => [M.L('critPath') + ' ' + x.n, VH.pathColor(x.n)])).concat([[M.L('subcrit'), VH.SUBCOLOR], [M.L('baseline') + ' ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], [M.L('loe', 'esteso'), 'var(--g-loe)'], [M.L('dataDate') + ' ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
       }
       return '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Attività e Gantt</h1></div><div class="acts">' + changes +
@@ -311,13 +311,7 @@
         const sel = gl.querySelector('tr.sel');
         if (sel && M.Views.attivita._scrollToSel) { M.Views.attivita._scrollToSel = false; const top = sel.offsetTop - gl.clientHeight / 2; gl.scrollTop = top; gr.scrollTop = top; }
       }
-      if (gl && window.ResizeObserver) {
-        /* la larghezza scelta trascinando il bordo si ricorda */
-        let pressed = false, last = Math.round(gl.getBoundingClientRect().width);
-        gl.addEventListener('pointerdown', () => { pressed = true; });
-        const save = U.debounce((w) => { pressed = false; if (w !== Number(S.pref('tableWidth'))) { S.setPref('tableWidth', w, { render: false }); gl.style.setProperty('--glw', w + 'px'); } }, 300);
-        new ResizeObserver(() => { const w = Math.round(gl.getBoundingClientRect().width); if (w === last) return; last = w; if (pressed) save(w); }).observe(gl);
-      }
+      if (gl) { splitter(gl); headDrag(gl); }
       if (gr && M.Gesture) M.Gesture.attach(gr.querySelector(':scope > svg.gantt'));
       if (gl) M.Views.attivita.multi.mark();
       if (S.ui.view === 'net' && M.Views.reticolo.after) M.Views.reticolo.after();
@@ -850,7 +844,7 @@
     const grp = GROUPS().find(([g]) => g === k);
     return [{ label: 'Ordina crescente', checked: (fc.sort || {}).col === k && (fc.sort || {}).dir > 0, run: () => M.Focus.setDraft({ sort: { col: k, dir: 1 } }) },
       { label: 'Ordina decrescente', checked: (fc.sort || {}).col === k && (fc.sort || {}).dir < 0, run: () => M.Focus.setDraft({ sort: { col: k, dir: -1 } }) },
-      { label: 'Filtra per valore...', run: () => UI.prompt('Filtra: ' + f.label, 'Valore (le righe che lo contengono)', '', (v) => { if (v === null || v === undefined || v === '') return; const conds = ((fc.filter || {}).conds || []).concat([{ field: k, op: 'contiene', value: v }]); M.Focus.setDraft({ filter: Object.assign({}, fc.filter || {}, { conds }) }); }) },
+      { label: 'Filtra per valore...', run: () => valuesFilter(k) },
       { label: 'Raggruppa per questa colonna', disabled: !grp, reason: 'Si raggruppa per WBS, percorso, tipo di driver, stato e codici', run: () => M.Focus.setDraft({ group: k }) },
       { label: 'Adatta la larghezza', run: () => { const cells = [...document.querySelectorAll('#gl .gt')].length ? [...document.querySelectorAll('#gl .gt tr')].map((tr) => tr.children[[...el.parentNode.children].indexOf(el)]).filter(Boolean) : []; const cv = document.createElement('canvas').getContext('2d'); cv.font = getComputedStyle(el).font; const w = Math.min(420, Math.max(40, ...cells.map((c) => cv.measureText(c.textContent).width + 18))); M.Focus.setDraft({ widths: Object.assign({}, fc.widths || {}, { [k]: Math.round(w) }) }); } },
       { label: 'Nascondi la colonna', disabled: k === 'code' || k === 'name', reason: 'Codice e nome restano sempre', run: () => M.Focus.setDraft({ cols: cols().filter((x) => x !== k && x !== 'level') }) },
@@ -983,6 +977,8 @@
       const wid = g.id.slice(2);
       let last = -1;
       for (let j = i + 1; j < out.length && !(out[j].g && out[j].lvl <= g.lvl); j++) if (out[j].a && out[j].a.wbsId === wid) last = j;
+      const hasSub = out[i + 1] && out[i + 1].g && out[i + 1].lvl > g.lvl;
+      if (last < 0 && hasSub) continue; /* nodo che contiene solo altri nodi */
       out.splice(last >= 0 ? last + 1 : i + 1, 0, { q: true, wbsId: wid, lvl: g.lvl + 1, after: last >= 0 ? out[last].a.id : null, label: g.label });
     }
     return out;
@@ -1112,6 +1108,90 @@
   M.Keys.register({ id: 'insert', group: 'Programma', label: 'Nuova attività sotto la selezione', keys: ['Insert'], when: () => onTab() && S.can('schedule'), run: () => M.A.addAct() });
   M.Keys.register({ id: 'copy', group: 'Tabella', label: 'Copia le righe', keys: ['Ctrl+c'], when: () => onTab() && !String(window.getSelection ? window.getSelection() : '') && selIds().length > 0, run: copySel });
   M.Keys.register({ id: 'delete', group: 'Tabella', label: 'Elimina (annullabile)', keys: ['Delete'], when: () => onTab() && S.can('schedule') && selIds().length > 0, run: delSel });
+
+  /* ---------- intestazioni attive e divisore ---------- */
+  /* filtro per valore: i valori presenti nella colonna con le caselle; condizione "tra i valori" nella bozza del Focus */
+  function valuesFilter(k) {
+    const ctx = VH.ctx(); const f = VH.fieldsAll()[k]; if (!f) return;
+    const fc = M.Focus.effective(); const cur = ((fc.filter || {}).conds || []).find((c) => c.field === k && c.op === 'tra i valori');
+    const cnt = new Map(); buildRows(ctx, null).filter((r) => r.a).forEach((r) => { const v = VH.fmtField(f, ctx, r.a); cnt.set(v, (cnt.get(v) || 0) + 1); });
+    const vals = [...cnt.keys()].sort((x, y) => String(x).localeCompare(String(y), 'it', { numeric: true })).slice(0, 300);
+    const on = new Set(cur ? cur.value : vals);
+    UI.modal({ title: 'Filtra: ' + f.label, body: '<div class="vflt"><label class="ck"><input type="checkbox" id="vf-all"' + (on.size === vals.length ? ' checked' : '') + '> Tutti</label>' + vals.map((v, i) => '<label class="ck"><input type="checkbox" class="vf" data-i="' + i + '"' + (on.has(v) ? ' checked' : '') + '> ' + (v === '' ? '<i class="muted">(vuoto)</i>' : esc(v)) + ' <span class="muted small">' + cnt.get(v) + '</span></label>').join('') + '</div>',
+      foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn" data-a="vfClear">Togli il filtro</button><button type="button" class="btn-p" data-a="vfOk">Applica</button>' });
+    valuesFilter.ctx = { k, vals };
+    const all = U.$('#vf-all'); if (all) all.addEventListener('change', () => document.querySelectorAll('.vflt .vf').forEach((x) => { x.checked = all.checked; }));
+  }
+  function vfSet(list) {
+    const { k } = valuesFilter.ctx; const fc = M.Focus.effective();
+    const conds = ((fc.filter || {}).conds || []).filter((c) => !(c.field === k && c.op === 'tra i valori'));
+    if (list) conds.push({ field: k, op: 'tra i valori', value: list });
+    UI.closeModal(); M.Focus.setDraft({ filter: Object.assign({}, fc.filter || {}, { conds }) });
+  }
+  Object.assign(M.A, {
+    vfOk() { const { vals } = valuesFilter.ctx; const list = [...document.querySelectorAll('.vflt .vf')].filter((x) => x.checked).map((x) => vals[Number(x.getAttribute('data-i'))]); vfSet(list.length === vals.length ? null : list); },
+    vfClear() { vfSet(null); }
+  });
+  /* intestazioni: trascinare sposta la colonna, il bordo destro cambia la larghezza (bozza del Focus) */
+  function headDrag(gl) {
+    const thead = gl.querySelector('thead'); if (!thead) return;
+    thead.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return;
+      const grip = ev.target.closest('.thr'); const th = ev.target.closest('th[data-k]'); if (!th) return;
+      const k = th.getAttribute('data-k'); const x0 = ev.clientX;
+      if (grip) {
+        ev.preventDefault(); ev.stopPropagation();
+        const w0 = th.getBoundingClientRect().width; let w = w0;
+        const mv = (e) => { w = Math.max(36, Math.round(w0 + e.clientX - x0)); th.style.width = th.style.minWidth = w + 'px'; };
+        const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (w !== w0) M.Focus.setDraft({ widths: Object.assign({}, M.Focus.effective().widths || {}, { [k]: w }) }); };
+        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+        return;
+      }
+      if (k === 'level') return;
+      let drag = false, line = null, to = null;
+      const ths = [...thead.querySelectorAll('th[data-k]')];
+      const mv = (e) => {
+        if (!drag && Math.abs(e.clientX - x0) < 6) return;
+        drag = true; th.classList.add('thdrag');
+        if (!line) { line = document.createElement('div'); line.className = 'thline'; gl.appendChild(line); }
+        let best = null;
+        ths.forEach((t, i) => { const r = t.getBoundingClientRect(); [[r.left, i], [r.right, i + 1]].forEach(([x, pos]) => { const d = Math.abs(e.clientX - x); if (!best || d < best.d) best = { d, x, pos }; }); });
+        to = best.pos; const gr = gl.getBoundingClientRect();
+        line.style.left = (best.x - gr.left + gl.scrollLeft - 1) + 'px';
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+        th.classList.remove('thdrag'); if (line) line.remove();
+        if (!drag || to === null) return;
+        const order = ths.map((t) => t.getAttribute('data-k')).filter((x) => x !== 'level');
+        const from = order.indexOf(k); let dest = ths.slice(0, to).filter((t) => t.getAttribute('data-k') !== 'level').length;
+        if (dest > from) dest--;
+        if (dest === from) return;
+        order.splice(from, 1); order.splice(dest, 0, k);
+        const sup = (e) => { e.stopPropagation(); e.preventDefault(); }; window.addEventListener('click', sup, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', sup, { capture: true }), 300);
+        M.Focus.setDraft({ cols: order });
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    });
+  }
+  /* divisore: trascinato cambia la larghezza della tabella; doppio clic: metà, solo tabella, solo Gantt */
+  function splitter(gl) {
+    const sp = document.getElementById('gsplit'), gw = document.getElementById('gw'); if (!sp || !gw) return;
+    const save = (w) => { S.setPref('tableWidth', w, { render: false }); };
+    sp.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return; ev.preventDefault();
+      const x0 = ev.clientX, w0 = gl.getBoundingClientRect().width; let w = w0;
+      sp.classList.add('on');
+      const mv = (e) => { w = U.clamp(Math.round(w0 + e.clientX - x0), 0, gw.clientWidth - 10); gl.style.setProperty('--glw', w + 'px'); };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); sp.classList.remove('on'); if (Math.round(w) !== Math.round(w0)) save(Math.round(w)); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    });
+    sp.addEventListener('dblclick', () => {
+      const W = gw.clientWidth - 10, cur = gl.getBoundingClientRect().width;
+      const w = cur < W * 0.25 ? Math.round(W / 2) : cur > W * 0.75 ? 0 : 99999;
+      gl.style.setProperty('--glw', Math.min(w, W) + 'px'); save(w);
+    });
+  }
 
   /* ---------- interazioni di contorno del Gantt ---------- */
   const inGantt = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net'; };

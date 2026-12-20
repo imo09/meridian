@@ -68,6 +68,7 @@
     if (c.op === 'entro giorni dalla data date') { if (empty(v)) return false; const DD = U.dnOf(ctx.p.dataDate); return v >= DD && v <= DD + Number(c.value || 0); }
     if (c.op === 'tra') { const [x, y] = Array.isArray(c.value) ? c.value : String(c.value || '').split(/\s*[;,]\s*/); const lo = toVal(x, date), hi = toVal(y, date); return !empty(v) && v >= lo && v <= hi; }
     const w = toVal(c.value, date);
+    if (c.op === 'tra i valori') { const list = Array.isArray(c.value) ? c.value.map(String) : String(c.value || '').split(/\s*;\s*/); return list.includes(M.VH.fmtField(f, ctx, a)); }
     if (c.op === 'contiene') return String(v === null || v === undefined ? '' : v).toLowerCase().includes(String(c.value || '').toLowerCase());
     if (typeof w === 'number' && typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v))) v = Number(v);
     if (c.op === '=') return String(v) === String(w);
@@ -82,7 +83,7 @@
 
   const Focus = {
     BUILTIN, COLS,
-    OPS: ['=', '≠', '<', '<=', '>', '>=', 'contiene', 'vuoto', 'non vuoto', 'tra', 'entro giorni dalla data date'],
+    OPS: ['=', '≠', '<', '<=', '>', '>=', 'contiene', 'vuoto', 'non vuoto', 'tra', 'tra i valori', 'entro giorni dalla data date'],
     base,
     /* tutti i Focus del progetto: predefiniti, globali, di progetto, personali, nell'ordine scelto */
     list(p) {
