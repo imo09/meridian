@@ -1,4 +1,4 @@
-/* Meridian - componenti di interfaccia: icone, logo, icone info, finestre, avvisi, grafici SVG */
+/* meridian - componenti di interfaccia: icone, logo, icone info, finestre, avvisi, grafici SVG */
 (function (M) {
   'use strict';
   const U = M.U;
@@ -41,25 +41,38 @@
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
     undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+    redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
     layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
     print: '<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>',
+    grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
+    pin: '<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>',
+    dockR: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
+    dockB: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18"/>',
+    float: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="11" y="9" width="7" height="6" rx="1"/>',
+    win: '<rect x="3" y="7" width="13" height="13" rx="2"/><path d="M10 4h10v10M20 4l-7 7"/>',
+    collapse: '<path d="M13 6l6 6-6 6M5 6l6 6-6 6"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-6-6-9 9"/>',
     paste: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h6"/>',
     flag: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    hist: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>',
+    more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
     wifiOff: '<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18"/>'
   };
   UI.ic = (n, s, extra) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + (P[n] || '') + '</svg>';
 
-  /* Logo Meridian, variante A: M a tre barre in un cerchio-bussola, ago dorato come gamba centrale */
-  UI.logo = (s, light) => '<svg width="' + (s || 32) + '" height="' + (s || 32) + '" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="' + (light ? '#1c5a8a' : '#9fc3e6') + '" stroke-width="2"/><path d="M30 16h-2.6M16 30v-2.6M2 16h2.6" stroke="' + (light ? '#1c5a8a' : '#9fc3e6') + '" stroke-width="1.6"/><path d="M8.4 23.2V10.4l5 4.4M23.6 23.2V10.4l-5 4.4" fill="none" stroke="' + (light ? '#0f2a40' : '#ffffff') + '" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 3.2l2.7 11L16 23.4l-2.7-9.2z" fill="#e0ad00"/><path d="M16 3.2l2.7 11h-5.4z" fill="#f4c430"/></svg>';
+  /* logo: marchio Meridiana (js/brand.js) */
+  UI.logo = (s, light) => M.Brand.mark(s || 32, light ? 'light' : 'dark');
 
   /* icona info */
   UI.i = function (id, ctx) {
     const e = M.Info.I[id] || M.Info.EVI[id];
     if (!e) return '';
-    const S = M.Store.S();
-    if (!S.guideMode && !e.ess && !ctx) return '';
+    if (M.Store.pref('guide.level') !== 'completa' && !e.ess && !ctx) return '';
     return '<button type="button" class="ii" data-a="info" data-id="' + esc(id) + '" aria-label="Informazioni: ' + esc(e.t) + '">i</button>';
   };
   UI.popInfo = function (btn) {
@@ -68,7 +81,7 @@
     const ev = M.Info.EVI[id];
     let html = '';
     if (e) {
-      html = '<b class="pt">' + esc(e.t) + '</b><dl><dt>Cosa fa</dt><dd>' + esc(e.cosa) + '</dd><dt>Cosa impatta</dt><dd>' + esc(e.impatta) + '</dd><dt>Quando usarlo</dt><dd>' + esc(e.quando) + '</dd></dl>' + (e.guida ? '<a class="more" href="guida/index.html#' + e.guida + '" target="_blank" rel="noopener">Approfondisci nella Guida ' + e.guida.replace('s', '').replace('-', '.') + '</a>' : '<span class="more muted">Funzione propria di Meridian, non presente nella Guida P6.</span>');
+      html = '<b class="pt">' + esc(e.t) + '</b><dl><dt>Cosa fa</dt><dd>' + esc(e.cosa) + '</dd><dt>Cosa impatta</dt><dd>' + esc(e.impatta) + '</dd><dt>Quando usarlo</dt><dd>' + esc(e.quando) + '</dd></dl>' + (e.guida ? '<a class="more" href="guida/index.html#' + e.guida + '" target="_blank" rel="noopener">Approfondisci nella Guida ' + e.guida.replace('s', '').replace('-', '.') + '</a>' : '<span class="more muted">Funzione propria di meridian, non ancora descritta nella Guida.</span>');
     } else if (ev) {
       const v = M.VH && M.VH.lastEV ? M.VH.lastEV : null;
       const light = v ? ev.light(v) : null;
@@ -77,7 +90,7 @@
     UI.popover(btn, html);
   };
   function thresholdText(id) {
-    return ({ SPI: 'verde da 0,95, giallo 0,90-0,95, rosso sotto 0,90', CPI: 'verde da 0,95, giallo 0,90-0,95, rosso sotto 0,90', TCPI: 'verde fino a 1,00, giallo fino a 1,10, rosso oltre', SV: 'verde da 0, giallo fino a -5% del PV, rosso oltre', CV: 'verde da 0, giallo fino a -5% dell\'EV, rosso oltre', VAC: 'verde da 0, giallo fino a -5% del BAC, rosso oltre', EAC: 'verde entro il BAC, giallo fino a +5%, rosso oltre' })[id] || 'nessuna soglia: è una grandezza di riferimento';
+    return M.Lex.fill(({ SPI: 'verde da 0,95, giallo 0,90-0,95, rosso sotto 0,90', CPI: 'verde da 0,95, giallo 0,90-0,95, rosso sotto 0,90', TCPI: 'verde fino a 1,00, giallo fino a 1,10, rosso oltre', SV: 'verde da 0, giallo fino a -5% di {pv}, rosso oltre', CV: 'verde da 0, giallo fino a -5% di {ev}, rosso oltre', VAC: 'verde da 0, giallo fino a -5% di {bac}, rosso oltre', EAC: 'verde entro {bac}, giallo fino a +5%, rosso oltre' })[id] || 'nessuna soglia: è una grandezza di riferimento');
   }
 
   /* popover generico */
@@ -103,6 +116,75 @@
   UI.closePop = function () { if (popEl) { popEl.remove(); popEl = null; popFor = null; } };
   UI.popOpenFor = (el) => popFor === el;
 
+  /* menu contestuale: voci { label, icon, action (codice di M.Keys), run, disabled, reason, sub, sep } */
+  let ctxEl = null, ctxStack = [], ctxAt = 0;
+  function ctxBuild(items, level) {
+    const m = document.createElement('div');
+    m.className = 'ctxm'; m.setAttribute('role', 'menu'); m.setAttribute('data-level', level);
+    m.innerHTML = items.map((it, i) => {
+      if (it.sep) return '<div class="ctxsep" role="separator"></div>';
+      const k = it.action && M.Keys ? M.Keys.label(it.action) : '';
+      return '<button type="button" class="ctxi' + (it.sub ? ' hsub' : '') + '" role="menuitem" data-i="' + i + '"' + (it.sub ? ' aria-haspopup="menu"' : '') + (it.disabled ? ' aria-disabled="true"' : '') + (it.disabled && it.reason ? ' title="' + esc(it.reason) + '"' : it.title ? ' title="' + esc(it.title) + '"' : '') + ' tabindex="-1">' +
+        '<span class="ctxic">' + (it.icon ? UI.ic(it.icon, 15) : it.checked ? UI.ic('check', 15) : '') + '</span><span class="ctxl">' + esc(it.label) + '</span>' + (k ? '<kbd>' + esc(k) + '</kbd>' : '') + (it.sub ? UI.ic('chevR', 13) : '') + '</button>';
+    }).join('');
+    document.body.appendChild(m);
+    m.addEventListener('click', (e) => {
+      const b = e.target.closest('.ctxi'); if (!b) return;
+      e.stopPropagation();
+      const it = items[Number(b.getAttribute('data-i'))];
+      if (!it || it.disabled) return;
+      if (it.sub) { ctxOpenSub(m, b, it.sub); return; }
+      UI.closeContext();
+      try { it.run(e); } catch (er) { console.error(er); UI.toast('Errore: ' + er.message, 'bad'); }
+    });
+    m.addEventListener('pointerover', (e) => { const b = e.target.closest('.ctxi'); if (!b) return; b.focus(); const it = items[Number(b.getAttribute('data-i'))]; ctxTrim(level); if (it && it.sub && !it.disabled) ctxOpenSub(m, b, it.sub); });
+    return m;
+  }
+  function ctxPlace(m, x, y) {
+    const w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(4, Math.min(x, window.innerWidth - w - 4)) + 'px';
+    m.style.top = Math.max(4, Math.min(y, window.innerHeight - h - 4)) + 'px';
+  }
+  function ctxTrim(level) { while (ctxStack.length > level + 1) ctxStack.pop().el.remove(); }
+  function ctxOpenSub(m, b, sub) {
+    const level = Number(m.getAttribute('data-level'));
+    ctxTrim(level);
+    const s = ctxBuild(sub, level + 1);
+    const r = b.getBoundingClientRect();
+    ctxPlace(s, r.right - 2, r.top - 4);
+    if (s.getBoundingClientRect().left < r.right - 4) ctxPlace(s, r.left - s.offsetWidth + 2, r.top - 4);
+    ctxStack.push({ el: s, items: sub, opener: b });
+    b.setAttribute('aria-expanded', 'true');
+    return s;
+  }
+  UI.contextMenu = function (x, y, items) {
+    UI.closeContext(); UI.closePop();
+    if (!items || !items.length) return null;
+    ctxEl = ctxBuild(items, 0); ctxAt = Date.now();
+    ctxStack = [{ el: ctxEl, items }];
+    ctxPlace(ctxEl, x, y);
+    const first = ctxEl.querySelector('.ctxi:not([aria-disabled])'); if (first) first.focus();
+    return ctxEl;
+  };
+  UI.closeContext = function () { ctxStack.forEach((m) => m.el.remove()); ctxStack = []; ctxEl = null; };
+  UI.contextOpen = () => !!ctxEl;
+  /* tastiera: d = 1 o -1 (giù, su), 'in' (freccia destra), 'out' (freccia sinistra), 'go' (Invio) */
+  UI.contextKey = function (d) {
+    const top = ctxStack[ctxStack.length - 1]; if (!top) return;
+    const btns = [...top.el.querySelectorAll('.ctxi')];
+    let i = btns.indexOf(document.activeElement);
+    if (d === 1 || d === -1) { for (let n = 0; n < btns.length; n++) { i = (i + d + btns.length) % btns.length; if (!btns[i].hasAttribute('aria-disabled')) break; } if (btns[i]) btns[i].focus(); return; }
+    const b = btns[i]; const it = b ? top.items[Number(b.getAttribute('data-i'))] : null;
+    if (d === 'out') { if (ctxStack.length > 1) { const o = ctxStack.pop(); o.el.remove(); if (o.opener) { o.opener.removeAttribute('aria-expanded'); o.opener.focus(); } } return; }
+    if (!it || it.disabled) return;
+    if (it.sub) { const s = ctxOpenSub(top.el, b, it.sub); const f = s.querySelector('.ctxi:not([aria-disabled])'); if (f) f.focus(); return; }
+    if (d === 'go') b.click();
+  };
+  document.addEventListener('pointerdown', (e) => { if (ctxEl && !(e.target.closest && e.target.closest('.ctxm'))) UI.closeContext(); }, true);
+  /* lo scorrimento chiude il menu, tranne quello arrivato subito dopo l'apertura (scorrimento già in corso) */
+  document.addEventListener('scroll', (e) => { if (ctxEl && Date.now() - ctxAt > 250 && !(e.target.closest && e.target.closest('.ctxm'))) UI.closeContext(); }, true);
+  window.addEventListener('resize', () => UI.closeContext());
+
   /* finestra modale */
   let modalStack = [];
   UI.modal = function (o) {
@@ -126,18 +208,26 @@
   };
   UI.prompt = function (title, label, value, cb, o) {
     o = o || {};
-    UI.modal({ title, body: '<label class="fld">' + esc(label) + (o.area ? '<textarea class="inp" rows="3" id="pr-v">' + esc(value || '') + '</textarea>' : '<input class="inp" id="pr-v" value="' + esc(value || '') + '">') + '</label>' + (o.help ? '<p class="help">' + o.help + '</p>' : ''), foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="modalOk">' + esc(o.ok || 'Conferma') + '</button>', after: (w) => { const go = () => { const v = w.querySelector('#pr-v').value; UI.closeModal(); cb(v); }; w.querySelector('[data-a="modalOk"]').addEventListener('click', (e) => { e.stopPropagation(); go(); }); if (!o.area) w.querySelector('#pr-v').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); } });
+    UI.modal({ title, body: '<form id="pr-f" onsubmit="return false"><label class="fld">' + esc(label) + (o.area ? '<textarea class="inp" rows="3" id="pr-v">' + esc(value || '') + '</textarea>' : '<input class="inp" id="pr-v" value="' + esc(value || '') + '">') + '</label>' + (o.help ? '<p class="help">' + o.help + '</p>' : '') + '</form>', foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="modalOk">' + esc(o.ok || 'Conferma') + '</button>', after: (w) => { const go = () => { const v = w.querySelector('#pr-v').value; UI.closeModal(); cb(v); }; w.querySelector('[data-a="modalOk"]').addEventListener('click', (e) => { e.stopPropagation(); go(); }); w.querySelector('#pr-f').addEventListener('submit', (e) => { e.preventDefault(); go(); }); } });
   };
 
   /* avvisi */
-  UI.toast = function (msg, kind) {
+  /* o.action = { label, run }: pulsante nel messaggio, che resta visibile 6 secondi */
+  UI.toast = function (msg, kind, o) {
+    o = o || {};
     let box = document.getElementById('toasts');
     if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
     const t = document.createElement('div');
     t.className = 'toast ' + (kind || 'ok');
-    t.textContent = msg;
+    const out = () => { t.classList.add('out'); setTimeout(() => t.remove(), 400); };
+    if (o.action) {
+      const sp = document.createElement('span'); sp.textContent = msg; t.appendChild(sp);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tact'; b.textContent = o.action.label;
+      b.addEventListener('click', (e) => { e.stopPropagation(); out(); try { o.action.run(); } catch (er) { console.error(er); } });
+      t.appendChild(b);
+    } else t.textContent = msg;
     box.appendChild(t);
-    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, kind === 'bad' ? 7000 : 3800);
+    setTimeout(out, o.action ? 6000 : kind === 'bad' ? 7000 : 3800);
   };
 
   /* elementi ricorrenti */
@@ -170,20 +260,20 @@
     const step = Math.max(1, Math.ceil(n / (o.maxLabels || 14)));
     o.labels.forEach((l, i) => { if (i % step === 0 || i === n - 1) g += '<text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(l) + '</text>'; });
     if (o.band) g += '<rect x="' + ml + '" y="' + Y(o.band[1]) + '" width="' + iw + '" height="' + Math.max(0, Y(o.band[0]) - Y(o.band[1])) + '" class="band-ref"/>' + (o.refLine !== undefined ? '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(o.refLine) + '" y2="' + Y(o.refLine) + '" class="refl"/><text x="' + (W - mr + 6) + '" y="' + (Y(o.refLine) + 4) + '" class="ax">' + esc(o.refLabel || '') + '</text>' : '');
-    (o.areas || []).forEach((a) => { g += '<path d="M' + X(a.x) + ' ' + Y(a.y1) + 'L' + X(a.x) + ' ' + Y(a.y2) + '" class="vbr" stroke="' + a.color + '"/><text x="' + (X(a.x) - 6) + '" y="' + ((Y(a.y1) + Y(a.y2)) / 2 + 4) + '" class="lbl" text-anchor="end" fill="' + a.color + '">' + esc(a.label) + '</text>'; });
+    (o.areas || []).forEach((a) => { g += '<path d="M' + X(a.x) + ' ' + Y(a.y1) + 'L' + X(a.x) + ' ' + Y(a.y2) + '" class="vbr" style="stroke:' + a.color + '"/><text x="' + (X(a.x) - 6) + '" y="' + ((Y(a.y1) + Y(a.y2)) / 2 + 4) + '" class="lbl" text-anchor="end" style="fill:' + a.color + '">' + esc(a.label) + '</text>'; });
     if (o.vline !== undefined && o.vline !== null) g += '<line x1="' + X(o.vline) + '" x2="' + X(o.vline) + '" y1="' + mt + '" y2="' + (mt + ih) + '" class="ddl"/><text x="' + (X(o.vline) + 4) + '" y="' + (mt + 10) + '" class="ax">' + esc(o.vlabel || '') + '</text>';
     const ends = [];
     o.series.forEach((s) => {
       let d = '', started = false, last = null;
       s.pts.forEach((p, i) => { if (!p || p[1] === null || p[1] === undefined) { started = false; return; } d += (started ? 'L' : 'M') + X(p[0] !== undefined ? p[0] : i) + ' ' + Y(p[1]); started = true; last = p; });
-      g += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.w || 2.5) + '"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + '/>';
-      (s.dots || []).forEach((p) => { g += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="4" fill="' + s.color + '"/>'; });
+      g += '<path d="' + d + '" fill="none" style="stroke:' + s.color + '" stroke-width="' + (s.w || 2.5) + '"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + '/>';
+      (s.dots || []).forEach((p) => { g += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="4" style="fill:' + s.color + '"/>'; });
       if (last && s.label !== false) ends.push({ y: Y(last[1]), x: X(last[0]), text: s.name + (s.endFmt ? ' ' + s.endFmt(last[1]) : ''), color: s.color });
     });
     ends.sort((a, b) => a.y - b.y);
     for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
-    ends.forEach((e) => { g += '<text x="' + (W - mr + 6) + '" y="' + (e.y + 4) + '" class="lbl" fill="' + e.color + '">' + esc(e.text) + '</text><line x1="' + e.x + '" x2="' + (W - mr + 2) + '" y1="' + e.y + '" y2="' + e.y + '" stroke="' + e.color + '" stroke-dasharray="2 3" stroke-width="1"/>'; });
-    (o.marks || []).forEach((m) => { g += '<circle cx="' + X(m.x) + '" cy="' + Y(m.y) + '" r="4.5" fill="' + m.color + '" stroke="#fff" stroke-width="1.5"/><text x="' + (X(m.x) + (m.dx || -8)) + '" y="' + (Y(m.y) + (m.dy || -8)) + '" class="lbl" text-anchor="' + (m.anchor || 'end') + '" fill="' + m.color + '">' + esc(m.label) + '</text>'; });
+    ends.forEach((e) => { g += '<text x="' + (W - mr + 6) + '" y="' + (e.y + 4) + '" class="lbl" style="fill:' + e.color + '">' + esc(e.text) + '</text><line x1="' + e.x + '" x2="' + (W - mr + 2) + '" y1="' + e.y + '" y2="' + e.y + '" style="stroke:' + e.color + '" stroke-dasharray="2 3" stroke-width="1"/>'; });
+    (o.marks || []).forEach((m) => { g += '<circle cx="' + X(m.x) + '" cy="' + Y(m.y) + '" r="4.5" style="fill:' + m.color + ';stroke:var(--surface)" stroke-width="1.5"/><text x="' + (X(m.x) + (m.dx || -8)) + '" y="' + (Y(m.y) + (m.dy || -8)) + '" class="lbl" text-anchor="' + (m.anchor || 'end') + '" style="fill:' + m.color + '">' + esc(m.label) + '</text>'; });
     return g + '</svg>';
   };
 
@@ -201,14 +291,14 @@
     o.labels.forEach((l, i) => {
       let acc = 0;
       const tot = U.sum(o.stacks[i]);
-      o.stacks[i].forEach((v, j) => { if (!v) return; const y0 = Y(acc), y1 = Y(acc + v); g += '<rect x="' + (X(i) - bw / 2) + '" y="' + y1 + '" width="' + bw + '" height="' + Math.max(0, y0 - y1) + '" fill="' + o.colors[j] + '"><title>' + esc(o.names[j] + ': ' + (o.yFmt ? o.yFmt(v) : U.num(v, 0))) + '</title></rect>'; acc += v; });
+      o.stacks[i].forEach((v, j) => { if (!v) return; const y0 = Y(acc), y1 = Y(acc + v); g += '<rect x="' + (X(i) - bw / 2) + '" y="' + y1 + '" width="' + bw + '" height="' + Math.max(0, y0 - y1) + '" style="fill:' + o.colors[j] + '"><title>' + esc(o.names[j] + ': ' + (o.yFmt ? o.yFmt(v) : U.num(v, 0))) + '</title></rect>'; acc += v; });
       const cap = o.cap ? o.cap[i] : null;
       if (cap !== null && cap !== undefined && tot > cap) g += '<rect x="' + (X(i) - bw / 2) + '" y="' + Y(tot) + '" width="' + bw + '" height="' + Math.max(0, Y(cap) - Y(tot)) + '" class="over"/>';
       if (o.showTotals && tot) g += '<text x="' + X(i) + '" y="' + (Y(tot) - 5) + '" class="lbl" text-anchor="middle">' + esc(o.yFmt ? o.yFmt(tot) : U.num(tot, 0)) + '</text>';
       g += '<text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(l) + '</text>';
     });
     if (o.cap) { let d = ''; o.cap.forEach((c, i) => { const x0 = X(i) - (iw / n) / 2, x1 = X(i) + (iw / n) / 2; d += (i ? 'L' : 'M') + x0 + ' ' + Y(c || 0) + 'L' + x1 + ' ' + Y(c || 0); }); g += '<path d="' + d + '" class="capl"/>'; }
-    if (o.line) { let d = ''; o.line.forEach((c, i) => { d += (i ? 'L' : 'M') + X(i) + ' ' + Y(c || 0); }); g += '<path d="' + d + '" fill="none" stroke="' + (o.lineColor || '#0f2a40') + '" stroke-width="2.5"/>'; o.line.forEach((c, i) => { if (i === o.line.length - 1) g += '<text x="' + (X(i) - 4) + '" y="' + (Y(c) - 8) + '" class="lbl" text-anchor="end">' + esc(o.lineName + ' ' + (o.yFmt ? o.yFmt(c) : U.num(c, 0))) + '</text>'; }); }
+    if (o.line) { let d = ''; o.line.forEach((c, i) => { d += (i ? 'L' : 'M') + X(i) + ' ' + Y(c || 0); }); g += '<path d="' + d + '" fill="none" style="stroke:' + (o.lineColor || 'var(--top)') + '" stroke-width="2.5"/>'; o.line.forEach((c, i) => { if (i === o.line.length - 1) g += '<text x="' + (X(i) - 4) + '" y="' + (Y(c) - 8) + '" class="lbl" text-anchor="end">' + esc(o.lineName + ' ' + (o.yFmt ? o.yFmt(c) : U.num(c, 0))) + '</text>'; }); }
     return g + '</svg>';
   };
 

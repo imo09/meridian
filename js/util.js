@@ -1,4 +1,4 @@
-/* Meridian - utilità comuni: formattazione italiana, date, DOM */
+/* meridian - utilità comuni: formattazione italiana, date, DOM */
 (function (M) {
   'use strict';
   const U = {};

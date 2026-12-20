@@ -1,15 +1,15 @@
 # meridian 2.0 - lavoro a blocchi
 
-Il lavoro della 2.0 è diviso in 21 blocchi: **una sessione (chat) per blocco**, poi si apre una sessione nuova. I blocchi seguono l'ordine dei task (con le eccezioni del [README](README.md)) e sono dimensionati per stare dentro una sessione senza riassunti automatici del contesto.
+Il lavoro della 2.0 è diviso in 23 blocchi: **una sessione (chat) per blocco**, poi si apre una sessione nuova. I blocchi seguono l'ordine dei task (con le eccezioni del [README](README.md)) e sono dimensionati per stare dentro una sessione senza riassunti automatici del contesto.
 
-Aggiornato al 13/12/2026.
+Aggiornato al 20/12/2026.
 
 ## 1. Come si usa
 
 1. **In ogni nuova sessione** si scrive: "Fai il prossimo blocco". `CLAUDE.md` fa leggere i documenti, il diario dice quale blocco tocca.
 2. **Fine del blocco**: tutti i suoi task fatti, ognuno con verifiche, commit e push; nel diario la riga "Blocco Bnn completato"; riepilogo finale con il prossimo blocco. Poi si apre una sessione nuova.
 3. **Blocco interrotto** (task bloccato, sessione chiusa): la sessione successiva riparte dal primo task non fatto dello stesso blocco.
-4. **Blocchi che chiudono una fase**: contengono anche il passo "Fine della fase" (build e commit di fase). È il momento consigliato per una tua occhiata all'app.
+4. **Blocchi che chiudono una fase**: contengono anche il passo "Fine della fase" (build e commit di fase) e la richiesta di unione da `v2` a `main`. È il momento consigliato per una tua occhiata all'app.
 
 ## 2. Come è fatta la stima
 
@@ -34,16 +34,18 @@ Aggiornato al 13/12/2026.
 | B09 | T-45, T-46, T-47, T-48 | Lessico applicato a tutta l'app; motore dei gesti, lega, sposta | 265 | fase 4 |
 | B10 | T-49, T-50, T-51, T-52, T-53 | Altri gesti, sospensione e Dividi, impostazioni dei gesti; menu contestuali di Gantt e reticolo, zoom e scheda | 275 | - |
 | B11 | T-54, T-55, T-56, T-57, T-58 | Tabella: celle modificabili, inserimento rapido, selezione multipla; intestazioni e divisore, solo righe visibili, niente conferme | 270 | fase 5 |
-| B12 | T-91, T-92, T-93, T-59 | Libreria delle curve, editor con cursori; curve su attività, risorse e costi; elenco prezzi | 220 | - |
-| B13 | T-60, T-61, T-62, T-63, T-64, T-65 | Righe di ricavo, calcolo di ricavi e margine; modulo Costi e ricavi, elimina e chiudi issue e rischi; rischi quantificati, what-if e progetto di studio | 300 | - |
-| B14 | T-66, T-67, T-68, T-69 | Registro di issue e rischi, risultato di commessa; libreria PDF e caratteri, modelli di pagina | 200 | fase 6 |
-| B15 | T-70, T-71, T-72, T-73 | Elementi stampabili, composizione delle pagine; generazione del PDF, Centro stampe | 265 | - |
-| B16 | T-74, T-75, T-76, T-77, T-78 capitoli 1-2 | Pacchetti, PDF con i dati, Excel con stile; struttura della guida, Primi passi, Portafoglio | 250 | fase 7 |
-| B17 | T-78 capitoli 3-6, T-78 capitoli 7-10 | Struttura, Programma, Avanzamento, Controllo; costi e ricavi, Risorse, Stampe, Scambio dati | 255 | - |
-| B18 | T-78 capitoli 11-12, T-79, T-80, T-81 | Impostazioni, Navigazione, Glossario; info rapida, livelli e pannello Guida, controllo delle ancore | 235 | - |
-| B19 | T-82, T-83, T-84, T-85 | Motore dei percorsi guidati, Il tuo primo piano; aggiornamento mensile guidato, immediatezza in tutta l'app | 235 | fase 8 (con T-84) |
-| B20 | T-86, T-87, T-88, T-94, T-95 | Prestazioni, accessibilità e contrasti, test del motore; progetto di riferimento, generatori dei progetti di collaudo | 260 | - |
-| B21 | T-96, T-97, T-90, T-89 | Scenari completi automatici; controlli trasversali, copertura, collaudo unico; prove su dispositivi reali (con te), rilascio della 2.0 | 295 | fase 9 |
+| B12 | T-104, T-98, T-99, T-105 | Revisione dopo la fase 5: Programma compatto, intervalli di celle con copia e incolla, barra di stato con i calcoli, protezione dei dati nel browser | 280 | revisione |
+| B13 | T-91, T-92, T-93, T-59 | Libreria delle curve, editor con cursori; curve su attività, risorse e costi; elenco prezzi | 220 | - |
+| B14 | T-60, T-61, T-62, T-63, T-64, T-65 | Righe di ricavo, calcolo di ricavi e margine; modulo Costi e ricavi, elimina e chiudi issue e rischi; rischi quantificati, what-if e progetto di studio | 300 | - |
+| B15 | T-66, T-67, T-68, T-69 | Registro di issue e rischi, risultato di commessa; libreria PDF e caratteri, modelli di pagina | 200 | fase 6 |
+| B16 | T-70, T-71, T-72, T-73 | Elementi stampabili, composizione delle pagine; generazione del PDF, Centro stampe | 265 | - |
+| B17 | T-74, T-75, T-76, T-100, T-101, T-102 | Pacchetti, PDF con i dati, Excel con stile; Assistente IA: estratto dei dati, prompt, reimportazione con anteprima | 290 | fase 7 |
+| B18 | T-77, T-78 capitoli 1-6 | Struttura della guida; Primi passi, Portafoglio, Struttura, Programma, Avanzamento, Controllo | 240 | - |
+| B19 | T-78 capitoli 7-12, T-79 | Costi e ricavi, Risorse, Stampe, Scambio dati, Impostazioni, Navigazione; Glossario | 235 | - |
+| B20 | T-80, T-81, T-82, T-83 | Info rapida, livelli e pannello Guida, controllo delle ancore; motore dei percorsi guidati, Il tuo primo piano | 230 | - |
+| B21 | T-84, T-85, T-86, T-87, T-88 | Aggiornamento mensile guidato; immediatezza in tutta l'app, prestazioni, accessibilità e contrasti, test del motore | 275 | fase 8 (con T-84) |
+| B22 | T-103, T-94, T-95, T-96 | Telefono e tablet (ipotesi da confermare all'inizio del blocco); progetto di riferimento, generatori dei progetti di collaudo, scenari completi automatici | 270 | - |
+| B23 | T-97, T-90, T-89 | Controlli trasversali, copertura, collaudo unico; prove su dispositivi reali (con te), rilascio della 2.0 | 230 | fase 9 |
 
 ## 4. Cosa guardare a fine fase (facoltativo, consigliato)
 
@@ -51,8 +53,8 @@ Aggiornato al 13/12/2026.
 2. **Fase 2 (B04)**: logo, nome, splash e le cinque palette.
 3. **Fase 3 (B06)**: barra laterale, pannelli agganciabili, pagina Impostazioni.
 4. **Fase 4 (B09)**: Indietro e Annulla, Cronologia, ricerca, Focus, menu contestuali, lessico.
-5. **Fase 5 (B11)**: gesti nel Gantt e tabella come un foglio di calcolo.
-6. **Fase 6 (B14)**: curve con cursori, ricavi, rischi, risultato di commessa.
-7. **Fase 7 (B16)**: Centro stampe e un PDF del report mensile.
-8. **Fase 8 (B19)**: guida, info rapida, percorsi guidati.
-9. **Fase 9 (B21)**: esito del collaudo in `docs/v2/collaudo.md` e prove sui dispositivi.
+5. **Fase 5 (B11)**: gesti nel Gantt e tabella come un foglio di calcolo. **Revisione (B12)**: Programma compatto con le righe Focus e Percorsi critici chiuse, intervalli copiati in Excel, barra di stato con somma, media e calcoli tra date.
+6. **Fase 6 (B15)**: curve con cursori, ricavi, rischi, risultato di commessa.
+7. **Fase 7 (B17)**: Centro stampe e un PDF del report mensile; un aggiornamento fatto passando dall'Assistente IA.
+8. **Fase 8 (B21)**: guida, info rapida, percorsi guidati.
+9. **Fase 9 (B23)**: esito del collaudo in `docs/v2/collaudo.md` e prove sui dispositivi. All'inizio di B22 servono le tue risposte alle ipotesi su telefono e tablet (T-103).

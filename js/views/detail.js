@@ -1,10 +1,11 @@
-/* Meridian - pannello dettagli dell'attività (parte bassa come in P6) */
+/* meridian - pannello dettagli dell'attività, nel gestore dei pannelli (cinque schede) */
 (function (M) {
   'use strict';
-  const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, CPM = M.CPM, esc = U.esc;
-  const TABS = ['Generale', 'Stato', 'Risorse', 'Legami', 'Costi', 'Codici', 'Passi', 'Tavole', 'Note'];
-  const DT = { FDU: 'Fixed Duration and Units/Time', FDQ: 'Fixed Duration and Units', FR: 'Fixed Units/Time', FQ: 'Fixed Units' };
-  const PT = { phys: 'Physical', dur: 'Duration', units: 'Units', qty: 'Quantità (righe di costo)' };
+  const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, CPM = M.CPM, esc = U.esc, L = M.L, low = (k, f) => M.Lex.low(L(k, f));
+  /* schede del pannello; in basso Stato, Legami e Costi e ricavi stanno affiancate */
+  const TABS = [['stato', 'Stato'], ['generale', 'Generale'], ['legami', 'Legami'], ['costi', 'Costi e ricavi'], ['note', 'Note e tavole']];
+  const COLS = ['stato', 'legami', 'costi'];
+  const MODS = ['programma', 'avanzamento', 'costi', 'risorse', 'controllo'];
 
   const opt = (list, val) => list.map(([k, v]) => '<option value="' + esc(k) + '"' + (String(k) === String(val === undefined || val === null ? '' : val) ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
   const ro = () => !S.can('schedule');
@@ -15,14 +16,14 @@
   function tabGenerale(ctx, a) {
     const wbsOpts = (ctx.p.wbs || []).map((w) => [w.id, VH.wbsPath(ctx, w.id) + ' ' + w.name]);
     return '<div class="pane"><div class="grid3">' +
-      '<label class="fld">Activity ID<input class="inp mono" value="' + esc(a.code) + '" data-c="af" data-k="code"' + dis() + '></label>' +
+      '<label class="fld">ID attività<input class="inp mono" value="' + esc(a.code) + '" data-c="af" data-k="code"' + dis() + '></label>' +
       '<label class="fld span2">Nome<input class="inp" value="' + esc(a.name) + '" data-c="af" data-k="name"' + dis() + '></label>' +
-      '<label class="fld">WBS ' + UI.i('wbs') + '<select class="inp" data-c="af" data-k="wbsId"' + dis() + '>' + opt(wbsOpts, a.wbsId) + '</select></label>' +
+      '<label class="fld">' + L('wbs') + ' ' + UI.i('wbs') + '<select class="inp" data-c="af" data-k="wbsId"' + dis() + '>' + opt(wbsOpts, a.wbsId) + '</select></label>' +
       '<label class="fld">Tipo attività ' + UI.i('actType') + '<select class="inp" data-c="af" data-k="type"' + dis() + '>' + opt(Object.entries(CPM.TYPES), a.type) + '</select></label>' +
       '<label class="fld">Calendario ' + UI.i('calendar') + '<select class="inp" data-c="af" data-k="calId"' + dis() + '>' + opt([['', 'Del progetto (' + ((S.cal(ctx.p.calId) || {}).name || '') + ')']].concat(S.db.calendars.map((c) => [c.id, c.name])), a.calId || '') + '</select></label>' +
       '<label class="fld">Responsabile (OBS)<select class="inp" data-c="af" data-k="obs"' + dis() + '>' + opt([['', '-']].concat(S.db.obs.map((o) => [o.id, o.name])), a.obs || '') + '</select></label>' +
-      '<label class="fld adv">Tipo di durata ' + UI.i('durType') + '<select class="inp" data-c="af" data-k="durType"' + dis() + '>' + opt(Object.entries(DT), a.durType || 'FDU') + '</select></label>' +
-      '<label class="fld">Tipo % completamento ' + UI.i('pctType') + '<select class="inp" data-c="af" data-k="pctType"' + dis() + '>' + opt(Object.entries(PT), a.pctType || 'phys') + '</select></label>' +
+      '<label class="fld adv">' + L('durType') + ' ' + UI.i('durType') + '<select class="inp" data-c="af" data-k="durType"' + dis() + '>' + opt(VH.DUR_TYPES(), a.durType || 'FDU') + '</select></label>' +
+      '<label class="fld adv">Tipo % completamento ' + UI.i('pctType') + '<select class="inp" data-c="af" data-k="pctType"' + dis() + '>' + opt(VH.PCT_TYPES(), a.pctType || 'phys') + '</select></label>' +
       '</div>' + (S.can('schedule') ? '<div class="acts"><button type="button" class="btn sm" data-a="actDup">' + UI.ic('copy', 16) + 'Duplica</button><button type="button" class="btn-d sm" data-a="actDel">' + UI.ic('trash', 16) + 'Elimina attività</button></div>' : '') + '</div>';
   }
 
@@ -35,20 +36,22 @@
     const pct = M.Costs.actPct(a, r, S.db);
     const cstr = a.cstr || {};
     return '<div class="pane flexw">' +
-      '<div class="pblk"><p class="ey">Durata (giorni)</p><dl class="kv"><dt>Original</dt><dd>' + (a.type === 'loe' ? U.int(r.odCalc || 0) + ' <span class="muted small">dai legami</span>' : mile ? '0' : '<input class="inp xs" type="number" min="0" value="' + (a.od || 0) + '" data-c="af" data-k="od"' + dis() + ' aria-label="Durata originale">') + '</dd><dt>Actual</dt><dd>' + U.int(actualDur) + '</dd><dt>Remaining</dt><dd>' + (a.as && !a.af && !mile && a.type !== 'loe' ? '<input class="inp xs" type="number" min="0" value="' + rem + '" data-c="af" data-k="rd"' + dis('progress') + ' aria-label="Durata rimanente">' : U.int(a.type === 'loe' ? r.dur || 0 : rem || 0)) + '</dd><dt>At completion</dt><dd' + (actualDur + (rem || 0) > (a.od || 0) && a.as && !mile ? ' class="neg"' : '') + '>' + U.int(actualDur + (rem || 0)) + '</dd></dl></div>' +
-      '<div class="pblk"><p class="ey">Stato ' + UI.i('progressEntry') + '</p><dl class="kv"><dt><label><input type="checkbox" data-c="af" data-k="started"' + (a.as ? ' checked' : '') + dis('progress') + '> Started</label></dt><dd>' + (a.as ? '<input class="inp sm" type="date" value="' + a.as + '" data-c="af" data-k="as"' + dis('progress') + ' aria-label="Inizio reale">' : '<span class="muted">-</span>') + '</dd><dt><label><input type="checkbox" data-c="af" data-k="finished"' + (a.af ? ' checked' : '') + dis('progress') + (a.as ? '' : ' disabled') + '> Finished</label></dt><dd>' + (a.af ? '<input class="inp sm" type="date" value="' + a.af + '" data-c="af" data-k="af"' + dis('progress') + ' aria-label="Fine reale">' : '<span class="muted">da compilare</span>') + '</dd><dt>' + PT[a.pctType || 'phys'] + ' %</dt><dd>' + (byCalc ? '<b>' + U.pct(pct) + '</b> <span class="muted small">calcolata</span>' : '<input class="inp xs" type="number" min="0" max="100" step="0.01" value="' + (Number(a.pct) || 0) + '" data-c="af" data-k="pct"' + dis('progress') + ' aria-label="Percentuale">') + '</dd></dl></div>' +
-      '<div class="pblk"><p class="ey">Vincolo e float ' + UI.i('constraint') + '</p><dl class="kv"><dt>Vincolo primario</dt><dd><select class="inp sm" data-c="af" data-k="cstrT"' + dis() + '>' + opt([['', 'nessuno']].concat(Object.entries(CPM.CSTR)), cstr.t || '') + '</select></dd>' + (cstr.t && cstr.t !== 'ALAP' ? '<dt>Data vincolo</dt><dd><input class="inp sm" type="date" value="' + (cstr.d || '') + '" data-c="af" data-k="cstrD"' + dis() + '></dd>' : '') + '<dt>Total float</dt><dd class="' + (r.tf < 0 ? 'neg' : '') + '">' + (r.tf === null || r.tf === undefined ? '-' : U.int(r.tf)) + '</dd><dt>Free float</dt><dd>' + (r.ff === null || r.ff === undefined ? '-' : U.int(r.ff)) + '</dd><dt>Sul Longest Path</dt><dd>' + (r.dist === 0 ? 'sì' : r.dist === null || r.dist === undefined ? '-' : 'no (' + U.int(r.dist) + ' g)') + '</dd><dt>Percorso critico</dt><dd>' + (r.crit ? '<i class="pdot" style="background:' + VH.pathColor(r.path) + '"></i>P' + r.paths.join(', P') : r.sub ? 'sub-critica' : 'no') + '</dd></dl></div>' +
-      '<div class="pblk why"><p class="ey">Perché è qui ' + UI.i('driverType') + '</p><p>' + esc(r.why || 'Non ancora schedulata: lancia F9.') + '</p>' + (r.margin ? '<p class="small">Margine sul secondo vincolo: <b>' + r.margin.days + ' g</b> (' + esc(r.margin.by) + ').</p>' : '') + '<p class="small muted">Prima la spunta, poi la data. Le date reali devono stare entro la data date (' + U.fd(ctx.p.dataDate) + '), le rimanenti dopo.' + (S.ui.trace.on ? ' In Traccia le modifiche vanno in anteprima.' : '') + '</p></div></div>';
+      '<div class="pblk"><p class="ey">Durata (giorni)</p><dl class="kv"><dt>' + L('od') + '</dt><dd>' + (a.type === 'loe' ? U.int(r.odCalc || 0) + ' <span class="muted small">dai legami</span>' : mile ? '0' : '<input class="inp xs" type="number" min="0" value="' + (a.od || 0) + '" data-c="af" data-k="od"' + dis() + ' aria-label="' + L('od') + '">') + '</dd><dt>' + L('ad') + '</dt><dd>' + U.int(actualDur) + '</dd><dt>' + L('rd') + '</dt><dd>' + (a.as && !a.af && !mile && a.type !== 'loe' ? '<input class="inp xs" type="number" min="0" value="' + rem + '" data-c="af" data-k="rd"' + dis('progress') + ' aria-label="' + L('rd') + '">' : U.int(a.type === 'loe' ? r.dur || 0 : rem || 0)) + '</dd><dt>' + L('atc') + '</dt><dd' + (actualDur + (rem || 0) > (a.od || 0) && a.as && !mile ? ' class="neg"' : '') + '>' + U.int(actualDur + (rem || 0)) + '</dd></dl></div>' +
+      '<div class="pblk"><p class="ey">Stato ' + UI.i('progressEntry') + '</p><dl class="kv"><dt><label><input type="checkbox" data-c="af" data-k="started"' + (a.as ? ' checked' : '') + dis('progress') + '> ' + L('started') + '</label></dt><dd>' + (a.as ? '<input class="inp sm" type="date" value="' + a.as + '" data-c="af" data-k="as"' + dis('progress') + ' aria-label="' + L('as') + '">' : '<span class="muted">-</span>') + '</dd><dt><label><input type="checkbox" data-c="af" data-k="finished"' + (a.af ? ' checked' : '') + dis('progress') + (a.as ? '' : ' disabled') + '> ' + L('finished') + '</label></dt><dd>' + (a.af ? '<input class="inp sm" type="date" value="' + a.af + '" data-c="af" data-k="af"' + dis('progress') + ' aria-label="' + L('af') + '">' : '<span class="muted">da compilare</span>') + '</dd><dt>' + VH.pctTypeLabel(a.pctType) + '</dt><dd>' + (byCalc ? '<b>' + U.pct(pct) + '</b> <span class="muted small">calcolata</span>' : '<input class="inp xs" type="number" min="0" max="100" step="0.01" value="' + (Number(a.pct) || 0) + '" data-c="af" data-k="pct"' + dis('progress') + ' aria-label="Percentuale">') + '</dd></dl></div>' +
+      (a.as && !a.af && !mile ? '<div class="pblk"><p class="ey">' + L('susp') + '</p><dl class="kv"><dt>Sospesa dal</dt><dd><input class="inp sm" type="date" value="' + esc((a.susp && a.susp.from) || '') + '" data-c="af" data-k="suspFrom"' + dis('progress') + ' aria-label="Sospesa dal"></dd><dt>Riprende il</dt><dd><input class="inp sm" type="date" value="' + esc((a.susp && a.susp.to) || '') + '" data-c="af" data-k="suspTo"' + dis('progress') + ' aria-label="Riprende il"></dd></dl><div class="acts">' + (a.susp && S.can('progress') ? '<button type="button" class="btn sm" data-a="suspDel">Togli sospensione</button>' : '') + (S.can('schedule') ? '<button type="button" class="btn sm" data-a="actSplit">Dividi attività</button>' : '') + '</div></div>' : '') +
+      '<div class="pblk"><p class="ey">' + L('cstr') + ' e float ' + UI.i('constraint') + '</p><dl class="kv"><dt>' + L('cstr') + ' primario</dt><dd><select class="inp sm" data-c="af" data-k="cstrT"' + dis() + '>' + opt([['', 'nessuno']].concat(Object.entries(CPM.CSTR)), cstr.t || '') + '</select></dd>' + (cstr.t && cstr.t !== 'ALAP' ? '<dt>Data ' + low('cstr') + '</dt><dd><input class="inp sm" type="date" value="' + (cstr.d || '') + '" data-c="af" data-k="cstrD"' + dis() + '></dd>' : '') + '<dt>' + L('tf', 'esteso') + '</dt><dd class="' + (r.tf < 0 ? 'neg' : '') + '">' + (r.tf === null || r.tf === undefined ? '-' : U.int(r.tf)) + '</dd><dt>' + L('ff', 'esteso') + '</dt><dd>' + (r.ff === null || r.ff === undefined ? '-' : U.int(r.ff)) + '</dd><dt>Sul ' + low('longest') + '</dt><dd>' + (r.dist === 0 ? 'sì' : r.dist === null || r.dist === undefined ? '-' : 'no (' + U.int(r.dist) + ' g)') + '</dd><dt>' + L('critPath') + '</dt><dd>' + (r.crit ? '<i class="pdot" style="background:' + VH.pathColor(r.path) + '"></i>P' + r.paths.join(', P') : r.sub ? low('subcrit') : 'no') + '</dd></dl></div>' +
+      '<div class="pblk why"><p class="ey">Perché è qui ' + UI.i('driverType') + '</p><p>' + esc(r.why || 'Non ancora schedulata: lancia F9.') + '</p>' + (r.margin ? '<p class="small">Margine sul secondo vincolo: <b>' + r.margin.days + ' g</b> (' + esc(r.margin.by) + ').</p>' : '') + '<p class="small muted">Prima la spunta, poi la data. Le date reali devono stare entro la ' + low('dataDate') + ' (' + U.fd(ctx.p.dataDate) + '), le rimanenti dopo.' + (S.ui.trace.on ? ' In Traccia le modifiche vanno in anteprima.' : '') + '</p></div></div>';
   }
 
   function tabRisorse(ctx, a) {
     const res = S.db.resources.filter((r) => !r.group);
+    const xp = !!S.pref('expert');
     const rows = (a.assign || []).map((x, i) => {
       const r = S.res(x.resId) || {}; const pr = Number(x.price !== undefined ? x.price : r.price) || 0;
       const atc = (x.act || 0) + (x.rem || 0);
-      return '<tr><td><select class="inp sm" data-c="asg" data-i="' + i + '" data-k="resId"' + dis() + '>' + opt(res.map((y) => [y.id, y.name]), x.resId) + '</select></td><td>' + esc(r.type || '') + '</td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.upd || 0) + '" data-c="asg" data-i="' + i + '" data-k="upd"' + dis() + '> ' + esc(r.unit || 'h') + '/g</td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.bud || 0) + '" data-c="asg" data-i="' + i + '" data-k="bud"' + dis() + '></td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.act || 0) + '" data-c="asg" data-i="' + i + '" data-k="act"' + dis('progress') + '></td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.rem || 0) + '" data-c="asg" data-i="' + i + '" data-k="rem"' + dis('progress') + '></td><td class="n ' + (atc > (x.bud || 0) + 0.01 ? 'neg' : '') + '">' + U.num(atc, 0) + '</td><td class="n">' + U.eur(pr) + '</td><td class="n">' + U.eur((x.bud || 0) * pr) + '</td><td><select class="inp sm" data-c="asg" data-i="' + i + '" data-k="curve"' + dis() + '>' + opt(Object.entries(M.Costs.CURVES).map(([k, v]) => [k, v.name]).concat((S.db.curves || []).map((c) => [c.id, c.name])), x.curve || 'uniform') + '</select></td><td>' + (S.can('schedule') ? '<button type="button" class="ibx" data-a="asgDel" data-i="' + i + '" aria-label="Rimuovi assegnazione">' + UI.ic('trash', 16) + '</button>' : '') + '</td></tr>';
+      return '<tr><td><select class="inp sm" data-c="asg" data-i="' + i + '" data-k="resId"' + dis() + '>' + opt(res.map((y) => [y.id, y.name]), x.resId) + '</select></td><td>' + esc(r.type || '') + '</td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.upd || 0) + '" data-c="asg" data-i="' + i + '" data-k="upd"' + dis() + '> ' + esc(r.unit || 'h') + '/g</td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.bud || 0) + '" data-c="asg" data-i="' + i + '" data-k="bud"' + dis() + '></td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.act || 0) + '" data-c="asg" data-i="' + i + '" data-k="act"' + dis('progress') + '></td><td class="n"><input class="inp xs" type="number" step="0.01" value="' + (x.rem || 0) + '" data-c="asg" data-i="' + i + '" data-k="rem"' + dis('progress') + '></td><td class="n ' + (atc > (x.bud || 0) + 0.01 ? 'neg' : '') + '">' + U.num(atc, 0) + '</td><td class="n">' + U.eur(pr) + '</td><td class="n">' + U.eur((x.bud || 0) * pr) + '</td>' + (xp ? '<td><select class="inp sm" data-c="asg" data-i="' + i + '" data-k="curve"' + dis() + '>' + opt(Object.entries(M.Costs.CURVES).map(([k, v]) => [k, v.name]).concat((S.db.curves || []).map((c) => [c.id, c.name])), x.curve || 'uniform') + '</select></td>' : '') + '<td>' + (S.can('schedule') ? '<button type="button" class="ibx" data-a="asgDel" data-i="' + i + '" aria-label="Rimuovi assegnazione">' + UI.ic('trash', 16) + '</button>' : '') + '</td></tr>';
     });
-    return '<div class="pane col">' + UI.table(['Risorsa', 'Tipo', { t: 'Units/Time', n: 1 }, { t: 'Budgeted', n: 1 }, { t: 'Actual', n: 1 }, { t: 'Remaining', n: 1 }, { t: 'At completion', n: 1 }, { t: 'Prezzo', n: 1 }, { t: 'Costo budget', n: 1 }, 'Curva', ''], rows, { empty: 'Nessuna risorsa assegnata' }) + '<div class="acts">' + (S.can('schedule') ? '<button type="button" class="btn sm" data-a="asgAdd">' + UI.ic('plus', 16) + 'Assegna risorsa</button>' : '') + '<a class="btn sm" href="#/risorse">Apri in Risorse</a>' + UI.i('assignments') + '<span class="help">Tipo di durata: <b>' + DT[a.durType || 'FDU'] + '</b>. Cambiando durata, unità o ritmo Meridian ricalcola la grandezza non fissa.</span></div></div>';
+    return '<div class="pane col">' + UI.table(['Risorsa', 'Tipo', { t: L('upd'), n: 1 }, { t: L('budgeted'), n: 1 }, { t: L('actual'), n: 1 }, { t: L('remaining'), n: 1 }, { t: L('atCompletion'), n: 1 }, { t: 'Prezzo', n: 1 }, { t: 'Costo budget', n: 1 }].concat(xp ? ['Curva'] : []).concat(['']), rows, { empty: 'Nessuna risorsa assegnata' }) + '<div class="acts">' + (S.can('schedule') ? '<button type="button" class="btn sm" data-a="asgAdd">' + UI.ic('plus', 16) + 'Assegna risorsa</button>' : '') + '<a class="btn sm" href="#/risorse">Apri in Risorse</a>' + UI.i('assignments') + '<span class="help">' + L('durType') + ': <b>' + VH.durTypeLabel(a.durType) + '</b>. Cambiando durata, unità o ritmo meridian ricalcola la grandezza non fissa.</span></div></div>';
   }
 
   function relTable(ctx, a, dir) {
@@ -56,9 +59,9 @@
     const rows = list.map((r) => {
       const o = ctx.byId.get(dir === 'pred' ? r.pred : r.succ) || {};
       const rr = ctx.s.rels && ctx.s.rels[r.id];
-      return '<tr><td><button type="button" class="lnk mono" data-a="selRow" data-id="' + esc(o.id) + '">' + esc(o.code) + '</button></td><td>' + esc(o.name) + '</td><td><select class="inp xs" data-c="rel" data-id="' + r.id + '" data-k="type"' + dis() + '>' + opt([['FS', 'FS'], ['SS', 'SS'], ['FF', 'FF'], ['SF', 'SF']], r.type) + '</select></td><td class="n"><input class="inp xs" type="number" value="' + (r.lag || 0) + '" data-c="rel" data-id="' + r.id + '" data-k="lag"' + dis() + ' aria-label="Lag"></td><td class="n">' + (rr && rr.rf !== null && rr.rf !== undefined ? U.int(rr.rf) : '') + '</td><td>' + (rr && rr.driving ? '<span class="chip bad">sì</span>' : 'no') + '</td><td>' + (S.can('schedule') ? '<button type="button" class="ibx" data-a="relDel" data-id="' + r.id + '" aria-label="Elimina legame">' + UI.ic('trash', 16) + '</button>' : '') + '</td></tr>';
+      return '<tr><td><button type="button" class="lnk mono" data-a="selRow" data-id="' + esc(o.id) + '">' + esc(o.code) + '</button></td><td>' + esc(o.name) + '</td><td><select class="inp xs" data-c="rel" data-id="' + r.id + '" data-k="type"' + dis() + '>' + opt([['FS', 'FS'], ['SS', 'SS'], ['FF', 'FF'], ['SF', 'SF']], r.type) + '</select></td><td class="n"><input class="inp xs" type="number" value="' + (r.lag || 0) + '" data-c="rel" data-id="' + r.id + '" data-k="lag"' + dis() + ' aria-label="' + L('lag') + '"></td><td class="n">' + (rr && rr.rf !== null && rr.rf !== undefined ? U.int(rr.rf) : '') + '</td><td>' + (rr && rr.driving ? '<span class="chip bad">sì</span>' : 'no') + '</td><td>' + (S.can('schedule') ? '<button type="button" class="ibx" data-a="relDel" data-id="' + r.id + '" aria-label="Elimina legame">' + UI.ic('trash', 16) + '</button>' : '') + '</td></tr>';
     });
-    return UI.table(['ID', 'Nome', 'Tipo', { t: 'Lag', n: 1 }, { t: 'Margine', n: 1 }, 'Spingente', ''], rows, { empty: dir === 'pred' ? 'Nessun predecessore' : 'Nessun successore' }) + (S.can('schedule') ? '<div class="acts"><input class="inp sm" id="reladd-' + dir + '" placeholder="' + (dir === 'pred' ? 'Es. A1010 FS+2' : 'Es. A1040 SS+5') + '" aria-label="Nuovo ' + (dir === 'pred' ? 'predecessore' : 'successore') + '"><button type="button" class="btn sm" data-a="relAdd" data-dir="' + dir + '">' + UI.ic('plus', 16) + 'Aggiungi</button></div>' : '');
+    return UI.table(['ID', 'Nome', 'Tipo', { t: L('lag'), n: 1 }, { t: 'Margine', n: 1 }, L('driving'), ''], rows, { empty: dir === 'pred' ? 'Nessun predecessore' : 'Nessun successore' }) + (S.can('schedule') ? '<div class="acts"><input class="inp sm" id="reladd-' + dir + '" placeholder="' + (dir === 'pred' ? 'Es. A1010 FS+2' : 'Es. A1040 SS+5') + '" aria-label="Nuovo ' + (dir === 'pred' ? 'predecessore' : 'successore') + '"><button type="button" class="btn sm" data-a="relAdd" data-dir="' + dir + '">' + UI.ic('plus', 16) + 'Aggiungi</button></div>' : '');
   }
   function tabLegami(ctx, a) { return '<div class="pane"><div class="pblk wide"><p class="ey">Predecessori ' + UI.i('relTypes') + '</p>' + relTable(ctx, a, 'pred') + '</div><div class="pblk wide"><p class="ey">Successori</p>' + relTable(ctx, a, 'succ') + '</div></div>'; }
 
@@ -77,7 +80,7 @@
       '<div class="kpis sm"><div class="kpi"><p class="ey">Budget attività</p><div class="v">' + U.eur(c.bud) + '</div><p>risorse ' + U.eur(c.budRes) + ', righe ' + U.eur(c.budLines) + '</p></div><div class="kpi"><p class="ey">Consuntivo</p><div class="v">' + U.eur(c.act) + '</div></div><div class="kpi"><p class="ey">Rimanente</p><div class="v">' + U.eur(c.rem) + '</div></div><div class="kpi"><p class="ey">A finire</p><div class="v ' + (c.atc > c.bud ? 'neg' : '') + '">' + U.eur(c.atc) + '</div></div></div>' +
       UI.table(['Impresa', 'Descrizione lavoro', 'Materiale', 'UM', { t: 'Quantità', n: 1 }, { t: 'Costo unit.', n: 1 }, { t: 'Importo', n: 1 }, { t: 'Q.tà eseguita', n: 1 }, { t: 'Consuntivo €', n: 1 }, 'Distribuzione', 'Natura', 'Conto', 'Con manodopera', ''], rows, { empty: 'Nessuna riga di costo', cls: 'compact' }) +
       (dc.length ? '<p class="warnbox">' + UI.ic('alert', 16) + ' Possibile doppio conteggio: ' + dc.map((x) => esc(x.res.name)).join(', ') + ' con prezzo su un\'attività che ha un subappalto comprensivo di manodopera. ' + UI.i('doubleCount', true) + '</p>' : '') +
-      '<div class="acts">' + (S.can('cost') ? '<button type="button" class="btn sm" data-a="clAdd">' + UI.ic('plus', 16) + 'Riga di costo</button><button type="button" class="btn sm" data-a="pasteCosts">' + UI.ic('paste', 16) + 'Incolla righe da Excel</button>' : '') + UI.i('costLines') + '<span class="help">Con tipo % "Quantità" le quantità eseguite calcolano la % fisica dell\'attività.</span></div></div>';
+      '<div class="acts">' + (S.can('cost') ? '<button type="button" class="btn sm" data-a="clAdd">' + UI.ic('plus', 16) + 'Riga di costo</button><button type="button" class="btn sm" data-a="pasteCosts">' + UI.ic('paste', 16) + 'Incolla righe da Excel</button>' : '') + UI.i('costLines') + '<span class="help">Con tipo % "Quantità" le quantità eseguite calcolano la ' + low('physPct') + ' dell\'attività.</span></div></div>';
   }
 
   function tabCodici(ctx, a) {
@@ -88,8 +91,8 @@
     const st = a.steps || [];
     const W = U.sum(st, (s) => s.w);
     const rows = st.map((s, i) => '<tr><td><input class="inp md" value="' + esc(s.name) + '" data-c="step" data-i="' + i + '" data-k="name"' + dis() + '></td><td class="n"><input class="inp xs" type="number" value="' + s.w + '" data-c="step" data-i="' + i + '" data-k="w"' + dis() + '></td><td class="n"><input class="inp xs" type="number" min="0" max="100" value="' + (s.pct || 0) + '" data-c="step" data-i="' + i + '" data-k="pct"' + dis('progress') + '></td><td>' + (S.can('schedule') ? '<button type="button" class="ibx" data-a="stepDel" data-i="' + i + '" aria-label="Elimina step">' + UI.ic('trash', 16) + '</button>' : '') + '</td></tr>');
-    if (st.length) rows.push('<tr class="tot"><td><b>Physical % (media pesata)</b></td><td class="n"><b>' + U.int(W) + '</b></td><td class="n"><b>' + U.pct(W ? U.sum(st, (s) => s.w * (s.pct || 0)) / W : 0) + '</b></td><td></td></tr>');
-    return '<div class="pane col">' + UI.table(['Step', { t: 'Peso', n: 1 }, { t: '% completato', n: 1 }, ''], rows, { empty: 'Nessuno step' }) + '<div class="acts">' + (S.can('schedule') ? '<button type="button" class="btn sm" data-a="stepAdd">' + UI.ic('plus', 16) + 'Step</button><label class="sw"><input type="checkbox" data-c="af" data-k="stepsDrive"' + (a.stepsDrive !== false ? ' checked' : '') + '> La % fisica è calcolata dagli step</label>' : '') + UI.i('steps') + '</div></div>';
+    if (st.length) rows.push('<tr class="tot"><td><b>' + L('physPct') + ' (media pesata)</b></td><td class="n"><b>' + U.int(W) + '</b></td><td class="n"><b>' + U.pct(W ? U.sum(st, (s) => s.w * (s.pct || 0)) / W : 0) + '</b></td><td></td></tr>');
+    return '<div class="pane col">' + UI.table(['Step', { t: 'Peso', n: 1 }, { t: '% completato', n: 1 }, ''], rows, { empty: 'Nessuno step' }) + '<div class="acts">' + (S.can('schedule') ? '<button type="button" class="btn sm" data-a="stepAdd">' + UI.ic('plus', 16) + 'Step</button><label class="sw"><input type="checkbox" data-c="af" data-k="stepsDrive"' + (a.stepsDrive !== false ? ' checked' : '') + '> La ' + low('physPct') + ' è calcolata dagli step</label>' : '') + UI.i('steps') + '</div></div>';
   }
 
   function tabTavole(ctx, a) {
@@ -103,22 +106,106 @@
     return '<div class="pane col"><div class="notes">' + (list.length ? list.map((n) => '<div class="note"><b>' + esc(n.by || '') + '</b> <span class="muted small">' + U.fts(n.at) + (n.period ? ' - periodo ' + esc(((S.db.periods || []).find((p) => p.id === n.period) || {}).name || '') : '') + '</span><p>' + esc(n.text) + '</p></div>').join('') : '<p class="muted">Nessuna nota.</p>') + '</div>' + (S.can('progress') || S.can('schedule') ? '<label class="fld">Nuova nota ' + UI.i('notesAct') + '<textarea class="inp" rows="2" id="note-new" placeholder="Es. getto rinviato per maltempo"></textarea></label><div class="acts"><button type="button" class="btn sm" data-a="noteAdd">Aggiungi nota</button></div>' : '') + '</div>';
   }
 
+  /* contenuto di ogni scheda */
+  const PANES = {
+    stato: (ctx, a) => tabStato(ctx, a) + '<div class="dsec"><p class="ey">Step</p>' + tabPassi(ctx, a) + '</div>',
+    generale: (ctx, a) => tabGenerale(ctx, a) + '<details class="dsec"' + (S.ui.detCodesOpen ? ' open' : '') + ' data-k="detCodesOpen"><summary>Codici e campi personalizzati</summary>' + tabCodici(ctx, a) + '</details>',
+    legami: (ctx, a) => tabLegami(ctx, a),
+    costi: (ctx, a) => '<div class="dsec"><p class="ey">Risorse assegnate</p>' + tabRisorse(ctx, a) + '</div><div class="dsec"><p class="ey">Righe di costo</p>' + tabCosti(ctx, a) + '</div>',
+    note: (ctx, a) => tabNote(ctx, a) + '<div class="dsec"><p class="ey">Tavole</p>' + tabTavole(ctx, a) + '</div>'
+  };
+  const tabOf = () => { const t = S.pref('panels.detail.tab'); return TABS.some(([k]) => k === t) ? t : 'stato'; };
+
   M.Views.detail = {
-    render(ctx) {
-      const a = cur(ctx.p);
-      if (!a) return '<section class="card"><p class="muted">Seleziona un\'attività per vederne i dettagli.</p></section>';
+    TABS,
+    /* intestazione sempre visibile: codice e nome, stato, criticità, da ricalcolare, perché è qui */
+    head(ctx, a) {
       const r = ctx.s.acts[a.id];
-      const tab = TABS.includes(S.ui.detailTab) ? S.ui.detailTab : 'Generale';
-      const fn = { Generale: tabGenerale, Stato: tabStato, Risorse: tabRisorse, Legami: tabLegami, Costi: tabCosti, Codici: tabCodici, Passi: tabPassi, Tavole: tabTavole, Note: tabNote }[tab];
-      return '<section class="card pad0 detail" aria-labelledby="det-t"><div class="det-h"><h2 id="det-t"><span class="mono acc">' + esc(a.code) + '</span> ' + esc(a.name) + '</h2>' + VH.statusChip(a, r) + (r && r.why ? '<span class="muted small why1">' + esc(r.why) + '</span>' : '') + '</div><div class="tabs" role="tablist" aria-label="Dettagli attività">' + TABS.map((t) => '<button type="button" class="tab' + (t === tab ? ' on' : '') + '" role="tab" aria-selected="' + (t === tab) + '" data-a="detTab" data-t="' + t + '">' + t + (t === 'Risorse' && (a.assign || []).length ? ' <em class="cnt">' + a.assign.length + '</em>' : t === 'Costi' && (a.costs || []).length ? ' <em class="cnt">' + a.costs.length + '</em>' : t === 'Note' && (a.notes || []).length ? ' <em class="cnt">' + a.notes.length + '</em>' : t === 'Tavole' && (a.drawings || []).length ? ' <em class="cnt">' + a.drawings.length + '</em>' : '') + '</button>').join('') + '</div>' + fn(ctx, a) + '</section>';
+      return '<div class="dhead"><h3><span class="mono acc">' + esc(a.code) + '</span> ' + esc(a.name) + '</h3><div class="chips">' + VH.statusChip(a, r) + (r && r.crit ? ' <span class="chip bad">Percorso ' + (r.path || 1) + '</span>' : '') + (S.confirmed().dirty ? ' <span class="chip warn">Da ricalcolare</span>' : '') + '</div>' +
+        (r && r.why ? '<p class="dwhy">' + esc(r.why) + '</p>' : '') + '</div>';
+    },
+    render(ctx) {
+      ctx = ctx || VH.ctx();
+      const a = cur(ctx.p);
+      if (!a) return '<p class="muted">Seleziona un\'attività per vederne i dettagli.</p>';
+      const tab = tabOf();
+      const bottom = M.Panels.state('detail').dock === 'bottom';
+      const tabBtn = (k, l, on) => '<button type="button" class="tab' + (on ? ' on' : '') + '" role="tab" aria-selected="' + on + '" data-a="detTab" data-t="' + k + '">' + l + cnt(a, k) + '</button>';
+      if (bottom) {
+        const side = COLS.includes(tab) ? 'cols' : tab;
+        const tabs = '<div class="tabs dtabs" role="tablist" aria-label="Dettagli attività">' + tabBtn('stato', 'Stato, legami, costi', side === 'cols') + tabBtn('generale', 'Generale', side === 'generale') + tabBtn('note', 'Note e tavole', side === 'note') + '</div>';
+        const body = side === 'cols' ? '<div class="dcols">' + COLS.map((k) => '<div class="dcol"><p class="ct">' + TABS.find((x) => x[0] === k)[1] + '</p>' + PANES[k](ctx, a) + '</div>').join('') + '</div>' : PANES[side](ctx, a);
+        return '<div class="detail dpanel bottom"><div class="dtop">' + M.Views.detail.head(ctx, a) + tabs + '</div>' + body + '</div>';
+      }
+      return '<div class="detail dpanel">' + M.Views.detail.head(ctx, a) + '<div class="tabs dtabs" role="tablist" aria-label="Dettagli attività">' + TABS.map(([k, l]) => tabBtn(k, l, k === tab)).join('') + '</div>' + PANES[tab](ctx, a) + '</div>';
     }
   };
+  function cnt(a, k) {
+    const n = k === 'costi' ? (a.assign || []).length + (a.costs || []).length : k === 'note' ? (a.notes || []).length + (a.drawings || []).length : 0;
+    return n ? ' <em class="cnt">' + n + '</em>' : '';
+  }
+
+  /* il pannello: disponibile nei moduli con le attività quando ce n'è una selezionata */
+  M.Panels.register({
+    id: 'detail', title: 'Dettagli', icon: 'info',
+    def: { dock: 'right', pinned: true, size: 320, open: true },
+    when: (r) => MODS.includes(r.mod) && !!S.ui.sel && !!cur(S.P()),
+    render: () => M.Views.detail.render(VH.ctx()),
+    after: (el) => { el.querySelectorAll('details[data-k]').forEach((d) => d.addEventListener('toggle', () => { S.ui[d.getAttribute('data-k')] = d.open; S.saveUi(); })); }
+  });
+  /* aggiorna il pannello dopo un cambio di selezione: solo il contenuto se è già nella pagina */
+  M.Views.detail.recalcAssign = recalcAssign;
+
+  /* ---------- Dividi attività: chiude l'attività alla data date e crea la ripresa ---------- */
+  function splitPlan(p, a) {
+    const DD = U.dnOf(p.dataDate);
+    const cal = S.cal(a.calId || p.calId) || CPM.DEFAULT_CAL;
+    const rem = a.rd !== undefined && a.rd !== null ? Number(a.rd) : Number(a.od) || 0;
+    const gap = a.susp && a.susp.to ? Math.max(0, M.Cal.between(cal, DD + 1, U.dnOf(a.susp.to))) : 0;
+    const f = U.clamp(Number(M.Costs.actPct(a, (p.sched && p.sched.acts || {})[a.id], S.db)) || 0, 0, 100) / 100;
+    const lines = (a.costs || []).map((l) => { const q = Number(l.qty) || 0; const done = l.qtyDone !== undefined && l.qtyDone !== null && l.qtyDone !== '' ? Math.min(q, Number(l.qtyDone) || 0) : U.round2(q * f); return { done, rest: U.round2(q - done) }; });
+    const actDur = M.Cal.between(cal, U.dnOf(a.as), DD + 1);
+    return { DD, rem, gap, lines, actDur, code: a.code + '-2', succ: p.rels.filter((r) => r.pred === a.id).length };
+  }
+  function splitDo(w, id, moveSucc) {
+    const a = w.activities.find((x) => x.id === id); if (!a || !a.as || a.af) return;
+    const pl = splitPlan(w, a);
+    const n = U.clone(a);
+    Object.assign(n, { id: U.uid('a'), code: pl.code, name: a.name + ' (ripresa)', od: pl.rem, pct: 0, splitFrom: a.id, steps: [], notes: [] });
+    delete n.as; delete n.af; delete n.rd; delete n.susp; delete n.cstr;
+    n.assign = (a.assign || []).map((x) => Object.assign({}, x, { bud: U.round2((Number(x.bud) || 0) - (Number(x.act) || 0)), act: 0, rem: Number(x.rem) || 0 }));
+    n.costs = (a.costs || []).map((l, i) => Object.assign({}, l, { id: U.uid('c'), qty: pl.lines[i].rest, qtyDone: 0, actual: 0 }));
+    (a.assign || []).forEach((x) => { x.bud = Number(x.act) || 0; x.rem = 0; });
+    (a.costs || []).forEach((l, i) => { l.qty = pl.lines[i].done; l.qtyDone = pl.lines[i].done; });
+    a.af = U.isoOf(pl.DD); a.rd = 0; a.pct = 100; a.od = pl.actDur; delete a.susp;
+    w.activities.splice(w.activities.indexOf(a) + 1, 0, n);
+    if (moveSucc) w.rels.forEach((r) => { if (r.pred === a.id) r.pred = n.id; });
+    w.rels.push({ id: U.uid('r'), pred: a.id, succ: n.id, type: 'FS', lag: pl.gap });
+  }
+  M.Views.detail.split = function (id) {
+    const p = S.P(); const a = p.activities.find((x) => x.id === id);
+    if (!a || !a.as || a.af) { UI.toast('Si dividono solo le attività iniziate e non concluse.', 'warn'); return; }
+    const pl = splitPlan(p, a);
+    const ct = M.Costs.actCost(a, S.db);
+    UI.modal({ title: 'Dividi ' + a.code, body: '<input type="hidden" id="sp-id" value="' + esc(a.id) + '"><ul class="plain">' +
+      '<li><b>' + esc(a.code) + '</b> si chiude alla ' + esc(low('dataDate')) + ' ' + U.fd(pl.DD) + ' con il consuntivo di oggi (' + U.eur(ct.act) + ', ' + pl.actDur + ' g lavorati).</li>' +
+      '<li>Nasce <b>' + esc(pl.code) + '</b> "' + esc(a.name) + ' (ripresa)" nella stessa ' + esc(low('wbs')) + ', con ' + esc(low('rd')) + ' ' + pl.rem + ' g e i costi rimanenti (' + U.eur(ct.rem) + '), legata FS a ' + esc(a.code) + (pl.gap ? ' con ' + esc(low('lag')) + ' ' + pl.gap + ' g (giorni di sospensione)' : '') + '.</li></ul>' +
+      '<label class="sw"><input type="checkbox" id="sp-succ" checked> Sposta i successori (' + pl.succ + ') sulla nuova attività</label>' +
+      '<p class="warnbox">' + UI.ic('alert', 16) + ' La nuova attività non ha ' + esc(low('baseline')) + ': gli scostamenti si leggono sulla ' + esc(L('wbs')) + '.</p>',
+    foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="actSplitOk">Dividi</button>' });
+  };
+  M.Views.detail.refresh = function () { if (document.querySelector('[data-pbody="detail"]')) M.Panels.refresh('detail'); else M.Panels.refresh(); };
+
+  M.Keys.register({ id: 'toggleDetail', group: 'Navigazione', label: 'Pannello dettagli', keys: ['Ctrl+j'], when: () => !M.App.isPhone(), run: () => M.Panels.toggle('detail') });
+  M.Keys.register({ id: 'info', group: 'Programma', label: 'Informazioni attività (pannello dettagli)', keys: ['Maiusc+F2'], when: () => !M.App.isPhone() && !!S.ui.sel, run: () => { S.setPref('panels.detail.tab', 'stato', { render: false }); M.Panels.open('detail'); } });
 
   /* applica una modifica all'attività selezionata */
+  /* messaggio con Annulla dopo un'eliminazione annullabile */
+  function undoToast(msg) { UI.toast(msg, 'ok', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } }); }
   function edit(fn, o) {
     o = o || {};
     const opts = Object.assign({ preview: !!S.ui.trace.on && o.affects !== false }, o);
-    S.mutate((w) => { const a = w.activities.find((x) => x.id === S.ui.sel); if (a) fn(a, w); }, opts);
+    return S.mutate((w) => { const a = w.activities.find((x) => x.id === S.ui.sel); if (a) fn(a, w); }, opts);
   }
   function recalcAssign(a, what, x) {
     const dt = a.durType || 'FDU';
@@ -128,14 +215,62 @@
     if (what === 'bud' && x) { if (dt === 'FDU' || dt === 'FDQ') { if (a.od) x.upd = U.round2(x.bud / a.od); x.rem = U.round2(x.bud - (x.act || 0)); } else if (x.upd) { a.od = Math.ceil(x.bud / x.upd); x.rem = U.round2(x.bud - (x.act || 0)); } }
   }
 
+  /* ---------- regole di modifica dei campi, comuni al pannello e alle celle della tabella ---------- */
+  const isoIn = (v) => { const d = U.parseDate(v); return d === null ? '' : U.isoOf(d); };
+  /* motivo per cui il valore non si accetta, o null */
+  function fieldError(p, a, k, v) {
+    const DD = U.dnOf(p.dataDate);
+    if (k === 'code') { const c = String(v === undefined || v === null ? '' : v).trim(); if (!c) return 'L\'ID non può essere vuoto.'; if (p.activities.some((x) => x.code === c && x.id !== a.id)) return 'ID ' + c + ' già usato.'; }
+    if (k === 'od' || k === 'rd') { const n = U.parseNum(v); if (v === '' || Number.isNaN(n) || n < 0) return 'Durata non valida: un numero di giorni da 0 in su.'; }
+    if (k === 'rd' && (!a.as || a.af)) return L('rd') + ': solo per le attività in corso.';
+    if (k === 'pct') { const n = U.parseNum(v); if (v === '' || Number.isNaN(n) || n < 0 || n > 100) return 'Percentuale tra 0 e 100.'; }
+    if (['as', 'af', 'cstrD', 'suspFrom', 'suspTo'].includes(k) && v && U.parseDate(v) === null) return 'Data non valida (es. 03/03/27).';
+    if (k === 'af' && v && !a.as) return 'Serve prima ' + low('as') + '.';
+    if (k === 'af' && v && a.as && U.parseDate(v) < U.dnOf(a.as)) return 'La fine reale non può precedere l\'inizio reale.';
+    if (k === 'as' && v && a.af && U.parseDate(v) > U.dnOf(a.af)) return 'L\'inizio reale non può seguire la fine reale.';
+    if (k === 'suspTo' && v && U.parseDate(v) <= DD) return 'La ripresa deve essere dopo la ' + low('dataDate') + ' ' + U.fd(DD) + '.';
+    if (k === 'cstrT' && v && !CPM.CSTR[v]) return 'Vincolo non riconosciuto.';
+    return null;
+  }
+  /* avvisi che non bloccano */
+  function fieldWarn(p, k, v) {
+    const DD = U.dnOf(p.dataDate);
+    if (k === 'as' && v && U.parseDate(v) > DD) UI.toast('Attenzione: ' + low('as') + ' dopo la ' + low('dataDate') + ' ' + U.fd(DD) + '.', 'warn');
+    if (k === 'af' && v && U.parseDate(v) > DD) UI.toast('Attenzione: ' + low('af') + ' dopo la ' + low('dataDate') + ' ' + U.fd(DD) + '.', 'warn');
+  }
+  const fieldCap = (k) => (['started', 'finished', 'as', 'af', 'rd', 'pct', 'suspFrom', 'suspTo'].includes(k) && !S.can('schedule') ? 'progress' : 'schedule');
+  const fieldAffects = (k) => !['name', 'obs', 'pctType', 'stepsDrive'].includes(k);
+  /* applica il valore all'attività a della copia w (già controllato con fieldError) */
+  function applyRaw(w, a, k, v) {
+    const DD = U.dnOf(w.dataDate);
+    if (k === 'od') { a.od = Math.max(0, U.parseNum(v) || 0); recalcAssign(a, 'od'); }
+    else if (k === 'rd') a.rd = Math.max(0, U.parseNum(v) || 0);
+    else if (k === 'pct') a.pct = U.clamp(U.parseNum(v) || 0, 0, 100);
+    else if (k === 'code') a.code = String(v).trim();
+    else if (k === 'started') { if (v) { a.as = a.as || U.isoOf(Math.min(DD, (w.sched && w.sched.acts[a.id] ? w.sched.acts[a.id].es : DD))); if (a.rd === undefined) a.rd = a.od; } else { delete a.as; delete a.af; delete a.rd; } }
+    else if (k === 'finished') { if (v) { a.af = a.af || U.isoOf(DD); a.rd = 0; a.pct = 100; } else { delete a.af; if (!a.rd) a.rd = 1; } }
+    else if (k === 'as' || k === 'af') { if (v) { a[k] = isoIn(v); if (k === 'as' && a.rd === undefined) a.rd = a.od; } else if (k === 'af') delete a.af; else { delete a.as; delete a.af; delete a.rd; } }
+    else if (k === 'cstrT') { if (!v) delete a.cstr; else a.cstr = { t: v, d: (a.cstr && a.cstr.d) || U.isoOf(DD + 1) }; }
+    else if (k === 'cstrD') { a.cstr = a.cstr || { t: 'SNET' }; a.cstr.d = isoIn(v); }
+    else if (k === 'calId') { if (v) a.calId = v; else delete a.calId; }
+    else if (k === 'stepsDrive') a.stepsDrive = !!v;
+    else if (k === 'suspFrom' || k === 'suspTo') { const s = Object.assign({ from: w.dataDate, to: '' }, a.susp || {}); s[k === 'suspFrom' ? 'from' : 'to'] = isoIn(v); if (!s.to) delete a.susp; else a.susp = s; }
+    else if (k === 'type') { a.type = v; if (CPM.isMile(a)) a.od = 0; }
+    else a[k] = v;
+  }
+  /* controllo e applicazione insieme: null se applicato */
+  function applyField(a, k, v, w) { const e = fieldError(w, a, k, v); if (e) return e; applyRaw(w, a, k, v); return null; }
+  Object.assign(M.Views.detail, { applyField, fieldError, fieldWarn, fieldCap, fieldAffects });
+
   Object.assign(M.A, {
-    detTab(el) { S.ui.detailTab = el.getAttribute('data-t'); S.saveUi(); M.App.render(true); },
+    detTab(el) { S.setPref('panels.detail.tab', el.getAttribute('data-t'), { render: false }); M.Panels.refresh('detail'); },
     actDel() {
       const a = cur(S.P()); if (!a) return;
-      UI.confirm('Eliminare ' + a.code + '?', 'L\'attività e i suoi legami verranno eliminati. ' + (S.S().recalcMode === 'preview' ? 'La modifica va in anteprima.' : 'Puoi annullare con Ctrl+Z.'), 'Elimina', () => {
-        S.mutate((w) => { w.activities = w.activities.filter((x) => x.id !== a.id); w.rels = w.rels.filter((r) => r.pred !== a.id && r.succ !== a.id); });
-        S.ui.sel = null; S.saveUi(); M.App.render(true);
-      }, true);
+      /* annullabile: niente conferma, il messaggio ha Annulla */
+      const ok = S.mutate((w) => { w.activities = w.activities.filter((x) => x.id !== a.id); w.rels = w.rels.filter((r) => r.pred !== a.id && r.succ !== a.id); }, { label: 'Elimina ' + a.code, preview: !!S.ui.trace.on });
+      if (!ok) return;
+      S.ui.sel = null; S.saveUi(); M.App.render(true);
+      undoToast('Eliminata ' + a.code);
     },
     actDup() {
       const a = cur(S.P()); if (!a) return;
@@ -143,12 +278,12 @@
       UI.toast('Attività duplicata senza avanzamento.', 'ok');
     },
     asgAdd() { edit((a) => { const r = S.db.resources.find((x) => !x.group); a.assign = a.assign || []; const bud = U.round2((r.defUpd || 8) * (a.od || 0)); a.assign.push({ id: U.uid('as'), resId: r.id, upd: r.defUpd || 8, bud, act: 0, rem: bud, curve: 'uniform' }); }, { affects: false }); },
-    asgDel(el) { const i = Number(el.getAttribute('data-i')); edit((a) => { a.assign.splice(i, 1); }, { affects: false }); },
+    asgDel(el) { const i = Number(el.getAttribute('data-i')); const a0 = cur(S.P()); const r = a0 && a0.assign[i] && S.res(a0.assign[i].resId); if (edit((a) => { a.assign.splice(i, 1); }, { affects: false, label: 'Elimina assegnazione ' + (r ? r.name : '') + ' da ' + (a0 ? a0.code : '') })) undoToast('Eliminata l\'assegnazione' + (r ? ' di ' + r.name : '')); },
     clAdd() { edit((a) => { a.costs = a.costs || []; a.costs.push({ id: U.uid('c'), company: '', desc: 'Nuova riga', mat: '', um: 'a corpo', qty: 1, unit: 0, qtyDone: 0, actual: 0, dist: 'linear', kind: 'Materiale', cbs: '' }); }, { affects: false, cap: 'cost' }); },
-    clDel(el) { const i = Number(el.getAttribute('data-i')); edit((a) => { a.costs.splice(i, 1); }, { affects: false, cap: 'cost' }); },
+    clDel(el) { const i = Number(el.getAttribute('data-i')); const a0 = cur(S.P()); const l = a0 && a0.costs[i]; if (edit((a) => { a.costs.splice(i, 1); }, { affects: false, cap: 'cost', label: 'Elimina riga di costo ' + (l ? l.desc : '') + ' da ' + (a0 ? a0.code : '') })) undoToast('Eliminata la riga di costo' + (l && l.desc ? '  + l.desc + ' : '')); },
     pasteCosts() { M.Paste.open('', 'costs'); },
     stepAdd() { edit((a) => { a.steps = a.steps || []; a.steps.push({ name: 'Nuovo step', w: 10, pct: 0 }); }, { affects: false }); },
-    stepDel(el) { const i = Number(el.getAttribute('data-i')); edit((a) => { a.steps.splice(i, 1); }, { affects: false }); },
+    stepDel(el) { const i = Number(el.getAttribute('data-i')); const a0 = cur(S.P()); const s = a0 && a0.steps[i]; if (edit((a) => { a.steps.splice(i, 1); }, { affects: false, label: 'Elimina step ' + (s ? s.name : '') + ' da ' + (a0 ? a0.code : '') })) undoToast('Eliminato lo step' + (s ? '  + s.name + ' : '')); },
     relAdd(el) {
       const dir = el.getAttribute('data-dir'); const inp = U.$('#reladd-' + dir); const p = S.P(); const a = cur(p);
       const t = inp.value.trim(); if (!t) return;
@@ -156,7 +291,15 @@
       if (parsed.errs.length) { UI.toast(parsed.errs.join('; '), 'warn'); return; }
       S.mutate((w) => { parsed.rels.forEach((r) => { const rel = dir === 'pred' ? { id: U.uid('r'), pred: r.pred, succ: a.id, type: r.type, lag: r.lag } : { id: U.uid('r'), pred: a.id, succ: r.pred, type: r.type, lag: r.lag }; if (!w.rels.some((x) => x.pred === rel.pred && x.succ === rel.succ)) w.rels.push(rel); }); }, { preview: !!S.ui.trace.on });
     },
-    relDel(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { w.rels = w.rels.filter((r) => r.id !== id); }, { preview: !!S.ui.trace.on }); },
+    suspDel() { const a = cur(S.P()); if (!a) return; S.mutate((w) => { const x = w.activities.find((y) => y.id === a.id); if (x) delete x.susp; }, { cap: S.can('schedule') ? 'schedule' : 'progress', label: 'Togli sospensione ' + a.code, preview: !!S.ui.trace.on }); },
+    actSplit(el) { const id = el && el.getAttribute('data-id'); M.Views.detail.split(id || S.ui.sel); },
+    actSplitOk() {
+      const id = U.$('#sp-id').value, move = U.$('#sp-succ').checked; UI.closeModal();
+      const a = S.P().activities.find((x) => x.id === id); if (!a) return;
+      S.mutate((w) => splitDo(w, id, move), { label: 'Dividi ' + a.code, preview: !!S.ui.trace.on });
+      const n = S.P().activities.find((x) => x.splitFrom === id && x.code === a.code + '-2'); if (n) { S.ui.sel = n.id; S.saveUi(); M.App.render(true); }
+    },
+    relDel(el) { const id = el.getAttribute('data-id'); const p = S.P(); const r = p.rels.find((x) => x.id === id); const cd = (x) => (p.activities.find((y) => y.id === x) || {}).code || ''; if (S.mutate((w) => { w.rels = w.rels.filter((x) => x.id !== id); }, { preview: !!S.ui.trace.on, label: r ? 'Elimina legame ' + r.type + ' ' + cd(r.pred) + ' → ' + cd(r.succ) : 'Elimina legame' }) && r) undoToast('Eliminato il legame ' + cd(r.pred) + ' → ' + cd(r.succ)); },
     noteAdd() { const t = (U.$('#note-new') || {}).value; if (!t) return; const per = (S.db.periods || []).find((x) => U.dnOf(x.start) <= U.dnOf(S.P().dataDate) && U.dnOf(x.end) >= U.dnOf(S.P().dataDate)); edit((a) => { a.notes = a.notes || []; a.notes.push({ at: U.nowStamp(), by: S.user().name, text: t, period: per ? per.id : '' }); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'progress' }); }
   });
 
@@ -164,28 +307,10 @@
     af(el) {
       const k = el.getAttribute('data-k'); const v = el.type === 'checkbox' ? el.checked : el.value;
       const p = S.P(); const a0 = cur(p); if (!a0) return;
-      if (k === 'code') { const c = String(v).trim(); if (!c) { UI.toast('L\'ID non può essere vuoto.', 'warn'); M.App.render(true); return; } if (p.activities.some((x) => x.code === c && x.id !== a0.id)) { UI.toast('ID ' + c + ' già usato.', 'warn'); M.App.render(true); return; } }
-      const DD = U.dnOf(p.dataDate);
-      if (k === 'as' && v && U.dnOf(v) > DD) UI.toast('Attenzione: inizio reale dopo la data date ' + U.fd(DD) + '.', 'warn');
-      if (k === 'af' && v && U.dnOf(v) > DD) UI.toast('Attenzione: fine reale dopo la data date ' + U.fd(DD) + '.', 'warn');
-      if (k === 'af' && v && a0.as && U.dnOf(v) < U.dnOf(a0.as)) { UI.toast('La fine reale non può precedere l\'inizio reale.', 'bad'); M.App.render(true); return; }
-      const progressKeys = ['started', 'finished', 'as', 'af', 'rd', 'pct'];
-      const cap = progressKeys.includes(k) && !S.can('schedule') ? 'progress' : 'schedule';
-      const affects = !['name', 'obs', 'pctType', 'stepsDrive'].includes(k);
-      edit((a) => {
-        if (k === 'od') { a.od = Math.max(0, Number(v) || 0); recalcAssign(a, 'od'); }
-        else if (k === 'rd') a.rd = Math.max(0, Number(v) || 0);
-        else if (k === 'pct') a.pct = U.clamp(Number(v) || 0, 0, 100);
-        else if (k === 'started') { if (v) { a.as = a.as || U.isoOf(Math.min(DD, (p.sched && p.sched.acts[a.id] ? p.sched.acts[a.id].es : DD))); if (a.rd === undefined) a.rd = a.od; } else { delete a.as; delete a.af; delete a.rd; } }
-        else if (k === 'finished') { if (v) { a.af = a.af || U.isoOf(DD); a.rd = 0; a.pct = 100; } else { delete a.af; if (!a.rd) a.rd = 1; } }
-        else if (k === 'as' || k === 'af') { if (v) a[k] = v; }
-        else if (k === 'cstrT') { if (!v) delete a.cstr; else a.cstr = { t: v, d: (a.cstr && a.cstr.d) || U.isoOf(DD + 1) }; }
-        else if (k === 'cstrD') { a.cstr = a.cstr || { t: 'SNET' }; a.cstr.d = v; }
-        else if (k === 'calId') { if (v) a.calId = v; else delete a.calId; }
-        else if (k === 'stepsDrive') a.stepsDrive = !!v;
-        else if (k === 'type') { a.type = v; if (CPM.isMile(a)) a.od = 0; }
-        else a[k] = v;
-      }, { cap, affects });
+      const err = fieldError(p, a0, k, v);
+      if (err) { UI.toast(err, k === 'af' || k === 'as' ? 'bad' : 'warn'); M.App.render(true); return; }
+      fieldWarn(p, k, v);
+      edit((a, w) => { applyRaw(w, a, k, v); }, { cap: fieldCap(k), affects: fieldAffects(k) });
     },
     asg(el) {
       const i = Number(el.getAttribute('data-i')), k = el.getAttribute('data-k'), v = el.value;

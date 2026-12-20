@@ -1,13 +1,17 @@
-/* Meridian - 03 Attività: tabella, Gantt, reticolo, Traccia, pannello dettagli */
+/* meridian - 03 Attività: tabella, Gantt, reticolo, Traccia, pannello dettagli */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, CPM = M.CPM, esc = U.esc;
-  const ROWH = 28;
-  const ZOOM = { week: { px: 16, label: 'Settimane' }, month: { px: 3.4, label: 'Mesi' }, quarter: { px: 1.3, label: 'Trimestri' }, year: { px: 0.55, label: 'Anni' } };
+  /* altezza delle righe: 28 px, 24 px con la densità Compatta */
+  let ROWH = 28;
+  const ZOOM = { day: { px: 32, label: 'Giorni' }, week: { px: 16, label: 'Settimane' }, month: { px: 3.4, label: 'Mesi' }, quarter: { px: 1.3, label: 'Trimestri' }, year: { px: 0.55, label: 'Anni' } };
   const FILTERS = [['all', 'Tutte le attività'], ['crit', 'Critiche'], ['critsub', 'Critiche e sub-critiche'], ['active', 'In corso'], ['next60', 'Prossimi 60 giorni'], ['todo', 'Non iniziate'], ['done', 'Completate'], ['drawchg', 'Con tavole revisionate dopo l\'ultimo F9']];
 
-  function layout() { const p = S.P(); return (p.layouts || []).find((l) => l.id === S.ui.layout) || (p.layouts || [])[0] || { id: 'def', name: 'Predefinito', cols: ['code', 'name', 'od', 'start', 'finish', 'tf', 'pct', 'driverPred', 'driverType', 'drivenCount'], group: 'wbs' }; }
-  function cols() { const l = layout(); const c = (S.ui.cols && S.ui.cols[l.id]) || l.cols; const f = VH.fieldsAll(); const out = c.filter((k) => f[k]); if (S.ui.trace.on && !out.includes('level')) out.unshift('level'); return out; }
+  /* vista corrente: il Focus attivo con le modifiche non salvate (per chi legge ancora nome, colonne e gruppo) */
+  function layout() { const f = M.Focus.effective(); return { id: f.id, name: f.name, cols: f.cols, group: f.group }; }
+  /* colonne nascoste in Base */
+  const ADV_COLS = ['driverType', 'drivenCount'];
+  function cols() { const c = M.Focus.effective().cols || M.Focus.COLS; const f = VH.fieldsAll(); const xp = !!S.pref('expert'); const out = c.filter((k) => f[k] && (xp || !ADV_COLS.includes(k))); if (S.ui.trace.on && !out.includes('level')) out.unshift('level'); return out; }
 
   /* traccia corrente */
   function traceInfo(ctx) {
@@ -19,26 +23,14 @@
 
   /* righe visibili: filtro, ricerca, raggruppamento, ordinamento */
   function buildRows(ctx, tr) {
-    const p = ctx.p, f = S.ui.filter, q = (S.ui.search || '').toLowerCase().trim();
-    const DD = U.dnOf(p.dataDate);
-    const lastF9 = ctx.s.ranAt ? ctx.s.ranAt.slice(0, 10) : '';
+    const p = ctx.p, fc = M.Focus.effective(), q = (S.ui.search || '').toLowerCase().trim();
     let acts = p.activities.filter((a) => {
-      const r = ctx.s.acts[a.id] || {};
       if (q && !(a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q))) return false;
       if (tr && S.ui.trace.hide && !tr.levels.has(a.id)) return false;
-      if (f === 'crit') return !!r.crit;
-      if (f === 'critsub') return !!(r.crit || r.sub);
-      if (f === 'active') return !!a.as && !a.af;
-      if (f === 'todo') return !a.as;
-      if (f === 'done') return !!a.af;
-      if (f === 'next60') { const d = VH.dates(ctx, a); const s0 = d.start !== null ? d.start : d.finish, f0 = d.finish !== null ? d.finish : d.start; return !a.af && s0 !== null && s0 <= DD + 60 && f0 >= DD; }
-      if (f === 'drawchg') return (a.drawings || []).some((id) => { const dw = (p.drawings || []).find((x) => x.id === id); return dw && (dw.changedAt || dw.date) > lastF9; });
-      if (f && f.startsWith('path:')) return (r.paths || []).includes(Number(f.slice(5)));
-      if (f && f.startsWith('dw:')) return (a.drawings || []).includes(f.slice(3));
-      return true;
+      return M.Focus.match(fc, ctx, a);
     });
     const fields = VH.fieldsAll();
-    const sc = S.ui.sortCol, sd = S.ui.sortDir || 1;
+    const sc = (fc.sort || {}).col, sd = (fc.sort || {}).dir || 1;
     const sorter = (a, b) => {
       if (tr && S.ui.trace.sortLevel) { const la = tr.levels.has(a.id) ? tr.levels.get(a.id) : 99, lb = tr.levels.has(b.id) ? tr.levels.get(b.id) : 99; if (la !== lb) return la - lb; }
       if (sc && fields[sc]) { const va = fields[sc].get(ctx, a), vb = fields[sc].get(ctx, b); if (va !== vb) { if (va === null || va === undefined || va === '') return 1; if (vb === null || vb === undefined || vb === '') return -1; return (va < vb ? -1 : 1) * sd; } }
@@ -47,7 +39,7 @@
       if (sa !== sb) return (sa || 0) - (sb || 0);
       return a.code < b.code ? -1 : 1;
     };
-    const g = (tr && S.ui.trace.sortLevel) ? 'none' : (S.ui.group || 'wbs');
+    const g = (tr && S.ui.trace.sortLevel) ? 'none' : (fc.group || 'wbs');
     const rows = [];
     if (g === 'wbs') {
       const kids = new Map(); (p.wbs || []).forEach((w) => { const k = w.parent || '__'; if (!kids.has(k)) kids.set(k, []); kids.get(k).push(w); });
@@ -101,18 +93,20 @@
     if (f.suffix && s) s += f.suffix(ctx, a);
     const cls = [f.num ? 'n' : '', f.mono ? 'mono' : '', f.cls ? f.cls(v) : ''].join(' ').trim();
     const tip = f.tip ? f.tip(ctx, a) : '';
-    if (k === 'code') { const r = ctx.s.acts[a.id] || {}; const col = r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : null; return '<td class="' + cls + '">' + (col ? '<i class="pdot" style="background:' + col + '"></i>' : '<i class="pdot"></i>') + esc(s) + '</td>'; }
+    if (k === 'code') { const r = ctx.s.acts[a.id] || {}; const col = r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : null; const wn = (ctx.s.log || []).filter((l) => l.actId === a.id && (l.lvl === 'warn' || l.lvl === 'err')); return '<td class="' + cls + '">' + (col ? '<i class="pdot" style="background:' + col + '"></i>' : '<i class="pdot"></i>') + esc(s) + (wn.length ? '<button type="button" class="rwarn' + (wn.some((l) => l.lvl === 'err') ? ' err' : '') + '" data-a="rowWarn" data-id="' + esc(a.id) + '" aria-label="' + wn.length + ' avvisi del calcolo" title="' + esc(wn.map((l) => l.text).join('\n')) + '">!</button>' : '') + '</td>'; }
     if (k === 'name') return '<td class="nm" title="' + esc(s) + '">' + esc(s) + '</td>';
     return '<td class="' + cls + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + esc(s) + (tip && s ? '<span class="tipdot" aria-hidden="true"></span>' : '') + '</td>';
   }
 
-  function tableHtml(ctx, rows, tr, cks) {
+  function tableHtml(ctx, rows, tr, cks, win) {
     const fields = VH.fieldsAll(); fields.level = { label: 'Livello', short: 'Liv.', w: 44, num: 1, get: () => null };
-    const head = '<tr>' + cks.map((k) => { const f = fields[k]; const on = S.ui.sortCol === k; return '<th style="width:' + (f.w || 80) + 'px;min-width:' + (f.w || 80) + 'px" class="' + (f.num ? 'n' : '') + '"><button type="button" class="thb" data-a="sortBy" data-k="' + k + '" title="' + esc(f.label) + '">' + esc(f.short || f.label) + (on ? (S.ui.sortDir > 0 ? ' ▲' : ' ▼') : '') + '</button>' + (k === 'driverPred' ? UI.i('driverPred') : k === 'driverType' ? UI.i('driverType') : k === 'tf' ? UI.i('tf') : k === 'level' ? UI.i('trace') : '') + '</th>'; }).join('') + '</tr>';
-    const body = rows.map((row) => {
+    const fw = M.Focus.effective().widths || {};
+    const head = '<tr>' + cks.map((k) => { const f = fields[k]; const srt = M.Focus.effective().sort || {}; const on = srt.col === k; const w = Number(fw[k]) || f.w || 80; return '<th style="width:' + w + 'px;min-width:' + w + 'px" class="' + (f.num ? 'n' : '') + '" data-ctx="col" data-k="' + k + '"><span class="thr" data-k="' + k + '" aria-hidden="true"></span><button type="button" class="thb" data-a="sortBy" data-k="' + k + '" title="' + esc(f.label) + '">' + esc(f.short || f.label) + (on ? (srt.dir > 0 ? ' ▲' : ' ▼') : '') + '</button>' + (k === 'driverPred' ? UI.i('driverPred') : k === 'driverType' ? UI.i('driverType') : k === 'tf' ? UI.i('tf') : k === 'level' ? UI.i('trace') : '') + '</th>'; }).join('') + '</tr>';
+    const rowHtml = (row) => {
+      if (row.q) return quickHtml(row, cks.length);
       if (row.g) {
         const sm = groupSummary(ctx, row.members);
-        return '<tr class="grp l' + Math.min(row.lvl, 4) + '"><td colspan="' + Math.min(2, cks.length) + '" style="padding-left:' + (6 + row.lvl * 14) + 'px"><button type="button" class="tg" data-a="toggleGroup" data-id="' + esc(row.id) + '" aria-expanded="' + !row.col + '" aria-label="' + (row.col ? 'Espandi' : 'Comprimi') + ' ' + esc(row.label) + '">' + UI.ic(row.col ? 'chevR' : 'chevD', 13) + '</button>' + esc(row.label) + ' <span class="cntg">' + row.members.length + '</span></td>' + cks.slice(2).map((k) => {
+        return '<tr class="grp l' + Math.min(row.lvl, 4) + '" data-ctx="grp" data-id="' + esc(row.id) + '"><td colspan="' + Math.min(2, cks.length) + '" style="padding-left:' + (6 + row.lvl * 14) + 'px"><button type="button" class="tg" data-a="toggleGroup" data-id="' + esc(row.id) + '" aria-expanded="' + !row.col + '" aria-label="' + (row.col ? 'Espandi' : 'Comprimi') + ' ' + esc(row.label) + '">' + UI.ic(row.col ? 'chevR' : 'chevD', 13) + '</button>' + esc(row.label) + ' <span class="cntg">' + row.members.length + '</span></td>' + cks.slice(2).map((k) => {
           const f = fields[k];
           let v = '';
           if (k === 'start') v = U.fd(sm.start); else if (k === 'finish') v = U.fd(sm.finish); else if (k === 'tf') v = sm.tf === null ? '' : U.int(sm.tf); else if (k === 'od') v = sm.start !== null && sm.finish !== null ? U.int(M.Cal.between(ctx.pcal, sm.start, sm.finish + 1)) : ''; else if (k === 'pct') v = sm.pct === null ? '' : U.pct(sm.pct); else if (k === 'budget') v = U.num(sm.bud); else if (k === 'ev') v = U.num(sm.ev); else if (k === 'ac') v = U.num(sm.ac); else if (k === 'pv') v = U.num(sm.pv); else if (k === 'etc') v = U.num(sm.rem);
@@ -121,115 +115,154 @@
       }
       const a = row.a;
       const lvl = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null;
-      const cls = (a.id === S.ui.sel ? 'sel ' : '') + (tr ? (lvl === null ? 'dim' : lvl < 0 ? 'tback' : lvl > 0 ? 'tfwd' : 'tsel') : '');
-      return '<tr class="ar ' + cls + '" data-a="selRow" data-id="' + esc(a.id) + '" tabindex="-1" aria-selected="' + (a.id === S.ui.sel) + '">' + cks.map((k, i) => { let c = cellHtml(k, fields[k], ctx, a, tr); if (i === 1 && k === 'name') c = c.replace('<td class="nm"', '<td class="nm" style="padding-left:' + (8 + row.lvl * 14) + 'px"'); return c; }).join('') + '</tr>';
-    }).join('');
-    return '<table class="gt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+      const cls = (a.id === S.ui.sel ? 'sel ' : '') + (Array.isArray(S.ui.multi) && S.ui.multi.includes(a.id) ? 'msel ' : '') + (tr ? (lvl === null ? 'dim' : lvl < 0 ? 'tback' : lvl > 0 ? 'tfwd' : 'tsel') : '');
+      return '<tr class="ar ' + cls + '" draggable="true" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" tabindex="-1" aria-selected="' + (a.id === S.ui.sel) + '">' + cks.map((k, i) => { let c = cellHtml(k, fields[k], ctx, a, tr); if (i === 1 && k === 'name') c = c.replace('<td class="nm"', '<td class="nm" style="padding-left:' + (8 + row.lvl * 14) + 'px"'); return c.replace('<td', '<td data-col="' + k + '"' + (S.ui.cell && S.ui.cell.id === a.id && S.ui.cell.col === k ? ' data-on="1"' : '')); }).join('') + '</tr>';
+    };
+    M.Views.attivita._tbody = (w) => tbody(rows, w, cks.length, rowHtml);
+    return '<table class="gt"><thead>' + head + '</thead><tbody>' + tbody(rows, win, cks.length, rowHtml) + '</tbody></table>';
+  }
+  /* corpo della tabella: solo le righe della finestra, con lo spazio delle altre sopra e sotto */
+  function tbody(rows, win, n, rowHtml) {
+    win = win || { from: 0, to: rows.length };
+    const sp = (k, h) => (h > 0 ? '<tr class="vsp vsp-' + k + '" aria-hidden="true"><td colspan="' + n + '"><div style="height:' + h + 'px"></div></td></tr>' : '');
+    return sp('top', win.from * ROWH) + rows.slice(win.from, win.to).map(rowHtml).join('') + sp('bot', (rows.length - win.to) * ROWH);
   }
 
+  /* altezza delle righe di tabella e Gantt */
+  const rowHeight = (GO) => (GO.rowH === 'ampia' ? 34 : GO.rowH === 'compatta' || (S.pref('density') === 'compatta' && GO.rowH !== 'normale') ? 22 : 28);
+  /* finestra di righe da disegnare: quelle visibili più 20 sopra e 20 sotto */
+  const VMARGIN = 20;
+  function winFor(top, h, n) { const f = Math.floor(top / ROWH), l = Math.ceil((top + h) / ROWH); return { from: Math.max(0, f - VMARGIN), to: Math.min(n, l + VMARGIN) }; }
+
   /* ---------- Gantt in SVG ---------- */
-  function ganttHtml(ctx, rows, tr) {
+  function ganttHtml(ctx, rows, tr, win) {
+    win = win || { from: 0, to: rows.length };
+    const fg = M.Focus.effective(), FZ = fg.zoom || 'month', GO = fg.gantt || {};
     const p = ctx.p, DD = U.dnOf(p.dataDate);
     let lo = Infinity, hi = -Infinity;
-    p.activities.forEach((a) => { const d = VH.dates(ctx, a); [d.start, d.finish].forEach((x) => { if (x !== null && x !== undefined) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }); if (S.ui.showBL) { const b = VH.blDates(ctx, a); [b.start, b.finish].forEach((x) => { if (x !== null && x !== undefined) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }); } });
+    p.activities.forEach((a) => { const d = VH.dates(ctx, a); [d.start, d.finish].forEach((x) => { if (x !== null && x !== undefined) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }); if (GO.baseline) { const b = VH.blDates(ctx, a); [b.start, b.finish].forEach((x) => { if (x !== null && x !== undefined) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }); } });
     if (lo === Infinity) { lo = DD - 30; hi = DD + 120; }
-    const z = ZOOM[S.ui.ganttZoom] || ZOOM.month;
+    const z = ZOOM[FZ] || ZOOM.month;
     const k0 = U.monthKey(lo) - 1, k1 = U.monthKey(hi) + 1;
     const t0 = U.monthStart(k0), t1 = U.lastOfMonth(U.monthStart(k1)) + 1;
     const X = (d) => Math.round((d - t0) * z.px * 10) / 10;
+    ROWH = rowHeight(GO);
     const W = X(t1) + 2, HH = 44, H = HH + rows.length * ROWH;
     let g = '', hd = '';
     /* intestazione temporale (svg separato e fisso in alto) */
     hd += '<rect x="0" y="0" width="' + W + '" height="' + HH + '" class="gh"/>';
-    const vl = (x, y1, cls) => { hd += '<line x1="' + x + '" x2="' + x + '" y1="' + y1 + '" y2="' + HH + '" class="' + cls + '"/>'; g += '<line x1="' + x + '" x2="' + x + '" y1="' + HH + '" y2="' + H + '" class="' + cls + '"/>'; };
-    if (S.ui.ganttZoom === 'week') {
-      for (let k = k0; k <= k1; k++) { const s = U.monthStart(k); hd += '<text x="' + (X(s) + 4) + '" y="15" class="ght">' + U.MONTHS[k % 12] + ' ' + Math.floor(k / 12) + '</text>'; vl(X(s), 0, 'gml'); }
-      for (let d = t0; d < t1; d++) if (U.weekday(d) === 0) { hd += '<text x="' + (X(d) + 2) + '" y="36" class="ghs">' + U.ymd(d)[2] + '</text>'; vl(X(d), 22, 'gwl'); }
-      for (let d = t0; d < t1; d++) if (!M.Cal.isWork(ctx.pcal, d)) g += '<rect x="' + X(d) + '" y="' + HH + '" width="' + z.px + '" height="' + (H - HH) + '" class="nwd"/>';
+    const grid = GO.grid || (FZ === 'week' || FZ === 'day' ? 'settimane' : 'mesi');
+    const vl = (x, y1, cls, body) => { hd += '<line x1="' + x + '" x2="' + x + '" y1="' + y1 + '" y2="' + HH + '" class="' + cls + '"/>'; if (body !== false && grid !== 'nessuna') g += '<line x1="' + x + '" x2="' + x + '" y1="' + HH + '" y2="' + H + '" class="' + cls + '"/>'; };
+    const MN = (k) => (GO.dateFmt === 'numeri' ? String((k % 12) + 1).padStart(2, '0') : U.MONTHS[k % 12]);
+    if (FZ === 'week' || FZ === 'day') {
+      for (let k = k0; k <= k1; k++) { const s = U.monthStart(k); hd += '<text x="' + (X(s) + 4) + '" y="15" class="ght">' + MN(k) + ' ' + Math.floor(k / 12) + '</text>'; vl(X(s), 0, 'gml'); }
+      for (let d = t0; d < t1; d++) if (FZ === 'day' || U.weekday(d) === 0) { hd += '<text x="' + (X(d) + 2) + '" y="36" class="ghs">' + U.ymd(d)[2] + '</text>'; vl(X(d), 22, 'gwl', false); }
+      if (GO.nonWork !== false) for (let d = t0; d < t1; d++) if (!M.Cal.isWork(ctx.pcal, d)) g += '<rect x="' + X(d) + '" y="' + HH + '" width="' + z.px + '" height="' + (H - HH) + '" class="nwd"/>';
     } else {
       let lastY = null;
       for (let k = k0; k <= k1; k++) {
         const s = U.monthStart(k), y = Math.floor(k / 12);
         if (y !== lastY) { hd += '<text x="' + (X(s) + 4) + '" y="15" class="ght">' + y + '</text>'; vl(X(s), 0, 'gyl'); lastY = y; }
-        if (S.ui.ganttZoom === 'month' || (S.ui.ganttZoom === 'quarter' && k % 3 === 0) || (S.ui.ganttZoom === 'year' && k % 6 === 0)) { hd += '<text x="' + (X(s) + 3) + '" y="36" class="ghs">' + (S.ui.ganttZoom === 'quarter' ? 'T' + (Math.floor((k % 12) / 3) + 1) : U.MONTHS[k % 12]) + '</text>'; vl(X(s), 22, 'gml'); }
+        if (FZ === 'month' || (FZ === 'quarter' && k % 3 === 0) || (FZ === 'year' && k % 6 === 0)) { hd += '<text x="' + (X(s) + 3) + '" y="36" class="ghs">' + (FZ === 'quarter' ? 'T' + (Math.floor((k % 12) / 3) + 1) : MN(k)) + '</text>'; vl(X(s), 22, 'gml'); }
       }
     }
-    /* righe */
-    const ypos = new Map();
-    rows.forEach((row, i) => {
+    if (grid === 'settimane') for (let d = t0; d < t1; d++) if (U.weekday(d) === 0) g += '<line x1="' + X(d) + '" x2="' + X(d) + '" y1="' + HH + '" y2="' + H + '" class="gwl"/>';
+    /* righe: si disegnano solo quelle della finestra [from, to); le posizioni valgono per tutte */
+    const ypos = new Map(); rows.forEach((row, i) => { if (row.a) ypos.set(row.a.id, HH + i * ROWH); });
+    const selIdx = rows.findIndex((row) => row.a && row.a.id === S.ui.sel);
+    g += '<rect id="gsel" x="0" y="' + (selIdx >= 0 ? HH + selIdx * ROWH : -ROWH) + '" width="' + W + '" height="' + ROWH + '" class="gsel"' + (selIdx >= 0 ? '' : ' visibility="hidden"') + '/>';
+    const drawRows = (from, to) => {
+    let g = '';
+    for (let i = Math.max(0, from); i < Math.min(rows.length, to); i++) { const row = rows[i]; (() => {
       const y = HH + i * ROWH;
+      if (row.q) return;
       if (row.g) {
         const sm = groupSummary(ctx, row.members);
-        g += '<rect x="0" y="' + y + '" width="' + W + '" height="' + ROWH + '" class="ggrp"/>';
+        g += '<rect x="0" y="' + y + '" width="' + W + '" height="' + ROWH + '" class="ggrp" data-ctx="grp" data-id="' + esc(row.id) + '"/>';
         if (sm.start !== null && sm.finish !== null) g += '<path d="M' + X(sm.start) + ' ' + (y + 10) + 'h' + Math.max(2, X(sm.finish + 1) - X(sm.start)) + 'v8l-4 -4h' + (-(Math.max(2, X(sm.finish + 1) - X(sm.start)) - 8)) + 'l-4 4z" class="gsum"/>';
         return;
       }
-      const a = row.a; ypos.set(a.id, y);
+      const a = row.a;
       const r = ctx.s.acts[a.id];
       const lvl = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null;
       const dim = tr && lvl === null ? ' op' : '';
-      if (a.id === S.ui.sel) g += '<rect x="0" y="' + y + '" width="' + W + '" height="' + ROWH + '" class="gsel"/>';
-      g += '<g class="gb' + dim + '" data-a="selRow" data-id="' + esc(a.id) + '">';
-      const bl = S.ui.showBL ? VH.blDates(ctx, a) : {};
-      if (bl.start !== undefined || bl.finish !== undefined) { const bs = bl.start !== null && bl.start !== undefined ? bl.start : bl.finish, bf = bl.finish !== null && bl.finish !== undefined ? bl.finish : bl.start; if (CPM.isMile(a)) g += '<path d="M' + X(bs + (a.type === 'finish' ? 1 : 0)) + ' ' + (y + 19) + 'l4 4 -4 4 -4 -4z" class="gbl"/>'; else g += '<rect x="' + X(bs) + '" y="' + (y + 21) + '" width="' + Math.max(2, X(bf + 1) - X(bs)) + '" height="4" class="gbl"/>'; }
+      g += '<g class="gb' + dim + (Array.isArray(S.ui.multi) && S.ui.multi.includes(a.id) ? ' msel' : '') + '" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" data-y="' + y + '">';
+      const bl = GO.baseline ? VH.blDates(ctx, a) : {};
+      const blSt = (GO.styles || {}).bl; const blc = blSt && blSt.color ? ' style="fill:' + blSt.color + '"' : '';
+      if (bl.start !== undefined || bl.finish !== undefined) { const bs = bl.start !== null && bl.start !== undefined ? bl.start : bl.finish, bf = bl.finish !== null && bl.finish !== undefined ? bl.finish : bl.start; if (CPM.isMile(a)) g += '<path d="M' + X(bs + (a.type === 'finish' ? 1 : 0)) + ' ' + (y + 19) + 'l4 4 -4 4 -4 -4z" class="gbl"' + blc + '/>'; else g += '<rect x="' + X(bs) + '" y="' + (y + 21) + '" width="' + Math.max(2, X(bf + 1) - X(bs)) + '" height="' + (blSt && blSt.shape === 'sottile' ? 2 : 4) + '" class="gbl"' + blc + '/>'; }
       if (!r) { g += '</g>'; return; }
-      const tcol = lvl === null ? null : lvl < 0 ? S.S().traceColors.back : lvl > 0 ? S.S().traceColors.fwd : '#1c5a8a';
-      const remCol = tcol || (a.type === 'loe' ? '#a9d3b6' : r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : '#2f9455');
-      const actCol = tcol ? tcol : '#2b6fd6';
+      const tcol = lvl === null ? null : lvl < 0 ? 'var(--g-trace-back)' : lvl > 0 ? 'var(--g-trace-fwd)' : 'var(--primary)';
+      const sty = barStyle(a, r, GO);
+      const remCol = tcol || sty.color || (a.type === 'loe' ? 'var(--g-loe)' : r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : 'var(--g-remaining)');
+      const actCol = tcol || (a.af && sty.color) || 'var(--g-actual)';
+      /* forma della barra: piena, a contorno, sottile */
+      const bx = (col, plain) => (sty.shape === 'sottile' ? ' y="' + (y + 10) + '" height="5" style="fill:' + col + '"' : sty.shape === 'contorno' ? ' y="' + (y + 6) + '" height="13" style="fill:var(--surface);stroke:' + col + ';stroke-width:1.5"' : ' y="' + (y + 6) + '" height="13" style="' + (plain || 'fill:' + col) + '"');
+      const lab = sty.label || GO.labels || 'code';
       if (CPM.isMile(a)) {
         const x = a.type === 'start' ? X(a.as ? U.dnOf(a.as) : r.es) : X(a.af ? U.dnOf(a.af) + 1 : r.ef);
-        g += '<path d="M' + x + ' ' + (y + 6) + 'l7 7 -7 7 -7 -7z" fill="' + (a.af || (a.type === 'start' && a.as) ? actCol : remCol) + '"/>';
-        g += '<text x="' + (x + 10) + '" y="' + (y + 18) + '" class="gtx">' + esc(U.fd(a.type === 'start' ? (a.as ? U.dnOf(a.as) : r.es) : (a.af ? U.dnOf(a.af) : r.ef - 1))) + '</text>';
+        g += '<path data-part="mile" d="M' + x + ' ' + (y + 6) + 'l7 7 -7 7 -7 -7z" style="fill:' + (a.af || (a.type === 'start' && a.as) ? actCol : remCol) + '"/>';
+        if (lab !== 'none') g += '<text x="' + (x + 10) + '" y="' + (y + 18) + '" class="gtx">' + esc(lab === 'name' ? a.name : U.fd(a.type === 'start' ? (a.as ? U.dnOf(a.as) : r.es) : (a.af ? U.dnOf(a.af) : r.ef - 1))) + '</text>';
       } else if (a.type === 'wbs') {
-        g += '<rect x="' + X(r.es) + '" y="' + (y + 9) + '" width="' + Math.max(2, X(r.ef) - X(r.es)) + '" height="8" fill="' + (tcol || '#2a3340') + '"/>';
+        g += '<rect data-part="sum" x="' + X(r.es) + '" y="' + (y + 9) + '" width="' + Math.max(2, X(r.ef) - X(r.es)) + '" height="' + (sty.shape === 'sottile' ? 4 : 8) + '" style="' + (sty.shape === 'contorno' ? 'fill:none;stroke:' + (tcol || sty.color || 'var(--summary)') : 'fill:' + (tcol || sty.color || 'var(--summary)')) + '"/>';
       } else {
         if (a.as) {
           const ae = a.af ? U.dnOf(a.af) + 1 : Math.max(U.dnOf(a.as), DD + 1);
-          g += '<rect x="' + X(U.dnOf(a.as)) + '" y="' + (y + 6) + '" width="' + Math.max(2, X(ae) - X(U.dnOf(a.as))) + '" height="13" fill="' + (a.type === 'loe' && !tcol ? '#7fb38f' : actCol) + '" rx="1"/>';
+          g += '<rect data-part="' + (a.type === 'loe' ? 'sum' : 'act') + '" x="' + X(U.dnOf(a.as)) + '"' + bx(actCol, a.type === 'loe' && !tcol && !sty.color ? 'fill:var(--g-loe);filter:brightness(.85)' : null) + ' width="' + Math.max(2, X(ae) - X(U.dnOf(a.as))) + '" rx="1"/>';
         }
-        if (!a.af) { const rs = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (r.ef > rs) g += '<rect x="' + X(rs) + '" y="' + (y + 6) + '" width="' + Math.max(2, X(r.ef) - X(rs)) + '" height="13" fill="' + remCol + '" rx="1"/>'; }
+        if (a.as && !a.af && a.susp && a.susp.to) { const ae = Math.max(U.dnOf(a.as), DD + 1), rs0 = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (rs0 > ae) g += '<rect x="' + X(ae) + '" y="' + (y + 8) + '" width="' + (X(rs0) - X(ae)) + '" height="9" class="gsusp"/><text x="' + (X(ae) + 3) + '" y="' + (y + 4) + '" class="gtx gsusp-t">sospesa fino al ' + U.fd(U.dnOf(a.susp.to)).slice(0, 5) + '</text>'; }
+        if (!a.af) { const rs = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (r.ef > rs) { const rw = Math.max(2, X(r.ef) - X(rs)); g += '<rect data-part="' + (a.type === 'loe' ? 'sum' : 'rem') + '" x="' + X(rs) + '"' + bx(remCol) + ' width="' + rw + '" rx="1"/>'; if (a.type !== 'loe') g += '<rect data-part="edge" class="gedge" x="' + (X(rs) + rw - Math.min(6, rw / 2)) + '" y="' + (y + 4) + '" width="' + Math.min(6, rw / 2) + '" height="17"/>'; } }
         const endX = X(a.af ? U.dnOf(a.af) + 1 : r.ef);
-        if (S.ui.ganttZoom !== 'year') g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(a.code) + '</text>';
+        if (FZ !== 'year' && lab !== 'none') { const dd = VH.dates(ctx, a); g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(lab === 'name' ? a.name : lab === 'dates' ? U.fd(dd.start) + ' - ' + U.fd(dd.finish) : a.code) + '</text>'; }
       }
-      g += '<title>' + esc(a.code + ' ' + a.name + (r.why ? '\n' + r.why : '')) + '</title></g>';
-    });
-    /* legami */
-    if (S.ui.showLinks) {
+      g += '</g>';
+    })(); }
+    /* legami: se almeno una delle due attività è nella finestra */
+    if (GO.links) {
       p.rels.forEach((rel) => {
         const yp = ypos.get(rel.pred), ys = ypos.get(rel.succ); if (yp === undefined || ys === undefined) return;
+        const y0 = HH + from * ROWH, y9 = HH + to * ROWH; if ((yp < y0 || yp >= y9) && (ys < y0 || ys >= y9)) return;
         const P = ctx.s.acts[rel.pred], Sx = ctx.s.acts[rel.succ]; if (!P || !Sx) return;
         const drv = ctx.s.rels && ctx.s.rels[rel.id] && ctx.s.rels[rel.id].driving;
         const x1 = rel.type === 'SS' || rel.type === 'SF' ? X(P.es) : X(P.ef);
         const x2 = rel.type === 'FF' || rel.type === 'SF' ? X(Sx.ef) : X(Sx.rs !== null && Sx.rs !== undefined ? Sx.rs : Sx.es);
         const y1 = yp + 13, y2 = ys + 13;
         const mx = rel.type === 'FF' || rel.type === 'SF' ? Math.max(x1, x2) + 8 : Math.max(x1 + 6, Math.min(x2 - 6, x1 + 10));
-        g += '<path d="M' + x1 + ' ' + y1 + 'H' + mx + 'V' + y2 + 'H' + x2 + '" class="glk' + (drv ? ' drv' : '') + '" marker-end="url(#arr)"/>';
+        const dp = 'M' + x1 + ' ' + y1 + 'H' + mx + 'V' + y2 + 'H' + x2;
+        g += '<path d="' + dp + '" class="glk' + (drv ? ' drv' : '') + '" data-rel="' + esc(rel.id) + '" marker-end="url(#arr)"/><path d="' + dp + '" class="glkh" data-a="relSel" data-ctx="rel" data-id="' + esc(rel.id) + '"/>';
       });
-      g += '<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5d6877"/></marker></defs>';
+    }
+    return g;
+    };
+    g += '<g id="grows">' + drawRows(win.from, win.to) + '</g>';
+    if (GO.links) {
+      g += '<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--muted)"/></marker></defs>';
     }
     /* linea di avanzamento */
-    if (S.ui.showProgLine && ctx.bls) {
+    if (GO.progLine && ctx.bls) {
       let d = '';
       rows.forEach((row, i) => {
         const y = HH + i * ROWH + 13;
         let x = X(DD + 1);
-        if (!row.g) { const a = row.a; const b = VH.blDates(ctx, a); const cur = VH.dates(ctx, a); if ((a.as || (b.start !== undefined && b.start !== null && b.start <= DD)) && !a.af && b.finish !== undefined && b.finish !== null && cur.finish !== null) { x = X(DD + 1 - (cur.finish - b.finish)); } }
+        if (row.a) { const a = row.a; const b = VH.blDates(ctx, a); const cur = VH.dates(ctx, a); if ((a.as || (b.start !== undefined && b.start !== null && b.start <= DD)) && !a.af && b.finish !== undefined && b.finish !== null && cur.finish !== null) { x = X(DD + 1 - (cur.finish - b.finish)); } }
         d += (d ? 'L' : 'M') + x + ' ' + y;
       });
       g += '<path d="' + d + '" class="gprog"/>';
     }
-    g += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="' + HH + '" y2="' + H + '" class="gdd"/>';
-    hd += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="22" y2="' + HH + '" class="gdd"/><rect x="' + (X(DD + 1) + 2) + '" y="24" width="64" height="12" fill="#f3f5f8"/><text x="' + (X(DD + 1) + 4) + '" y="33" class="gddt">DD ' + U.fd(DD) + '</text>';
+    const TD = U.todayDn();
+    if (GO.today && TD >= t0 && TD < t1) { g += '<line x1="' + X(TD) + '" x2="' + X(TD) + '" y1="' + HH + '" y2="' + H + '" class="gtoday"/>'; hd += '<line x1="' + X(TD) + '" x2="' + X(TD) + '" y1="22" y2="' + HH + '" class="gtoday"/><text x="' + (X(TD) + 3) + '" y="43" class="ghs gtoday-t">oggi</text>'; }
+    if (GO.ddLine !== false) g += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="' + HH + '" y2="' + H + '" class="gdd"/>';
+    if (GO.ddLine !== false) hd += '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="22" y2="' + HH + '" class="gdd"/><rect x="' + (X(DD + 1) + 2) + '" y="24" width="64" height="12" rx="2" style="fill:var(--dd-label)"/><text x="' + (X(DD + 1) + 4) + '" y="33" class="gddt">DD ' + U.fd(DD) + '</text>';
     const full = '<svg class="gantt" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Diagramma di Gantt">' + hd + g + '</svg>';
-    const head = '<svg class="gantt" width="' + W + '" height="' + HH + '" viewBox="0 0 ' + W + ' ' + HH + '" aria-hidden="true">' + hd + '</svg>';
-    const body = '<svg class="gantt" width="' + W + '" height="' + Math.max(1, H - HH) + '" viewBox="0 ' + HH + ' ' + W + ' ' + Math.max(1, H - HH) + '" role="img" aria-label="Diagramma di Gantt">' + g + '</svg>';
-    return { svg: full, head, body, X, t0, W };
+    const head = '<svg class="gantt" data-ctx="gantt-time" width="' + W + '" height="' + HH + '" viewBox="0 0 ' + W + ' ' + HH + '" aria-hidden="true">' + hd + '</svg>';
+    const body = '<svg class="gantt" data-ctx="gantt-area" width="' + W + '" height="' + Math.max(1, H - HH) + '" viewBox="0 ' + HH + ' ' + W + ' ' + Math.max(1, H - HH) + '" role="img" aria-label="Diagramma di Gantt">' + g + '</svg>';
+    const geom = { t0, days: t1 - t0, W, px: z.px, HH, ROWH, rowIds: rows.map((row) => (row.a ? row.a.id : null)), rowWbs: rows.map((row) => (row.q ? row.wbsId : row.g ? (String(row.id).indexOf('w:') === 0 && row.id !== 'w:none' ? row.id.slice(2) : null) : row.a.wbsId)) };
+    return { svg: full, head, body, X, t0, W, geom, drawRows };
   }
 
   function pathsBar(ctx) {
     const s = ctx.s; if (!s.paths) return '';
-    const crit = S.S().criticalMode === 'TF' ? 'Total float ≤ ' + S.S().tfThreshold : 'Longest Path';
-    return '<div class="pathsbar"><b>Percorsi critici: ' + s.paths.length + '</b>' + UI.i('paths') + s.paths.map((x) => '<button type="button" class="pchip' + (S.ui.filter === 'path:' + x.n ? ' on' : '') + '" data-a="filterPath" data-n="' + x.n + '" title="Filtra il percorso ' + x.n + '"><i style="background:' + VH.pathColor(x.n) + '"></i>P' + x.n + ': ' + x.count + ' att., ' + U.int(x.length) + ' g, TF ' + U.int(x.float) + '</button>').join('') + (S.S().subOn ? '<span class="pchip static"><i style="background:' + VH.SUBCOLOR + '"></i>Sub-critiche (float ≤ ' + S.S().subThreshold + ' g): ' + s.subCount + '</span>' + UI.i('subcrit') : '') + '<span class="muted small">Criterio: ' + crit + '</span>' + UI.i('critical') + '</div>';
+    const crit = S.S().criticalMode === 'TF' ? M.L('tf', 'esteso') + ' ≤ ' + S.S().tfThreshold : M.L('longest');
+    return '<div class="pathsbar"><b>Percorsi critici: ' + s.paths.length + '</b>' + UI.i('paths') + s.paths.map((x) => '<button type="button" class="pchip' + ((M.Focus.effective().filter || {}).special === 'path:' + x.n ? ' on' : '') + '" data-a="filterPath" data-n="' + x.n + '" title="Filtra il percorso ' + x.n + '"><i style="background:' + VH.pathColor(x.n) + '"></i>P' + x.n + ': ' + x.count + ' att., ' + U.int(x.length) + ' g, ' + M.L('tf') + ' ' + U.int(x.float) + '</button>').join('') + (S.S().subOn ? '<span class="pchip static"><i style="background:' + VH.SUBCOLOR + '"></i>Sub-critiche (float ≤ ' + S.S().subThreshold + ' g): ' + s.subCount + '</span>' + UI.i('subcrit') : '') + '<span class="muted small">Criterio: ' + crit + '</span>' + UI.i('critical') + '</div>';
   }
 
   function traceBar(ctx, tr) {
@@ -242,43 +275,56 @@
       '<label class="lbl">Quasi spingenti fino a <input class="inp xs" type="number" min="0" max="60" value="' + t.near + '" data-c="traceOpt" data-k="near"> g</label>' + UI.i('nearDriving') +
       '<label class="lbl">Verso <select class="inp sm" data-c="traceOpt" data-k="toward"><option value="">tutte</option>' + miles.map((m) => '<option value="' + m.id + '"' + (t.toward === m.id ? ' selected' : '') + '>' + esc(m.code + ' ' + m.name) + '</option>').join('') + '</select></label>' +
       '<label class="sw"><input type="checkbox" data-c="traceOpt" data-k="hide"' + (t.hide ? ' checked' : '') + '> Nascondi il resto</label><label class="sw"><input type="checkbox" data-c="traceOpt" data-k="sortLevel"' + (t.sortLevel ? ' checked' : '') + '> Ordina per livello</label>' +
-      '<span class="sp"></span><button type="button" class="btn sm" data-a="leversOpen"' + (a ? '' : ' disabled') + '>Leve</button>' + UI.i('levers') + '<button type="button" class="btn sm" data-a="traceExport"' + (a ? '' : ' disabled') + '>' + UI.ic('down', 16) + 'Esporta catena</button></div>';
+      '<span class="sp"></span><span class="adv"><button type="button" class="btn sm" data-a="leversOpen"' + (a ? '' : ' disabled') + '>Leve</button>' + UI.i('levers') + '</span>' + '<button type="button" class="btn sm" data-a="traceExport"' + (a ? '' : ' disabled') + '>' + UI.ic('down', 16) + 'Esporta catena</button></div>';
   }
 
   M.Views.attivita = {
     title: 'Attività e Gantt',
     render() {
+      const cp = S.confirmed();
+      if ((cp.layouts || []).length && M.Focus.convertLayouts(cp)) S.save();
+      if (S.inPreview() && (S.preview.work.layouts || []).length && M.Focus.convertLayouts(S.preview.work)) S.persistPreview();
       const ctx = VH.ctx(); const p = ctx.p; M.VH.lastEV = ctx.ev;
       const tr = traceInfo(ctx);
       const rows = buildRows(ctx, tr);
       const cks = cols();
-      const l = layout();
+      const fc = M.Focus.effective();
       const canEdit = S.can('schedule');
-      const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : p.dirty ? '<button type="button" class="chip warn btnchip" data-a="f9">Modifiche non ancora schedulate</button>' : '';
-      const codeGroups = (S.db.codeTypes || []).map((t) => ['code_' + t.id, 'Codice ' + t.name]);
+      const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : '';
       const view = S.ui.view || 'gantt';
       let content;
       if (view === 'net') content = M.Views.reticolo.render(ctx, tr);
       else {
-        const gh = ganttHtml(ctx, rows, tr);
-        content = '<div class="gw" id="gw"><div class="gl" id="gl" data-keep="gl">' + tableHtml(ctx, rows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
-          UI.legend([['Consuntivo', '#2b6fd6'], ['Rimanente', '#2f9455']].concat((ctx.s.paths || []).map((x) => ['Percorso critico ' + x.n, VH.pathColor(x.n)])).concat([['Sub-critico', VH.SUBCOLOR], ['Baseline ' + (ctx.bl ? ctx.bl.code : ''), '#e0ad00', 'height:5px'], ['Level of Effort', '#a9d3b6'], ['Data date ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed #1c5a8a;width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', S.S().traceColors.back], ['Traccia avanti', S.S().traceColors.fwd]] : []));
+        const vrows = withQuick(rows, tr);
+        M.Views.attivita.rows = vrows;
+        ROWH = rowHeight(M.Focus.effective().gantt || {});
+        const gl0 = document.getElementById('gl');
+        let top0 = gl0 ? gl0.scrollTop : 0; const h0 = gl0 ? gl0.clientHeight : Math.max(600, window.innerHeight - 300);
+        if (M.Views.attivita._scrollToSel) { const si = vrows.findIndex((r) => r.a && r.a.id === S.ui.sel); if (si >= 0) { top0 = Math.max(0, si * ROWH - h0 / 2); M.Views.attivita._topTo = top0; } }
+        const win = winFor(top0, h0, vrows.length);
+        const gh = ganttHtml(ctx, vrows, tr, win);
+        M.Views.attivita.geom = gh.geom;
+        M.Views.attivita._win = win; M.Views.attivita._draw = gh.drawRows;
+        content = '<div class="gw" id="gw" style="--rowh:' + ROWH + 'px"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, vrows, tr, cks, win) + '</div><div class="gsplit" id="gsplit" role="separator" aria-orientation="vertical" aria-label="Divisore tra tabella e Gantt: trascina, doppio clic per cambiare la disposizione" title="Trascina per cambiare la larghezza; doppio clic: metà, solo tabella, solo Gantt"><i></i></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
+          UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => [M.L('critPath') + ' ' + x.n, VH.pathColor(x.n)])).concat([[M.L('subcrit'), VH.SUBCOLOR], [M.L('baseline') + ' ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], [M.L('loe', 'esteso'), 'var(--g-loe)'], [M.L('dataDate') + ' ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
       }
       return '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Attività e Gantt</h1></div><div class="acts">' + changes +
         (canEdit ? '<button type="button" class="btn" data-a="addAct">' + UI.ic('plus') + 'Attività</button><button type="button" class="btn" data-a="pasteOpen">' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') : '') +
-        '<button type="button" class="btn" data-a="exportView">' + UI.ic('down') + 'Esporta la vista</button>' + UI.i('export') + '<button type="button" class="btn-p" data-a="f9">' + (S.inPreview() ? 'Conferma anteprima' : 'Schedula F9') + '</button></div></div>' +
-        '<section class="card pad0"><div class="tool">' +
-        '<label class="lbl">Layout ' + UI.i('layout') + '<select class="inp sm" data-c="layoutSel">' + (p.layouts || []).map((x) => '<option value="' + x.id + '"' + (x.id === l.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' +
-        '<button type="button" class="btn sm" data-a="colsOpen">Colonne</button>' +
-        '<label class="lbl">Filtro ' + UI.i('filters') + '<select class="inp sm" data-c="filterSel">' + FILTERS.map(([k, v]) => '<option value="' + k + '"' + (S.ui.filter === k ? ' selected' : '') + '>' + v + '</option>').join('') + (ctx.s.paths || []).map((x) => '<option value="path:' + x.n + '"' + (S.ui.filter === 'path:' + x.n ? ' selected' : '') + '>Percorso critico ' + x.n + '</option>').join('') + (p.drawings || []).map((d) => '<option value="dw:' + d.id + '"' + (S.ui.filter === 'dw:' + d.id ? ' selected' : '') + '>Tavola ' + esc(d.code) + '</option>').join('') + '</select></label>' +
-        '<label class="lbl">Raggruppa ' + UI.i('group') + '<select class="inp sm" data-c="groupSel">' + [['wbs', 'WBS'], ['none', 'Nessuno'], ['path', 'Percorso critico'], ['driverType', 'Tipo di driver'], ['status', 'Stato']].concat(codeGroups).map(([k, v]) => '<option value="' + k + '"' + (S.ui.group === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
+        '<button type="button" class="btn" data-a="exportView">' + UI.ic('down') + 'Esporta la vista</button>' + UI.i('export') + '</div></div>' +
+        '<section class="card pad0' + (fc.gantt.rowH === 'compatta' ? ' rowc' : '') + '">' + (view === 'gantt' ? focusBar(p) : '') + '<div class="tool">' +
         '<label class="lbl srch">' + UI.ic('search', 16) + '<input class="inp sm" type="search" placeholder="Cerca ID o nome" value="' + esc(S.ui.search || '') + '" data-i="search" aria-label="Cerca attività"></label>' +
-        '<span class="sp"></span>' +
-        (view === 'gantt' ? '<button type="button" class="btn sm' + (S.ui.showBL ? ' on' : '') + '" aria-pressed="' + !!S.ui.showBL + '" data-a="tgl" data-k="showBL">Baseline</button><button type="button" class="btn sm' + (S.ui.showLinks ? ' on' : '') + '" aria-pressed="' + !!S.ui.showLinks + '" data-a="tgl" data-k="showLinks">Legami</button><button type="button" class="btn sm' + (S.ui.showProgLine ? ' on' : '') + '" aria-pressed="' + !!S.ui.showProgLine + '" data-a="tgl" data-k="showProgLine">Linea di avanzamento</button>' + UI.i('progressLine') + '<select class="inp sm" data-c="zoomSel" aria-label="Scala del tempo">' + Object.entries(ZOOM).map(([k, v]) => '<option value="' + k + '"' + (S.ui.ganttZoom === k ? ' selected' : '') + '>' + v.label + '</option>').join('') + '</select>' : '') +
-        '<button type="button" class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '" aria-pressed="' + !!S.ui.trace.on + '" data-a="traceToggle">' + UI.ic('trace', 16) + 'Traccia</button>' +
-        '<div class="seg"><button type="button" class="btn sm' + (view === 'gantt' ? ' on' : '') + '" aria-pressed="' + (view === 'gantt') + '" data-a="viewSel" data-v="gantt">' + UI.ic('gantt', 16) + 'Gantt</button><button type="button" class="btn sm' + (view === 'net' ? ' on' : '') + '" aria-pressed="' + (view === 'net') + '" data-a="viewSel" data-v="net">' + UI.ic('network', 16) + 'Reticolo</button></div>' + (view === 'net' ? UI.i('network') : UI.i('gantt')) +
-        '</div>' + (S.ui.trace.on ? traceBar(ctx, tr) : '') + pathsBar(ctx) + content + '</section>' +
-        M.Views.detail.render(ctx);
+        '<span class="sp"></span>' + (view === 'net' ? traceBtn() + UI.i('network') : '') +
+        '</div>' + (S.ui.trace.on ? traceBar(ctx, tr) : '') + pathsBar(ctx) + content + '</section>';
+    },
+    /* seleziona un'attività senza ridisegnare la pagina */
+    select(id) {
+      S.ui.sel = id; S.saveUi();
+      if (S.ui.trace.on || S.ui.view === 'net' || !document.getElementById('gl')) { M.App.render(true); return; }
+      if (!document.querySelector('#gl tr[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]')) reveal(id);
+      U.$$('#gl tr[data-id]').forEach((tr) => { const on = tr.getAttribute('data-id') === id; tr.classList.toggle('sel', on); tr.setAttribute('aria-selected', on); });
+      const gs = document.getElementById('gsel'), gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+      if (gs) { if (gb) { gs.setAttribute('y', gb.getAttribute('data-y')); gs.removeAttribute('visibility'); } else gs.setAttribute('visibility', 'hidden'); }
+      M.Views.detail.refresh();
     },
     after() {
       const gl = document.getElementById('gl'), gr = document.getElementById('gr');
@@ -292,17 +338,15 @@
           const dd = gr.querySelector('.gtop .gdd'); if (dd) gr.scrollLeft = Math.max(0, Number(dd.getAttribute('x1')) - gr.clientWidth * 0.35);
           void DD;
         }
-        const sel = gl.querySelector('tr.sel');
-        if (sel && M.Views.attivita._scrollToSel) { M.Views.attivita._scrollToSel = false; const top = sel.offsetTop - gl.clientHeight / 2; gl.scrollTop = top; gr.scrollTop = top; }
+        if (M.Views.attivita._scrollToSel) { M.Views.attivita._scrollToSel = false; const t = M.Views.attivita._topTo; M.Views.attivita._topTo = null; if (t !== null && t !== undefined) { gl.scrollTop = t; gr.scrollTop = t; } }
+        vScroll(gl);
+        /* dopo il ripristino dello scorrimento della pagina le due metà tornano allineate */
+        requestAnimationFrame(() => { if (gr.scrollTop !== gl.scrollTop) gr.scrollTop = gl.scrollTop; vUpdate(); });
       }
+      if (gl) { splitter(gl); headDrag(gl); }
+      if (gr && M.Gesture) M.Gesture.attach(gr.querySelector(':scope > svg.gantt'));
+      if (gl) M.Views.attivita.multi.mark();
       if (S.ui.view === 'net' && M.Views.reticolo.after) M.Views.reticolo.after();
-    },
-    key(ev) {
-      if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
-      const ctx = VH.ctx(); const rows = buildRows(ctx, traceInfo(ctx)).filter((r) => !r.g);
-      const i = rows.findIndex((r) => r.a.id === S.ui.sel);
-      const n = rows[Math.max(0, Math.min(rows.length - 1, i + (ev.key === 'ArrowDown' ? 1 : -1)))];
-      if (n) { ev.preventDefault(); S.ui.sel = n.a.id; S.saveUi(); M.Views.attivita._scrollToSel = true; M.App.render(true); }
     },
     paste(text) { if (S.can('schedule')) M.Paste.open(text, 'activities'); },
     buildRows, cols, traceInfo, layout,
@@ -311,12 +355,19 @@
 
   /* ---------- azioni ---------- */
   Object.assign(M.A, {
-    selRow(el) { const id = el.getAttribute('data-id'); if (S.ui.sel === id && !S.ui.trace.on) return; S.ui.sel = id; S.saveUi(); M.App.render(true); },
+    selRow(el, ev) {
+      const id = el.getAttribute('data-id');
+      if (ev && (ev.ctrlKey || ev.metaKey) && el.closest('#gl, #gr')) { const m = multi().length ? multi().slice() : S.ui.sel ? [S.ui.sel] : []; const i = m.indexOf(id); if (i >= 0) m.splice(i, 1); else m.push(id); multiSet(m); if (S.ui.sel !== id && i < 0) M.Views.attivita.select(id); return; }
+      if (ev && ev.shiftKey && S.ui.sel && el.closest('#gl, #gr')) { const v = visRows(); const a = v.indexOf(S.ui.sel), b = v.indexOf(id); if (a >= 0 && b >= 0) { multiSet(v.slice(Math.min(a, b), Math.max(a, b) + 1)); return; } }
+      if (multi().length) multiSet([]);
+      if (S.ui.sel === id && !S.ui.trace.on) return; M.Views.attivita.select(id);
+    },
     toggleGroup(el, ev) { ev.stopPropagation(); const k = el.getAttribute('data-id'); S.ui.collapsed[k] = !S.ui.collapsed[k]; S.saveUi(); M.App.render(true); },
-    sortBy(el) { const k = el.getAttribute('data-k'); if (S.ui.sortCol === k) { if (S.ui.sortDir > 0) S.ui.sortDir = -1; else { S.ui.sortCol = null; S.ui.sortDir = 1; } } else { S.ui.sortCol = k; S.ui.sortDir = 1; } S.saveUi(); M.App.render(true); },
-    tgl(el) { const k = el.getAttribute('data-k'); S.ui[k] = !S.ui[k]; S.saveUi(); M.App.render(true); },
-    viewSel(el) { S.ui.view = el.getAttribute('data-v'); S.saveUi(); M.App.render(true); },
-    filterPath(el) { const f = 'path:' + el.getAttribute('data-n'); S.ui.filter = S.ui.filter === f ? 'all' : f; S.saveUi(); M.App.render(true); },
+    /* clic sull'intestazione: crescente, decrescente, nessuno; scrive nel Focus attivo come bozza */
+    sortBy(el) { const k = el.getAttribute('data-k'); const s0 = M.Focus.effective().sort || {}; let sort; if (s0.col === k) sort = s0.dir > 0 ? { col: k, dir: -1 } : { col: null, dir: 1 }; else sort = { col: k, dir: 1 }; M.Focus.setDraft({ sort }); },
+    tgl(el) { const k = { showBL: 'baseline', showLinks: 'links', showProgLine: 'progLine' }[el.getAttribute('data-k')]; if (!k) return; const g = M.Focus.effective().gantt || {}; M.Focus.setDraft({ gantt: { [k]: !g[k] } }); },
+    viewSel(el) { M.App.go('programma', el.getAttribute('data-v') === 'net' ? 'reticolo' : 'gantt'); },
+    filterPath(el) { const f = 'path:' + el.getAttribute('data-n'); const fl = M.Focus.effective().filter || {}; M.Focus.setDraft({ filter: { logic: fl.logic || 'E', conds: fl.conds || [], special: fl.special === f ? '' : f } }); },
     traceToggle() { S.ui.trace.on = !S.ui.trace.on; if (S.ui.trace.on && !S.ui.sel) { const c = S.P().sched; const crit = c && c.paths && c.paths[0]; if (crit) S.ui.sel = crit.members[crit.members.length - 1]; } S.saveUi(); M.App.render(true); },
     addAct() {
       const p = S.P();
@@ -326,27 +377,27 @@
         a.id = U.uid('a');
         w.activities.push(a);
         if (sel) w.rels.push({ id: U.uid('r'), pred: sel.id, succ: a.id, type: 'FS', lag: 0 });
-        S.ui.sel = a.id; S.ui.detailTab = 'Generale';
+        S.ui.sel = a.id; S.setPref('panels.detail.tab', 'generale', { render: false });
       });
-      UI.toast('Attività aggiunta' + (sel ? ' dopo ' + sel.code + ' (FS)' : '') + '. Completa i dati nel pannello sotto.', 'ok');
+      UI.toast('Attività aggiunta' + (sel ? ' dopo ' + sel.code + ' (FS)' : '') + '. Completa i dati nel pannello dettagli.', 'ok');
     },
     colsOpen() {
       const l = layout(); const cur = cols().filter((k) => k !== 'level'); const all = VH.fieldsAll();
-      UI.modal({ title: 'Colonne della vista "' + l.name + '"', info: 'layout', wide: true, body: '<p class="help">Ogni campo, standard o personalizzato (UDF e codici), può diventare una colonna ed è esportabile in Excel. L\'ordine segue la selezione.</p><div class="colpick">' + Object.entries(all).map(([k, f]) => '<label class="ck"><input type="checkbox" value="' + k + '"' + (cur.includes(k) ? ' checked' : '') + '> ' + esc(f.label) + '</label>').join('') + '</div>', foot: '<button type="button" class="btn" data-a="colsSaveAs">Salva come nuovo layout</button><button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="colsApply">Applica</button>' });
+      UI.modal({ title: 'Colonne della vista "' + l.name + '"', info: 'layout', wide: true, body: '<p class="help">Ogni campo, standard o personalizzato (UDF e codici), può diventare una colonna ed è esportabile in Excel. L\'ordine segue la selezione.</p><div class="colpick">' + Object.entries(all).map(([k, f]) => '<label class="ck' + (ADV_COLS.includes(k) ? ' adv' : '') + '"><input type="checkbox" value="' + k + '"' + (cur.includes(k) ? ' checked' : '') + '> ' + esc(f.label) + '</label>').join('') + '</div>', foot: '<button type="button" class="btn" data-a="colsSaveAs">Salva come nuovo layout</button><button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="colsApply">Applica</button>' });
     },
     colsApply() {
       const l = layout(); const sel = U.$$('.colpick input:checked').map((x) => x.value); const cur = cols().filter((k) => k !== 'level');
       const ordered = cur.filter((k) => sel.includes(k)).concat(sel.filter((k) => !cur.includes(k)));
-      S.ui.cols = S.ui.cols || {}; S.ui.cols[l.id] = ordered; S.saveUi(); UI.closeModal(); M.App.render(true);
+      void l; UI.closeModal(); M.Focus.setDraft({ cols: ordered });
     },
     colsSaveAs() {
       const sel = U.$$('.colpick input:checked').map((x) => x.value);
       UI.closeModal();
-      UI.prompt('Salva layout', 'Nome del layout', 'Vista ' + ((S.P().layouts || []).length + 1), (name) => {
+      UI.prompt('Salva come nuovo Focus', 'Nome del Focus', 'Vista ' + ((S.pref('focusPersonal') || []).length + 1), (name) => {
         if (!name) return;
-        const id = U.uid('ly');
-        S.mutate((w) => { w.layouts = w.layouts || []; w.layouts.push({ id, name, cols: sel, group: S.ui.group, filter: S.ui.filter }); }, { affects: false, cap: 'schedule' });
-        S.ui.layout = id; S.saveUi(); M.App.render(true);
+        const f = Object.assign(U.clone(M.Focus.effective()), { id: U.uid('fo'), name, scope: 'personale', builtIn: false, cols: sel });
+        S.setPref('focusPersonal', (S.pref('focusPersonal') || []).concat([f]), { render: false });
+        M.Focus.apply(f.id);
       });
     },
     exportView() { M.Views.exportActivitiesView(); },
@@ -360,7 +411,7 @@
       UI.closeModal();
       const ctx = VH.ctx(); const tr = traceInfo(ctx); if (!tr) return;
       const fields = VH.fieldsAll(); const extra = cols().filter((k) => !['level', 'code', 'name', 'od', 'start', 'finish', 'tf', 'drawings', 'driverType'].includes(k));
-      const head = ['Livello', 'ID', 'Nome', 'Durata', 'Inizio', 'Fine', 'TF', 'Tipo legame', 'Lag', 'Margine (g)', 'Tipo driver', 'Tavole'].concat(extra.map((k) => fields[k].label));
+      const head = ['Livello', 'ID', 'Nome', 'Durata', 'Inizio', 'Fine', M.L('tf'), 'Tipo legame', M.L('lag'), 'Margine (g)', 'Tipo driver', 'Tavole'].concat(extra.map((k) => fields[k].label));
       const mk = (filt) => {
         const ids = [...tr.levels.entries()].filter(([, v]) => filt(v)).sort((a, b) => a[1] - b[1]);
         const rows = [head.map((h) => ({ v: h, s: 1 }))];
@@ -379,10 +430,11 @@
     }
   });
   Object.assign(M.C, {
-    layoutSel(el) { S.ui.layout = el.value; const l = layout(); if (l.group) S.ui.group = l.group; if (l.filter) S.ui.filter = l.filter; S.saveUi(); M.App.render(true); },
-    filterSel(el) { S.ui.filter = el.value; S.saveUi(); M.App.render(true); },
-    groupSel(el) { S.ui.group = el.value; S.saveUi(); M.App.render(true); },
-    zoomSel(el) { S.ui.ganttZoom = el.value; M.Views.attivita._scrolled = false; S.saveUi(); M.App.render(); },
+    /* scelte rapide: cambiano il Focus attivo come bozza */
+    layoutSel(el) { M.Focus.apply(el.value); },
+    filterSel(el) { const fl = M.Focus.effective().filter || {}; M.Focus.setDraft({ filter: { logic: fl.logic || 'E', conds: fl.conds || [], special: el.value === 'all' ? '' : el.value } }); },
+    groupSel(el) { M.Focus.setDraft({ group: el.value }); },
+    zoomSel(el) { M.Views.attivita._scrolled = false; M.Focus.setDraft({ zoom: el.value }); },
     traceOpt(el) { const k = el.getAttribute('data-k'); S.ui.trace[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value; S.saveUi(); M.App.render(true); }
   });
   M.I.search = function (el) { S.ui.search = el.value; S.saveUi(); M.App.render(true); const i = U.$('[data-i="search"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } };
@@ -395,9 +447,932 @@
       const a = ctx.byId.get(id), r = ctx.s.acts[id] || {};
       const drv = (r.driverPreds || []).map((pid) => ctx.byId.get(pid).code).join(', ');
       const m = r.margin;
-      const lever = r.driverType === 'Legame' && drv ? (m ? 'Accorciando o anticipando ' + drv + ' recuperi al massimo ' + m.days + ' g su ' + a.code + ', poi spinge ' + m.by + '.' : 'Accorciando ' + drv + ' recuperi giorno per giorno: nessun altro vincolo.') : r.driverType === 'Vincolo' ? 'La data è imposta da un vincolo: si sposta solo rinegoziandolo.' : r.driverType === 'Data reale' ? 'Già iniziata: agisci sulla durata rimanente.' : r.driverType === 'Data date' ? 'Il rimanente parte dalla data date: agisci sulla durata rimanente.' : '';
-      return '<tr><td class="mono">' + (tr.levels.get(id) || 0) + '</td><td class="mono">' + esc(a.code) + '</td><td>' + esc(a.name) + '</td><td>' + esc(r.driverType || '') + '</td><td class="mono">' + esc(drv) + '</td><td class="n">' + (m ? m.days + ' g' : '') + '</td><td>' + esc(m ? m.by : '') + '</td><td>' + esc(lever) + '</td></tr>';
+      const lever = r.driverType === 'Legame' && drv ? (m ? 'Accorciando o anticipando ' + drv + ' recuperi al massimo ' + m.days + ' g su ' + a.code + ', poi spinge ' + m.by + '.' : 'Accorciando ' + drv + ' recuperi giorno per giorno: nessun altro vincolo.') : r.driverType === 'Vincolo' ? 'La data è imposta da un vincolo: si sposta solo rinegoziandolo.' : r.driverType === 'Data reale' ? 'Già iniziata: agisci sulla ' + M.Lex.low(M.L('rd')) + '.' : r.driverType === 'Data date' ? 'Il rimanente parte dalla ' + M.Lex.low(M.L('dataDate')) + ': agisci sulla ' + M.Lex.low(M.L('rd')) + '.' : '';
+      return '<tr><td class="mono">' + (tr.levels.get(id) || 0) + '</td><td class="mono">' + esc(a.code) + '</td><td>' + esc(a.name) + '</td><td>' + esc(VH.driverLabel(r.driverType)) + '</td><td class="mono">' + esc(drv) + '</td><td class="n">' + (m ? m.days + ' g' : '') + '</td><td>' + esc(m ? m.by : '') + '</td><td>' + esc(lever) + '</td></tr>';
     });
     UI.modal({ title: 'Leve sulla catena di ' + ctx.byId.get(S.ui.sel).code, info: 'levers', xwide: true, body: '<p class="help">Per ogni attività della catena all\'indietro: chi la spinge e quanto margine c\'è prima che diventi spingente il secondo vincolo. Le modifiche fatte in Traccia vanno sempre in anteprima.</p>' + UI.table(['Liv.', 'ID', 'Attività', 'Driver', 'Spinta da', { t: 'Margine', n: 1 }, 'Poi spinge', 'Leva'], rows) });
   };
+
+  /* ---------- Vai a (Ctrl+G) ---------- */
+  /* seleziona, centra ed evidenzia un'attività nel Gantt; se il filtro o un gruppo chiuso la nascondono, mostra tutto */
+  function focusAct(id) {
+    const V = M.Views.attivita;
+    const shown = () => { if (!document.querySelector('#gl tr[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]') && (V.rows || []).some((r) => r.a && r.a.id === id)) reveal(id); return document.querySelector('#gl tr[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); };
+    S.ui.sel = id; S.saveUi(); V._scrollToSel = true;
+    if (!(V.rows || []).some((r) => r.a && r.a.id === id)) { M.Focus.setDraft({ filter: { logic: 'E', conds: [] } }, { render: false }); S.ui.collapsed = {}; if (S.ui.trace.on) S.ui.trace.hide = false; S.saveUi(); }
+    M.App.render(true);
+    const tr = shown(); if (!tr) return;
+    tr.classList.add('flash'); setTimeout(() => tr.classList.remove('flash'), 2000);
+    const gr = document.getElementById('gr'), gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"] rect');
+    if (gr && gb) { const x = Number(gb.getAttribute('x')) || 0; gr.scrollLeft = Math.max(0, x - gr.clientWidth * 0.3); }
+  }
+  function gotoDo(v) {
+    const t = String(v || '').trim(); if (!t) return;
+    const code = t.split(' - ')[0].trim().toLowerCase();
+    const a = S.P().activities.find((x) => x.code.toLowerCase() === code) || S.P().activities.find((x) => x.name.toLowerCase() === t.toLowerCase());
+    if (!a) { UI.toast('Nessuna attività con codice ' + t + '.', 'warn'); return; }
+    UI.closeModal();
+    M.Commands.goThen('programma', 'gantt', () => focusAct(a.id));
+  }
+  function gotoOpen() {
+    const acts = S.P().activities;
+    UI.modal({ title: 'Vai a un\'attività', body: '<form id="goto-f" onsubmit="return false"><label class="fld">Codice attività<input class="inp" id="goto-v" list="goto-l" autocomplete="off" placeholder="Es. A1030"></label><datalist id="goto-l">' + acts.map((a) => '<option value="' + esc(a.code + ' - ' + a.name) + '">').join('') + '</datalist></form>',
+      foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="gotoGo">Vai</button>',
+      after: (w) => { w.querySelector('#goto-f').addEventListener('submit', () => gotoDo(w.querySelector('#goto-v').value)); } });
+  }
+
+  /* ---------- Trova e sostituisci (Ctrl+H) ---------- */
+  let rp = null;
+  const WHERE = [['name', 'Nome'], ['code', 'Codice attività'], ['codes', 'Valori dei codici'], ['udf', 'Campi personalizzati di testo']];
+  function rOpts() {
+    const v = (id) => (document.getElementById(id) || {});
+    return { find: v('rp-f').value || '', repl: v('rp-r').value || '', where: WHERE.filter(([k]) => v('rp-w-' + k).checked).map(([k]) => k), scope: (document.querySelector('input[name="rp-s"]:checked') || {}).value || 'all', mc: !!v('rp-mc').checked, word: !!v('rp-word').checked };
+  }
+  function scopeIds(scope) {
+    const p = S.P();
+    if (scope === 'sel') return new Set(S.ui.sel ? [S.ui.sel] : []);
+    if (scope === 'focus') { const ctx = VH.ctx(); return new Set(buildRows(ctx, traceInfo(ctx)).filter((r) => !r.g).map((r) => r.a.id)); }
+    return new Set(p.activities.map((a) => a.id));
+  }
+  /* righe di sostituzione: { id, code, field, key, label, before, after, ok, why } */
+  function rCompute(o) {
+    const p = S.P(), out = [];
+    if (!o.find) return out;
+    const escRe = o.find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(o.word ? '(?<![\\p{L}\\p{N}_])' + escRe + '(?![\\p{L}\\p{N}_])' : escRe, 'gu' + (o.mc ? '' : 'i'));
+    const sub = (t) => String(t).replace(re, () => o.repl);
+    const ids = scopeIds(o.scope);
+    const textUdf = (S.db.udfTypes || []).filter((t) => t.type === 'text');
+    p.activities.filter((a) => ids.has(a.id)).forEach((a) => {
+      const push = (field, key, label, before) => { if (before === undefined || before === null || before === '') return; const after = sub(before); if (after !== String(before)) out.push({ id: a.id, code: a.code, field, key, label, before: String(before), after, ok: true, why: '' }); };
+      if (o.where.includes('name')) push('name', '', 'Nome', a.name);
+      if (o.where.includes('code')) push('code', '', 'Codice', a.code);
+      if (o.where.includes('codes')) (S.db.codeTypes || []).forEach((t) => push('codes', t.id, 'Codice ' + t.name, (a.codes || {})[t.id]));
+      if (o.where.includes('udf')) textUdf.forEach((t) => push('udf', t.id, 'UDF ' + t.name, (a.udf || {})[t.id]));
+    });
+    /* controlli: codici attività doppi, valori di codice inesistenti */
+    const finalCode = new Map(p.activities.map((a) => [a.id, a.code]));
+    out.filter((r) => r.field === 'code').forEach((r) => finalCode.set(r.id, r.after));
+    const count = new Map(); finalCode.forEach((c) => count.set(c.toLowerCase(), (count.get(c.toLowerCase()) || 0) + 1));
+    out.forEach((r) => {
+      if (r.field === 'code' && (count.get(r.after.toLowerCase()) > 1 || !r.after.trim())) { r.ok = false; r.why = r.after.trim() ? 'il codice ' + r.after + ' esisterebbe due volte' : 'il codice resterebbe vuoto'; }
+      if (r.field === 'codes') { const t = (S.db.codeTypes || []).find((x) => x.id === r.key); if (!t || !(t.values || []).some((x) => x.code === r.after)) { r.ok = false; r.why = 'il valore ' + r.after + ' non esiste nel tipo di codice'; } }
+    });
+    return out;
+  }
+  function rPreview() {
+    const o = rOpts();
+    rp = { o, rows: rCompute(o) };
+    const el = document.getElementById('rp-prev'); if (!el) return;
+    if (!o.find) { el.innerHTML = '<p class="help">Scrivi il testo da trovare.</p>'; return; }
+    const good = rp.rows.filter((r) => r.ok).length;
+    el.innerHTML = '<p class="help">' + rp.rows.length + ' sostituzioni trovate' + (good < rp.rows.length ? ', ' + (rp.rows.length - good) + ' rifiutate' : '') + '.</p>' +
+      UI.table(['', 'Attività', 'Campo', 'Prima', 'Dopo'], rp.rows.map((r, i) => '<tr' + (r.ok ? '' : ' class="muted"') + '><td><input type="checkbox" data-rp="' + i + '"' + (r.ok ? ' checked' : ' disabled') + ' aria-label="Sostituisci in ' + esc(r.code) + '"></td><td class="mono">' + esc(r.code) + '</td><td>' + esc(r.label) + '</td><td><s>' + esc(r.before) + '</s></td><td>' + esc(r.after) + (r.ok ? '' : '<br><span class="chip bad">' + esc(r.why) + '</span>') + '</td></tr>'), { empty: 'Nessuna corrispondenza', cls: 'compact' });
+  }
+  function rApply() {
+    if (!rp || !rp.rows.length) rPreview();
+    const pick = rp.rows.filter((r, i) => { const c = document.querySelector('input[data-rp="' + i + '"]'); return r.ok && (!c || c.checked); });
+    if (!pick.length) { UI.toast('Nessuna sostituzione da applicare.', 'info'); return; }
+    const o = rp.o;
+    const done = S.mutate((w) => {
+      pick.forEach((r) => {
+        const a = w.activities.find((x) => x.id === r.id); if (!a) return;
+        if (r.field === 'name' || r.field === 'code') a[r.field] = r.after;
+        else if (r.field === 'codes') { a.codes = a.codes || {}; a.codes[r.key] = r.after; }
+        else if (r.field === 'udf') { a.udf = a.udf || {}; a.udf[r.key] = r.after; }
+      });
+    }, { affects: false, origin: 'sostituisci', label: 'Sostituisci \'' + o.find + '\' con \'' + o.repl + '\' (' + pick.length + ')' });
+    if (!done) return;
+    rp = null; UI.closeModal();
+    UI.toast(pick.length === 1 ? '1 sostituzione fatta.' : pick.length + ' sostituzioni fatte.', 'ok', { action: { label: 'Annulla', run: () => S.undoLast() } });
+  }
+  function replaceOpen() {
+    rp = null;
+    UI.modal({ title: 'Trova e sostituisci', xwide: true, body: '<div class="grid2"><label class="fld">Trova<input class="inp" id="rp-f" autocomplete="off"></label><label class="fld">Sostituisci con<input class="inp" id="rp-r" autocomplete="off"></label></div>' +
+      '<div class="rpopt"><fieldset class="fs"><legend>Dove</legend>' + WHERE.map(([k, t]) => '<label class="ck"><input type="checkbox" id="rp-w-' + k + '"' + (k === 'name' ? ' checked' : '') + '> ' + t + '</label>').join('') + '</fieldset>' +
+      '<fieldset class="fs"><legend>Ambito</legend>' + [['all', 'Tutte le attività'], ['focus', 'Focus attivo'], ['sel', 'Selezione']].map(([k, t]) => '<label class="ck"><input type="radio" name="rp-s" value="' + k + '"' + (k === 'all' ? ' checked' : '') + (k === 'sel' && !S.ui.sel ? ' disabled' : '') + '> ' + t + '</label>').join('') + '</fieldset>' +
+      '<fieldset class="fs"><legend>Opzioni</legend><label class="ck"><input type="checkbox" id="rp-mc"> Maiuscole e minuscole</label><label class="ck"><input type="checkbox" id="rp-word"> Parola intera</label></fieldset></div>' +
+      '<div id="rp-prev"><p class="help">Anteprima: ogni sostituzione si può escludere togliendo la spunta.</p></div>',
+      foot: '<button type="button" class="btn" data-a="closeModal">Chiudi</button><button type="button" class="btn" data-a="replacePreview">Anteprima</button><button type="button" class="btn-p" data-a="replaceApply"' + (S.can('schedule') ? '' : ' disabled') + '>Sostituisci</button>',
+      after: (w) => { w.querySelectorAll('.rpopt input, #rp-f, #rp-r').forEach((x) => x.addEventListener('change', () => { if (rp) rPreview(); })); } });
+  }
+  Object.assign(M.A, {
+    gotoGo() { const i = document.getElementById('goto-v'); gotoDo(i && i.value); },
+    replacePreview() { rPreview(); },
+    replaceApply() { rApply(); }
+  });
+  M.Views.attivita.focusAct = focusAct;
+  M.Views.attivita.replaceRows = rCompute;
+  M.Keys.register({ id: 'goto', group: 'Navigazione', label: 'Vai a un\'attività', keys: ['Ctrl+g'], inField: true, when: () => !M.App.isPhone(), run: gotoOpen });
+  M.Keys.register({ id: 'replace', group: 'Generale', label: 'Trova e sostituisci', keys: ['Ctrl+h'], inField: true, when: () => !M.App.isPhone(), run: replaceOpen });
+
+  /* ---------- barra dei Focus ---------- */
+  const GROUPS = () => [['wbs', 'WBS'], ['none', 'Nessuno'], ['path', 'Percorso critico'], ['driverType', 'Tipo di driver'], ['status', 'Stato']].concat((S.db.codeTypes || []).map((t) => ['code_' + t.id, 'Codice ' + t.name]));
+  const SPECIALS = (p) => [['', 'Nessuno']].concat(FILTERS.filter(([k]) => k !== 'all')).concat([['la14', 'Look-ahead 2 settimane'], ['la28', 'Look-ahead 4 settimane'], ['warnings', 'Con avvisi del log'], ['mine', 'Modificate da me'], ['moved', 'Spostate dall\'anteprima']])
+    .concat(((p.sched || {}).paths || []).map((x) => ['path:' + x.n, 'Percorso critico ' + x.n])).concat((p.drawings || []).map((d) => ['dw:' + d.id, 'Tavola ' + d.code]));
+  function traceBtn() { return '<button type="button" class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '" aria-pressed="' + !!S.ui.trace.on + '" data-a="traceToggle">' + UI.ic('trace', 16) + 'Traccia</button>'; }
+  function focusBar(p) {
+    const act = M.Focus.active(), draft = M.Focus.hasDraft(), tmp = draft && S.ui.focusDraft.tempName;
+    const list = M.Focus.list(p);
+    const chip = (f, i) => {
+      const on = f.id === act.id;
+      return '<span class="fchip' + (on ? ' on' : '') + '" draggable="true" data-ctx="focus" data-id="' + esc(f.id) + '" data-fid="' + esc(f.id) + '"><button type="button" class="lz' + (on ? ' on' : '') + '" data-a="focusPick" data-id="' + esc(f.id) + '" aria-pressed="' + on + '" title="' + esc(f.name) + (i < 9 ? ' (' + esc(M.Keys.label('focus' + (i + 1))) + ')' : '') + '"><i style="background:' + esc(f.color || 'var(--c-1)') + '"></i>' + esc(f.name) + (on && draft ? '<b class="fdot" title="Modifiche non salvate" aria-label="modifiche non salvate"></b>' : '') + '</button>' +
+        '<button type="button" class="fmore" data-a="focusMenu" data-id="' + esc(f.id) + '" aria-haspopup="menu" aria-label="Menu del Focus ' + esc(f.name) + '">' + UI.ic('more', 14) + '</button></span>' +
+        (on && draft && tmp ? '<span class="lz on ftemp" title="Focus temporaneo">' + esc(tmp) + '<button type="button" class="ibx" data-a="focusRevert" aria-label="Togli il Focus temporaneo ' + esc(tmp) + '">' + UI.ic('x', 13) + '</button></span>' : '') +
+        (on && draft ? '<button type="button" class="btn sm" data-a="focusSaveDraft">Salva</button><button type="button" class="btn sm" data-a="focusRevert">Ripristina</button>' : '');
+    };
+    return '<div class="fbar" role="toolbar" aria-label="Focus"><span class="flab">Focus ' + UI.i('layout') + '</span><div class="flist">' + list.map(chip).join('') +
+      '<button type="button" class="lz add" data-a="focusSaveNew">' + UI.ic('plus', 13) + 'Salva focus</button></div>' +
+      '<span class="fright">' + traceBtn() + '<button type="button" class="btn sm" data-a="viewMenu" aria-haspopup="menu">' + UI.ic('eye', 16) + 'Visualizza ' + UI.ic('chevD', 13) + '</button></span></div>';
+  }
+  function viewMenu(el) {
+    const fc = M.Focus.effective(), g = fc.gantt || {};
+    const tg = (k, t) => '<button type="button" class="menuit' + (g[k] ? ' on' : '') + '" role="menuitemcheckbox" aria-checked="' + !!g[k] + '" data-a="viewOpt" data-k="' + k + '">' + t + (g[k] ? UI.ic('check', 15) : '') + '</button>';
+    UI.popover(el, '<b class="pt">Visualizza</b>' + tg('baseline', M.L('baseline')) + tg('links', 'Legami') + tg('progLine', 'Linea di avanzamento') + tg('nonWork', 'Giorni non lavorativi') +
+      '<label class="fld">Scala del tempo<select class="inp sm" data-c="zoomSel">' + Object.entries(ZOOM).map(([k, v]) => '<option value="' + k + '"' + (fc.zoom === k ? ' selected' : '') + '>' + v.label + '</option>').join('') + '</select></label>' +
+      '<label class="fld">Raggruppa<select class="inp sm" data-c="groupSel">' + GROUPS().map(([k, v]) => '<option value="' + k + '"' + (fc.group === k ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label>' +
+      '<button type="button" class="menuit" data-a="colsOpen">Colonne...</button><p class="help">Le scelte cambiano il Focus attivo: Salva le rende stabili.</p>');
+  }
+  function focusMenu(el) {
+    const f = M.Focus.get(el.getAttribute('data-id')); if (!f) return;
+    const dis = f.builtIn ? ' disabled title="Focus predefinito: duplicalo per cambiarlo"' : (!M.Focus.canScope(f.scope) ? ' disabled title="Il tuo ruolo non permette di cambiarlo"' : '');
+    const it = (a, t, d) => '<button type="button" class="menuit" data-a="' + a + '" data-id="' + esc(f.id) + '"' + (d || '') + '>' + t + '</button>';
+    UI.popover(el, '<b class="pt">' + esc(f.name) + '</b><p class="small muted">' + esc(f.builtIn ? 'Predefinito' : (M.Focus.SCOPES.find(([k]) => k === f.scope) || [0, ''])[1]) + '</p>' +
+      it('focusEdit', f.builtIn ? 'Modifica una copia' : 'Modifica') + it('focusDup', 'Duplica') + it('focusRename', 'Rinomina', dis) +
+      (f.builtIn ? '' : '<p class="small muted fsc">Ambito</p>' + M.Focus.SCOPES.map(([k, t]) => '<button type="button" class="menuit' + (f.scope === k ? ' on' : '') + '" data-a="focusScope" data-id="' + esc(f.id) + '" data-v="' + k + '"' + (M.Focus.canScope(k) && M.Focus.canScope(f.scope) ? '' : ' disabled') + '>' + t + '</button>').join('')) +
+      it('focusDel', 'Elimina', dis));
+  }
+  /* finestra: nome, colore, ambito (Salva focus) */
+  function saveDialog(title, cb, o) {
+    o = o || {};
+    UI.modal({ title, body: '<label class="fld">Nome<input class="inp" id="fs-n" value="' + esc(o.name || '') + '"></label><p class="lbl">Colore</p><div class="fcols">' + M.Focus.COLORS.map((c, i) => '<label class="fcol"><input type="radio" name="fs-c" value="' + esc(c) + '"' + ((o.color || M.Focus.COLORS[0]) === c ? ' checked' : '') + '><i style="background:' + esc(c) + '" aria-label="Colore ' + (i + 1) + '"></i></label>').join('') + '</div>' +
+      '<label class="fld">Ambito<select class="inp" id="fs-s">' + M.Focus.SCOPES.map(([k, t]) => '<option value="' + k + '"' + ((o.scope || 'personale') === k ? ' selected' : '') + (M.Focus.canScope(k) ? '' : ' disabled') + '>' + t + '</option>').join('') + '</select></label>',
+      foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="modalOk">Salva</button>',
+      after: (w) => { w.querySelector('[data-a="modalOk"]').addEventListener('click', (e) => { e.stopPropagation(); const name = w.querySelector('#fs-n').value.trim(); if (!name) { UI.toast('Il nome è obbligatorio.', 'warn'); return; } const color = (w.querySelector('input[name="fs-c"]:checked') || {}).value; const scope = w.querySelector('#fs-s').value; UI.closeModal(); cb({ name, color, scope }); }); } });
+  }
+
+  /* editor del Focus */
+  let ed = null;
+  function edConds() {
+    const fields = VH.fieldsAll();
+    const fopt = (v) => Object.entries(fields).map(([k, f]) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(f.label) + '</option>').join('');
+    return (ed.filter.conds || []).map((c, i) => '<div class="fcond"><select class="inp sm" data-c="edCond" data-i="' + i + '" data-k="field" aria-label="Campo">' + fopt(c.field) + '</select><select class="inp sm" data-c="edCond" data-i="' + i + '" data-k="op" aria-label="Operatore">' + M.Focus.OPS.map((o) => '<option' + (o === c.op ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>' +
+      (['vuoto', 'non vuoto'].includes(c.op) ? '<span></span>' : '<input class="inp sm" data-c="edCond" data-i="' + i + '" data-k="value" value="' + esc(Array.isArray(c.value) ? c.value.join('; ') : c.value === undefined ? '' : c.value) + '" aria-label="Valore" placeholder="' + (c.op === 'tra' ? 'gg/mm/aa; gg/mm/aa' : 'valore') + '">') +
+      '<button type="button" class="ibx" data-a="edCondDel" data-i="' + i + '" aria-label="Togli la condizione">' + UI.ic('x', 15) + '</button></div>').join('') || '<p class="help">Nessuna condizione: tutte le attività.</p>';
+  }
+  function edCols() {
+    const all = VH.fieldsAll();
+    const order = ed.cols.concat(Object.keys(all).filter((k) => !ed.cols.includes(k) && k !== 'level'));
+    return order.filter((k) => all[k]).map((k) => '<li draggable="true" data-k="' + k + '"><span class="og" aria-hidden="true">' + UI.ic('grip', 13) + '</span><label class="ck"><input type="checkbox" data-c="edCol" value="' + k + '"' + (ed.cols.includes(k) ? ' checked' : '') + '> ' + esc(all[k].label) + '</label></li>').join('');
+  }
+  function edRefresh(part) {
+    const el = document.getElementById(part === 'cols' ? 'fe-cols' : 'fe-conds');
+    if (el) el.innerHTML = part === 'cols' ? edCols() : edConds();
+  }
+  function editorOpen(f) {
+    ed = U.clone(f);
+    ed.filter = Object.assign({ logic: 'E', conds: [], special: '' }, ed.filter || {});
+    const p = S.P(), all = VH.fieldsAll(), g = ed.gantt || {};
+    const sel = (id, opts, v) => '<select class="inp sm" id="' + id + '">' + opts.map(([k, t]) => '<option value="' + esc(k) + '"' + (String(k) === String(v) ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select>';
+    const ck = (k, t) => '<label class="ck"><input type="checkbox" id="fe-g-' + k + '"' + (g[k] ? ' checked' : '') + '> ' + t + '</label>';
+    UI.modal({ title: 'Focus: ' + ed.name, xwide: true, sticky: true,
+      body: '<div class="fed"><div class="fedc"><label class="fld">Nome<input class="inp" id="fe-n" value="' + esc(ed.name) + '"></label><p class="lbl">Colore</p><div class="fcols">' + M.Focus.COLORS.map((c) => '<label class="fcol"><input type="radio" name="fe-c" value="' + esc(c) + '"' + (ed.color === c ? ' checked' : '') + '><i style="background:' + esc(c) + '"></i></label>').join('') + '</div>' +
+        '<fieldset class="fs"><legend>Condizioni</legend><div class="seg2"><label class="ck"><input type="radio" name="fe-l" value="E"' + (ed.filter.logic !== 'O' ? ' checked' : '') + '> Tutte (E)</label><label class="ck"><input type="radio" name="fe-l" value="O"' + (ed.filter.logic === 'O' ? ' checked' : '') + '> Almeno una (O)</label></div><div id="fe-conds">' + edConds() + '</div><button type="button" class="btn sm" data-a="edCondAdd">' + UI.ic('plus', 14) + 'Condizione</button>' +
+        '<label class="fld">Filtro rapido' + sel('fe-sp', SPECIALS(p), ed.filter.special || '') + '</label></fieldset>' +
+        '<div class="grid2"><label class="fld">Raggruppa per' + sel('fe-g', GROUPS(), ed.group) + '</label><label class="fld">Ordina per' + sel('fe-sc', [['', 'Data di inizio']].concat(Object.entries(all).map(([k, x]) => [k, x.label])), (ed.sort || {}).col || '') + sel('fe-sd', [['1', 'Crescente'], ['-1', 'Decrescente']], (ed.sort || {}).dir || 1) + '</label></div>' +
+        '<fieldset class="fs"><legend>Gantt</legend><label class="fld">Scala del tempo' + sel('fe-z', Object.entries(ZOOM).map(([k, v]) => [k, v.label]), ed.zoom) + '</label>' + ck('baseline', M.L('baseline')) + ck('links', 'Legami') + ck('progLine', 'Linea di avanzamento') + ck('nonWork', 'Giorni non lavorativi') +
+        '<label class="fld">Etichette delle barre' + sel('fe-lb', [['code', 'Codice'], ['name', 'Nome'], ['none', 'Nessuna']], g.labels || 'code') + '</label><label class="fld">Altezza delle righe' + sel('fe-rh', [['normale', 'Normale'], ['compatta', 'Compatta']], g.rowH || 'normale') + '</label></fieldset></div>' +
+        '<div class="fedc"><p class="lbl">Colonne (trascina per l\'ordine)</p><ol class="ordl fecl" id="fe-cols">' + edCols() + '</ol></div></div>',
+      foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="edSave">Salva e applica</button>',
+      after: (w) => {
+        const ol = w.querySelector('#fe-cols'); let drag = null;
+        ol.addEventListener('dragstart', (e) => { const li = e.target.closest('li'); if (li) { drag = li; li.classList.add('drag'); } });
+        ol.addEventListener('dragover', (e) => { if (!drag) return; e.preventDefault(); const li = e.target.closest('li'); if (li && li !== drag) { const r = li.getBoundingClientRect(); ol.insertBefore(drag, e.clientY > r.top + r.height / 2 ? li.nextSibling : li); } });
+        ol.addEventListener('dragend', () => { if (drag) drag.classList.remove('drag'); drag = null; ed.cols = [...ol.querySelectorAll('input:checked')].map((x) => x.value); });
+      } });
+  }
+  function edSave() {
+    const v = (id) => (document.getElementById(id) || {}).value;
+    const c = (id) => !!(document.getElementById(id) || {}).checked;
+    const name = (v('fe-n') || '').trim(); if (!name) { UI.toast('Il nome è obbligatorio.', 'warn'); return; }
+    ed.name = name;
+    ed.color = (document.querySelector('input[name="fe-c"]:checked') || {}).value || ed.color;
+    ed.filter.logic = (document.querySelector('input[name="fe-l"]:checked') || {}).value || 'E';
+    ed.filter.special = v('fe-sp') || '';
+    ed.group = v('fe-g'); ed.sort = { col: v('fe-sc') || null, dir: Number(v('fe-sd')) || 1 }; ed.zoom = v('fe-z');
+    ed.cols = [...document.querySelectorAll('#fe-cols input:checked')].map((x) => x.value);
+    ed.gantt = Object.assign({}, ed.gantt, { baseline: c('fe-g-baseline'), links: c('fe-g-links'), progLine: c('fe-g-progLine'), nonWork: c('fe-g-nonWork'), labels: v('fe-lb'), rowH: v('fe-rh') });
+    if (ed.builtIn) Object.assign(ed, { id: U.uid('fo'), scope: 'personale', builtIn: false });
+    if (!M.Focus.save(ed)) return;
+    const id = ed.id; ed = null;
+    UI.closeModal();
+    M.Focus.apply(id);
+    UI.toast('Focus salvato.', 'ok');
+  }
+
+  Object.assign(M.A, {
+    focusPick(el) { M.Focus.apply(el.getAttribute('data-id')); },
+    focusMenu(el) { if (UI.popOpenFor(el)) { UI.closePop(); return; } focusMenu(el); },
+    viewMenu(el) { if (UI.popOpenFor(el)) { UI.closePop(); return; } viewMenu(el); },
+    viewOpt(el) { const k = el.getAttribute('data-k'); const g = M.Focus.effective().gantt || {}; M.Focus.setDraft({ gantt: { [k]: !g[k] } }); },
+    focusRevert() { M.Focus.clearDraft(); },
+    focusSaveNew() {
+      const f0 = M.Focus.effective();
+      saveDialog('Salva focus', (o) => { const f = Object.assign(U.clone(f0), { id: U.uid('fo'), builtIn: false }, o); if (M.Focus.save(f)) { M.Focus.apply(f.id); UI.toast('Focus "' + f.name + '" salvato.', 'ok'); } }, { name: f0.builtIn ? f0.name + ' (mio)' : f0.name + ' (copia)', color: f0.color });
+    },
+    focusSaveDraft() {
+      const act = M.Focus.active();
+      if (act.builtIn) { M.A.focusSaveNew(); return; }
+      const f = Object.assign(U.clone(M.Focus.effective()), { id: act.id, scope: act.scope, name: act.name, color: act.color });
+      if (M.Focus.save(f)) { M.Focus.clearDraft(); UI.toast('Focus "' + f.name + '" aggiornato.', 'ok'); }
+    },
+    focusEdit(el) {
+      UI.closePop();
+      const id = el.getAttribute('data-id'), f = M.Focus.get(id); if (!f) return;
+      if (f.builtIn) { const c = M.Focus.duplicate(id); if (!c) return; M.Focus.apply(c.id, { render: false }); M.App.render(true); editorOpen(M.Focus.get(c.id)); UI.toast('Creata la copia personale "' + c.name + '".', 'info'); return; }
+      editorOpen(id === S.ui.focusId ? Object.assign(U.clone(M.Focus.effective()), { id: f.id, scope: f.scope }) : f);
+    },
+    focusDup(el) { UI.closePop(); const c = M.Focus.duplicate(el.getAttribute('data-id')); if (c) { M.Focus.apply(c.id); UI.toast('Creato "' + c.name + '".', 'ok'); } },
+    focusRename(el) { UI.closePop(); const f = M.Focus.get(el.getAttribute('data-id')); if (!f || f.builtIn) return; UI.prompt('Rinomina il Focus', 'Nome', f.name, (n) => { if (!n || !n.trim()) return; if (M.Focus.save(Object.assign(U.clone(f), { name: n.trim() }))) M.App.render(true); }); },
+    focusScope(el) { UI.closePop(); const f = M.Focus.get(el.getAttribute('data-id')); if (!f || f.builtIn) return; if (M.Focus.save(Object.assign(U.clone(f), { scope: el.getAttribute('data-v') }))) M.App.render(true); },
+    focusDel(el) {
+      UI.closePop();
+      const f = M.Focus.remove(el.getAttribute('data-id')); if (!f) return;
+      M.App.render(true);
+      UI.toast('Focus "' + f.name + '" eliminato.', 'info', { action: { label: 'Annulla', run: () => { if (M.Focus.save(f)) M.App.render(true); } } });
+    },
+    edCondAdd() { ed.filter.conds.push({ field: 'tf', op: '<=', value: 0 }); edRefresh('conds'); },
+    edCondDel(el) { ed.filter.conds.splice(Number(el.getAttribute('data-i')), 1); edRefresh('conds'); },
+    edSave() { edSave(); }
+  });
+  Object.assign(M.C, {
+    edCond(el) { const c = ed.filter.conds[Number(el.getAttribute('data-i'))]; const k = el.getAttribute('data-k'); c[k] = k === 'value' && c.op === 'tra' ? el.value.split(/\s*;\s*/) : el.value; if (k === 'op') edRefresh('conds'); },
+    edCol(el) { const k = el.value; ed.cols = ed.cols.filter((x) => x !== k); if (el.checked) { const order = [...document.querySelectorAll('#fe-cols input')].map((x) => x.value); ed.cols = order.filter((x) => x === k || ed.cols.includes(x)); } }
+  });
+  /* ---------- menu contestuali del Gantt e del reticolo (menu-contestuali.md, sezioni 2 e 3) ---------- */
+  const STYLE_COLORS = ['var(--c-1)', 'var(--c-2)', 'var(--c-3)', 'var(--c-4)', 'var(--c-5)', 'var(--c-6)', 'var(--g-actual)', 'var(--g-remaining)', 'var(--g-sub)', 'var(--g-loe)', 'var(--g-baseline)', 'var(--summary)', 'var(--g-crit-1)', 'var(--g-crit-2)'];
+  const STYLE_CATS = [['crit', () => M.L('crit')], ['sub', () => M.L('subcrit')], ['done', () => 'Completate'], ['loe', () => M.L('loe', 'esteso')], ['sum', () => M.L('summary')], ['bl', () => M.L('baseline')]];
+  /* stile di una barra: prima quello dell'attività (a.style), poi quello della categoria nel Focus attivo */
+  function barStyle(a, r, GO) {
+    const st = GO.styles || {};
+    const cat = a.type === 'wbs' ? 'sum' : a.type === 'loe' ? 'loe' : a.af ? 'done' : r && r.crit ? 'crit' : r && r.sub ? 'sub' : null;
+    return Object.assign({}, cat ? st[cat] || {} : {}, a.style || {});
+  }
+  const actOf = (id) => S.P().activities.find((a) => a.id === id);
+  const sel = (id) => { S.ui.sel = id; S.saveUi(); };
+  const D = (item, cap) => M.Ctx.deny(item, cap);
+  /* apre il pannello dettagli su una scheda e, se indicato, mette il cursore in un campo */
+  function panelTab(id, tab, focusSel) {
+    sel(id); S.setPref('panels.detail.tab', tab, { render: false }); M.Panels.open('detail'); M.App.render(true);
+    if (focusSel) setTimeout(() => { const f = document.querySelector('[data-pbody="detail"] ' + focusSel) || document.querySelector(focusSel); if (f) { f.focus(); if (f.select) f.select(); } }, 80);
+  }
+  const relOf = (id) => S.P().rels.find((r) => r.id === id);
+  const codeOf = (id) => (actOf(id) || {}).code || '';
+  const relLabel = (r) => codeOf(r.pred) + ' → ' + codeOf(r.succ);
+  function relSet(id, fn, label) { S.mutate((w) => { const r = w.rels.find((x) => x.id === id); if (r) fn(r, w); }, { label, preview: !!S.ui.trace.on }); }
+  function relDelete(id) { const r = relOf(id); if (!r) return; UI.closePop(); relPop = null; if (S.mutate((w) => { w.rels = w.rels.filter((x) => x.id !== id); }, { label: 'Elimina legame ' + r.type + ' ' + relLabel(r), preview: !!S.ui.trace.on })) UI.toast('Eliminato il legame ' + relLabel(r), 'ok', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } }); }
+  function relLag(id) { const r = relOf(id); if (!r) return; UI.prompt(M.L('lag', 'esteso') + ' ' + relLabel(r), 'Giorni lavorativi (anche negativi)', String(r.lag || 0), (v) => { const n = Math.round(U.parseNum(v)); if (Number.isNaN(n)) { UI.toast('Numero non valido.', 'warn'); return; } relSet(id, (x) => { x.lag = n; }, M.L('lag') + ' ' + relLabel(r) + ' ' + (r.lag || 0) + ' → ' + n + ' g'); }); }
+  function relMenu(id) {
+    const r = relOf(id); if (!r) return [];
+    return [D({ label: 'Tipo', sub: ['FS', 'SS', 'FF', 'SF'].map((t) => ({ label: M.L('rel' + t, 'esteso'), checked: r.type === t, run: () => { if (t !== r.type) relSet(id, (x) => { x.type = t; }, 'Legame ' + relLabel(r) + ' ' + r.type + ' → ' + t); } })) }, 'schedule'),
+      D({ label: M.L('lag') + '...', run: () => relLag(id) }, 'schedule'), { sep: true },
+      { label: 'Vai al predecessore', run: () => goAct(r.pred) }, { label: 'Vai al successore', run: () => goAct(r.succ) }, { sep: true },
+      D({ label: 'Elimina legame', icon: 'trash', run: () => relDelete(id) }, 'schedule')];
+  }
+  function goAct(id) { if (M.App.route().mod === 'programma' && S.ui.view !== 'net') { M.Views.attivita.select(id); const gr = document.getElementById('gr'), b = M.Gesture.barBox(id); if (gr && b) gr.scrollLeft = Math.max(0, b.x1 - gr.clientWidth * 0.3); } else { sel(id); M.App.render(true); } }
+  /* clic su un legame: evidenza con predecessore e successore e riquadro con tipo, lag, margine, spingente */
+  let relPop = null;
+  function relShow(id, el) {
+    const r = relOf(id); if (!r) return;
+    document.querySelectorAll('.glk.hl, .gb.hl').forEach((x) => x.classList.remove('hl'));
+    const q = (s) => document.querySelector(s);
+    const ce = (x) => (window.CSS && CSS.escape ? CSS.escape(x) : x);
+    [q('.glk[data-rel="' + ce(id) + '"]'), q('#gr g.gb[data-id="' + ce(r.pred) + '"]'), q('#gr g.gb[data-id="' + ce(r.succ) + '"]')].forEach((x) => { if (x) x.classList.add('hl'); });
+    const rr = (S.P().sched && S.P().sched.rels || {})[id] || {};
+    const dis = S.can('schedule') ? '' : ' disabled';
+    relPop = id;
+    UI.popover(el, '<b class="pt">Legame ' + esc(relLabel(r)) + '</b><dl class="kv"><dt>Tipo</dt><dd><select class="inp sm" data-c="relType" data-id="' + esc(id) + '"' + dis + '>' + ['FS', 'SS', 'FF', 'SF'].map((t) => '<option value="' + t + '"' + (t === r.type ? ' selected' : '') + '>' + esc(M.L('rel' + t, 'esteso')) + '</option>').join('') + '</select></dd><dt>' + esc(M.L('lag')) + '</dt><dd><input class="inp xs" type="number" value="' + (r.lag || 0) + '" data-c="relLagIn" data-id="' + esc(id) + '"' + dis + '> g</dd><dt>Margine</dt><dd>' + (rr.rf === null || rr.rf === undefined ? '-' : U.int(rr.rf) + ' g') + '</dd><dt>' + esc(M.L('driving')) + '</dt><dd>' + (rr.driving ? 'sì' : 'no') + '</dd></dl>' + (S.can('schedule') ? '<button type="button" class="btn-d sm" data-a="relDelG" data-id="' + esc(id) + '">' + UI.ic('trash', 15) + 'Elimina <kbd>Canc</kbd></button>' : ''));
+  }
+  /* Lega a...: il cursore diventa un mirino, il clic su un'altra barra crea il legame */
+  let aim = null;
+  function aimEnd() { aim = null; document.body.classList.remove('gaim'); M.Keys.release(); }
+  function linkAim(from) {
+    aim = { from }; document.body.classList.add('gaim');
+    M.Keys.capture((k) => { if (k.key === 'Escape') { k.preventDefault(); aimEnd(); UI.toast('Lega a... annullato.', 'info'); } });
+    UI.toast('Lega ' + codeOf(from) + ' a...: clic sulla barra di arrivo, Esc annulla.', 'info');
+  }
+  document.addEventListener('click', (ev) => {
+    if (!aim) return;
+    const g = ev.target.closest && ev.target.closest('#gr g.gb[data-id], #gl tr.ar[data-id], #netsvg g.nb[data-id]');
+    ev.preventDefault(); ev.stopPropagation();
+    const from = aim.from; aimEnd();
+    if (!g) { UI.toast('Lega a... annullato.', 'info'); return; }
+    M.Gesture.linkTo(from, g.getAttribute('data-id'));
+  }, true);
+  /* solo la catena dell'attività, come Focus temporaneo */
+  function chainOnly(id) {
+    const ctx = VH.ctx(); if (!ctx.s.rels) { UI.toast('Lancia F9 prima.', 'info'); return; }
+    const t = CPM.trace(ctx.p, ctx.s, id, { depth: Number(S.ui.trace.depth) || 6 });
+    M.Focus.setDraft({ tempName: 'Catena di ' + codeOf(id), filter: { logic: 'E', conds: [], special: 'ids:' + [...t.levels.keys()].join(',') } });
+  }
+  /* finestra dello stile: di una barra (a.style) o delle barre per categoria (Focus attivo, come bozza) */
+  function styleBody(st, withLabel) {
+    const sw = '<div class="stsw" role="radiogroup" aria-label="Colore"><label title="Predefinito"><input type="radio" name="st-c" value=""' + (!st.color ? ' checked' : '') + '><i class="none"></i></label>' + STYLE_COLORS.map((c) => '<label title="' + esc(c.replace(/var\(--|\)/g, '')) + '"><input type="radio" name="st-c" value="' + esc(c) + '"' + (st.color === c ? ' checked' : '') + '><i style="background:' + c + '"></i></label>').join('') + '</div>';
+    const rd = (n, opts, v) => '<div class="seg2">' + opts.map(([k, t]) => '<label class="ck"><input type="radio" name="' + n + '" value="' + k + '"' + ((v || opts[0][0]) === k ? ' checked' : '') + '> ' + t + '</label>').join('') + '</div>';
+    return '<p class="lbl">Colore</p>' + sw + '<p class="lbl">Forma</p>' + rd('st-s', [['piena', 'Piena'], ['contorno', 'A contorno'], ['sottile', 'Sottile']], st.shape) + (withLabel ? '<p class="lbl">Etichetta</p>' + rd('st-l', [['', 'Come il Focus'], ['none', 'Nessuna'], ['code', 'Codice'], ['name', 'Nome'], ['dates', 'Date']], st.label || '') : '');
+  }
+  function styleRead() { const v = (n) => { const e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : ''; }; const o = { color: v('st-c'), shape: v('st-s'), label: v('st-l') }; Object.keys(o).forEach((k) => { if (!o[k] || (k === 'shape' && o[k] === 'piena')) delete o[k]; }); return o; }
+  function styleOne(id) {
+    const a = actOf(id); if (!a) return;
+    UI.modal({ title: 'Stile di ' + a.code, body: styleBody(a.style || {}, true), foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn" data-a="styleOneReset" data-id="' + esc(id) + '">Predefinito</button><button type="button" class="btn-p" data-a="styleOneOk" data-id="' + esc(id) + '">Applica</button>' });
+  }
+  function styleCats() {
+    const cur = (M.Focus.effective().gantt || {}).styles || {};
+    const cat = S.ui.styleCat || 'crit';
+    UI.modal({ title: 'Stile delle barre', body: '<label class="fld">Categoria<select class="inp" data-c="styleCat">' + STYLE_CATS.map(([k, t]) => '<option value="' + k + '"' + (k === cat ? ' selected' : '') + '>' + esc(t()) + '</option>').join('') + '</select></label><div id="st-body">' + styleBody(cur[cat] || {}, false) + '</div><p class="help">Lo stile va nel Focus attivo come modifica da salvare.</p>', foot: '<button type="button" class="btn" data-a="closeModal">Chiudi</button><button type="button" class="btn-p" data-a="styleCatOk">Applica</button>' });
+  }
+  /* scala del tempo che fa stare tutto il programma (o la selezione) nella larghezza visibile */
+  function fitZoom(days, frac) {
+    const gr = document.getElementById('gr'); const w = (gr ? gr.clientWidth : 900) * (frac || 1);
+    const k = Object.keys(ZOOM).find((z) => days * ZOOM[z].px <= w) || 'year';
+    M.Views.attivita._scrolled = frac ? true : false;
+    M.Focus.setDraft({ zoom: k });
+    return k;
+  }
+  function fitSel() {
+    const id = S.ui.sel; const r = id && (S.P().sched && S.P().sched.acts || {})[id]; if (!r) { UI.toast('Seleziona un\'attività.', 'info'); return; }
+    const a = actOf(id); const s0 = a && a.as ? U.dnOf(a.as) : r.es;
+    fitZoom(Math.max(7, r.ef - s0), 0.6);
+    const gr = document.getElementById('gr'), g = M.Views.attivita.geom;
+    if (gr && g) gr.scrollLeft = Math.max(0, (s0 - g.t0) * g.px - gr.clientWidth * 0.2);
+  }
+  function goDD() { const gr = document.getElementById('gr'); const dd = gr && gr.querySelector('.gtop .gdd'); if (dd) gr.scrollLeft = Math.max(0, Number(dd.getAttribute('x1')) - gr.clientWidth * 0.35); }
+  const gopt = (k, v) => M.Focus.setDraft({ gantt: { [k]: v } });
+  function actMenu(id, el, ev, base, where) {
+    const a = actOf(id); if (!a) return base ? base(el, ev) : [];
+    const mm = M.Views.attivita.multi; const ms = Array.isArray(S.ui.multi) ? S.ui.multi : [];
+    if (where === 'gantt' && ms.length > 1 && ms.includes(id)) {
+      const st = (k, t) => D({ label: t, run: () => M.A.mSet({ getAttribute: () => k }) }, 'schedule');
+      return [{ label: ms.length + ' righe selezionate', disabled: true, reason: '' }, { sep: true }, D({ label: 'Collega in sequenza', action: 'link', run: mm.linkSeq }, 'schedule'), D({ label: 'Scollega', action: 'unlink', run: mm.unlinkSel }, 'schedule'),
+        st('wbs', 'Imposta ' + M.L('wbs') + '...'), st('cal', 'Imposta calendario...'), st('code', 'Imposta codice...'), st('cstr', 'Imposta ' + M.Lex.low(M.L('cstr')) + '...'), { label: 'Esporta selezione', run: () => M.A.mExport() }, { sep: true }, D({ label: 'Elimina', icon: 'trash', action: 'delete', run: mm.delSel }, 'schedule')];
+    }
+    const started = !!a.as && !a.af;
+    const hasRel = S.P().rels.some((r) => r.pred === id || r.succ === id);
+    const b = base ? base(el, ev) : [];
+    const items = [{ label: 'Informazioni attività', action: 'info', run: () => panelTab(id, a.as ? 'stato' : 'legami') }, { sep: true },
+      D({ label: 'Lega a...', run: () => linkAim(id) }, 'schedule'),
+      D({ label: 'Scollega', disabled: !hasRel, reason: 'Nessun legame', run: () => S.mutate((w) => { w.rels = w.rels.filter((r) => r.pred !== id && r.succ !== id); }, { label: 'Scollega ' + a.code, preview: !!S.ui.trace.on }) }, 'schedule'),
+      D({ label: 'Aggiungi predecessore', run: () => panelTab(id, 'legami', '#reladd-pred') }, 'schedule'),
+      D({ label: 'Aggiungi successore', run: () => panelTab(id, 'legami', '#reladd-succ') }, 'schedule'),
+      D({ label: 'Inserisci attività sotto', icon: 'plus', run: () => { sel(id); M.A.addAct(); } }, 'schedule'),
+      D({ label: M.L('cstr') + '...', run: () => panelTab(id, 'stato', 'select[data-k="cstrT"]') }, 'schedule')];
+    if (started) items.push(D({ label: M.L('susp') + '...', run: () => panelTab(id, 'stato', 'input[data-k="suspTo"]') }, 'progress'), D({ label: 'Dividi attività', run: () => M.Views.detail.split(id) }, 'schedule'));
+    items.push(D({ label: 'Assegna risorsa', run: () => { panelTab(id, 'costi'); setTimeout(() => { if (M.A.asgAdd) M.A.asgAdd(); }, 120); } }, 'schedule'),
+      D({ label: 'Aggiorna avanzamento', run: () => panelTab(id, 'stato', a.as ? 'input[data-k="pct"], input[data-k="rd"]' : 'input[data-k="started"]') }, 'progress'), { sep: true },
+      { label: 'Traccia da qui', icon: 'trace', action: 'trace', run: () => { sel(id); if (!S.ui.trace.on) M.A.traceToggle(); else M.App.render(true); } },
+      { label: 'Mostra solo la catena', run: () => chainOnly(id) });
+    if (where === 'net') items.push({ label: 'Centra la catena', run: () => { sel(id); S.ui.net.scope = 'sel'; S.ui.net.view = { x: 0, y: 0 }; M.Views.reticolo._center = true; S.saveUi(); M.App.render(true); } });
+    const open = b.filter((x) => !x.sep && x.label !== 'Copia ID');
+    const copy = b.find((x) => x.label === 'Copia ID');
+    items.push({ sep: true }, ...open, { label: 'Aggiungi ai Preferiti', disabled: true, reason: 'I Preferiti raccolgono pagine: per tornare all\'attività usa Apri in... o un Focus' });
+    if (copy) items.push(copy);
+    items.push(D({ label: 'Duplica', icon: 'copy', run: () => { sel(id); M.A.actDup(); } }, 'schedule'), D({ label: 'Elimina', icon: 'trash', run: () => { sel(id); M.A.actDel(); } }, 'schedule'), { sep: true },
+      { label: 'Stile di questa barra...', run: () => styleOne(id) });
+    return items;
+  }
+  const baseAct = M.Ctx.get('act');
+  M.Ctx.register('act', (el, ev) => {
+    const id = el.getAttribute('data-id');
+    if (el.closest('#gw')) return actMenu(id, el, ev, baseAct, 'gantt');
+    if (el.closest('#netw')) return actMenu(id, el, ev, baseAct, 'net');
+    return baseAct ? baseAct(el, ev) : [];
+  });
+  M.Ctx.register('rel', (el) => relMenu(el.getAttribute('data-id')));
+  M.Ctx.register('gantt-area', () => {
+    const fc = M.Focus.effective(), g = fc.gantt || {};
+    const ck = (k, t) => ({ label: t, checked: !!g[k], run: () => gopt(k, !g[k]) });
+    return [{ label: 'Scala del tempo', sub: Object.entries(ZOOM).map(([k, v]) => ({ label: v.label, checked: (fc.zoom || 'month') === k, run: () => M.C.zoomSel({ value: k }) })) },
+      { label: 'Adatta al programma', run: () => { const gm = M.Views.attivita.geom; if (gm) fitZoom(gm.days * 0.92); } },
+      { label: 'Adatta alla selezione', action: 'fit', disabled: !S.ui.sel, reason: 'Nessuna attività selezionata', run: fitSel },
+      { label: 'Vai alla ' + M.Lex.low(M.L('dataDate')), action: 'gotoDD', run: goDD }, { sep: true },
+      ck('baseline', 'Mostra ' + M.Lex.low(M.L('baseline'))), ck('links', 'Mostra legami'), ck('progLine', 'Mostra linea di avanzamento'), ck('nonWork', 'Mostra giorni non lavorativi'),
+      { label: 'Etichette delle barre', sub: [['none', 'Nessuna'], ['code', 'Codice'], ['name', 'Nome'], ['dates', 'Date']].map(([k, t]) => ({ label: t, checked: (g.labels || 'code') === k, run: () => gopt('labels', k) })) },
+      { label: 'Altezza delle righe', sub: [['compatta', 'Compatta'], ['normale', 'Normale'], ['ampia', 'Ampia']].map(([k, t]) => ({ label: t, checked: (g.rowH || 'normale') === k, run: () => gopt('rowH', k) })) },
+      { label: 'Griglia', sub: [['nessuna', 'Nessuna'], ['mesi', 'Mesi'], ['settimane', 'Settimane']].map(([k, t]) => ({ label: t, checked: (g.grid || (fc.zoom === 'week' || fc.zoom === 'day' ? 'settimane' : 'mesi')) === k, run: () => gopt('grid', k) })) },
+      { label: 'Stile delle barre...', run: styleCats }, { sep: true },
+      { label: 'Salva come Focus...', run: () => M.A.focusSaveNew() },
+      { label: 'Esporta immagine', icon: 'image', run: () => M.A.ganttPng() }];
+  });
+  M.Ctx.register('gantt-time', () => {
+    const fc = M.Focus.effective(), g = fc.gantt || {};
+    const BANDS = [['year', 'Anni e semestri'], ['quarter', 'Anni e trimestri'], ['month', 'Anni e mesi'], ['week', 'Mesi e settimane'], ['day', 'Mesi e giorni']];
+    return [{ label: 'Unità della fascia superiore e inferiore', sub: BANDS.map(([k, t]) => ({ label: t, checked: (fc.zoom || 'month') === k, run: () => M.C.zoomSel({ value: k }) })) },
+      { label: 'Formato delle date', sub: [['lettere', 'Mesi in lettere (Gen)'], ['numeri', 'Mesi in numeri (01)']].map(([k, t]) => ({ label: t, checked: (g.dateFmt || 'lettere') === k, run: () => gopt('dateFmt', k) })) },
+      { label: 'Evidenzia la ' + M.Lex.low(M.L('dataDate')), checked: g.ddLine !== false, run: () => gopt('ddLine', g.ddLine === false) },
+      { label: 'Evidenzia oggi', checked: !!g.today, run: () => gopt('today', !g.today) }];
+  });
+  M.Ctx.register('col', (el) => {
+    const k = el.getAttribute('data-k'); const fc = M.Focus.effective(); const f = VH.fieldsAll()[k] || { label: k };
+    const grp = GROUPS().find(([g]) => g === k);
+    return [{ label: 'Ordina crescente', checked: (fc.sort || {}).col === k && (fc.sort || {}).dir > 0, run: () => M.Focus.setDraft({ sort: { col: k, dir: 1 } }) },
+      { label: 'Ordina decrescente', checked: (fc.sort || {}).col === k && (fc.sort || {}).dir < 0, run: () => M.Focus.setDraft({ sort: { col: k, dir: -1 } }) },
+      { label: 'Filtra per valore...', run: () => valuesFilter(k) },
+      { label: 'Raggruppa per questa colonna', disabled: !grp, reason: 'Si raggruppa per WBS, percorso, tipo di driver, stato e codici', run: () => M.Focus.setDraft({ group: k }) },
+      { label: 'Adatta la larghezza', run: () => { const cells = [...document.querySelectorAll('#gl .gt')].length ? [...document.querySelectorAll('#gl .gt tr')].map((tr) => tr.children[[...el.parentNode.children].indexOf(el)]).filter(Boolean) : []; const cv = document.createElement('canvas').getContext('2d'); cv.font = getComputedStyle(el).font; const w = Math.min(420, Math.max(40, ...cells.map((c) => cv.measureText(c.textContent).width + 18))); M.Focus.setDraft({ widths: Object.assign({}, fc.widths || {}, { [k]: Math.round(w) }) }); } },
+      { label: 'Nascondi la colonna', disabled: k === 'code' || k === 'name', reason: 'Codice e nome restano sempre', run: () => M.Focus.setDraft({ cols: cols().filter((x) => x !== k && x !== 'level') }) },
+      { sep: true }, { label: 'Colonne...', run: () => M.A.colsOpen() }];
+  });
+  M.Ctx.register('grp', (el) => {
+    const gid = el.getAttribute('data-id'); const wid = gid.indexOf('w:') === 0 && gid !== 'w:none' ? gid.slice(2) : null;
+    const ctx = VH.ctx(); const rows = buildRows(ctx, traceInfo(ctx)).filter((r) => r.g);
+    const items = [{ label: S.ui.collapsed[gid] ? 'Espandi' : 'Comprimi', run: () => { S.ui.collapsed[gid] = !S.ui.collapsed[gid]; S.saveUi(); M.App.render(true); } },
+      { label: 'Comprimi tutto', run: () => { rows.forEach((r) => { S.ui.collapsed[r.id] = true; }); S.saveUi(); M.App.render(true); } },
+      { label: 'Espandi tutto', run: () => { S.ui.collapsed = {}; S.saveUi(); M.App.render(true); } }];
+    if (wid) {
+      items.push(D({ label: 'Nuova attività in questo gruppo', icon: 'plus', run: () => { let nid = null; const code = VH.newActivity(S.P()).code; S.mutate((w) => { const a = VH.newActivity(w, { wbsId: wid }); w.activities.push(a); nid = a.id; }, { label: 'Nuova attività ' + code, preview: !!S.ui.trace.on }); if (nid) panelTab(nid, 'generale', 'input[data-k="name"]'); } }, 'schedule'));
+      const wb = M.Ctx.get('wbs'); if (wb) { const fake = { getAttribute: (x) => (x === 'data-id' ? wid : null) }; const o = wb(fake).filter((x) => !x.sep); if (o.length) items.push({ sep: true }, ...o); }
+    }
+    return items;
+  });
+  /* tasti del Gantt: Adatta alla selezione, Vai alla data date, Canc sul legame scelto */
+  const onG = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net'; };
+  M.Keys.register({ id: 'fit', group: 'Programma', label: 'Adatta alla selezione', keys: ['Maiusc+f'], when: onG, run: fitSel });
+  M.Keys.register({ id: 'gotoDD', group: 'Navigazione', label: 'Vai alla data date', keys: ['d'], when: onG, run: goDD });
+  M.Keys.register({ id: 'pan', group: 'Programma', label: 'Panoramica: tieni premuto e trascina', keys: [' '], when: onG, run: () => M.Gesture.spaceDown() });
+  M.Keys.register({ id: 'relDelete', group: 'Programma', label: 'Elimina il legame scelto', keys: ['Delete'], first: true, when: () => !!relPop && !!document.querySelector('.pop [data-a="relDelG"]'), run: () => relDelete(relPop) });
+  Object.assign(M.A, {
+    relSel(el, ev) { if (ev) ev.stopPropagation(); relShow(el.getAttribute('data-id'), el); },
+    relDelG(el) { relDelete(el.getAttribute('data-id')); },
+    styleOneOk(el) { const id = el.getAttribute('data-id'); const st = styleRead(); delete st.label; const lab = (document.querySelector('input[name="st-l"]:checked') || {}).value; if (lab) st.label = lab; UI.closeModal(); S.mutate((w) => { const a = w.activities.find((x) => x.id === id); if (!a) return; if (Object.keys(st).length) a.style = st; else delete a.style; }, { affects: false, label: 'Stile della barra ' + codeOf(id) }); },
+    styleOneReset(el) { const id = el.getAttribute('data-id'); UI.closeModal(); S.mutate((w) => { const a = w.activities.find((x) => x.id === id); if (a) delete a.style; }, { affects: false, label: 'Stile della barra ' + codeOf(id) }); },
+    styleCatOk() { const cat = S.ui.styleCat || 'crit'; const st = styleRead(); delete st.label; const cur = Object.assign({}, (M.Focus.effective().gantt || {}).styles || {}); if (Object.keys(st).length) cur[cat] = st; else delete cur[cat]; UI.closeModal(); gopt('styles', cur); }
+  });
+  Object.assign(M.C, {
+    relType(el) { const id = el.getAttribute('data-id'), r = relOf(id); if (!r || r.type === el.value) return; const t = el.value; UI.closePop(); relSet(id, (x) => { x.type = t; }, 'Legame ' + relLabel(r) + ' ' + r.type + ' → ' + t); },
+    relLagIn(el) { const id = el.getAttribute('data-id'), r = relOf(id); const n = Math.round(Number(el.value) || 0); if (!r || n === (r.lag || 0)) return; UI.closePop(); relSet(id, (x) => { x.lag = n; }, M.L('lag') + ' ' + relLabel(r) + ' ' + (r.lag || 0) + ' → ' + n + ' g'); },
+    styleCat(el) { S.ui.styleCat = el.value; S.saveUi(); const cur = (M.Focus.effective().gantt || {}).styles || {}; const b = document.getElementById('st-body'); if (b) b.innerHTML = styleBody(cur[el.value] || {}, false); }
+  });
+  /* ---------- tabella come un foglio: cella attiva e modifica nelle celle ---------- */
+  let editing = null; /* { id, col, td, inp } */
+  const cellSel = (id, col) => '#gl tr.ar[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"] td[data-col="' + col + '"]';
+  function cellMark() {
+    document.querySelectorAll('#gl td[data-on]').forEach((x) => x.removeAttribute('data-on'));
+    const c = S.ui.cell; if (!c) return;
+    const td = document.querySelector(cellSel(c.id, c.col)); if (td) { td.setAttribute('data-on', '1'); td.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  }
+  function cellSet(id, col) { S.ui.cell = { id, col }; if (S.ui.sel !== id) M.Views.attivita.select(id); else S.saveUi(); cellMark(); }
+  const editOf = (col, a) => { const f = VH.fieldsAll()[col]; const e = f && f.edit; return e && (!e.when || e.when(a)) ? e : null; };
+  function visRows() { return (M.Views.attivita.rows || []).filter((r) => r.a).map((r) => r.a.id); }
+  function cellMove(dr, dc) {
+    const c = S.ui.cell; if (!c) return false;
+    const cs = cols(); const ids = visRows();
+    const i = Math.max(0, ids.indexOf(c.id)), j = Math.max(0, cs.indexOf(c.col));
+    const ni = U.clamp(i + dr, 0, ids.length - 1), nj = U.clamp(j + dc, 0, cs.length - 1);
+    cellSet(ids[ni], cs[nj]); return true;
+  }
+  function cellEdit(first) {
+    const c = S.ui.cell; if (!c || editing) return false;
+    const ctx = VH.ctx(); const a = ctx.byId.get(c.id); if (!a) return false;
+    const e = editOf(c.col, a);
+    if (!e) { UI.toast('Questa cella si calcola: non si modifica.', 'info'); return false; }
+    if (!S.can(M.Views.detail.fieldCap(e.key || c.col))) { UI.toast('Il tuo ruolo non permette questa modifica.', 'warn'); return false; }
+    const td = document.querySelector(cellSel(c.id, c.col)); if (!td) return false;
+    let v = e.value(ctx, a); v = v === undefined || v === null ? '' : v;
+    let html;
+    if (e.type === 'select') html = '<select class="cin">' + e.options(ctx).map(([k, l]) => '<option value="' + esc(k) + '"' + (String(k) === String(v) ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>';
+    else {
+      const val = first !== undefined ? first : e.type === 'date' ? (v ? U.isoOf(U.parseDate(v)) : '') : String(v);
+      html = '<input class="cin" type="' + (e.type === 'date' && first === undefined ? 'date' : 'text') + '"' + (e.type === 'number' ? ' inputmode="decimal"' : '') + (e.codes ? ' list="dl-codes"' : '') + ' value="' + esc(val) + '">' + (e.codes ? '<datalist id="dl-codes">' + ctx.p.activities.map((x) => '<option value="' + esc(x.code) + '">').join('') + '</datalist>' : '');
+    }
+    td.classList.add('cedit'); td.innerHTML = html;
+    const inp = td.querySelector('.cin');
+    editing = { id: c.id, col: c.col, td, inp, e };
+    inp.focus();
+    if (first === undefined && inp.select) inp.select();
+    else if (inp.setSelectionRange) { const n = inp.value.length; try { inp.setSelectionRange(n, n); } catch (er) { /* */ } }
+    return true;
+  }
+  function cellCancel() { if (!editing) return; editing = null; M.App.render(true); }
+  /* conferma: d = direzione dopo la conferma ([righe, colonne]) */
+  function cellOk(dr, dc) {
+    if (!editing) return;
+    const ed = editing; const v = ed.inp.value;
+    const r = M.Views.attivita.cellCommit(ed.id, ed.col, v);
+    if (r) { ed.td.classList.add('cerr'); ed.inp.setAttribute('aria-invalid', 'true'); ed.inp.title = r; let m = ed.td.querySelector('.cmsg'); if (!m) { m = document.createElement('span'); m.className = 'cmsg'; ed.td.appendChild(m); } m.textContent = r; ed.inp.focus(); return; }
+    editing = null;
+    M.App.render(true);
+    cellMove(dr || 0, dc || 0);
+  }
+  /* applica il valore di una cella: null se fatto, altrimenti il motivo */
+  M.Views.attivita.cellCommit = function (id, col, v) {
+    const p = S.P(); const a = p.activities.find((x) => x.id === id); if (!a) return 'Attività inesistente.';
+    const e = editOf(col, a); if (!e) return 'Questa cella non si modifica.';
+    const err = e.check(p, a, v); if (err) return err;
+    const key = e.key || col;
+    if (M.Views.detail.fieldWarn && e.key) M.Views.detail.fieldWarn(p, key, v);
+    let e2 = null;
+    const ok = S.mutate((w) => { const x = w.activities.find((y) => y.id === id); if (x) e2 = e.apply(w, x, v); }, { origin: 'manuale', cap: M.Views.detail.fieldCap(key), affects: M.Views.detail.fieldAffects(key), preview: !!S.ui.trace.on });
+    return e2 || (ok ? null : 'Modifica non permessa.');
+  };
+  M.Views.attivita.cellMove = cellMove;
+  M.Views.attivita.cellEdit = cellEdit;
+  M.Views.attivita.editing = () => !!editing;
+  /* clic su una cella: diventa la cella attiva */
+  document.addEventListener('click', (ev) => {
+    const td = ev.target.closest && ev.target.closest('#gl tr.ar td[data-col]'); if (!td) { if (ev.target.closest && ev.target.closest('#gr')) { S.ui.cell = null; cellMark(); } return; }
+    if (td.classList.contains('cedit')) return;
+    S.ui.cell = { id: td.parentNode.getAttribute('data-id'), col: td.getAttribute('data-col') }; S.saveUi();
+    setTimeout(cellMark, 0);
+  });
+  /* un carattere digitato sulla cella attiva apre la modifica e sostituisce il contenuto */
+  M.Keys.typer((ev) => {
+    const r = M.App.route(); if (r.mod !== 'programma' || r.sub === 'schedulazione' || S.ui.view === 'net' || !S.ui.cell || editing) return false;
+    if (!document.querySelector(cellSel(S.ui.cell.id, S.ui.cell.col))) return false;
+    return cellEdit(ev.key);
+  });
+  const onCell = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net' && !!S.ui.cell && !editing && !!document.querySelector('#gl td[data-on]'); };
+  const onEdit = () => !!editing;
+  M.Keys.register({ id: 'editCell', group: 'Tabella', label: 'Modifica la cella', keys: ['F2'], when: onCell, run: () => cellEdit() });
+  M.Keys.register({ id: 'cellOk', group: 'Tabella', label: 'Conferma la cella e scendi', keys: ['Enter'], first: true, inField: true, when: onEdit, run: () => cellOk(1, 0) });
+  M.Keys.register({ id: 'cellOkUp', group: 'Tabella', label: 'Conferma la cella e sali', keys: ['Maiusc+Enter'], first: true, inField: true, when: onEdit, run: () => cellOk(-1, 0) });
+  M.Keys.register({ id: 'cellNext', group: 'Tabella', label: 'Conferma e vai a destra', keys: ['Tab'], first: true, inField: true, when: onEdit, run: () => cellOk(0, 1) });
+  M.Keys.register({ id: 'cellPrev', group: 'Tabella', label: 'Conferma e vai a sinistra', keys: ['Maiusc+Tab'], first: true, inField: true, when: onEdit, run: () => cellOk(0, -1) });
+  M.Keys.register({ id: 'cellEsc', group: 'Tabella', label: 'Annulla la modifica della cella', keys: ['Escape'], first: true, inField: true, when: onEdit, run: cellCancel });
+
+  /* ---------- inserimento rapido, selezione multipla, comandi in blocco ---------- */
+  /* righe rapide in fondo a ogni gruppo WBS (solo per il disegno: buildRows resta com'è) */
+  function withQuick(rows, tr) {
+    if (tr || !S.can('schedule') || (M.Focus.effective().group || 'wbs') !== 'wbs' || M.App.isPhone()) return rows;
+    const out = rows.slice();
+    for (let i = out.length - 1; i >= 0; i--) {
+      const g = out[i]; if (!g.g || g.col || String(g.id).indexOf('w:') !== 0 || g.id === 'w:none') continue;
+      const wid = g.id.slice(2);
+      let last = -1;
+      for (let j = i + 1; j < out.length && !(out[j].g && out[j].lvl <= g.lvl); j++) if (out[j].a && out[j].a.wbsId === wid) last = j;
+      const hasSub = out[i + 1] && out[i + 1].g && out[i + 1].lvl > g.lvl;
+      if (last < 0 && hasSub) continue; /* nodo che contiene solo altri nodi */
+      out.splice(last >= 0 ? last + 1 : i + 1, 0, { q: true, wbsId: wid, lvl: g.lvl + 1, after: last >= 0 ? out[last].a.id : null, label: g.label });
+    }
+    return out;
+  }
+  function quickHtml(row, n) {
+    const on = S.pref('quickLink') !== false;
+    return '<tr class="qrow" data-wbs="' + esc(row.wbsId) + '" data-after="' + esc(row.after || '') + '"><td colspan="' + n + '" style="padding-left:' + (8 + row.lvl * 14) + 'px"><span class="qplus" aria-hidden="true">+</span><input class="qin" data-q="name" placeholder="Nuova attività in ' + esc(row.label) + '" aria-label="Nome della nuova attività in ' + esc(row.label) + '"><input class="qdur" data-q="dur" inputmode="numeric" placeholder="g" aria-label="Durata in giorni"><label class="qlk" title="Lega fine-inizio all\'ultima attività del gruppo"><input type="checkbox" data-c="quickLink"' + (on ? ' checked' : '') + '> lega alla precedente</label></td></tr>';
+  }
+  function quickAdd(tr) {
+    const name = tr.querySelector('.qin').value.trim(); if (!name) return;
+    const dur = Math.max(0, Math.round(U.parseNum(tr.querySelector('.qdur').value)) || 5);
+    const wid = tr.getAttribute('data-wbs'), after = tr.getAttribute('data-after');
+    const link = S.pref('quickLink') !== false && after;
+    const code = VH.newActivity(S.P()).code;
+    let nid = null;
+    S.mutate((w) => { const a = VH.newActivity(w, { wbsId: wid, name, od: dur }); w.activities.push(a); nid = a.id; if (link && w.activities.some((x) => x.id === after)) w.rels.push({ id: U.uid('r'), pred: after, succ: a.id, type: 'FS', lag: 0 }); }, { label: 'Nuova attività ' + code + ' ' + name, preview: !!S.ui.trace.on });
+    if (nid) { S.ui.sel = nid; S.saveUi(); M.App.render(true); }
+    setTimeout(() => { const q = document.querySelector('#gl tr.qrow[data-wbs="' + (window.CSS && CSS.escape ? CSS.escape(wid) : wid) + '"] .qin'); if (q) q.focus(); }, 30);
+  }
+  /* selezione multipla in S.ui.multi, nell'ordine in cui si scelgono le righe */
+  const multi = () => (Array.isArray(S.ui.multi) ? S.ui.multi : []);
+  const selIds = () => (multi().length ? multi().slice() : S.ui.sel ? [S.ui.sel] : []);
+  function multiMark() {
+    const m = new Set(multi());
+    document.querySelectorAll('#gl tr.ar[data-id]').forEach((tr) => tr.classList.toggle('msel', m.has(tr.getAttribute('data-id'))));
+    document.querySelectorAll('#gr g.gb[data-id]').forEach((g) => g.classList.toggle('msel', m.has(g.getAttribute('data-id'))));
+    multiBar();
+  }
+  function multiSet(list) { S.ui.multi = list.length > 1 ? list : []; S.saveUi(); multiMark(); }
+  function multiBar() {
+    const gw = document.getElementById('gw'); if (!gw) return;
+    let bar = document.getElementById('mbar');
+    const ids = multi();
+    if (ids.length < 2) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'mbar'; bar.className = 'mbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Righe selezionate'); gw.appendChild(bar); }
+    const gl = document.getElementById('gl'); if (gl) { const r = gl.getBoundingClientRect(); bar.style.left = Math.max(8, r.left + 12) + 'px'; bar.style.maxWidth = Math.max(320, window.innerWidth - r.left - 40) + 'px'; }
+    const can = S.can('schedule') ? '' : ' disabled';
+    const b = (a, t, k) => '<button type="button" class="btn sm" data-a="' + a + '"' + can + '>' + t + (k ? ' <kbd>' + esc(M.Keys.label(k)) + '</kbd>' : '') + '</button>';
+    bar.innerHTML = '<b>' + ids.length + ' selezionate</b>' + b('mLink', 'Collega in sequenza', 'link') + b('mUnlink', 'Scollega', 'unlink') + b('mSet', 'Imposta ' + esc(M.L('wbs'))).replace('data-a="mSet"', 'data-a="mSet" data-k="wbs"') + b('mSet', 'Imposta calendario').replace('data-a="mSet"', 'data-a="mSet" data-k="cal"') + b('mSet', 'Imposta codice').replace('data-a="mSet"', 'data-a="mSet" data-k="code"') + b('mSet', 'Imposta ' + esc(M.Lex.low(M.L('cstr')))).replace('data-a="mSet"', 'data-a="mSet" data-k="cstr"') + '<button type="button" class="btn sm" data-a="mExport">Esporta selezione</button>' + b('mDel', 'Elimina', 'delete') + '<button type="button" class="ibx" data-a="mClear" aria-label="Togli la selezione">' + UI.ic('x', 15) + '</button>';
+  }
+  /* un ciclo nasce se dal successore si arriva già al predecessore */
+  function reaches(rels, from, to) { const seen = new Set([from]); const st = [from]; while (st.length) { const x = st.pop(); if (x === to) return true; rels.forEach((r) => { if (r.pred === x && !seen.has(r.succ)) { seen.add(r.succ); st.push(r.succ); } }); } return false; }
+  function linkSeq() {
+    const ids = selIds(); if (ids.length < 2) { UI.toast('Seleziona almeno due righe (Ctrl+clic).', 'info'); return; }
+    const p = S.P(); const rels = p.rels.slice(); const add = []; const skip = []; const loop = [];
+    for (let i = 1; i < ids.length; i++) {
+      const a = ids[i - 1], b = ids[i];
+      if (rels.some((r) => (r.pred === a && r.succ === b) || (r.pred === b && r.succ === a))) { skip.push(codeOf(a) + ' → ' + codeOf(b)); continue; }
+      if (reaches(rels, b, a)) { loop.push(codeOf(a) + ' → ' + codeOf(b)); continue; }
+      const r = { id: U.uid('r'), pred: a, succ: b, type: 'FS', lag: 0 }; rels.push(r); add.push(r);
+    }
+    if (add.length) S.mutate((w) => { add.forEach((r) => w.rels.push(Object.assign({}, r))); }, { label: 'Collega in sequenza ' + ids.map(codeOf).join(', ') + ' (' + add.length + ')', preview: !!S.ui.trace.on });
+    const msg = add.length + (add.length === 1 ? ' legame creato' : ' legami creati') + (skip.length ? '; già presenti: ' + skip.join(', ') : '') + (loop.length ? '; rifiutati perché circolari: ' + loop.join(', ') : '') + '.';
+    UI.toast(msg, loop.length ? 'warn' : 'ok');
+  }
+  function unlinkSel() {
+    const ids = selIds(); if (!ids.length) return; const set = new Set(ids);
+    const n = S.P().rels.filter((r) => set.has(r.pred) && set.has(r.succ)).length;
+    if (!n) { UI.toast('Nessun legame tra le righe selezionate.', 'info'); return; }
+    S.mutate((w) => { w.rels = w.rels.filter((r) => !(set.has(r.pred) && set.has(r.succ))); }, { label: 'Scollega ' + ids.map(codeOf).join(', ') + ' (' + n + ')', preview: !!S.ui.trace.on });
+  }
+  function delSel() {
+    const ids = selIds(); if (!ids.length || !S.can('schedule')) return; const set = new Set(ids);
+    const codes = ids.map(codeOf).join(', ');
+    S.mutate((w) => { w.activities = w.activities.filter((a) => !set.has(a.id)); w.rels = w.rels.filter((r) => !set.has(r.pred) && !set.has(r.succ)); }, { label: 'Elimina ' + codes, preview: !!S.ui.trace.on });
+    S.ui.multi = []; if (set.has(S.ui.sel)) S.ui.sel = null; S.saveUi(); M.App.render(true);
+    UI.toast((ids.length === 1 ? 'Eliminata ' : 'Eliminate ') + codes, 'ok', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } });
+  }
+  function setSel(kind) {
+    const ids = selIds(); if (!ids.length) return; const ctx = VH.ctx();
+    const opt = (list) => '<select class="inp" id="ms-v">' + list.map(([k, l]) => '<option value="' + esc(k) + '">' + esc(l) + '</option>').join('') + '</select>';
+    let body = '';
+    if (kind === 'wbs') body = '<label class="fld">' + esc(M.L('wbs')) + opt((ctx.p.wbs || []).map((w) => [w.id, VH.wbsPath(ctx, w.id) + ' ' + w.name])) + '</label>';
+    if (kind === 'cal') body = '<label class="fld">Calendario' + opt([['', 'Del progetto']].concat(S.db.calendars.map((c) => [c.id, c.name]))) + '</label>';
+    if (kind === 'code') body = '<label class="fld">Codice e valore' + opt([].concat(...(S.db.codeTypes || []).map((t) => [[t.id + '|', t.name + ': nessun valore']].concat(t.values.map((v) => [t.id + '|' + v.code, t.name + ': ' + v.code + ' ' + v.desc]))))) + '</label>';
+    if (kind === 'cstr') body = '<label class="fld">' + esc(M.L('cstr')) + opt([['', 'nessuno']].concat(Object.entries(CPM.CSTR))) + '</label><label class="fld">Data<input class="inp" type="date" id="ms-d" value="' + U.isoOf(U.dnOf(ctx.p.dataDate) + 1) + '"></label>';
+    UI.modal({ title: 'Imposta per ' + ids.length + ' attività', body, foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="mSetOk" data-k="' + kind + '">Applica</button>' });
+  }
+  function setSelOk(kind) {
+    const ids = new Set(selIds()); const v = U.$('#ms-v').value; const d = U.$('#ms-d') ? U.$('#ms-d').value : '';
+    UI.closeModal();
+    const lab = { wbs: M.L('wbs'), cal: 'Calendario', code: 'Codice', cstr: M.L('cstr') }[kind];
+    S.mutate((w) => { w.activities.forEach((a) => {
+      if (!ids.has(a.id)) return;
+      if (kind === 'wbs') a.wbsId = v;
+      else if (kind === 'cal') { if (v) a.calId = v; else delete a.calId; }
+      else if (kind === 'code') { const [t, c] = v.split('|'); a.codes = a.codes || {}; if (c) a.codes[t] = c; else delete a.codes[t]; }
+      else if (kind === 'cstr') { if (v) a.cstr = { t: v, d: v === 'ALAP' ? '' : d }; else delete a.cstr; }
+    }); }, { label: lab + ' per ' + [...ids].map(codeOf).join(', '), affects: kind !== 'wbs' && kind !== 'code', preview: !!S.ui.trace.on });
+  }
+  function exportSel() {
+    const ids = selIds(); if (!ids.length) return; const ctx = VH.ctx(); const f = VH.fieldsAll(); const cs = cols().filter((k) => f[k]);
+    const rows = [cs.map((k) => ({ v: f[k].label, s: 1 }))].concat(ids.map((id) => ctx.byId.get(id)).filter(Boolean).map((a) => cs.map((k) => VH.cellValueForExcel(f[k], ctx, a))));
+    U.download('Selezione_' + U.slug(ctx.p.code) + '.xlsx', M.Zip.xlsx([{ name: 'Selezione', rows, freeze: 1, autoFilter: true }]));
+  }
+  function copySel() {
+    const ids = selIds(); if (!ids.length) return false; const ctx = VH.ctx(); const f = VH.fieldsAll(); const cs = cols().filter((k) => f[k]);
+    const txt = [cs.map((k) => f[k].label).join('\t')].concat(ids.map((id) => ctx.byId.get(id)).filter(Boolean).map((a) => cs.map((k) => VH.fmtField(f[k], ctx, a).replace(/[\t\n]/g, ' ')).join('\t'))).join('\n');
+    try { const pr = navigator.clipboard.writeText(txt); if (pr && pr.catch) pr.catch(() => { /* senza permesso resta la copia interna */ }); } catch (e) { /* */ }
+    M.Views.attivita._clip = txt;
+    UI.toast(ids.length + (ids.length === 1 ? ' riga copiata' : ' righe copiate') + ': si incollano in Excel.', 'info');
+    return true;
+  }
+  function fillDown() {
+    const c = S.ui.cell; const ids = multi(); if (!c || ids.length < 2) { UI.toast('Scegli una cella e seleziona le righe da riempire (Ctrl+clic o Maiusc+clic).', 'info'); return; }
+    const ctx = VH.ctx(); const src = ctx.byId.get(c.id); const e = src && editOf(c.col, src); if (!e) { UI.toast('Questa colonna non si modifica.', 'info'); return; }
+    const v = e.value(ctx, src); const val = v === undefined || v === null ? '' : String(v);
+    const tgt = ids.filter((id) => id !== c.id).map((id) => ctx.byId.get(id)).filter((a) => a && editOf(c.col, a));
+    const bad = tgt.map((a) => [a, e.check(ctx.p, a, val)]).filter((x) => x[1]);
+    if (bad.length) { UI.toast('Non applicabile a ' + bad.map((x) => x[0].code + ' (' + x[1] + ')').join('; '), 'warn'); return; }
+    const key = e.key || c.col; const f = VH.fieldsAll()[c.col];
+    S.mutate((w) => { tgt.forEach((a0) => { const a = w.activities.find((x) => x.id === a0.id); if (a) e.apply(w, a, val); }); }, { label: 'Riempi ' + f.label + ' (' + tgt.length + ')', cap: M.Views.detail.fieldCap(key), affects: M.Views.detail.fieldAffects(key), preview: !!S.ui.trace.on });
+  }
+  M.Views.attivita.multi = { linkSeq, unlinkSel, delSel, fillDown, copySel, set: multiSet, mark: multiMark };
+  Object.assign(M.A, {
+    mLink: linkSeq, mUnlink: unlinkSel, mDel: delSel, mExport: exportSel, mClear: () => multiSet([]),
+    mSet(el) { setSel(el.getAttribute('data-k')); }, mSetOk(el) { setSelOk(el.getAttribute('data-k')); }
+  });
+  Object.assign(M.C, { quickLink(el) { S.setPref('quickLink', !!el.checked, { render: false }); } });
+  const onTab = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net'; };
+  const inQuick = () => { const a = document.activeElement; return !!(a && a.closest && a.closest('#gl tr.qrow')); };
+  M.Keys.register({ id: 'quickAdd', group: 'Tabella', label: 'Crea l\'attività della riga rapida', keys: ['Enter'], first: true, inField: true, hidden: true, when: inQuick, run: () => quickAdd(document.activeElement.closest('tr.qrow')) });
+  M.Keys.register({ id: 'selectAll', group: 'Tabella', label: 'Seleziona tutto', keys: ['Ctrl+a'], when: onTab, run: () => multiSet(visRows()) });
+  M.Keys.register({ id: 'link', group: 'Programma', label: 'Collega le selezionate fine-inizio', keys: ['Ctrl+F2'], when: onTab, run: linkSeq });
+  M.Keys.register({ id: 'unlink', group: 'Programma', label: 'Scollega le selezionate', keys: ['Ctrl+Maiusc+F2'], when: onTab, run: unlinkSel });
+  M.Keys.register({ id: 'fillDown', group: 'Tabella', label: 'Riempi verso il basso', keys: ['Ctrl+d'], when: onTab, run: fillDown });
+  M.Keys.register({ id: 'insert', group: 'Programma', label: 'Nuova attività sotto la selezione', keys: ['Insert'], when: () => onTab() && S.can('schedule'), run: () => M.A.addAct() });
+  M.Keys.register({ id: 'copy', group: 'Tabella', label: 'Copia le righe', keys: ['Ctrl+c'], when: () => onTab() && !String(window.getSelection ? window.getSelection() : '') && selIds().length > 0, run: copySel });
+  M.Keys.register({ id: 'delete', group: 'Tabella', label: 'Elimina (annullabile)', keys: ['Delete'], when: () => onTab() && S.can('schedule') && selIds().length > 0, run: delSel });
+
+  /* ---------- solo le righe visibili: allo scorrimento si ridisegnano righe e barre, non la pagina ---------- */
+  function vUpdate(force) {
+    const V = M.Views.attivita; const gl = document.getElementById('gl'); if (!gl || !V._draw || !V.rows || !V._tbody) return;
+    if (editing) return;
+    const n = V.rows.length; const top = gl.scrollTop, h = gl.clientHeight;
+    const f = Math.floor(top / ROWH), l = Math.ceil((top + h) / ROWH);
+    const w = V._win || { from: 0, to: n };
+    if (!force && f >= w.from && Math.min(n, l) <= w.to) return;
+    const nw = winFor(top, h, n);
+    const tb = gl.querySelector('tbody'), gg = document.getElementById('grows');
+    if (tb) tb.innerHTML = V._tbody(nw);
+    if (gg) gg.innerHTML = V._draw(nw.from, nw.to);
+    V._win = nw;
+  }
+  function vScroll(gl) {
+    let raf = 0;
+    gl.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; vUpdate(); }); });
+  }
+  /* porta in vista una riga anche se non è ancora disegnata: posizione dall'indice, poi disegno */
+  function reveal(id) {
+    const V = M.Views.attivita; const gl = document.getElementById('gl'), gr = document.getElementById('gr'); if (!gl || !V.rows) return false;
+    const i = V.rows.findIndex((r) => r.a && r.a.id === id); if (i < 0) return false;
+    const y = i * ROWH;
+    if (y < gl.scrollTop || y + ROWH > gl.scrollTop + gl.clientHeight) { const t = Math.max(0, y - gl.clientHeight / 2); gl.scrollTop = t; if (gr) gr.scrollTop = t; }
+    vUpdate(true);
+    return true;
+  }
+  M.Views.attivita.reveal = reveal;
+  M.Views.attivita.vUpdate = vUpdate;
+
+  /* ---------- intestazioni attive e divisore ---------- */
+  /* filtro per valore: i valori presenti nella colonna con le caselle; condizione "tra i valori" nella bozza del Focus */
+  function valuesFilter(k) {
+    const ctx = VH.ctx(); const f = VH.fieldsAll()[k]; if (!f) return;
+    const fc = M.Focus.effective(); const cur = ((fc.filter || {}).conds || []).find((c) => c.field === k && c.op === 'tra i valori');
+    const cnt = new Map(); buildRows(ctx, null).filter((r) => r.a).forEach((r) => { const v = VH.fmtField(f, ctx, r.a); cnt.set(v, (cnt.get(v) || 0) + 1); });
+    const vals = [...cnt.keys()].sort((x, y) => String(x).localeCompare(String(y), 'it', { numeric: true })).slice(0, 300);
+    const on = new Set(cur ? cur.value : vals);
+    UI.modal({ title: 'Filtra: ' + f.label, body: '<div class="vflt"><label class="ck"><input type="checkbox" id="vf-all"' + (on.size === vals.length ? ' checked' : '') + '> Tutti</label>' + vals.map((v, i) => '<label class="ck"><input type="checkbox" class="vf" data-i="' + i + '"' + (on.has(v) ? ' checked' : '') + '> ' + (v === '' ? '<i class="muted">(vuoto)</i>' : esc(v)) + ' <span class="muted small">' + cnt.get(v) + '</span></label>').join('') + '</div>',
+      foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn" data-a="vfClear">Togli il filtro</button><button type="button" class="btn-p" data-a="vfOk">Applica</button>' });
+    valuesFilter.ctx = { k, vals };
+    const all = U.$('#vf-all'); if (all) all.addEventListener('change', () => document.querySelectorAll('.vflt .vf').forEach((x) => { x.checked = all.checked; }));
+  }
+  function vfSet(list) {
+    const { k } = valuesFilter.ctx; const fc = M.Focus.effective();
+    const conds = ((fc.filter || {}).conds || []).filter((c) => !(c.field === k && c.op === 'tra i valori'));
+    if (list) conds.push({ field: k, op: 'tra i valori', value: list });
+    UI.closeModal(); M.Focus.setDraft({ filter: Object.assign({}, fc.filter || {}, { conds }) });
+  }
+  Object.assign(M.A, {
+    vfOk() { const { vals } = valuesFilter.ctx; const list = [...document.querySelectorAll('.vflt .vf')].filter((x) => x.checked).map((x) => vals[Number(x.getAttribute('data-i'))]); vfSet(list.length === vals.length ? null : list); },
+    vfClear() { vfSet(null); }
+  });
+  /* intestazioni: trascinare sposta la colonna, il bordo destro cambia la larghezza (bozza del Focus) */
+  function headDrag(gl) {
+    const thead = gl.querySelector('thead'); if (!thead) return;
+    thead.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return;
+      const grip = ev.target.closest('.thr'); const th = ev.target.closest('th[data-k]'); if (!th) return;
+      const k = th.getAttribute('data-k'); const x0 = ev.clientX;
+      if (grip) {
+        ev.preventDefault(); ev.stopPropagation();
+        const w0 = th.getBoundingClientRect().width; let w = w0;
+        const mv = (e) => { w = Math.max(36, Math.round(w0 + e.clientX - x0)); th.style.width = th.style.minWidth = w + 'px'; };
+        const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (w !== w0) M.Focus.setDraft({ widths: Object.assign({}, M.Focus.effective().widths || {}, { [k]: w }) }); };
+        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+        return;
+      }
+      if (k === 'level') return;
+      let drag = false, line = null, to = null;
+      const ths = [...thead.querySelectorAll('th[data-k]')];
+      const mv = (e) => {
+        if (!drag && Math.abs(e.clientX - x0) < 6) return;
+        drag = true; th.classList.add('thdrag');
+        if (!line) { line = document.createElement('div'); line.className = 'thline'; gl.appendChild(line); }
+        let best = null;
+        ths.forEach((t, i) => { const r = t.getBoundingClientRect(); [[r.left, i], [r.right, i + 1]].forEach(([x, pos]) => { const d = Math.abs(e.clientX - x); if (!best || d < best.d) best = { d, x, pos }; }); });
+        to = best.pos; const gr = gl.getBoundingClientRect();
+        line.style.left = (best.x - gr.left + gl.scrollLeft - 1) + 'px';
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+        th.classList.remove('thdrag'); if (line) line.remove();
+        if (!drag || to === null) return;
+        const order = ths.map((t) => t.getAttribute('data-k')).filter((x) => x !== 'level');
+        const from = order.indexOf(k); let dest = ths.slice(0, to).filter((t) => t.getAttribute('data-k') !== 'level').length;
+        if (dest > from) dest--;
+        if (dest === from) return;
+        order.splice(from, 1); order.splice(dest, 0, k);
+        const sup = (e) => { e.stopPropagation(); e.preventDefault(); }; window.addEventListener('click', sup, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', sup, { capture: true }), 300);
+        M.Focus.setDraft({ cols: order });
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    });
+  }
+  /* divisore: trascinato cambia la larghezza della tabella; doppio clic: metà, solo tabella, solo Gantt */
+  function splitter(gl) {
+    const sp = document.getElementById('gsplit'), gw = document.getElementById('gw'); if (!sp || !gw) return;
+    const save = (w) => { S.setPref('tableWidth', w, { render: false }); };
+    sp.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return; ev.preventDefault();
+      const x0 = ev.clientX, w0 = gl.getBoundingClientRect().width; let w = w0;
+      sp.classList.add('on');
+      const mv = (e) => { w = U.clamp(Math.round(w0 + e.clientX - x0), 0, gw.clientWidth - 10); gl.style.setProperty('--glw', w + 'px'); };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); sp.classList.remove('on'); if (Math.round(w) !== Math.round(w0)) save(Math.round(w)); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    });
+    sp.addEventListener('dblclick', () => {
+      const W = gw.clientWidth - 10, cur = gl.getBoundingClientRect().width;
+      const w = cur < W * 0.25 ? Math.round(W / 2) : cur > W * 0.75 ? 0 : 99999;
+      gl.style.setProperty('--glw', Math.min(w, W) + 'px'); save(w);
+    });
+  }
+
+  /* ---------- interazioni di contorno del Gantt ---------- */
+  const inGantt = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net'; };
+  /* doppio clic su riga o barra: pannello dettagli su Stato (iniziata) o Legami */
+  document.addEventListener('dblclick', (ev) => {
+    const el = ev.target.closest && ev.target.closest('#gw [data-ctx="act"][data-id]'); if (!el) return;
+    const a = actOf(el.getAttribute('data-id')); if (!a) return;
+    const td = ev.target.closest('#gl td[data-col]');
+    if (td && editOf(td.getAttribute('data-col'), a)) { S.ui.cell = { id: a.id, col: td.getAttribute('data-col') }; cellMark(); cellEdit(); return; }
+    panelTab(a.id, a.as ? 'stato' : 'legami');
+  });
+  /* scheda al passaggio del mouse: dopo 400 ms fermi su una barra */
+  let cardT = null, cardEl = null, cardId = null;
+  function cardHide() { clearTimeout(cardT); cardT = null; cardId = null; if (cardEl) { cardEl.remove(); cardEl = null; } }
+  function cardHtml(id) {
+    const ctx = VH.ctx(); const a = ctx.byId.get(id); if (!a) return '';
+    const r = ctx.s.acts[id] || {}; const d = VH.dates(ctx, a), b = VH.blDates(ctx, a);
+    const f = VH.fieldsAll(); const vf = f.varFinish.get(ctx, a), vs = f.varStart.get(ctx, a);
+    const dur = CPM.isMile(a) ? '' : '<dt>' + esc(M.L('od')) + '</dt><dd>' + U.int(a.type === 'loe' ? r.odCalc || 0 : a.od || 0) + ' g</dd>' + (a.as && !a.af ? '<dt>' + esc(M.L('rd')) + '</dt><dd>' + U.int(a.rd !== undefined ? a.rd : a.od) + ' g</dd>' : '');
+    return '<b>' + esc(a.code) + ' ' + esc(a.name) + '</b><dl><dt>Date</dt><dd>' + U.fd(d.start) + (d.sA ? ' A' : '') + ' - ' + U.fd(d.finish) + (d.fA ? ' A' : '') + '</dd>' + dur +
+      '<dt>' + esc(M.L('tf', 'esteso')) + '</dt><dd' + (r.tf < 0 ? ' class="neg"' : '') + '>' + (r.tf === null || r.tf === undefined ? '-' : U.int(r.tf) + ' g') + '</dd>' +
+      (b.start !== undefined || b.finish !== undefined ? '<dt>' + esc(M.L('baseline')) + '</dt><dd>' + U.fd(b.start) + ' - ' + U.fd(b.finish) + (vs !== null || vf !== null ? ' <small>(inizio ' + (vs === null ? '-' : U.signed(vs)) + ', fine ' + (vf === null ? '-' : U.signed(vf)) + ' g)</small>' : '') + '</dd>' : '') + '</dl>' + (r.why ? '<p>' + esc(r.why) + '</p>' : '');
+  }
+  document.addEventListener('pointermove', (ev) => {
+    if (ev.pointerType === 'touch' || (M.Gesture && M.Gesture.active()) || ev.buttons) { if (cardId) cardHide(); return; }
+    const g = ev.target.closest && ev.target.closest('#gr g.gb[data-id]');
+    const id = g ? g.getAttribute('data-id') : null;
+    if (id !== cardId) { cardHide(); cardId = id; }
+    if (!id) return;
+    if (cardEl) return;
+    clearTimeout(cardT);
+    const x = ev.clientX, y = ev.clientY;
+    cardT = setTimeout(() => {
+      if (cardId !== id) return;
+      cardEl = document.createElement('div'); cardEl.className = 'gcard'; cardEl.setAttribute('role', 'tooltip'); cardEl.innerHTML = cardHtml(id); document.body.appendChild(cardEl);
+      const w = cardEl.offsetWidth, h = cardEl.offsetHeight;
+      cardEl.style.left = Math.min(window.innerWidth - w - 8, x + 14) + 'px'; cardEl.style.top = (y + 18 + h > window.innerHeight - 8 ? y - h - 12 : y + 18) + 'px';
+    }, 400);
+  });
+  document.addEventListener('pointerdown', cardHide, true);
+  document.addEventListener('scroll', cardHide, true);
+  /* Ctrl+rotella: livello di scala precedente o successivo, con ferma la data sotto il puntatore */
+  document.addEventListener('wheel', (ev) => {
+    if (!ev.ctrlKey) return;
+    const gr = ev.target.closest && ev.target.closest('#gr'); if (!gr || !inGantt()) return;
+    ev.preventDefault();
+    const keys = Object.keys(ZOOM); const cur = M.Focus.effective().zoom || 'month';
+    const i = keys.indexOf(cur), j = U.clamp(i + (ev.deltaY < 0 ? -1 : 1), 0, keys.length - 1);
+    if (i === j) return;
+    const g0 = M.Views.attivita.geom; const dx = ev.clientX - gr.getBoundingClientRect().left;
+    const day = g0 ? g0.t0 + (gr.scrollLeft + dx) / g0.px : null;
+    M.Views.attivita._scrolled = true;
+    M.Focus.setDraft({ zoom: keys[j] });
+    const g1 = M.Views.attivita.geom, gr1 = document.getElementById('gr');
+    if (gr1 && g1 && day !== null) gr1.scrollLeft = Math.max(0, (day - g1.t0) * g1.px - dx);
+  }, { passive: false });
+  /* avvisi sulla riga: testo dell'avviso e azione di correzione */
+  function rowWarn(el, id) {
+    const s = S.P().sched || {}; const list = (s.log || []).filter((l) => l.actId === id && (l.lvl === 'warn' || l.lvl === 'err'));
+    UI.popover(el, '<b class="pt">' + esc(codeOf(id)) + ': ' + list.length + (list.length === 1 ? ' avviso' : ' avvisi') + '</b>' + list.map((l, i) => '<div class="wrow"><p>' + esc(l.text) + '</p>' + (l.fix === 'link' ? '<button type="button" class="btn sm" data-a="warnFix" data-id="' + esc(id) + '" data-k="link">Aggiungi legame</button>' : l.fix === 'variance' ? '<a class="btn sm" href="#/controllo">Vedi scostamenti</a>' : '<button type="button" class="btn sm" data-a="warnFix" data-id="' + esc(id) + '" data-k="open" data-i="' + i + '">Apri</button>') + '</div>').join(''));
+  }
+  /* righe trascinate su un'intestazione di gruppo: cambia la WBS o il valore del codice */
+  let rdrag = null;
+  document.addEventListener('dragstart', (e) => {
+    const tr = e.target.closest && e.target.closest('#gl tr.ar[data-id]'); if (!tr) return;
+    const id = tr.getAttribute('data-id');
+    const multi = Array.isArray(S.ui.multi) && S.ui.multi.includes(id) ? S.ui.multi.slice() : [id];
+    rdrag = multi; tr.classList.add('drag');
+    try { e.dataTransfer.setData('text/plain', multi.map(codeOf).join(', ')); e.dataTransfer.effectAllowed = 'move'; } catch (er) { /* */ }
+  });
+  const grpTarget = (e) => { const t = e.target.closest && e.target.closest('#gl tr.grp[data-id]'); if (!t) return null; const gid = t.getAttribute('data-id'); return gid.indexOf('w:') === 0 && gid !== 'w:none' ? { t, gid, wbs: gid.slice(2) } : gid.indexOf('g:code_') === 0 ? { t, gid, code: gid.split(':')[1].slice(5) } : null; };
+  document.addEventListener('dragover', (e) => { if (!rdrag) return; const g = grpTarget(e); document.querySelectorAll('#gl tr.grp.dropon').forEach((x) => { if (!g || x !== g.t) x.classList.remove('dropon'); }); if (g) { e.preventDefault(); g.t.classList.add('dropon'); } });
+  document.addEventListener('drop', (e) => {
+    if (!rdrag) return; const g = grpTarget(e); const ids = rdrag; rdrag = null;
+    document.querySelectorAll('#gl .dropon, #gl .drag').forEach((x) => x.classList.remove('dropon', 'drag'));
+    if (!g) return; e.preventDefault();
+    if (!S.can('schedule')) { UI.toast('Il tuo ruolo non permette questa modifica.', 'warn'); return; }
+    const codes = ids.map(codeOf).join(', ');
+    if (g.wbs) {
+      const w = (S.P().wbs || []).find((x) => x.id === g.wbs); if (!w) return;
+      if (ids.every((id) => (actOf(id) || {}).wbsId === g.wbs)) return;
+      S.mutate((p) => { p.activities.forEach((a) => { if (ids.includes(a.id)) a.wbsId = g.wbs; }); }, { origin: 'gesto', label: M.L('wbs') + ' ' + codes + ' → ' + w.code, affects: false });
+      return;
+    }
+    const ctx = VH.ctx(); const row = buildRows(ctx, traceInfo(ctx)).find((r) => r.g && r.id === g.gid);
+    const val = row && row.members.length ? ((row.members[0].codes || {})[g.code] || '') : '';
+    const t = (S.db.codeTypes || []).find((x) => x.id === g.code);
+    S.mutate((p) => { p.activities.forEach((a) => { if (!ids.includes(a.id)) return; a.codes = a.codes || {}; if (val) a.codes[g.code] = val; else delete a.codes[g.code]; }); }, { origin: 'gesto', label: 'Codice ' + (t ? t.name : g.code) + ' ' + codes + ' → ' + (val || 'nessun valore'), affects: false });
+  });
+  document.addEventListener('dragend', () => { if (rdrag) { rdrag = null; document.querySelectorAll('#gl .dropon, #gl .drag').forEach((x) => x.classList.remove('dropon', 'drag')); } });
+  Object.assign(M.A, {
+    rowWarn(el, ev) { if (ev) ev.stopPropagation(); rowWarn(el, el.getAttribute('data-id')); },
+    warnFix(el) { const id = el.getAttribute('data-id'); UI.closePop(); if (el.getAttribute('data-k') === 'link') { const a = actOf(id); const s = S.P().sched || {}; const l = (s.log || []).find((x) => x.actId === id && x.fix === 'link'); panelTab(id, 'legami', l && l.code === 'nopred' ? '#reladd-pred' : '#reladd-succ'); void a; } else panelTab(id, 'stato'); }
+  });
+
+  /* clic destro su un pulsante dei Focus: le voci del menu con i tre puntini */
+  M.Ctx.register('focus', (el) => {
+    const f = M.Focus.get(el.getAttribute('data-id')); if (!f) return [];
+    const call = (a, v) => () => M.A[a]({ getAttribute: (k) => (k === 'data-v' ? v : f.id) });
+    const ro = f.builtIn ? 'Focus predefinito: duplicalo per cambiarlo' : !M.Focus.canScope(f.scope) ? 'Il tuo ruolo non permette di cambiarlo' : '';
+    return [{ label: 'Attiva', icon: 'check', run: () => M.Focus.apply(f.id) }, { sep: true },
+      { label: f.builtIn ? 'Modifica una copia' : 'Modifica', icon: 'edit', run: call('focusEdit') }, { label: 'Duplica', icon: 'copy', run: call('focusDup') },
+      { label: 'Rinomina', disabled: !!ro, reason: ro, run: call('focusRename') },
+      { label: 'Ambito', disabled: !!ro, reason: ro, sub: M.Focus.SCOPES.map(([k, t]) => ({ label: t, checked: f.scope === k, disabled: !M.Focus.canScope(k), reason: 'Il tuo ruolo non lo permette', run: call('focusScope', k) })) },
+      { sep: true }, { label: 'Elimina', icon: 'trash', disabled: !!ro, reason: ro, run: call('focusDel') }];
+  });
+  /* riordino dei pulsanti dei Focus trascinandoli */
+  let fdrag = null;
+  document.addEventListener('dragstart', (e) => { const c = e.target.closest && e.target.closest('.fchip'); if (!c) return; fdrag = c.getAttribute('data-fid'); c.classList.add('drag'); try { e.dataTransfer.setData('text/plain', fdrag); e.dataTransfer.effectAllowed = 'move'; } catch (er) { /* */ } });
+  document.addEventListener('dragover', (e) => { if (fdrag && e.target.closest && e.target.closest('.fchip')) e.preventDefault(); });
+  document.addEventListener('drop', (e) => {
+    const c = fdrag && e.target.closest && e.target.closest('.fchip'); if (!c) return;
+    e.preventDefault();
+    const to = M.Focus.list().findIndex((f) => f.id === c.getAttribute('data-fid'));
+    const id = fdrag; fdrag = null;
+    if (M.Focus.move(id, to)) M.App.render(true);
+  });
+  document.addEventListener('dragend', () => { if (fdrag) { fdrag = null; document.querySelectorAll('.fchip.drag').forEach((x) => x.classList.remove('drag')); } });
+  /* Alt+1 ... Alt+9: i primi nove Focus */
+  const onGantt = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub === 'gantt'; };
+  for (let n = 1; n <= 9; n++) M.Keys.register({ id: 'focus' + n, group: 'Navigazione', label: 'Focus ' + n, keys: ['Alt+' + n], inField: true, when: onGantt, run: () => { const f = M.Focus.list()[n - 1]; if (f) M.Focus.apply(f.id); } });
 })(window.M = window.M || {});

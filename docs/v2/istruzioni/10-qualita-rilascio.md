@@ -1,6 +1,6 @@
-# 10 - Fase 9, qualità, collaudo e rilascio (T-85 ... T-97)
+# 10 - Fase 9, qualità, collaudo e rilascio (T-85 ... T-97, T-103)
 
-Ordine: T-85, T-86, T-87, T-88, T-94, T-95, T-96, T-97, T-90, T-89. Il collaudo di T-97 è obbligatorio: senza esito tutto positivo non si fa il rilascio.
+Ordine: T-85, T-86, T-87, T-88, T-103, T-94, T-95, T-96, T-97, T-90, T-89. Il collaudo di T-97 è obbligatorio: senza esito tutto positivo non si fa il rilascio.
 
 Immediatezza e velocità misurate, accessibilità, test del motore, rilascio della 2.0 e verifiche su dispositivi reali.
 
@@ -81,6 +81,30 @@ Immediatezza e velocità misurate, accessibilità, test del motore, rilascio del
 - **Verifica**: `node tools/test/run.js` con tutti i casi superati.
 - **Commit**: `Aggiunge i test del motore di calcolo`.
 
+## T-103 Telefono e tablet: revisione dell'uso
+
+- **Backlog**: MOB-01.
+- **Stato**: **ipotesi da confermare**. Prima di cominciare questo task ci si ferma e si chiede conferma dei punti del passo 1 a chi segue il progetto (regola di `CLAUDE.md`); la scheda si aggiorna con le risposte e solo dopo si esegue.
+- **Obiettivo**: l'app si usa bene sul telefono per consultare, aggiornare l'avanzamento e approvare; sul tablet con tutte le funzioni e bersagli adatti al dito.
+- **Prima leggi**: `js/views/mobile.js`; in `css/app.css` le regole `@media`; in `js/views/avanzamento.js` il modulo da campo; `js/ctx.js`, `js/gestures.js`, `js/cellsel.js`, `js/statusbar.js`, `js/views/assistente.js`.
+- **File**: modifica `js/views/mobile.js`, `js/app.js`, `css/app.css`, `tools/verifica.js`; altri file solo se confermati.
+- **Passi**:
+  1. **Ipotesi da confermare** (una risposta per riga):
+     - a. Telefono (larghezza sotto 700 px): resta un'interfaccia dedicata, non l'app intera rimpicciolita. Quattro schede in basso: Sintesi, Programma, Avanzamento, Altro.
+     - b. Programma su telefono: elenco di attività come oggi, più la scelta del Focus (elenco a discesa, gli stessi Focus del computer) e la ricerca; ruotando il telefono in orizzontale compare un Gantt semplificato in sola lettura (barre, data date, percorso critico), con scorrimento e zoom a due dita.
+     - c. Avanzamento su telefono: il modulo da campo diventa utilizzabile anche qui (inizio, fine, percentuale, nota, foto), con invio in approvazione; funziona senza connessione e invia al ritorno, come sul tablet.
+     - d. Approvazioni su telefono: chi ha il permesso approva o respinge dalla campanella.
+     - e. Su telefono restano fuori: modifica di struttura, legami, costi, stampe composte, gesti del Gantt, selezione di intervalli e barra di stato (la barra di stato compare da 700 px in su).
+     - f. Altro su telefono: Controllo in sola lettura, Assistente IA limitato a "Copia prompt e dati" e "Condividi" (il foglio di condivisione del telefono), stampa rapida del report mensile in PDF.
+     - g. Tablet (da 700 a 1.180 px): app completa; barra laterale a icone; pannello dettagli come foglio che sale dal basso; bersagli di almeno 40 px; tocco prolungato per i menu contestuali (T-41); la barra degli strumenti del Programma usa solo icone; le due righe Focus e Percorsi critici restano chiuse.
+     - h. Tablet, tabella: tocco = cella attiva, doppio tocco = modifica, trascinamento dalla maniglia della cella attiva = intervallo (lo scorrimento resta al dito); barra di stato presente con i calcoli.
+     - i. Gesti con il dito sul Gantt del tablet: partono solo dopo un tocco prolungato sulla barra (300 ms), per non confondersi con lo scorrimento.
+  2. Realizza i punti confermati, uno per commit.
+  3. In `tools/verifica.js` aggiungi le immagini a 390 x 844 (telefono), 844 x 390 (telefono in orizzontale) e 820 x 1.180 (tablet) per ogni pagina disponibile su quel formato, con il controllo "nessun elemento esce in larghezza dalla finestra" e "nessun pulsante più piccolo di 40 x 40 px sotto i 1.180 px".
+- **Non fare**: non cominciare senza le conferme del passo 1.
+- **Verifica**: controlli del passo 3 senza errori; immagini guardate una per una; giro "aggiorna un'attività dal telefono e approvala dal computer".
+- **Commit**: `Rivede l'uso su telefono e tablet` (più quelli per punto).
+
 ## T-94 Progetto di riferimento con valori calcolati a mano
 
 - **Backlog**: QUA-05.
@@ -120,8 +144,8 @@ Immediatezza e velocità misurate, accessibilità, test del motore, rilascio del
 - **Passi**:
   1. `tools/scenari.js` avvia il server e il browser ed esegue in ordine gli scenari di `tools/scenari/`; ogni scenario restituisce l'elenco dei controlli con esito; il comando esce con errore se uno fallisce e salva le immagini dei passi in `tools/out/scenari/`.
   2. **Villetta** (`01-villetta.js`): dati del browser vuoti, benvenuto, "Crea il tuo primo piano"; il percorso guidato si completa con clic, scrittura nella riga rapida e legami trascinati (eventi del mouse simulati con `page.mouse`); poi elenco prezzi, righe di costo, baseline, un aggiornamento mensile. Controlli: 25 attività circa, percorso critico presente, baseline salvata, lessico costruzioni nelle etichette.
-  3. **Giornata tipo** (`02-giornata.js`, Polo scolastico): ricerca con Ctrl+F, cambio di Focus, modifica di celle, collegamento in sequenza con Ctrl+F2, gesto sposta, sospensione, F9 in modalità anteprima e conferma, Annulla e Ripeti, Indietro e Avanti, "Apri in..." da Costi e ricavi. Controlli: Cronologia con un'immissione per azione, fine del progetto cambiata come atteso dall'anteprima.
-  4. **Mese tipo** (`03-mese.js`, Polo scolastico): copia datata, nuova data date, inserimento da campo dal modulo tablet e approvazione dalla campanella, F9, storicizza periodo, lettura di SPI e CPI con l'info rapida, pacchetto "Report mensile di avanzamento" con i dati incorporati, reimportazione del PDF da Scambio dati. Controlli: PDF con il numero di pagine atteso, progetto reimportato con la stessa fine e gli stessi totali.
+  3. **Giornata tipo** (`02-giornata.js`, Polo scolastico): ricerca con Ctrl+F, cambio di Focus con le righe Focus e Percorsi critici chiuse e aperte, modifica di celle, selezione di un intervallo di durate con Somma nella barra di stato uguale al valore atteso, risultato copiato e incollato in una cella, intervallo copiato con i numeri nel formato atteso, collegamento in sequenza con Ctrl+F2, gesto sposta, sospensione, F9 in modalità anteprima e conferma, Annulla e Ripeti, Indietro e Avanti, "Apri in..." da Costi e ricavi. Controlli: Cronologia con un'immissione per azione, fine del progetto cambiata come atteso dall'anteprima.
+  4. **Mese tipo** (`03-mese.js`, Polo scolastico): copia datata, nuova data date, inserimento da campo dal modulo tablet e approvazione dalla campanella, aggiornamento di tre attività con un file `meridian-aggiornamento` di prova passato dall'anteprima dell'Assistente IA, F9, storicizza periodo, lettura di SPI e CPI con l'info rapida, pacchetto "Report mensile di avanzamento" con i dati incorporati, reimportazione del PDF da Scambio dati. Controlli: PDF con il numero di pagine atteso, progetto reimportato con la stessa fine e gli stessi totali.
   5. **Software** (`04-software.js`, Piattaforma gestionale web): lessico project management nelle etichette, profilo delle risorse per ruolo, curva trapezoidale modificata con i cursori dell'editor, aggiornamento di uno sprint, anteprima what-if con i rischi accesi, progetto di studio. Controlli: il cash flow cambia con la curva e il totale no; il what-if non tocca il programma corrente.
   6. **Convegno** (`05-convegno.js`): vincoli delle giornate dell'evento, scorrimento negativo dopo un ritardo nell'allestimento, curve acconto e "tutto alla fine" nel cash flow, produzione dalle iscrizioni, rapporto risultato di commessa con il grafico dell'Earned Value. Controlli: acconto del 30% nel periodo di inizio, catering nel periodo dell'evento, risultato con rischi uguale a risultato più opportunità meno rischi e issue.
 - **Verifica**: `node tools/scenari.js` senza errori.
@@ -139,6 +163,7 @@ Immediatezza e velocità misurate, accessibilità, test del motore, rilascio del
      - esportazione e reimportazione del file di progetto e del PDF con i dati: stessa fine, stessi totali; XER e MSPDI: stessa fine entro un giorno e stesse durate;
      - 20 modifiche diverse seguite da 20 Annulla: progetto identico (stesso JSON senza `log`); la Cronologia ha 40 immissioni;
      - cambio delle cinque palette e dei due lessici: nessun numero cambia;
+     - nessuna richiesta di rete verso indirizzi diversi dall'origine dell'app durante tutti gli scenari (controllo con `page.on('request')`);
      - ogni pagina e sottopagina si apre senza errori; ogni voce di menu contestuale e ogni scorciatoia si esegue almeno una volta senza errori; ogni pacchetto di stampa produce un PDF con almeno una pagina;
      - il backup della 1.0 salvato da T-02 (`tools/test/dati/backup-1.0.json`) si ripristina e migra con fine, SPI, CPI e BAC uguali a `backup-1.0-attesi.json`.
   2. `docs/v2/copertura.md`: tabella con ogni codice del backlog (sezione 2) e i controlli che lo coprono: nome del test, passo di scenario o voce della prova a mano di T-90.
@@ -149,19 +174,20 @@ Immediatezza e velocità misurate, accessibilità, test del motore, rilascio del
 
 ## T-89 Rilascio della 2.0
 
-- **Backlog**: QUA-03.
+- **Backlog**: QUA-03, QUA-09.
 - **Obiettivo**: numero di versione visibile, registro delle modifiche, documentazione aggiornata, pacchetto portable e pubblicazione.
 - **Prima leggi**: `README.md`, `LEGGIMI-portable.txt`, `tools/build.py`, [backlog.md](../backlog.md). Questo task si esegue per ultimo, dopo T-97 e T-90 e dopo le eventuali correzioni nate da questi due.
-- **File**: modifica `js/app.js`, `js/views/impostazioni.js`, `index.html` (splash), `README.md`, `LEGGIMI-portable.txt`, `docs/backlog.md`; crea `docs/changelog.md`; rigenera `sw.js` e `download/meridian-portable.zip`.
+- **File**: modifica `js/app.js`, `js/views/impostazioni.js`, `tools/build.py`, `index.html` (splash), `README.md`, `LEGGIMI-portable.txt`, `docs/backlog.md`; crea `docs/changelog.md`; rigenera `sw.js` e `download/meridian-portable.zip`.
 - **Passi**:
   1. Costante `M.VERSION = '2.0'` in `js/app.js`, usata nella barra laterale, nella splash, nei metadati dei PDF e nei file esportati.
   2. Impostazioni › Informazioni (sezione nuova, in fondo): versione, data, collegamento al registro delle modifiche, licenze dei componenti inclusi (pdf-lib e fontkit con licenza MIT, caratteri con licenza OFL), "I dati restano nel browser di questo dispositivo".
   3. `docs/changelog.md`: una sezione "2.0" con le novità per area (identità, navigazione, pannelli, Focus, Gantt, tabella, ricavi, rischi, stampe, guida), scritte per chi usa l'app.
   4. `README.md` riscritto per la 2.0: meridian minuscolo, by **nautargo** in grassetto, cosa fa per area, architettura, pubblicazione, versione portable; nessun riferimento ad altri software.
   5. `docs/backlog.md` (quello della 1.0): in testa una nota che rimanda a `docs/v2/backlog.md`; le voci chiuse dalla 2.0 segnate "fatto in 2.0".
-  6. Esegui `python3 tools/build.py` e poi `node tools/collaudo.js`: il rilascio si fa solo con esito tutto positivo.
-  7. Pubblicazione: come per la 1.0, unione del ramo di sviluppo in `main` con una richiesta di unione; GitHub Pages pubblica `meridian.nautargo.com`.
-- **Verifica**: lo zip portable estratto in una cartella si apre senza connessione e mostra la versione 2.0; un backup JSON della 1.0 ripristinato nella 2.0 si apre migrato.
+  6. **Avviso di nuova versione**: in `tools/build.py` il service worker generato non chiama più `skipWaiting()` da solo all'installazione: lo fa quando riceve il messaggio `{ type: 'aggiorna' }`. In `js/app.js`, quando la registrazione trova un service worker nuovo in attesa (`registration.waiting`, evento `updatefound`), la campanella e un messaggio mostrano "È disponibile una nuova versione di meridian" con il pulsante "Ricarica ora": il pulsante salva, invia il messaggio e ricarica la pagina al `controllerchange`. Senza clic l'app aperta resta sulla versione vecchia e passa alla nuova alla prossima apertura. Mai ricaricare da soli con un'anteprima non confermata o una cella in modifica.
+  7. Esegui `python3 tools/build.py` e poi `node tools/collaudo.js`: il rilascio si fa solo con esito tutto positivo.
+  8. Pubblicazione: come per la 1.0, unione del ramo di sviluppo in `main` con una richiesta di unione; GitHub Pages pubblica `meridian.nautargo.com`.
+- **Verifica**: con l'app aperta, una seconda esecuzione di `tools/build.py` dopo una modifica fa comparire l'avviso e "Ricarica ora" porta alla versione nuova senza perdere dati; lo zip portable estratto in una cartella si apre senza connessione e mostra la versione 2.0; un backup JSON della 1.0 ripristinato nella 2.0 si apre migrato.
 - **Commit**: `meridian 2.0`.
 
 ## T-90 Verifiche su dispositivi e programmi reali
@@ -174,8 +200,9 @@ Immediatezza e velocità misurate, accessibilità, test del motore, rilascio del
   1. Carica i progetti di collaudo (Amministrazione › Dati, T-95) e usali per le prove. Prova e annota esito, data, dispositivo e note per:
      - browser Chrome ed Edge su Windows, Safari su Mac, Firefox: avvio, palette, pannelli, finestra separata, stampe;
      - Safari su iPad: tocco prolungato per i menu, gesti con il dito, modulo da campo, app installata;
-     - telefono: sola lettura, splash, logo;
-     - Excel su computer: apertura di tutte le esportazioni, numeri sommabili, date riconosciute, elenco prezzi reimportato;
+     - telefono e tablet: i punti confermati di T-103, splash, logo;
+     - Assistente IA: un giro vero con un assistente a scelta per i prompt `agg-appunti`, `crea-programma` e `relazione`: la risposta si reimporta senza correzioni a mano, i dubbi sono sensati, i numeri della relazione coincidono con quelli dell'app;
+     - Excel su computer: apertura di tutte le esportazioni, numeri sommabili, date riconosciute, elenco prezzi reimportato; intervalli di celle e risultati della barra di stato copiati in Excel e da Excel incollati nella tabella;
      - file XER, PMXML e MSPDI esportati e aperti nei programmi che usano quei formati; file degli stessi formati importati in meridian;
      - PDF: Report mensile stampato in A4 e Gantt in A3 su carta; PDF con i dati reimportato su un altro computer;
      - uso senza connessione dell'app installata, compresi PDF e caratteri;

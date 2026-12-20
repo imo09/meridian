@@ -1,4 +1,4 @@
-/* Meridian - motore di schedulazione CPM (logica Primavera P6).
+/* meridian - motore di schedulazione CPM.
    Passaggio in avanti (Early), all'indietro (Late), float, Longest Path, percorsi critici multipli,
    driver di ogni attività (cosa la tiene ferma dov'è), margini sul secondo vincolo (leve), log, controlli DCMA. */
 (function (M) {
@@ -8,11 +8,13 @@
   const CAL24 = { id: '__24h', name: '24 ore', week: [24, 24, 24, 24, 24, 24, 24], hoursDay: 24 };
   const DEFAULT_CAL = { id: '__def', name: '5x8', week: [8, 8, 8, 8, 8, 0, 0], recurring: Cal.italianRecurring };
 
-  const CSTR = {
-    SNET: 'Start On or After', FNET: 'Finish On or After', SNLT: 'Start On or Before', FNLT: 'Finish On or Before',
-    SO: 'Start On', FO: 'Finish On', MSO: 'Mandatory Start', MFO: 'Mandatory Finish', ALAP: 'As Late As Possible'
-  };
-  const TYPES = { task: 'Task Dependent', rsrc: 'Resource Dependent', start: 'Start Milestone', finish: 'Finish Milestone', loe: 'Level of Effort', wbs: 'WBS Summary' };
+  /* nomi di vincoli e tipi dal lessico del progetto (js/lexicon.js), letti al momento */
+  const lx = (k, f) => (M.L ? M.L(k, f) : k);
+  const lo = (k, f) => (M.Lex ? M.Lex.low(lx(k, f)) : k);
+  const CSTR = {};
+  ['SNET', 'FNET', 'SNLT', 'FNLT', 'SO', 'FO', 'MSO', 'MFO', 'ALAP'].forEach((k) => Object.defineProperty(CSTR, k, { enumerable: true, get: () => lx('cstr' + k) }));
+  const TYPES = {};
+  [['task', 'typeTask'], ['rsrc', 'typeRsrc'], ['start', 'typeStart'], ['finish', 'typeFinish'], ['loe', 'loe', 'esteso'], ['wbs', 'summary']].forEach(([k, l, f]) => Object.defineProperty(TYPES, k, { enumerable: true, get: () => lx(l, f) }));
   const isMile = (a) => a.type === 'start' || a.type === 'finish';
   const isAux = (a) => a.type === 'loe' || a.type === 'wbs';
   const statusOf = (a) => (a.af ? 'done' : a.as ? 'active' : 'todo');
@@ -70,7 +72,7 @@
     }
 
     /* ---------- passaggio in avanti ---------- */
-    const PRIO = { rel: 5, Vincolo: 4, Risorsa: 3, 'Data date': 2, 'Inizio progetto': 1 };
+    const PRIO = { rel: 5, Sospensione: 4, Vincolo: 4, Risorsa: 3, 'Data date': 2, 'Inizio progetto': 1 };
     topo.forEach((id) => {
       const a = byId.get(id), cal = calOf(a), st = statusOf(a);
       const r = { id, st, cal: cal.id };
@@ -111,6 +113,8 @@
         else { t = addLag(rel, P.es); k = 'f'; }
         cands.push({ src: 'rel', relId: rel.id, pred: rel.pred, t, k, label: p.code + ' ' + lagText(rel) });
       });
+      /* sospensione: il rimanente di un'attività iniziata non riparte prima della ripresa */
+      if (st === 'active' && a.susp && a.susp.to) { const to = U.dnOf(a.susp.to); cands.push({ src: 'Sospensione', t: to, k: 's', label: 'Ripresa ' + U.fd(to) }); }
       /* inizio equivalente agganciato al calendario dell'attività */
       cands.forEach((c) => {
         let s = c.k === 'f' ? (dur ? Cal.sub(cal, c.t, dur) : c.t) : c.t;
@@ -217,7 +221,7 @@
       if (a.cstr && a.cstr.t === 'ALAP' && r.st === 'todo' && r.ff > 0) {
         const cal = calOf(a);
         r.es = Cal.add(cal, r.es, r.ff); r.rs = r.es; r.ef = r.dur ? Cal.add(cal, r.es, r.dur) : r.es; r.ff = 0;
-        r.driverType = 'Vincolo'; r.driverLabel = 'As Late As Possible';
+        r.driverType = 'Vincolo'; r.driverLabel = CSTR.ALAP;
       }
     });
 
@@ -332,19 +336,19 @@
       if (!np && !firstMile.includes(a.id) && statusOf(a) !== 'done') log.push({ lvl: 'warn', code: 'nopred', actId: a.id, text: a.code + ' ' + a.name + ': nessun predecessore (open start).', fix: 'link' });
       if (!ns && !lastMile.includes(a.id)) log.push({ lvl: 'warn', code: 'nosucc', actId: a.id, text: a.code + ' ' + a.name + ': nessun successore (open end). La fine non è legata alla consegna.', fix: 'link' });
       if (a.cstr && a.cstr.t && statusOf(a) !== 'done') log.push({ lvl: 'warn', code: 'cstr', actId: a.id, text: a.code + ' ' + a.name + ': vincolo ' + CSTR[a.cstr.t] + (a.cstr.d ? ' ' + U.fd(a.cstr.d) : '') + (a.cstrNote ? ' (' + a.cstrNote + ')' : '') + '.', fix: 'open' });
-      if (a.as && U.dnOf(a.as) > DD) log.push({ lvl: 'warn', code: 'actdd', actId: a.id, text: a.code + ' ' + a.name + ': inizio reale ' + U.fd(a.as) + ' dopo la data date ' + U.fd(DD) + '.', fix: 'open' });
-      if (a.af && U.dnOf(a.af) > DD) log.push({ lvl: 'warn', code: 'actdd', actId: a.id, text: a.code + ' ' + a.name + ': fine reale ' + U.fd(a.af) + ' dopo la data date ' + U.fd(DD) + '.', fix: 'open' });
+      if (a.as && U.dnOf(a.as) > DD) log.push({ lvl: 'warn', code: 'actdd', actId: a.id, text: a.code + ' ' + a.name + ': inizio reale ' + U.fd(a.as) + ' dopo la ' + lo('dataDate') + ' ' + U.fd(DD) + '.', fix: 'open' });
+      if (a.af && U.dnOf(a.af) > DD) log.push({ lvl: 'warn', code: 'actdd', actId: a.id, text: a.code + ' ' + a.name + ': fine reale ' + U.fd(a.af) + ' dopo la ' + lo('dataDate') + ' ' + U.fd(DD) + '.', fix: 'open' });
     });
     rels.forEach((rel) => {
       const p = byId.get(rel.pred), s = byId.get(rel.succ);
       if (!s.as) return;
       const sas = U.dnOf(s.as);
       const pfin = p.af ? U.dnOf(p.af) + (p.type === 'start' ? 0 : 1) : Infinity;
-      if (rel.type === 'FS' && pfin > sas) log.push({ lvl: 'warn', code: 'oos', actId: s.id, text: s.code + ' ' + s.name + ': fuori sequenza, iniziata prima della fine di ' + p.code + ' (' + (opt.oos === 'override' ? 'Progress Override' : 'Retained Logic') + ').', fix: 'open' });
+      if (rel.type === 'FS' && pfin > sas) log.push({ lvl: 'warn', code: 'oos', actId: s.id, text: s.code + ' ' + s.name + ': fuori sequenza, iniziata prima della fine di ' + p.code + ' (' + (opt.oos === 'override' ? lx('override') : lx('retained')) + ').', fix: 'open' });
       if (rel.type === 'SS' && (!p.as || U.dnOf(p.as) > sas)) log.push({ lvl: 'warn', code: 'oos', actId: s.id, text: s.code + ' ' + s.name + ': fuori sequenza, iniziata prima di ' + p.code + '.', fix: 'open' });
     });
     const neg = topo.filter((id) => res[id].tf !== null && res[id].tf < 0);
-    if (MF && projEF > projLF) log.push({ lvl: 'warn', code: 'late', text: 'Fine calcolata ' + U.fd(projEF - 1) + ' oltre Must finish by ' + U.fd(MF) + ': total float ' + Math.min.apply(null, neg.map((id) => res[id].tf)) + ' g su ' + neg.length + ' attività.', fix: 'variance' });
+    if (MF && projEF > projLF) log.push({ lvl: 'warn', code: 'late', text: 'Fine calcolata ' + U.fd(projEF - 1) + ' oltre ' + lo('mustFinish') + ' ' + U.fd(MF) + ': ' + lo('tf', 'esteso') + ' ' + Math.min.apply(null, neg.map((id) => res[id].tf)) + ' g su ' + neg.length + ' attività.', fix: 'variance' });
     const warnings = log.filter((l) => l.lvl === 'warn').length;
     log.push({ lvl: 'info', code: 'res', text: 'Fine calcolata del progetto: ' + U.fd(projEF - 1) + '. Attività: ' + acts.length + ', legami: ' + rels.length + ', percorsi critici: ' + sorted.length + '.' });
 
@@ -374,7 +378,8 @@
       return t + '.';
     }
     if (r.driverType === 'Vincolo') return verbo + ' per il vincolo ' + r.driverLabel + '.';
-    if (r.driverType === 'Data date') return verbo + ' perché il lavoro rimanente non può partire prima della data date ' + U.fd(DD) + '.';
+    if (r.driverType === 'Sospensione') return verbo + ': l\'attività è sospesa e la ripresa è fissata al ' + U.fd(a.susp.to) + '.';
+    if (r.driverType === 'Data date') return verbo + ' perché il lavoro rimanente non può partire prima della ' + lo('dataDate') + ' ' + U.fd(DD) + '.';
     if (r.driverType === 'Risorsa') return verbo + ' per il livellamento delle risorse.';
     return verbo + ' dall\'inizio pianificato del progetto.';
   }
@@ -438,25 +443,25 @@
     const fs = rels.filter((r) => r.type === 'FS');
     out.push({ id: 'fs', name: 'Tipo di legame', what: 'Quota di legami FS', th: '≥ ' + U.num(th.fs) + '%', val: U.pct(pct(fs.length, rels.length)), ok: rels.length === 0 || pct(fs.length, rels.length) >= th.fs });
     const hard = open.filter((a) => a.cstr && ['MSO', 'MFO', 'SO', 'FO', 'SNLT', 'FNLT'].includes(a.cstr.t));
-    out.push({ id: 'hard', name: 'Vincoli rigidi', what: 'Mandatory, Start On, Finish On, On or Before', th: '≤ ' + U.num(th.hard) + '%', val: U.pct(pct(hard.length, open.length)), ok: pct(hard.length, open.length) <= th.hard, acts: hard.map((a) => a.id) });
+    out.push({ id: 'hard', name: 'Vincoli rigidi', what: CSTR.MSO + ', ' + CSTR.SO + ', ' + CSTR.FO + ', ' + CSTR.SNLT + ', ' + CSTR.FNLT, th: '≤ ' + U.num(th.hard) + '%', val: U.pct(pct(hard.length, open.length)), ok: pct(hard.length, open.length) <= th.hard, acts: hard.map((a) => a.id) });
     const hf = open.filter((a) => S[a.id] && S[a.id].tf > th.highFloat);
-    out.push({ id: 'hfloat', name: 'Float elevato', what: 'Total float oltre ' + th.highFloat + ' g', th: '≤ ' + U.num(th.highFloatPct) + '%', val: U.pct(pct(hf.length, open.length)), ok: pct(hf.length, open.length) <= th.highFloatPct, acts: hf.map((a) => a.id) });
+    out.push({ id: 'hfloat', name: 'Float elevato', what: lx('tf', 'esteso') + ' oltre ' + th.highFloat + ' g', th: '≤ ' + U.num(th.highFloatPct) + '%', val: U.pct(pct(hf.length, open.length)), ok: pct(hf.length, open.length) <= th.highFloatPct, acts: hf.map((a) => a.id) });
     const nf = open.filter((a) => S[a.id] && S[a.id].tf < 0);
     out.push({ id: 'nfloat', name: 'Float negativo', what: 'Attività con total float sotto zero', th: String(th.negFloat), val: String(nf.length), ok: nf.length <= th.negFloat, acts: nf.map((a) => a.id) });
     const hd = open.filter((a) => !isMile(a) && (a.od || 0) > th.highDur);
-    out.push({ id: 'hdur', name: 'Durate elevate', what: 'Durata originale oltre ' + th.highDur + ' g', th: '≤ ' + U.num(th.highDurPct) + '%', val: U.pct(pct(hd.length, open.length)) + ' (' + hd.length + ')', ok: pct(hd.length, open.length) <= th.highDurPct, acts: hd.map((a) => a.id) });
+    out.push({ id: 'hdur', name: 'Durate elevate', what: lx('od') + ' oltre ' + th.highDur + ' g', th: '≤ ' + U.num(th.highDurPct) + '%', val: U.pct(pct(hd.length, open.length)) + ' (' + hd.length + ')', ok: pct(hd.length, open.length) <= th.highDurPct, acts: hd.map((a) => a.id) });
     const DD = U.dnOf(project.dataDate);
     const inv = acts.filter((a) => (a.as && U.dnOf(a.as) > DD) || (a.af && U.dnOf(a.af) > DD) || (!a.af && S[a.id] && S[a.id].ef !== undefined && S[a.id].st !== 'done' && S[a.id].ef - 1 < DD && S[a.id].dur > 0));
-    out.push({ id: 'invalid', name: 'Date non valide', what: 'Date reali dopo la data date o previste prima', th: String(th.invalid), val: String(inv.length), ok: inv.length <= th.invalid, acts: inv.map((a) => a.id) });
+    out.push({ id: 'invalid', name: 'Date non valide', what: 'Date reali dopo la ' + lo('dataDate') + ' o previste prima', th: String(th.invalid), val: String(inv.length), ok: inv.length <= th.invalid, acts: inv.map((a) => a.id) });
     const nores = open.filter((a) => !isMile(a) && a.type !== 'loe' && !(a.assign && a.assign.length) && !(a.costs && a.costs.length));
     out.push({ id: 'res', name: 'Risorse e costi', what: 'Attività con durata senza risorse né costi', th: '≤ ' + U.num(th.resources) + '%', val: U.pct(pct(nores.length, open.length)), ok: pct(nores.length, open.length) <= th.resources, acts: nores.map((a) => a.id) });
     if (blSched && blSched.acts) {
       const due = acts.filter((a) => { const b = blSched.acts[a.blId || a.id]; return b && b.ef !== undefined && b.ef - 1 <= DD && a.type !== 'loe'; });
       const missed = due.filter((a) => !a.af);
-      out.push({ id: 'missed', name: 'Attività mancate', what: 'Previste finite in baseline, non finite', th: '≤ ' + U.num(th.missed) + '%', val: U.pct(pct(missed.length, due.length)) + ' (' + missed.length + ')', ok: pct(missed.length, due.length) <= th.missed, acts: missed.map((a) => a.id) });
+      out.push({ id: 'missed', name: 'Attività mancate', what: 'Previste finite nella ' + lo('baseline') + ', non finite', th: '≤ ' + U.num(th.missed) + '%', val: U.pct(pct(missed.length, due.length)) + ' (' + missed.length + ')', ok: pct(missed.length, due.length) <= th.missed, acts: missed.map((a) => a.id) });
       const done = acts.filter((a) => a.af && a.type !== 'loe').length;
       const bei = due.length ? done / due.length : 1;
-      out.push({ id: 'bei', name: 'BEI', what: 'Concluse / previste concluse in baseline', th: '≥ ' + U.num(th.bei), val: U.num(bei), ok: bei >= th.bei });
+      out.push({ id: 'bei', name: 'BEI', what: 'Concluse / previste concluse nella ' + lo('baseline'), th: '≥ ' + U.num(th.bei), val: U.num(bei), ok: bei >= th.bei });
     }
     /* Critical path test: si allunga di 600 g la prima critica e si verifica che la fine si sposti di altrettanto */
     const cand = open.find((a) => S[a.id] && S[a.id].crit && !isMile(a) && a.type !== 'loe');

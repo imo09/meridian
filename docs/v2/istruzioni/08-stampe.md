@@ -1,6 +1,6 @@
-# 08 - Fase 7, stampe (T-68 ... T-76)
+# 08 - Fase 7, stampe e assistente IA (T-68 ... T-76, T-100 ... T-102)
 
-Centro stampe con selezione multipla, modelli di pagina, pacchetti, PDF diretto e PDF reimportabili. Riferimento: [stampe.md](../riferimenti/stampe.md).
+Centro stampe con selezione multipla, modelli di pagina, pacchetti, PDF diretto e PDF reimportabili. In coda, lo scambio con un assistente di intelligenza artificiale: estrazione dei dati, prompt pronti, reimportazione con anteprima. Riferimento: [stampe.md](../riferimenti/stampe.md).
 
 Due fatti già verificati, da rispettare:
 1. La libreria `pdf-lib` 1.17.1 con `@pdf-lib/fontkit` 1.1.1 genera PDF nel browser, incorpora caratteri e allegati, e rilegge gli allegati.
@@ -203,4 +203,101 @@ Due fatti già verificati, da rispettare:
 - **Verifica**: il file si apre in Excel con l'aspetto della vista e i numeri si sommano.
 - **Commit**: `Porta lo stile della vista nell'export Excel`.
 
-**Fine della fase 7**: `python3 tools/build.py`, verifiche comuni, test, commit `Fase 7: stampe`.
+## T-100 Assistente IA: estrazione dei dati
+
+- **Backlog**: ASS-01.
+- **Obiettivo**: il progetto si estrae in un testo compatto e leggibile, pensato per essere dato a un assistente di intelligenza artificiale insieme a un prompt; si sceglie cosa includere e si vede cosa esce.
+- **Prima leggi**: [backlog.md](../backlog.md) decisione D-31; `js/transfer.js` (T-13); `js/views/common.js` (`VH.ctx`, `VH.fieldsAll`); `js/costs.js`; `js/lexicon.js`; `js/focus.js`.
+- **File**: crea `js/assist.js`, `tools/test/casi/31-assistente.js`; modifica `index.html`.
+- **Passi**:
+  1. Crea `js/assist.js` con `M.Assist = { SECTIONS, extract(p, opzioni), size(testo) }` (T-101 e T-102 aggiungono il resto).
+  2. `SECTIONS`, ognuna una tabella: `programma` (codice, nome, WBS, tipo, durata originale e rimanente, inizio, fine, date reali, % fisica, scorrimento totale, critica sì o no, vincolo, predecessori scritti come nella colonna Predecessori di T-54); `wbs` (codice, nome, livello); `avanzamento` (attività iniziate o che cadono nei 60 giorni dopo la data date, con baseline e scostamento); `costi` (righe di costo e di ricavo per attività, budget, consuntivo, a finire); `risorse` (assegnazioni: attività, risorsa, quantità); `indici` (BAC, PV, EV, AC, SPI, CPI, EAC, fine prevista e fine di baseline); `rischi` (issue e rischi aperti); `log` (avvisi dell'ultima schedulazione).
+  3. `opzioni`: `{ sections: [...], scope: 'tutto' | 'focus' | 'selezione', noCosts: false, noNames: false, format: 'testo' | 'json' }`. `noCosts` toglie importi e prezzi (restano le quantità); `noNames` sostituisce i nomi delle risorse di tipo persona e degli utenti con sigle stabili (`R01`, `R02`...).
+  4. Formato `testo`: intestazione fissa, poi una sezione per tabella con una riga di intestazione e valori separati da punto e virgola:
+```
+# meridian-estratto 1
+progetto: ED-A_2026-10-31 - Edificio A
+data date: 2026-10-31
+lessico: costruzioni
+unità: durate in giorni lavorativi, importi in euro, date aaaa-mm-gg
+
+## programma (22 righe)
+codice;nome;wbs;tipo;durata;rimanente;inizio;fine;inizio reale;fine reale;% fisica;scorrimento;critica;vincolo;predecessori
+A1020;Fondazioni;CIV.FON;attività;40;12;2026-09-21;2026-11-17;2026-09-21;;70.00;-10;sì;;A1010 FS
+```
+     Nell'estratto, e solo lì, date ISO e numeri con il punto: sono dati per una macchina, non testo dell'interfaccia. I nomi delle colonne seguono il lessico del progetto.
+  5. Formato `json`: lo stesso contenuto come `{ format: 'meridian-estratto', schema: 1, project, dataDate, sections: { programma: [ ... ] } }`.
+  6. `size(testo)` restituisce caratteri e una stima delle parole (caratteri diviso 6): sopra 200.000 caratteri la pagina (T-101) consiglia di restringere sezioni o ambito.
+  7. Test: l'estratto del progetto dimostrativo con la sola sezione `programma` ha una riga per attività e la riga di A1020 con la sua durata; con `noCosts` nessun importo del progetto compare nel testo; con `noNames` nessun nome di risorsa persona compare; lo stesso estratto prodotto due volte è identico.
+- **Non fare**: nessuna chiamata di rete; non includere utenti, preferenze, cronologia delle immissioni.
+- **Verifica**: test superati; `M.Assist.extract(S.P(), { sections: ['programma', 'indici'] })` in console restituisce un testo leggibile.
+- **Commit**: `Aggiunge l'estrazione dei dati per l'assistente IA`.
+
+## T-101 Assistente IA: pagina e libreria dei prompt
+
+- **Backlog**: ASS-02.
+- **Obiettivo**: in Scambio dati una pagina guida in tre passi: scegliere cosa fare, copiare prompt e dati per l'assistente, riportare la risposta; i prompt sono pronti, specifici per compito e personalizzabili.
+- **Prima leggi**: `js/assist.js`; `js/views/scambio.js`; `js/router.js`; `js/nav.js` (sottopagine); `js/info.js`.
+- **File**: crea `js/assist-prompts.js`, `js/views/assistente.js`; modifica `index.html`, `js/assist.js`, `js/router.js` (sottopagina `scambio/assistente`), `js/nav.js`, `js/info.js`, `js/commands.js`, `tools/pagine.json`, `css/app.css`.
+- **Passi**:
+  1. Sottopagina `scambio/assistente`, voce "Assistente IA" sotto Scambio dati. In alto un riquadro fisso: "meridian non invia nulla a nessuno: i dati escono dal browser solo quando li copi tu. Prima di copiarli controlla cosa contengono." con le caselle "Togli gli importi" e "Togli i nomi delle persone" (ricordate in `S.pref('assist')`).
+  2. **Passo 1, "Cosa vuoi fare"**: elenco dei prompt come schede (nome, una riga di descrizione, segno "dati" se la risposta si reimporta, "testo" se si legge soltanto). Prompt predefiniti in `js/assist-prompts.js` (`M.Assist.PROMPTS`):
+     - `agg-appunti` Aggiornare l'avanzamento da appunti, verbali o messaggi (dati);
+     - `agg-tabella` Aggiornare l'avanzamento da una tabella esterna, Excel o CSV (dati);
+     - `crea-programma` Creare attività, WBS e legami da un documento: capitolato, offerta, elenco dei lavori (dati);
+     - `prezzi` Ricavare l'elenco prezzi da un documento (dati);
+     - `rischi` Proporre issue e rischi a partire dal programma e da una descrizione (dati);
+     - `qualita` Controllare la qualità del programma e segnalare i punti deboli (testo);
+     - `relazione` Scrivere la relazione mensile di avanzamento (testo);
+     - `ritardo` Spiegare un ritardo: cause, catena di attività, possibili recuperi (testo).
+  3. Ogni prompt è `{ id, name, descr, sections, scope, reply: 'dati' | 'testo', attach, text }`: `sections` e `scope` sono l'estratto proposto (modificabile nella pagina con caselle); `attach` dice cosa aggiungere di proprio (es. "incolla sotto gli appunti del cantiere" oppure "allega il capitolato"); `text` è il testo con i segnaposto `{{progetto}}`, `{{dataDate}}`, `{{lessico}}`, `{{dati}}`, `{{formato}}`.
+  4. Ogni `text` ha la stessa ossatura, in italiano: compito in una frase; contesto (progetto, data date, lessico, significato delle colonne); regole ("usa solo i codici presenti nei dati", "non inventare date o quantità: quello che non sai va nell'elenco dubbi", "non proporre eliminazioni", "date aaaa-mm-gg, numeri con il punto"); per i prompt `dati` il blocco `{{formato}}`, cioè la descrizione del formato `meridian-aggiornamento` con un esempio breve (testo unico in `M.Assist.FORMAT_HELP`, scritto da T-102: fino ad allora un segnaposto); per i prompt `testo` la struttura attesa della risposta (titoli, lunghezza, numeri nel formato italiano con la virgola e due decimali); in fondo `{{dati}}`.
+  5. **Passo 2, "Copia e passa all'assistente"**: anteprima del testo completo (prompt con i segnaposto riempiti da `M.Assist.fill(prompt, p, opzioni)` più l'estratto), dimensione in caratteri, pulsanti "Copia tutto", "Copia solo il prompt", "Copia solo i dati", "Scarica i dati (.txt)" per allegarli quando sono troppi. Sotto, le istruzioni in quattro righe numerate: apri il tuo assistente; incolla il testo; aggiungi quello che indica "Cosa aggiungere"; copia la risposta e torna qui.
+  6. **Passo 3, "Riporta la risposta"**: per i prompt `dati` un campo grande "Incolla qui la risposta" e "Carica un file"; il pulsante "Controlla" apre l'anteprima di T-102 (fino a T-102 è disattivato con la nota "in arrivo"). Per i prompt `testo` la nota "La risposta è un testo: usalo dove ti serve".
+  7. **Prompt personali**: "Duplica e modifica" su ogni scheda apre un editor (nome, descrizione, sezioni, testo con l'elenco dei segnaposto inseribili con un clic); nei prompt `dati` il blocco `{{formato}}` non si può togliere (se manca, il salvataggio lo rifiuta e spiega perché). I prompt personali stanno in `S.pref('assist.prompts')`; "Condividi con tutti" (permesso `admin`) li copia in `db.assistPrompts`. Esporta e importa i prompt come file `.json`.
+  8. Aggiungi a `M.Commands` "Apri Assistente IA" e un comando per ogni prompt ("Assistente: Relazione mensile"); una voce nel catalogo delle icone i che spiega la pagina, con ancora `g-scambio-assistente`.
+  9. Nei testi dell'app e nei prompt non compare il nome di nessun prodotto o fornitore di intelligenza artificiale: sempre "il tuo assistente".
+- **Non fare**: nessuna chiamata di rete, nessuna chiave da inserire, nessuna libreria esterna.
+- **Verifica**: immagini della pagina nei tre passi; "Copia tutto" di `agg-appunti` mette negli appunti prompt e dati senza segnaposto rimasti; un prompt personale resta dopo un riavvio; con "Togli gli importi" nessun importo nell'anteprima; nel pannello Rete del browser nessuna richiesta parte dalla pagina.
+- **Commit**: `Aggiunge la pagina Assistente IA con la libreria dei prompt`.
+
+## T-102 Assistente IA: reimportazione della risposta con anteprima
+
+- **Backlog**: ASS-03.
+- **Obiettivo**: la risposta dell'assistente, in un formato dichiarato, si controlla riga per riga e si applica al progetto solo dopo un'anteprima; ogni modifica è annullabile e registrata.
+- **Prima leggi**: `js/assist.js`; in `js/views/detail.js` `applyField` (T-54); `VH.parseRels`; `js/store.js` (`mutate`, anteprima); in `js/views/avanzamento.js` gli inserimenti da approvare; [modello-dati.md](../riferimenti/modello-dati.md) sezioni 4 e 10.
+- **File**: modifica `js/assist.js`, `js/views/assistente.js`, `js/views/scambio.js`, `js/views/cronologia.js` o il file dove T-35 tiene le etichette delle origini (aggiungi `assistente`: "assistente IA"), `css/app.css`; completa `tools/test/casi/31-assistente.js`.
+- **Passi**:
+  1. Formato `meridian-aggiornamento`, schema 1 (riportato in [modello-dati.md](../riferimenti/modello-dati.md) sezione 10):
+```json
+{ "format": "meridian-aggiornamento", "schema": 1, "project": "ED-A_2026-10-31", "dataDate": "2026-11-30",
+  "ops": [
+    { "op": "avanzamento", "code": "A1020", "as": "2026-09-21", "af": null, "pct": 85, "rd": 6, "note": "getto platea concluso" },
+    { "op": "modifica", "code": "A1040", "field": "od", "value": 70 },
+    { "op": "attivita", "code": "A1100", "name": "Collaudo impianti", "wbs": "IMP", "od": 10, "preds": "A1040 FS+2" },
+    { "op": "legame", "pred": "A1010", "succ": "A1020", "type": "FS", "lag": 0 },
+    { "op": "rischio", "title": "Ritardo fornitura serramenti", "type": "minaccia", "prob": 40, "days": 15, "cost": 12000, "code": "A1060" },
+    { "op": "issue", "title": "Tavola S-12 da revisionare", "code": "A1030" },
+    { "op": "prezzo", "code": "EP.001", "desc": "Scavo di sbancamento", "um": "m3", "price": 8.5 },
+    { "op": "nota", "code": "A1020", "text": "Ripresa dopo pioggia" }
+  ],
+  "dubbi": [ "Per A1035 negli appunti manca la data di inizio" ] }
+```
+     Non esistono operazioni che eliminano: da un file dell'assistente non si cancella mai nulla.
+  2. `M.Assist.FORMAT_HELP`: la descrizione del formato per i prompt (campi di ogni operazione, valori ammessi, esempio); è il testo di `{{formato}}` in T-101.
+  3. `M.Assist.parseReply(testo)`: trova il JSON anche dentro una risposta con altro testo o con i recinti di codice (cerca l'oggetto che contiene `"format": "meridian-aggiornamento"`); limite 2 MB; errori in chiaro ("non trovo dati nel formato meridian-aggiornamento", "il testo JSON si interrompe alla riga N"); ignora le chiavi `__proto__`, `constructor`, `prototype`.
+  4. `M.Assist.check(p, dati)` restituisce per ogni operazione `{ op, target, changes: [ { field, before, after } ], esito: 'ok' | 'avviso' | 'rifiutata', motivo }`:
+     - progetto o data date diversi da quelli aperti: avviso in cima, si può proseguire;
+     - codice attività inesistente (tranne in `attivita`, dove deve essere nuovo): rifiutata;
+     - `modifica` accetta solo i campi con `edit` di T-54 e passa da `applyField` su una copia; `avanzamento` segue le regole dell'inserimento di Avanzamento (fine reale non prima dell'inizio, date non oltre la data date, percentuale da 0 a 100);
+     - legame doppio o che crea un ciclo: rifiutata (stesso controllo dei gesti, T-47);
+     - valore uguale a quello presente: esito ok con la nota "nessun cambiamento", non spuntata.
+  5. **Anteprima** (finestra larga, anche da Scambio dati › Import, che riconosce il formato da solo): in alto i `dubbi` dell'assistente in un riquadro di avviso; poi la tabella Applica (casella), Oggetto, Campo, Prima → Dopo, Esito, raggruppata per tipo di operazione, con i contatori "N da applicare, N avvisi, N rifiutate". Le rifiutate non si possono spuntare. Ogni testo che viene dal file passa da `U.esc`.
+  6. **Applica**: una sola `S.mutate` con `origin: 'assistente'` e `label: 'Aggiornamento da assistente (N modifiche)'`, che segue la modalità di ricalcolo (in anteprima di calcolo si vede l'effetto sulla fine prima di confermare). Permessi: la pagina si apre con `exchange` o `progress`; ogni operazione richiede il permesso del dato che tocca (`schedule` per `modifica`, `attivita` e `legame`, `progress` per `avanzamento` e `nota`, `cost` per `prezzo`), altrimenti è rifiutata con il motivo. Interruttore "Passa dall'approvazione" (acceso e bloccato se l'utente non ha il permesso `approve`): le operazioni `avanzamento` diventano inserimenti con stato "Inviato", da approvare come quelli da campo (T-31). Messaggio finale con "Annulla" e "Apri la Cronologia".
+  7. Sotto il passo 3 della pagina, "Come si fa l'aggiornamento con l'assistente", sei righe numerate: copia datata del progetto e nuova data date; prompt "Aggiornare l'avanzamento"; aggiungi appunti o tabella; riporta la risposta; controlla l'anteprima e i dubbi; applica e schedula. Con il collegamento al paragrafo `g-scambio-assistente` della guida.
+  8. Test: una risposta di prova con testo prima e dopo il JSON viene letta; un'operazione `avanzamento` su A1020 cambia percentuale e durata rimanente con una sola immissione di origine `assistente`; un codice inesistente è rifiutato e non ferma le altre; un legame che crea un ciclo è rifiutato; dopo Annulla il progetto è identico a prima; un nome con `<script>` compare nell'anteprima come testo.
+- **Non fare**: non applicare nulla senza anteprima; non aggiungere operazioni di eliminazione.
+- **Verifica**: test superati; giro completo a mano: estratto, risposta di prova scritta a mano nel formato, anteprima, applica, F9, Annulla.
+- **Commit**: `Aggiunge la reimportazione con anteprima degli aggiornamenti dall'assistente`.
+
+**Fine della fase 7**: `python3 tools/build.py`, verifiche comuni, test, commit `Fase 7: stampe e assistente`.

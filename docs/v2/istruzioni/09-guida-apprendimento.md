@@ -13,13 +13,13 @@ La guida diventa il manuale d'uso di meridian, con i concetti nel glossario; le 
      1. `g-primi-passi` Primi passi (aprire e installare, dati nel browser e backup, palette e lessico, percorso guidato);
      2. `g-portafoglio` Portafoglio e progetti (EPS, nodi BASE, CURR, BKG, copie, progetti di studio);
      3. `g-struttura` Struttura (progetto e WBS, calendari, risorse e ruoli, codici e campi personalizzati, curve e conti, periodi, tavole, elenco prezzi);
-     4. `g-programma` Programma (Gantt, Focus, tabella, gesti, menu contestuali, reticolo, Traccia e Leve, schedulazione, anteprima, controlli di qualità);
+     4. `g-programma` Programma (Gantt, Focus, tabella, intervalli di celle con copia e incolla, barra di stato e calcoli sulla selezione, gesti, menu contestuali, reticolo, Traccia e Leve, schedulazione, anteprima, controlli di qualità);
      5. `g-avanzamento` Avanzamento (ciclo mensile, inserimento, modulo da campo, approvazioni);
      6. `g-controllo` Controllo (indici, baseline, scostamenti, soglie, issue e rischi, anteprima what-if, risultato di commessa);
      7. `g-costi` Costi e ricavi (righe di costo, ricavi e produzione, cash flow, contratto e varianti);
      8. `g-risorse` Risorse (profilo, assegnazioni, sovrallocazioni);
      9. `g-stampe` Stampe ed esportazioni (Centro stampe, modelli, pacchetti, PDF con i dati, Excel);
-     10. `g-scambio` Scambio dati (formati XER, PMXML, MSPDI, Excel, CSV, progetto meridian);
+     10. `g-scambio` Scambio dati (formati XER, PMXML, MSPDI, Excel, CSV, progetto meridian; Assistente IA con l'ancora `g-scambio-assistente`: estratto, prompt, aggiornamento reimportato con anteprima);
      11. `g-impostazioni` Impostazioni e amministrazione (preferenze, scorciatoie, gesti, lessico, utenti e permessi, calcolo e regole, dati e backup);
      12. `g-navigazione` Navigazione (Indietro, Annulla, Cronologia, ricerca, menu contestuali, elenco delle scorciatoie);
      13. `g-glossario` Glossario (una voce per concetto, ancora `g-gl-<chiave>`).
