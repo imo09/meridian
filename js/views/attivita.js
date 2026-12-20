@@ -93,7 +93,7 @@
     if (f.suffix && s) s += f.suffix(ctx, a);
     const cls = [f.num ? 'n' : '', f.mono ? 'mono' : '', f.cls ? f.cls(v) : ''].join(' ').trim();
     const tip = f.tip ? f.tip(ctx, a) : '';
-    if (k === 'code') { const r = ctx.s.acts[a.id] || {}; const col = r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : null; return '<td class="' + cls + '">' + (col ? '<i class="pdot" style="background:' + col + '"></i>' : '<i class="pdot"></i>') + esc(s) + '</td>'; }
+    if (k === 'code') { const r = ctx.s.acts[a.id] || {}; const col = r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : null; const wn = (ctx.s.log || []).filter((l) => l.actId === a.id && (l.lvl === 'warn' || l.lvl === 'err')); return '<td class="' + cls + '">' + (col ? '<i class="pdot" style="background:' + col + '"></i>' : '<i class="pdot"></i>') + esc(s) + (wn.length ? '<button type="button" class="rwarn' + (wn.some((l) => l.lvl === 'err') ? ' err' : '') + '" data-a="rowWarn" data-id="' + esc(a.id) + '" aria-label="' + wn.length + ' avvisi del calcolo" title="' + esc(wn.map((l) => l.text).join('\n')) + '">!</button>' : '') + '</td>'; }
     if (k === 'name') return '<td class="nm" title="' + esc(s) + '">' + esc(s) + '</td>';
     return '<td class="' + cls + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + esc(s) + (tip && s ? '<span class="tipdot" aria-hidden="true"></span>' : '') + '</td>';
   }
@@ -115,7 +115,7 @@
       const a = row.a;
       const lvl = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null;
       const cls = (a.id === S.ui.sel ? 'sel ' : '') + (tr ? (lvl === null ? 'dim' : lvl < 0 ? 'tback' : lvl > 0 ? 'tfwd' : 'tsel') : '');
-      return '<tr class="ar ' + cls + '" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" tabindex="-1" aria-selected="' + (a.id === S.ui.sel) + '">' + cks.map((k, i) => { let c = cellHtml(k, fields[k], ctx, a, tr); if (i === 1 && k === 'name') c = c.replace('<td class="nm"', '<td class="nm" style="padding-left:' + (8 + row.lvl * 14) + 'px"'); return c; }).join('') + '</tr>';
+      return '<tr class="ar ' + cls + '" draggable="true" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" tabindex="-1" aria-selected="' + (a.id === S.ui.sel) + '">' + cks.map((k, i) => { let c = cellHtml(k, fields[k], ctx, a, tr); if (i === 1 && k === 'name') c = c.replace('<td class="nm"', '<td class="nm" style="padding-left:' + (8 + row.lvl * 14) + 'px"'); return c; }).join('') + '</tr>';
     }).join('');
     return '<table class="gt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
   }
@@ -196,7 +196,7 @@
         const endX = X(a.af ? U.dnOf(a.af) + 1 : r.ef);
         if (FZ !== 'year' && lab !== 'none') { const dd = VH.dates(ctx, a); g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(lab === 'name' ? a.name : lab === 'dates' ? U.fd(dd.start) + ' - ' + U.fd(dd.finish) : a.code) + '</text>'; }
       }
-      g += '<title>' + esc(a.code + ' ' + a.name + (r.why ? '\n' + r.why : '')) + '</title></g>';
+      g += '</g>';
     });
     /* legami */
     if (GO.links) {
@@ -811,8 +811,8 @@
     const ck = (k, t) => ({ label: t, checked: !!g[k], run: () => gopt(k, !g[k]) });
     return [{ label: 'Scala del tempo', sub: Object.entries(ZOOM).map(([k, v]) => ({ label: v.label, checked: (fc.zoom || 'month') === k, run: () => M.C.zoomSel({ value: k }) })) },
       { label: 'Adatta al programma', run: () => { const gm = M.Views.attivita.geom; if (gm) fitZoom(gm.days * 0.92); } },
-      { label: 'Adatta alla selezione', action: 'fitSel', disabled: !S.ui.sel, reason: 'Nessuna attività selezionata', run: fitSel },
-      { label: 'Vai alla ' + M.Lex.low(M.L('dataDate')), action: 'goDD', run: goDD }, { sep: true },
+      { label: 'Adatta alla selezione', action: 'fit', disabled: !S.ui.sel, reason: 'Nessuna attività selezionata', run: fitSel },
+      { label: 'Vai alla ' + M.Lex.low(M.L('dataDate')), action: 'gotoDD', run: goDD }, { sep: true },
       ck('baseline', 'Mostra ' + M.Lex.low(M.L('baseline'))), ck('links', 'Mostra legami'), ck('progLine', 'Mostra linea di avanzamento'), ck('nonWork', 'Mostra giorni non lavorativi'),
       { label: 'Etichette delle barre', sub: [['none', 'Nessuna'], ['code', 'Codice'], ['name', 'Nome'], ['dates', 'Date']].map(([k, t]) => ({ label: t, checked: (g.labels || 'code') === k, run: () => gopt('labels', k) })) },
       { label: 'Altezza delle righe', sub: [['compatta', 'Compatta'], ['normale', 'Normale'], ['ampia', 'Ampia']].map(([k, t]) => ({ label: t, checked: (g.rowH || 'normale') === k, run: () => gopt('rowH', k) })) },
@@ -854,8 +854,9 @@
   });
   /* tasti del Gantt: Adatta alla selezione, Vai alla data date, Canc sul legame scelto */
   const onG = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net'; };
-  M.Keys.register({ id: 'fitSel', group: 'Programma', label: 'Adatta alla selezione', keys: ['Maiusc+f'], when: onG, run: fitSel });
-  M.Keys.register({ id: 'goDD', group: 'Programma', label: 'Vai alla data date', keys: ['d'], when: onG, run: goDD });
+  M.Keys.register({ id: 'fit', group: 'Programma', label: 'Adatta alla selezione', keys: ['Maiusc+f'], when: onG, run: fitSel });
+  M.Keys.register({ id: 'gotoDD', group: 'Navigazione', label: 'Vai alla data date', keys: ['d'], when: onG, run: goDD });
+  M.Keys.register({ id: 'pan', group: 'Programma', label: 'Panoramica: tieni premuto e trascina', keys: [' '], when: onG, run: () => M.Gesture.spaceDown() });
   M.Keys.register({ id: 'relDelete', group: 'Programma', label: 'Elimina il legame scelto', keys: ['Delete'], first: true, when: () => !!relPop && !!document.querySelector('.pop [data-a="relDelG"]'), run: () => relDelete(relPop) });
   Object.assign(M.A, {
     relSel(el, ev) { if (ev) ev.stopPropagation(); relShow(el.getAttribute('data-id'), el); },
@@ -869,6 +870,98 @@
     relLagIn(el) { const id = el.getAttribute('data-id'), r = relOf(id); const n = Math.round(Number(el.value) || 0); if (!r || n === (r.lag || 0)) return; UI.closePop(); relSet(id, (x) => { x.lag = n; }, M.L('lag') + ' ' + relLabel(r) + ' ' + (r.lag || 0) + ' → ' + n + ' g'); },
     styleCat(el) { S.ui.styleCat = el.value; S.saveUi(); const cur = (M.Focus.effective().gantt || {}).styles || {}; const b = document.getElementById('st-body'); if (b) b.innerHTML = styleBody(cur[el.value] || {}, false); }
   });
+  /* ---------- interazioni di contorno del Gantt ---------- */
+  const inGantt = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net'; };
+  /* doppio clic su riga o barra: pannello dettagli su Stato (iniziata) o Legami */
+  document.addEventListener('dblclick', (ev) => {
+    const el = ev.target.closest && ev.target.closest('#gw [data-ctx="act"][data-id]'); if (!el) return;
+    const a = actOf(el.getAttribute('data-id')); if (!a) return;
+    panelTab(a.id, a.as ? 'stato' : 'legami');
+  });
+  /* scheda al passaggio del mouse: dopo 400 ms fermi su una barra */
+  let cardT = null, cardEl = null, cardId = null;
+  function cardHide() { clearTimeout(cardT); cardT = null; cardId = null; if (cardEl) { cardEl.remove(); cardEl = null; } }
+  function cardHtml(id) {
+    const ctx = VH.ctx(); const a = ctx.byId.get(id); if (!a) return '';
+    const r = ctx.s.acts[id] || {}; const d = VH.dates(ctx, a), b = VH.blDates(ctx, a);
+    const f = VH.fieldsAll(); const vf = f.varFinish.get(ctx, a), vs = f.varStart.get(ctx, a);
+    const dur = CPM.isMile(a) ? '' : '<dt>' + esc(M.L('od')) + '</dt><dd>' + U.int(a.type === 'loe' ? r.odCalc || 0 : a.od || 0) + ' g</dd>' + (a.as && !a.af ? '<dt>' + esc(M.L('rd')) + '</dt><dd>' + U.int(a.rd !== undefined ? a.rd : a.od) + ' g</dd>' : '');
+    return '<b>' + esc(a.code) + ' ' + esc(a.name) + '</b><dl><dt>Date</dt><dd>' + U.fd(d.start) + (d.sA ? ' A' : '') + ' - ' + U.fd(d.finish) + (d.fA ? ' A' : '') + '</dd>' + dur +
+      '<dt>' + esc(M.L('tf', 'esteso')) + '</dt><dd' + (r.tf < 0 ? ' class="neg"' : '') + '>' + (r.tf === null || r.tf === undefined ? '-' : U.int(r.tf) + ' g') + '</dd>' +
+      (b.start !== undefined || b.finish !== undefined ? '<dt>' + esc(M.L('baseline')) + '</dt><dd>' + U.fd(b.start) + ' - ' + U.fd(b.finish) + (vs !== null || vf !== null ? ' <small>(inizio ' + (vs === null ? '-' : U.signed(vs)) + ', fine ' + (vf === null ? '-' : U.signed(vf)) + ' g)</small>' : '') + '</dd>' : '') + '</dl>' + (r.why ? '<p>' + esc(r.why) + '</p>' : '');
+  }
+  document.addEventListener('pointermove', (ev) => {
+    if (ev.pointerType === 'touch' || (M.Gesture && M.Gesture.active()) || ev.buttons) { if (cardId) cardHide(); return; }
+    const g = ev.target.closest && ev.target.closest('#gr g.gb[data-id]');
+    const id = g ? g.getAttribute('data-id') : null;
+    if (id !== cardId) { cardHide(); cardId = id; }
+    if (!id) return;
+    if (cardEl) return;
+    clearTimeout(cardT);
+    const x = ev.clientX, y = ev.clientY;
+    cardT = setTimeout(() => {
+      if (cardId !== id) return;
+      cardEl = document.createElement('div'); cardEl.className = 'gcard'; cardEl.setAttribute('role', 'tooltip'); cardEl.innerHTML = cardHtml(id); document.body.appendChild(cardEl);
+      const w = cardEl.offsetWidth, h = cardEl.offsetHeight;
+      cardEl.style.left = Math.min(window.innerWidth - w - 8, x + 14) + 'px'; cardEl.style.top = (y + 18 + h > window.innerHeight - 8 ? y - h - 12 : y + 18) + 'px';
+    }, 400);
+  });
+  document.addEventListener('pointerdown', cardHide, true);
+  document.addEventListener('scroll', cardHide, true);
+  /* Ctrl+rotella: livello di scala precedente o successivo, con ferma la data sotto il puntatore */
+  document.addEventListener('wheel', (ev) => {
+    if (!ev.ctrlKey) return;
+    const gr = ev.target.closest && ev.target.closest('#gr'); if (!gr || !inGantt()) return;
+    ev.preventDefault();
+    const keys = Object.keys(ZOOM); const cur = M.Focus.effective().zoom || 'month';
+    const i = keys.indexOf(cur), j = U.clamp(i + (ev.deltaY < 0 ? -1 : 1), 0, keys.length - 1);
+    if (i === j) return;
+    const g0 = M.Views.attivita.geom; const dx = ev.clientX - gr.getBoundingClientRect().left;
+    const day = g0 ? g0.t0 + (gr.scrollLeft + dx) / g0.px : null;
+    M.Views.attivita._scrolled = true;
+    M.Focus.setDraft({ zoom: keys[j] });
+    const g1 = M.Views.attivita.geom, gr1 = document.getElementById('gr');
+    if (gr1 && g1 && day !== null) gr1.scrollLeft = Math.max(0, (day - g1.t0) * g1.px - dx);
+  }, { passive: false });
+  /* avvisi sulla riga: testo dell'avviso e azione di correzione */
+  function rowWarn(el, id) {
+    const s = S.P().sched || {}; const list = (s.log || []).filter((l) => l.actId === id && (l.lvl === 'warn' || l.lvl === 'err'));
+    UI.popover(el, '<b class="pt">' + esc(codeOf(id)) + ': ' + list.length + (list.length === 1 ? ' avviso' : ' avvisi') + '</b>' + list.map((l, i) => '<div class="wrow"><p>' + esc(l.text) + '</p>' + (l.fix === 'link' ? '<button type="button" class="btn sm" data-a="warnFix" data-id="' + esc(id) + '" data-k="link">Aggiungi legame</button>' : l.fix === 'variance' ? '<a class="btn sm" href="#/controllo">Vedi scostamenti</a>' : '<button type="button" class="btn sm" data-a="warnFix" data-id="' + esc(id) + '" data-k="open" data-i="' + i + '">Apri</button>') + '</div>').join(''));
+  }
+  /* righe trascinate su un'intestazione di gruppo: cambia la WBS o il valore del codice */
+  let rdrag = null;
+  document.addEventListener('dragstart', (e) => {
+    const tr = e.target.closest && e.target.closest('#gl tr.ar[data-id]'); if (!tr) return;
+    const id = tr.getAttribute('data-id');
+    const multi = Array.isArray(S.ui.multi) && S.ui.multi.includes(id) ? S.ui.multi.slice() : [id];
+    rdrag = multi; tr.classList.add('drag');
+    try { e.dataTransfer.setData('text/plain', multi.map(codeOf).join(', ')); e.dataTransfer.effectAllowed = 'move'; } catch (er) { /* */ }
+  });
+  const grpTarget = (e) => { const t = e.target.closest && e.target.closest('#gl tr.grp[data-id]'); if (!t) return null; const gid = t.getAttribute('data-id'); return gid.indexOf('w:') === 0 && gid !== 'w:none' ? { t, gid, wbs: gid.slice(2) } : gid.indexOf('g:code_') === 0 ? { t, gid, code: gid.split(':')[1].slice(5) } : null; };
+  document.addEventListener('dragover', (e) => { if (!rdrag) return; const g = grpTarget(e); document.querySelectorAll('#gl tr.grp.dropon').forEach((x) => { if (!g || x !== g.t) x.classList.remove('dropon'); }); if (g) { e.preventDefault(); g.t.classList.add('dropon'); } });
+  document.addEventListener('drop', (e) => {
+    if (!rdrag) return; const g = grpTarget(e); const ids = rdrag; rdrag = null;
+    document.querySelectorAll('#gl .dropon, #gl .drag').forEach((x) => x.classList.remove('dropon', 'drag'));
+    if (!g) return; e.preventDefault();
+    if (!S.can('schedule')) { UI.toast('Il tuo ruolo non permette questa modifica.', 'warn'); return; }
+    const codes = ids.map(codeOf).join(', ');
+    if (g.wbs) {
+      const w = (S.P().wbs || []).find((x) => x.id === g.wbs); if (!w) return;
+      if (ids.every((id) => (actOf(id) || {}).wbsId === g.wbs)) return;
+      S.mutate((p) => { p.activities.forEach((a) => { if (ids.includes(a.id)) a.wbsId = g.wbs; }); }, { origin: 'gesto', label: M.L('wbs') + ' ' + codes + ' → ' + w.code, affects: false });
+      return;
+    }
+    const ctx = VH.ctx(); const row = buildRows(ctx, traceInfo(ctx)).find((r) => r.g && r.id === g.gid);
+    const val = row && row.members.length ? ((row.members[0].codes || {})[g.code] || '') : '';
+    const t = (S.db.codeTypes || []).find((x) => x.id === g.code);
+    S.mutate((p) => { p.activities.forEach((a) => { if (!ids.includes(a.id)) return; a.codes = a.codes || {}; if (val) a.codes[g.code] = val; else delete a.codes[g.code]; }); }, { origin: 'gesto', label: 'Codice ' + (t ? t.name : g.code) + ' ' + codes + ' → ' + (val || 'nessun valore'), affects: false });
+  });
+  document.addEventListener('dragend', () => { if (rdrag) { rdrag = null; document.querySelectorAll('#gl .dropon, #gl .drag').forEach((x) => x.classList.remove('dropon', 'drag')); } });
+  Object.assign(M.A, {
+    rowWarn(el, ev) { if (ev) ev.stopPropagation(); rowWarn(el, el.getAttribute('data-id')); },
+    warnFix(el) { const id = el.getAttribute('data-id'); UI.closePop(); if (el.getAttribute('data-k') === 'link') { const a = actOf(id); const s = S.P().sched || {}; const l = (s.log || []).find((x) => x.actId === id && x.fix === 'link'); panelTab(id, 'legami', l && l.code === 'nopred' ? '#reladd-pred' : '#reladd-succ'); void a; } else panelTab(id, 'stato'); }
+  });
+
   /* clic destro su un pulsante dei Focus: le voci del menu con i tre puntini */
   M.Ctx.register('focus', (el) => {
     const f = M.Focus.get(el.getAttribute('data-id')); if (!f) return [];

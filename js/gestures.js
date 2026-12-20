@@ -113,7 +113,25 @@
     return { x: ev.clientX - r.left, y: ev.clientY - r.top + (g ? g.HH : 0) };
   }
 
+  /* panoramica: barra spaziatrice tenuta premuta o tasto centrale, il trascinamento sposta il Gantt */
+  let space = false, pan = null;
+  function panStart(ev) {
+    const gr = document.getElementById('gr'); if (!gr) return;
+    ev.preventDefault();
+    pan = { x: ev.clientX, y: ev.clientY, l: gr.scrollLeft, t: gr.scrollTop, gr };
+    /* il tasto centrale non incolla (Linux) e non apre schede */
+    if (ev.button === 1) { const stop = (e) => { e.preventDefault(); e.stopPropagation(); }; ['auxclick', 'paste'].forEach((t) => window.addEventListener(t, stop, { capture: true, once: true })); setTimeout(() => ['auxclick', 'paste'].forEach((t) => window.removeEventListener(t, stop, { capture: true })), 800); }
+    document.body.classList.add('panning');
+    const mv = (e) => { if (!pan) return; pan.gr.scrollLeft = pan.l - (e.clientX - pan.x); pan.gr.scrollTop = pan.t - (e.clientY - pan.y); };
+    const upp = () => { pan = null; document.body.classList.remove('panning'); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', upp); mute = true; };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', upp);
+  }
+  G.spaceDown = () => { space = true; document.body.classList.add('panready'); };
+  window.addEventListener('keyup', (e) => { if (e.key === ' ' && space) { space = false; document.body.classList.remove('panready'); } });
+  window.addEventListener('blur', () => { space = false; document.body.classList.remove('panready'); });
+
   function down(svg, ev) {
+    if (!st && (ev.button === 1 || (space && ev.button === 0))) { panStart(ev); return; }
     if (st || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
     const g = geom(); if (!g) return;
     const pt = point(svg, ev);
