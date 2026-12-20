@@ -147,7 +147,7 @@
     const bw = Math.min(18, (iw / Math.max(1, n)) * 0.36), kf = (v) => U.num(v / 1000, 0) + ' k€';
     let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="Entrate, uscite e saldo cumulato per mese">';
     for (let k = 0; k <= 4; k++) { const v = lo + ((hi - lo) * k) / 4; g += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="cgl"/><text x="' + (ml - 8) + '" y="' + (Y(v) + 4) + '" class="ax" text-anchor="end">' + esc(kf(v)) + '</text>'; }
-    if (lo < 0) g += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" style="stroke:var(--ink-3)"/>';
+    if (lo < 0) g += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" style="stroke:var(--muted)"/>';
     const step = Math.max(1, Math.ceil(n / 18));
     list.forEach((x, i) => {
       g += '<rect x="' + (X(i) - bw) + '" y="' + Y(x.in) + '" width="' + bw + '" height="' + Math.max(0, Y(0) - Y(x.in)) + '" style="fill:var(--c-2)"><title>' + esc(U.monthLabel(x.key, true) + ' entrate: ' + U.eur(x.in)) + '</title></rect>';

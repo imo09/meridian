@@ -563,7 +563,7 @@ ul.checks li span { color: var(--fg); }
 .score { min-width: 34px; height: 34px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font: 700 16px var(--f-d); flex: none; }
 .score.opp { background: var(--trace-fwd-bg); color: var(--g-trace-fwd); }
 .heat { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; max-width: 320px; margin-bottom: 4px; }
-.hc { min-height: 30px; border-radius: 4px; font: 600 10px var(--f-m); display: flex; align-items: center; justify-content: center; text-align: center; }
+.hc { border: 0; cursor: pointer; color: inherit; min-height: 30px; border-radius: 4px; font: 600 10px var(--f-m); display: flex; align-items: center; justify-content: center; text-align: center; }
 
 /* import */
 .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 22px; text-align: center; background: var(--head); }
@@ -906,3 +906,13 @@ td[data-letter]::after { content: attr(data-letter); position: absolute; top: 1p
 .cvsel select { max-width: 190px; }
 .cmsg0 { display: block; font-size: 11.5px; color: var(--bad); }
 .inp.bad { border-color: var(--bad); background: var(--bad-bg); }
+
+/* registro di issue e rischi (T-66) e fascia del progetto di studio (T-65) */
+.irtool { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.irreg tr.closed td { color: var(--muted); }
+.irreg td { vertical-align: top; }
+.hc.on { outline: 2px solid var(--fg); outline-offset: 1px; }
+.hc:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.band.study { background: var(--sky); color: var(--fg); border-bottom-color: var(--c-1); }
+.band.study .assum summary { cursor: pointer; font-weight: 600; }
+.band.study .assum ul { margin: 4px 0 0; }

@@ -65,16 +65,52 @@
   const shown = (x) => { const f = irFilter(); return f === 'tutti' || (f === 'chiusi' ? !isOpen(x) : isOpen(x)); };
   /* prossimo identificativo libero (I-nnn, R-nn), anche dopo le eliminazioni */
   function nextId(list, pre, base, pad) { let n = base; (list || []).forEach((x) => { const m = new RegExp('^' + pre + '-(\\d+)$').exec(x.id || ''); if (m) n = Math.max(n, Number(m[1])); }); return pre + '-' + String(n + 1).padStart(pad, '0'); }
-  const irCmds = (kind, x) => canIR() ? '<span class="iracts"><button type="button" class="btn sm" data-a="irEdit" data-k="' + kind + '" data-id="' + esc(x.id) + '">Modifica</button>' + (isOpen(x) ? '<button type="button" class="btn sm" data-a="irClose" data-k="' + kind + '" data-id="' + esc(x.id) + '">Chiudi</button>' : '<button type="button" class="btn sm" data-a="irReopen" data-k="' + kind + '" data-id="' + esc(x.id) + '">Riapri</button>') + '<button type="button" class="ibx" data-a="irDel" data-k="' + kind + '" data-id="' + esc(x.id) + '" aria-label="Elimina ' + esc(x.id) + '" title="Elimina">' + UI.ic('trash', 15) + '</button></span>' : '';
-  /* etichette di quantificazione: acceso, giorni, valore atteso; "Solo formalizzato" senza impatti */
-  const irTags = (x) => {
-    if (!M.Risk.quantified(x)) return ' ' + UI.chip('Solo formalizzato', 'info');
-    const im = x.impact || {}, opp = x.type === 'opportunità';
-    return ' ' + (x.on ? UI.chip('acceso', 'warn') : UI.chip('spento', 'info')) + (im.days ? ' <span class="small">' + (opp ? '-' : '+') + im.days + ' g</span>' : '') + ' <span class="small">' + esc(low('expected')) + ' ' + U.eur(M.Risk.expected(x)) + '</span>';
-  };
   const irName = (kind) => (kind === 'iss' ? L('issue') : 'Rischio');
   const irList = (w, kind) => (kind === 'iss' ? (w.issues = w.issues || []) : (w.risks = w.risks || []));
   function irSet(kind, id, fn, label) { return S.mutate((w) => { const x = irList(w, kind).find((y) => y.id === id); if (x) fn(x, w); }, { affects: false, cap: capIR(), label }); }
+
+  /* ---------- registro di issue e rischi: filtri, tabella, matrice cliccabile ---------- */
+  const irKind = (x) => (M.Risk.isRisk(x) ? x.type : 'issue');
+  const irTypeLabel = (x) => (M.Risk.isRisk(x) ? (x.type === 'opportunità' ? L('opportunity') : 'Minaccia') : L('issue'));
+  /* elementi del registro con i filtri: stato, solo accesi, tipo, testo, casella della matrice */
+  function irItems(p) {
+    const f = S.ui.irf || {}; const q = String(S.ui.irQ || '').trim().toLowerCase();
+    const codeOf = (id) => ((p.activities || []).find((a) => a.id === id) || {}).code || '';
+    return (p.issues || []).map((x) => ({ x, kind: 'iss' })).concat((p.risks || []).map((x) => ({ x, kind: 'risk' }))).filter(({ x }) => {
+      if (!shown(x)) return false;
+      if (f.on && !x.on) return false;
+      if (f.type && f.type !== 'tutti' && irKind(x) !== f.type) return false;
+      if (S.ui.irCell) { const [pp, ii] = S.ui.irCell.split('|').map(Number); if (!M.Risk.isRisk(x) || x.p !== pp || x.i !== ii) return false; }
+      if (q) { const t = [x.id, x.title, x.owner, x.note, x.response, codeOf((x.impact || {}).actId || x.actId)].join(' ').toLowerCase(); if (!t.includes(q)) return false; }
+      return true;
+    });
+  }
+  function registry(ctx) {
+    const p = ctx.p; const f = S.ui.irf || {};
+    const list = irItems(p);
+    const codeOf = (id) => ((p.activities || []).find((a) => a.id === id) || {});
+    const can = canIR(); const d = can ? '' : ' disabled';
+    const rows = list.map(({ x, kind }) => {
+      const im = x.impact || {}; const actId = im.actId || x.actId || (x.acts || [])[0]; const a = actId ? codeOf(actId) : null;
+      const q = M.Risk.quantified(x), ev = M.Risk.expected(x), opp = x.type === 'opportunità';
+      return '<tr data-ctx="' + kind + '" data-id="' + esc(x.id) + '" class="' + (isOpen(x) ? '' : 'closed') + '"><td class="mono">' + esc(x.id) + '</td><td>' + UI.chip(irTypeLabel(x), kind === 'iss' ? (x.prio === 'Alta' ? 'bad' : x.prio === 'Media' ? 'warn' : 'info') : opp ? 'ok' : 'warn') + '</td><td>' + esc(x.title) + (q ? '' : ' ' + UI.chip('Solo formalizzato', 'info')) + (x.source === 'soglia' ? ' <span class="small muted">da soglia</span>' : '') + '</td><td>' + esc(x.owner || '') + '</td><td>' + esc(x.status || 'Aperto') + (isOpen(x) ? '' : '<br><span class="small muted">' + U.fd(x.closedAt) + '</span>') + '</td>' +
+        '<td><label class="ck"><input type="checkbox" data-c="irOn" data-k="' + kind + '" data-id="' + esc(x.id) + '"' + (x.on ? ' checked' : '') + d + ' aria-label="Acceso ' + esc(x.id) + '"></label></td>' +
+        '<td class="n">' + (kind === 'risk' ? U.pct(x.prob || 0) : '-') + '</td><td class="n">' + (im.days ? (opp ? '-' : '+') + im.days : '') + '</td><td class="n">' + (im.cost ? U.num(im.cost) : '') + '</td><td class="n ' + (ev < 0 ? 'pos' : ev > 0 ? 'neg' : '') + '">' + (q ? U.num(ev) : '') + '</td>' +
+        '<td>' + (a && a.id ? '<button type="button" class="lnk mono" data-a="selAct" data-id="' + esc(a.id) + '" data-r="attivita" title="Apri nel Gantt">' + esc(a.code) + '</button>' : '') + '</td><td class="small">' + esc(kind === 'risk' ? VH.responseLabel(x.response) : x.note || '') + '</td><td>' + U.fd(x.created) + '</td>' +
+        '<td>' + (can ? '<button type="button" class="ibx" data-a="irEdit" data-k="' + kind + '" data-id="' + esc(x.id) + '" aria-label="Modifica ' + esc(x.id) + '" title="Modifica">' + UI.ic('edit', 15) + '</button>' : '') + '</td></tr>';
+    });
+    const res = M.Risk.reserve(p);
+    const shownOn = list.filter(({ x }) => x.on && isOpen(x));
+    rows.push('<tr class="tot"><td colspan="8"><b>Totale degli elementi mostrati</b> <span class="small muted">' + list.length + ' elementi, ' + shownOn.length + ' accesi</span></td><td class="n"><b>' + U.num(U.sum(list, ({ x }) => Number((x.impact || {}).cost) || 0)) + '</b></td><td class="n"><b>' + U.num(U.sum(shownOn, ({ x }) => M.Risk.expected(x))) + '</b></td><td colspan="4"><b>' + esc(L('contingency')) + ' ' + U.eur(res) + '</b></td></tr>');
+    const tsel = [['tutti', 'Tutti i tipi'], ['issue', L('issue')], ['minaccia', 'Minacce'], ['opportunità', 'Opportunità']];
+    const tools = '<div class="tool card irtool"><div class="seg" role="group" aria-label="Filtro per stato">' + [['aperti', 'Aperti'], ['chiusi', 'Chiusi'], ['tutti', 'Tutti']].map(([k, l]) => '<button type="button" class="btn sm' + (irFilter() === k ? ' on' : '') + '" aria-pressed="' + (irFilter() === k) + '" data-a="irFilter" data-k="' + k + '">' + l + '</button>').join('') + '</div>' +
+      '<label class="sw"><input type="checkbox" data-c="irfOn"' + (f.on ? ' checked' : '') + '> Solo accesi</label><label class="lbl">Tipo ' + UI.sel('irfType', tsel, f.type || 'tutti') + '</label><input class="inp sm" type="search" placeholder="Cerca nel testo" value="' + esc(S.ui.irQ || '') + '" data-i="irQ" aria-label="Cerca in issue e rischi">' +
+      (S.ui.irCell ? '<span class="chip info">P' + S.ui.irCell.replace('|', ' x I') + ' <button type="button" class="ibx" data-a="irCell" data-k="" aria-label="Togli il filtro della matrice">' + UI.ic('x', 13) + '</button></span>' : '') + '</div>';
+    const heat = (function () { let h = '<div class="heat" role="grid" aria-label="Matrice probabilità per impatto: clic per filtrare">'; for (let pr = 5; pr >= 1; pr--) { for (let im = 1; im <= 5; im++) { const n = (p.risks || []).filter((r) => isOpen(r) && r.p === pr && r.i === im); const sc = pr * im; const k = pr + '|' + im; h += '<button type="button" class="hc ' + (sc >= 15 ? 'bad' : sc >= 8 ? 'warn' : 'ok') + (S.ui.irCell === k ? ' on' : '') + '" data-a="irCell" data-k="' + (S.ui.irCell === k ? '' : k) + '" title="P' + pr + ' x I' + im + (n.length ? ': ' + n.map((r) => r.id).join(', ') : '') + '" aria-pressed="' + (S.ui.irCell === k) + '">' + (n.length ? n.map((r) => esc(r.id)).join(' ') : '') + '</button>'; } } return h + '</div><p class="small muted">Righe: probabilità 5 → 1. Colonne: impatto 1 → 5. Rischi aperti.</p>'; })();
+    return '<div class="kpis sm"><div class="kpi"><p class="ey">' + esc(L('contingency')) + '</p><div class="v">' + U.keur(res) + '</div><p>' + (M.Risk.active(p).length === 1 ? '1 elemento acceso e aperto' : M.Risk.active(p).length + ' elementi accesi e aperti') + '</p></div><div class="kpi"><p class="ey">' + esc(L('eac', 'esteso')) + ' con rischi</p><div class="v">' + U.keur(M.Risk.eacWithRisk(p, ctx)) + '</div></div><div class="kpi"><p class="ey">Aperti</p><div class="v">' + (p.issues || []).concat(p.risks || []).filter(isOpen).length + '</div><p>' + (p.issues || []).filter(isOpen).length + ' ' + esc(low('issue')) + ', ' + (p.risks || []).filter(isOpen).length + ' rischi</p></div></div>' + tools +
+      '<div class="row">' + UI.card('Registro', UI.table(['ID', 'Tipo', 'Titolo', 'Responsabile', 'Stato', 'Acceso', { t: 'Probabilità', n: 1 }, { t: 'Giorni', n: 1 }, { t: 'Euro', n: 1 }, { t: L('expected'), n: 1 }, 'Attività', 'Risposta o azione', 'Creato', ''], rows, { cls: 'compact irreg', empty: 'Nessun elemento con questi filtri' }) + '<p class="help">Clic destro su una riga: Modifica, Accendi o spegni, Chiudi o Riapri, Elimina, Apri in. Gli elementi accesi e aperti formano la ' + low('contingency') + '; per le opportunità giorni ed euro sono risparmi.</p>', { info: 'issues', style: 'flex:4 1 760px' }) +
+      UI.card('Matrice probabilità per impatto', heat, { info: 'risks', style: 'flex:1 1 260px' }) + '</div>';
+  }
 
   /* riserva per rischi e costo a vita intera con rischi, separati dagli indici (che non cambiano) */
   function riskRow(p, e) {
@@ -109,9 +145,6 @@
       /* scostamenti sulla fine */
       const fld = VH.fieldsAll();
       const varRows = p.activities.map((a) => ({ a, v: fld.varFinish.get(ctx, a) })).filter((x) => x.v !== null && x.v < 0).sort((x, y) => x.v - y.v).slice(0, 8).map((x) => '<tr data-ctx="act" data-id="' + esc(x.a.id) + '"><td><span class="mono">' + esc(x.a.code) + '</span> ' + esc(x.a.name) + '</td><td>' + U.fd(fld.blFinish.get(ctx, x.a)) + '</td><td>' + U.fd(fld.finish.get(ctx, x.a)) + (x.a.af ? ' A' : '') + '</td><td class="n neg">' + U.signed(x.v) + ' g</td></tr>');
-      const issues = (p.issues || []).filter(shown).map((i) => '<li class="iss' + (isOpen(i) ? '' : ' closed') + '" data-ctx="iss" data-id="' + esc(i.id) + '"><span class="chip ' + (i.prio === 'Alta' ? 'bad' : i.prio === 'Media' ? 'warn' : 'info') + '">' + esc(i.prio) + '</span><span><span class="mono">' + esc(i.id) + '</span> ' + esc(i.title) + '<br><span class="small muted">' + esc(i.source === 'soglia' ? 'da soglia' : 'manuale') + ' - ' + esc(i.owner) + ' - ' + U.fd(i.created) + (isOpen(i) ? '' : ' - chiuso il ' + U.fd(i.closedAt)) + '</span>' + irTags(i) + '</span>' + (isOpen(i) ? UI.sel('issSt', ['Aperto', 'In corso'], i.status, 'data-id="' + esc(i.id) + '" aria-label="Stato ' + esc(low('issue')) + '"' + (canIR() ? '' : ' disabled')) : UI.chip('Chiuso', 'info')) + irCmds('iss', i) + '</li>').join('');
-      const risks = (p.risks || []).filter(shown).sort((a, b) => b.p * b.i - a.p * a.i).map((r) => '<li class="iss' + (isOpen(r) ? '' : ' closed') + '" data-ctx="risk" data-id="' + esc(r.id) + '"><span class="score ' + (r.type === 'opportunità' ? 'opp' : r.p * r.i >= 15 ? 'bad' : r.p * r.i >= 8 ? 'warn' : 'ok') + '">' + r.p * r.i + '</span><span><span class="mono">' + esc(r.id) + '</span> ' + esc(r.title) + '<br><span class="small muted">' + esc(r.type) + ' - P' + r.p + ' x I' + r.i + ' - risposta: ' + esc(VH.responseLabel(r.response)) + ' - ' + esc(r.owner || '') + '</span>' + (r.note ? '<br><span class="small">' + esc(r.note) + '</span>' : '') + (isOpen(r) ? '' : '<br><span class="small muted">chiuso il ' + U.fd(r.closedAt) + '</span>') + '<br>' + irTags(r) + ' <span class="small muted">' + U.pct(r.prob || 0) + '</span></span>' + irCmds('risk', r) + '</li>').join('');
-      const heat = (function () { let h = '<div class="heat" aria-label="Matrice probabilità per impatto">'; for (let pr = 5; pr >= 1; pr--) { for (let im = 1; im <= 5; im++) { const n = (p.risks || []).filter((r) => isOpen(r) && r.p === pr && r.i === im); const sc = pr * im; h += '<span class="hc ' + (sc >= 15 ? 'bad' : sc >= 8 ? 'warn' : 'ok') + '" title="P' + pr + ' x I' + im + '">' + (n.length ? n.map((r) => esc(r.id)).join(' ') : '') + '</span>'; } } return h + '</div><p class="small muted">Righe: probabilità 5 → 1. Colonne: impatto 1 → 5.</p>'; })();
       const ths = UI.table(['Parametro', L('wbs'), 'Condizione', 'Priorità', 'Responsabile', ''], (p.thresholds || []).map((t, i) => '<tr><td>' + UI.sel('thF', [['SPI', L('spi')], ['CPI', L('cpi')], ['TF', L('tf')], ['VarFine', 'Variazione fine']], t.param, 'data-i="' + i + '" data-k="param"') + '</td><td>' + UI.sel('thF', (p.wbs || []).map((w) => [w.id, VH.wbsPath(ctx, w.id)]), t.wbsId, 'data-i="' + i + '" data-k="wbsId"') + '</td><td>' + UI.sel('thF', ['<', '>'], t.op, 'data-i="' + i + '" data-k="op"') + ' <input class="inp xs" type="number" step="0.01" value="' + t.value + '" data-c="thF" data-i="' + i + '" data-k="value"></td><td>' + UI.sel('thF', ['Alta', 'Media', 'Bassa'], t.prio, 'data-i="' + i + '" data-k="prio"') + '</td><td><input class="inp sm" value="' + esc(t.owner) + '" data-c="thF" data-i="' + i + '" data-k="owner"></td><td><button type="button" class="ibx" data-a="thDel" data-i="' + i + '" aria-label="Elimina soglia">' + UI.ic('trash', 15) + '</button></td></tr>'));
       const cmpMode = S.ui.cmpMode || 'prog';
       const sub = M.App.route().sub;
@@ -119,9 +152,7 @@
       if (sub === 'baseline') return head(L('baseline'), '<button type="button" class="btn" data-a="saveBaseline"' + (canB ? '' : ' disabled') + '>Salva nuova ' + low('baseline') + '</button>') +
         '<div class="row">' + UI.card(L('baseline') + ' per ruolo', bls + '<p class="help">' + fill('Ogni {~variation} approvata diventa una nuova {~baseline} nel nodo BASE: la contrattuale non si sovrascrive.') + '</p>', { info: 'baselines', style: 'flex:1 1 380px' }) +
         UI.card('Scostamenti sulla fine', UI.table(['Attività', 'Fine BL', 'Fine', { t: 'Var.', n: 1 }], varRows, { empty: 'Nessun ritardo sulla ' + low('baseline') }) + '<div class="acts"><a class="btn sm" href="#/attivita">Apri nel Gantt</a></div>', { style: 'flex:2 1 480px' }) + '</div>';
-      if (sub === 'issue-rischi') return head(L('issue') + ' e rischi', '<button type="button" class="btn" data-a="whatIfOpen">' + UI.ic('clock', 16) + 'Anteprima tempi con rischi accesi</button>') +
-        '<div class="seg mb" role="group" aria-label="Filtro per stato">' + [['aperti', 'Aperti'], ['chiusi', 'Chiusi'], ['tutti', 'Tutti']].map(([k, l]) => '<button type="button" class="btn sm' + (irFilter() === k ? ' on' : '') + '" aria-pressed="' + (irFilter() === k) + '" data-a="irFilter" data-k="' + k + '">' + l + '</button>').join('') + '</div>' +
-        '<div class="row">' + UI.card(L('issue'), '<ul class="isslist">' + (issues || '<li class="muted">Nessuna voce</li>') + '</ul><div class="acts"><button type="button" class="btn sm" data-a="issAdd">+ ' + L('issue') + '</button></div>', { info: 'issues', style: 'flex:1 1 380px' }) + UI.card('Rischi principali', heat + '<ul class="isslist">' + risks + '</ul><div class="acts"><button type="button" class="btn sm" data-a="riskAdd">+ Rischio</button></div><p class="help">Registro qualitativo. La simulazione Monte Carlo (P50, P80) richiede uno strumento dedicato.</p>', { info: 'risks', style: 'flex:1 1 380px' }) + '</div>';
+      if (sub === 'issue-rischi') return head(L('issue') + ' e rischi', '<button type="button" class="btn" data-a="issAdd"' + (canIR() ? '' : ' disabled') + '>' + UI.ic('plus', 16) + 'Nuovo ' + low('issue') + '</button><button type="button" class="btn" data-a="riskAdd"' + (canIR() ? '' : ' disabled') + '>' + UI.ic('plus', 16) + 'Nuovo rischio</button><button type="button" class="btn" data-a="whatIfOpen">' + UI.ic('clock', 16) + 'Anteprima tempi con rischi accesi</button><button type="button" class="btn" data-a="irExport">' + UI.ic('down', 16) + 'Esporta in Excel</button>') + registry(ctx);
       if (sub === 'soglie') return head('Soglie', '<button type="button" class="btn" data-a="monitorTh">Monitora soglie</button>' + UI.i('thresholds')) +
         UI.card('Soglie', ths + '<div class="acts"><button type="button" class="btn sm" data-a="thAdd">+ Soglia</button><button type="button" class="btn-p sm" data-a="monitorTh">Monitora ora</button></div>', { info: 'thresholds', style: 'flex:1 1 420px' });
       return head('Earned Value') +
@@ -264,7 +295,15 @@
     },
     issAdd() { UI.prompt(L('issue') + ': nuova voce', 'Descrizione del problema', '', (t) => { if (!t) return; S.mutate((w) => { w.issues = w.issues || []; w.issues.push({ id: nextId(w.issues, 'I', 100, 3), title: t, prio: 'Media', status: 'Aperto', owner: S.user().name, source: 'manuale', created: U.isoOf(U.todayDn()), on: false, impact: { days: 0, cost: 0, actId: '' } }); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); }); },
     riskAdd() { UI.modal({ title: 'Nuovo rischio', info: 'risks', body: '<label class="fld">Titolo<input class="inp" id="rk-t"></label><div class="grid3"><label class="fld">Tipo' + UI.sel('noop', ['minaccia', 'opportunità'], 'minaccia', 'id="rk-k"') + '</label><label class="fld">Probabilità (1-5)<input class="inp" type="number" min="1" max="5" value="3" id="rk-p"></label><label class="fld">Impatto (1-5)<input class="inp" type="number" min="1" max="5" value="3" id="rk-i"></label></div><label class="fld">Risposta' + UI.sel('noop', VH.RESPONSES(), 'Mitigate', 'id="rk-r"') + '</label>', foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="riskAddOk">Aggiungi</button>' }); },
-    riskAddOk() { const t = U.$('#rk-t').value; if (!t) return; const r = { id: nextId(S.P().risks, 'R', 9, 2), status: 'Aperto', on: false, prob: 50, impact: { days: 0, cost: 0, actId: '' }, acts: [], title: t, type: U.$('#rk-k').value, p: U.clamp(Number(U.$('#rk-p').value) || 3, 1, 5), i: U.clamp(Number(U.$('#rk-i').value) || 3, 1, 5), response: U.$('#rk-r').value, owner: S.user().name }; UI.closeModal(); S.mutate((w) => { w.risks = w.risks || []; w.risks.push(r); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); },
+    riskAddOk() { const t = U.$('#rk-t').value; if (!t) return; const r = { id: nextId(S.P().risks, 'R', 9, 2), created: U.isoOf(U.todayDn()), status: 'Aperto', on: false, prob: 50, impact: { days: 0, cost: 0, actId: '' }, acts: [], title: t, type: U.$('#rk-k').value, p: U.clamp(Number(U.$('#rk-p').value) || 3, 1, 5), i: U.clamp(Number(U.$('#rk-i').value) || 3, 1, 5), response: U.$('#rk-r').value, owner: S.user().name }; UI.closeModal(); S.mutate((w) => { w.risks = w.risks || []; w.risks.push(r); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); },
+    irCell(el) { S.ui.irCell = el.getAttribute('data-k') || ''; S.saveUi(); M.App.render(true); },
+    irExport() {
+      const p = S.P(); const list = irItems(p);
+      const codeOf = (id) => ((p.activities || []).find((a) => a.id === id) || {}).code || '';
+      const rows = [['ID', 'Tipo', 'Titolo', 'Responsabile', 'Stato', 'Acceso', 'Probabilità %', 'Giorni', 'Euro', L('expected'), 'Attività', 'Risposta o azione', 'Creato', 'Chiuso'].map((h) => ({ v: h, s: 1 }))];
+      list.forEach(({ x, kind }) => { const im = x.impact || {}; rows.push([x.id, irTypeLabel(x), x.title, x.owner || '', x.status || 'Aperto', x.on ? 'sì' : 'no', kind === 'risk' ? Number(x.prob) || 0 : '', Number(im.days) || 0, Number(im.cost) || 0, Math.round(M.Risk.expected(x) * 100) / 100, codeOf(im.actId || x.actId || (x.acts || [])[0]), kind === 'risk' ? VH.responseLabel(x.response) : x.note || '', x.created ? { v: U.dnOf(x.created), t: 'd' } : '', x.closedAt ? { v: U.dnOf(x.closedAt), t: 'd' } : '']); });
+      U.download('Issue_e_rischi_' + U.slug(p.code) + '.xlsx', M.Zip.xlsx([{ name: 'Issue e rischi', rows, freeze: 1, autoFilter: true, cols: [8, 12, 40, 18, 10, 8, 12, 8, 12, 14, 10, 24, 11, 11] }]));
+    },
     whatIfOpen() { M.Views.controllo.whatIf(); },
     whatIfExport() {
       const c = S.confirmed(); const r = M.Views.controllo.lastWhatIf || M.Risk.whatIf(c); if (!r || r.error) return;
@@ -299,7 +338,23 @@
     ctrlB(el) { S.ui.ctrlB = el.value; S.saveUi(); M.App.render(true); },
     ctrlWbs(el) { S.ui.ctrlWbs = el.value; S.saveUi(); M.App.render(true); },
     ctrlAll(el) { S.ui.ctrlAll = el.checked; S.saveUi(); M.App.render(true); },
-    issSt(el) { const id = el.getAttribute('data-id'); irSet('iss', id, (x) => { x.status = el.value; }, 'Stato ' + low('issue') + ' ' + id + ': ' + el.value); },
+    irOn(el) { const k = el.getAttribute('data-k'), id = el.getAttribute('data-id'), on = el.checked; irSet(k, id, (x) => { x.on = on; }, (on ? 'Accendi ' : 'Spegni ') + id); },
+    irfOn(el) { S.ui.irf = Object.assign({}, S.ui.irf, { on: el.checked }); S.saveUi(); M.App.render(true); },
+    irfType(el) { S.ui.irf = Object.assign({}, S.ui.irf, { type: el.value }); S.saveUi(); M.App.render(true); },
     thF(el) { const i = Number(el.getAttribute('data-i')), k = el.getAttribute('data-k'); S.mutate((w) => { w.thresholds[i][k] = k === 'value' ? Number(el.value) || 0 : el.value; }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); }
+  });
+  /* ricerca nel testo del registro */
+  M.I.irQ = function (el) { S.ui.irQ = el.value; S.saveUi(); M.App.render(true); const i = U.$('[data-i="irQ"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } };
+  /* menu contestuale delle righe del registro: comandi propri più "Apri in..." del registro dei collegamenti */
+  ['iss', 'risk'].forEach((kind) => {
+    const base = M.Ctx.get(kind);
+    M.Ctx.register(kind, (el, ev) => {
+      const more = base ? base(el, ev) : [];
+      if (!el.closest('.irreg')) return more;
+      const id = el.getAttribute('data-id'); const x = (kind === 'iss' ? S.P().issues : S.P().risks || []).find((y) => y.id === id); if (!x) return more;
+      const b = (a) => { const e = document.createElement('button'); e.setAttribute('data-k', kind); e.setAttribute('data-id', id); return () => M.A[a](e); };
+      const deny = (it) => (canIR() ? it : Object.assign({}, it, { disabled: true, reason: 'Il tuo ruolo non lo permette' }));
+      return [deny({ label: 'Modifica', icon: 'edit', run: b('irEdit') }), deny({ label: x.on ? 'Spegni' : 'Accendi', run: () => irSet(kind, id, (y) => { y.on = !y.on; }, (x.on ? 'Spegni ' : 'Accendi ') + id) }), deny({ label: isOpen(x) ? 'Chiudi' : 'Riapri', run: b(isOpen(x) ? 'irClose' : 'irReopen') }), deny({ label: 'Elimina', icon: 'trash', run: b('irDel') }), { sep: true }].concat(more);
+    });
   });
 })(window.M = window.M || {});
