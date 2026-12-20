@@ -25,7 +25,9 @@ Scrittura delle combinazioni nel codice: modificatori in ordine `Ctrl+Alt+Maiusc
 | `redo` | Modifica | Ripeti | `Ctrl+y` e `Ctrl+Maiusc+z` | abituale |
 | `history` | Modifica | Cronologia delle immissioni | `Ctrl+Maiusc+h` | propria |
 | `rowUp`, `rowDown` | Tabella | Riga precedente, riga successiva (pagina del Gantt) | `ArrowUp`, `ArrowDown` | abituale |
+| `cellLeft`, `cellRight` | Tabella | Cella a sinistra, a destra (con una cella attiva) | `ArrowLeft`, `ArrowRight` | abituale |
 | `editCell` | Tabella | Modifica la cella | `F2` | abituale |
+| `cellOk`, `cellOkUp`, `cellNext`, `cellPrev`, `cellEsc` | Tabella | Nella cella in modifica: conferma e scendi, conferma e sali, conferma e vai a destra o a sinistra, annulla | `Enter`, `Maiusc+Enter`, `Tab`, `Maiusc+Tab`, `Escape` | abituale |
 | `fillDown` | Tabella | Riempi verso il basso | `Ctrl+d` | abituale |
 | `selectAll` | Tabella | Seleziona tutto | `Ctrl+a` | abituale |
 | `copy`, `cut`, `paste` | Tabella | Copia, taglia, incolla righe | `Ctrl+c`, `Ctrl+x`, `Ctrl+v` | abituale |
@@ -41,6 +43,7 @@ Scrittura delle combinazioni nel codice: modificatori in ordine `Ctrl+Alt+Maiusc
 | `trace` | Programma | Traccia dall'attività | `t` | propria |
 | `zoomIn`, `zoomOut` | Programma | Scala del tempo più fine, più ampia | `Ctrl+rotella` | abituale |
 | `pan` | Programma | Spostamento orizzontale | `Spazio+trascina` | abituale |
+| `relDelete` | Programma | Elimina il legame scelto (riquadro del legame aperto) | `Delete` | abituale |
 | `fit` | Programma | Adatta alla selezione | `Maiusc+f` | propria |
 
 ## Regole

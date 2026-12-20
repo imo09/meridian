@@ -213,6 +213,53 @@
     if (what === 'bud' && x) { if (dt === 'FDU' || dt === 'FDQ') { if (a.od) x.upd = U.round2(x.bud / a.od); x.rem = U.round2(x.bud - (x.act || 0)); } else if (x.upd) { a.od = Math.ceil(x.bud / x.upd); x.rem = U.round2(x.bud - (x.act || 0)); } }
   }
 
+  /* ---------- regole di modifica dei campi, comuni al pannello e alle celle della tabella ---------- */
+  const isoIn = (v) => { const d = U.parseDate(v); return d === null ? '' : U.isoOf(d); };
+  /* motivo per cui il valore non si accetta, o null */
+  function fieldError(p, a, k, v) {
+    const DD = U.dnOf(p.dataDate);
+    if (k === 'code') { const c = String(v === undefined || v === null ? '' : v).trim(); if (!c) return 'L\'ID non può essere vuoto.'; if (p.activities.some((x) => x.code === c && x.id !== a.id)) return 'ID ' + c + ' già usato.'; }
+    if (k === 'od' || k === 'rd') { const n = U.parseNum(v); if (v === '' || Number.isNaN(n) || n < 0) return 'Durata non valida: un numero di giorni da 0 in su.'; }
+    if (k === 'rd' && (!a.as || a.af)) return L('rd') + ': solo per le attività in corso.';
+    if (k === 'pct') { const n = U.parseNum(v); if (v === '' || Number.isNaN(n) || n < 0 || n > 100) return 'Percentuale tra 0 e 100.'; }
+    if (['as', 'af', 'cstrD', 'suspFrom', 'suspTo'].includes(k) && v && U.parseDate(v) === null) return 'Data non valida (es. 03/03/27).';
+    if (k === 'af' && v && !a.as) return 'Serve prima ' + low('as') + '.';
+    if (k === 'af' && v && a.as && U.parseDate(v) < U.dnOf(a.as)) return 'La fine reale non può precedere l\'inizio reale.';
+    if (k === 'as' && v && a.af && U.parseDate(v) > U.dnOf(a.af)) return 'L\'inizio reale non può seguire la fine reale.';
+    if (k === 'suspTo' && v && U.parseDate(v) <= DD) return 'La ripresa deve essere dopo la ' + low('dataDate') + ' ' + U.fd(DD) + '.';
+    if (k === 'cstrT' && v && !CPM.CSTR[v]) return 'Vincolo non riconosciuto.';
+    return null;
+  }
+  /* avvisi che non bloccano */
+  function fieldWarn(p, k, v) {
+    const DD = U.dnOf(p.dataDate);
+    if (k === 'as' && v && U.parseDate(v) > DD) UI.toast('Attenzione: ' + low('as') + ' dopo la ' + low('dataDate') + ' ' + U.fd(DD) + '.', 'warn');
+    if (k === 'af' && v && U.parseDate(v) > DD) UI.toast('Attenzione: ' + low('af') + ' dopo la ' + low('dataDate') + ' ' + U.fd(DD) + '.', 'warn');
+  }
+  const fieldCap = (k) => (['started', 'finished', 'as', 'af', 'rd', 'pct', 'suspFrom', 'suspTo'].includes(k) && !S.can('schedule') ? 'progress' : 'schedule');
+  const fieldAffects = (k) => !['name', 'obs', 'pctType', 'stepsDrive'].includes(k);
+  /* applica il valore all'attività a della copia w (già controllato con fieldError) */
+  function applyRaw(w, a, k, v) {
+    const DD = U.dnOf(w.dataDate);
+    if (k === 'od') { a.od = Math.max(0, U.parseNum(v) || 0); recalcAssign(a, 'od'); }
+    else if (k === 'rd') a.rd = Math.max(0, U.parseNum(v) || 0);
+    else if (k === 'pct') a.pct = U.clamp(U.parseNum(v) || 0, 0, 100);
+    else if (k === 'code') a.code = String(v).trim();
+    else if (k === 'started') { if (v) { a.as = a.as || U.isoOf(Math.min(DD, (w.sched && w.sched.acts[a.id] ? w.sched.acts[a.id].es : DD))); if (a.rd === undefined) a.rd = a.od; } else { delete a.as; delete a.af; delete a.rd; } }
+    else if (k === 'finished') { if (v) { a.af = a.af || U.isoOf(DD); a.rd = 0; a.pct = 100; } else { delete a.af; if (!a.rd) a.rd = 1; } }
+    else if (k === 'as' || k === 'af') { if (v) { a[k] = isoIn(v); if (k === 'as' && a.rd === undefined) a.rd = a.od; } else if (k === 'af') delete a.af; else { delete a.as; delete a.af; delete a.rd; } }
+    else if (k === 'cstrT') { if (!v) delete a.cstr; else a.cstr = { t: v, d: (a.cstr && a.cstr.d) || U.isoOf(DD + 1) }; }
+    else if (k === 'cstrD') { a.cstr = a.cstr || { t: 'SNET' }; a.cstr.d = isoIn(v); }
+    else if (k === 'calId') { if (v) a.calId = v; else delete a.calId; }
+    else if (k === 'stepsDrive') a.stepsDrive = !!v;
+    else if (k === 'suspFrom' || k === 'suspTo') { const s = Object.assign({ from: w.dataDate, to: '' }, a.susp || {}); s[k === 'suspFrom' ? 'from' : 'to'] = isoIn(v); if (!s.to) delete a.susp; else a.susp = s; }
+    else if (k === 'type') { a.type = v; if (CPM.isMile(a)) a.od = 0; }
+    else a[k] = v;
+  }
+  /* controllo e applicazione insieme: null se applicato */
+  function applyField(a, k, v, w) { const e = fieldError(w, a, k, v); if (e) return e; applyRaw(w, a, k, v); return null; }
+  Object.assign(M.Views.detail, { applyField, fieldError, fieldWarn, fieldCap, fieldAffects });
+
   Object.assign(M.A, {
     detTab(el) { S.setPref('panels.detail.tab', el.getAttribute('data-t'), { render: false }); M.Panels.refresh('detail'); },
     actDel() {
@@ -257,30 +304,10 @@
     af(el) {
       const k = el.getAttribute('data-k'); const v = el.type === 'checkbox' ? el.checked : el.value;
       const p = S.P(); const a0 = cur(p); if (!a0) return;
-      if (k === 'code') { const c = String(v).trim(); if (!c) { UI.toast('L\'ID non può essere vuoto.', 'warn'); M.App.render(true); return; } if (p.activities.some((x) => x.code === c && x.id !== a0.id)) { UI.toast('ID ' + c + ' già usato.', 'warn'); M.App.render(true); return; } }
-      const DD = U.dnOf(p.dataDate);
-      if (k === 'as' && v && U.dnOf(v) > DD) UI.toast('Attenzione: ' + low('as') + ' dopo la ' + low('dataDate') + ' ' + U.fd(DD) + '.', 'warn');
-      if (k === 'af' && v && U.dnOf(v) > DD) UI.toast('Attenzione: ' + low('af') + ' dopo la ' + low('dataDate') + ' ' + U.fd(DD) + '.', 'warn');
-      if (k === 'af' && v && a0.as && U.dnOf(v) < U.dnOf(a0.as)) { UI.toast('La fine reale non può precedere l\'inizio reale.', 'bad'); M.App.render(true); return; }
-      if (k === 'suspTo' && v && U.dnOf(v) <= DD) { UI.toast('La ripresa deve essere dopo la ' + low('dataDate') + ' ' + U.fd(DD) + '.', 'warn'); M.App.render(true); return; }
-      const progressKeys = ['started', 'finished', 'as', 'af', 'rd', 'pct', 'suspFrom', 'suspTo'];
-      const cap = progressKeys.includes(k) && !S.can('schedule') ? 'progress' : 'schedule';
-      const affects = !['name', 'obs', 'pctType', 'stepsDrive'].includes(k);
-      edit((a) => {
-        if (k === 'od') { a.od = Math.max(0, Number(v) || 0); recalcAssign(a, 'od'); }
-        else if (k === 'rd') a.rd = Math.max(0, Number(v) || 0);
-        else if (k === 'pct') a.pct = U.clamp(Number(v) || 0, 0, 100);
-        else if (k === 'started') { if (v) { a.as = a.as || U.isoOf(Math.min(DD, (p.sched && p.sched.acts[a.id] ? p.sched.acts[a.id].es : DD))); if (a.rd === undefined) a.rd = a.od; } else { delete a.as; delete a.af; delete a.rd; } }
-        else if (k === 'finished') { if (v) { a.af = a.af || U.isoOf(DD); a.rd = 0; a.pct = 100; } else { delete a.af; if (!a.rd) a.rd = 1; } }
-        else if (k === 'as' || k === 'af') { if (v) a[k] = v; }
-        else if (k === 'cstrT') { if (!v) delete a.cstr; else a.cstr = { t: v, d: (a.cstr && a.cstr.d) || U.isoOf(DD + 1) }; }
-        else if (k === 'cstrD') { a.cstr = a.cstr || { t: 'SNET' }; a.cstr.d = v; }
-        else if (k === 'calId') { if (v) a.calId = v; else delete a.calId; }
-        else if (k === 'stepsDrive') a.stepsDrive = !!v;
-        else if (k === 'suspFrom' || k === 'suspTo') { const s = Object.assign({ from: p.dataDate, to: '' }, a.susp || {}); s[k === 'suspFrom' ? 'from' : 'to'] = v; if (!s.to) delete a.susp; else a.susp = s; }
-        else if (k === 'type') { a.type = v; if (CPM.isMile(a)) a.od = 0; }
-        else a[k] = v;
-      }, { cap, affects });
+      const err = fieldError(p, a0, k, v);
+      if (err) { UI.toast(err, k === 'af' || k === 'as' ? 'bad' : 'warn'); M.App.render(true); return; }
+      fieldWarn(p, k, v);
+      edit((a, w) => { applyRaw(w, a, k, v); }, { cap: fieldCap(k), affects: fieldAffects(k) });
     },
     asg(el) {
       const i = Number(el.getAttribute('data-i')), k = el.getAttribute('data-k'), v = el.value;

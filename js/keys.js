@@ -90,9 +90,11 @@
 
     /* registrazione di una nuova combinazione: fn riceve ogni tasto al posto delle azioni; null la toglie */
     capture(fn) { capturer = fn || null; },
-    release() { capturer = null; }
+    release() { capturer = null; },
+    /* tasto scrivibile senza azione: fn(ev) restituisce true se lo usa (es. la cella attiva della tabella) */
+    typer(fn) { typer = fn || null; }
   };
-  let capturer = null;
+  let capturer = null, typer = null;
 
   /* un solo ascoltatore dei tasti per tutta l'app */
   document.addEventListener('keydown', (ev) => {
@@ -104,6 +106,7 @@
     const b = Keys.bindings();
     const c = Keys.combo(ev);
     if (!c) return;
+    if (typer && !inField && !inModal && ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && typer(ev)) { ev.preventDefault(); return; }
     /* first: tasti di un componente aperto sopra la pagina (menu, ricerca), che vincono sugli altri */
     const cand = actions.filter((x) => b[x.id].includes(c) && (!inField || x.inField) && (!inModal || x.inModal) && x.when());
     const a = cand.find((x) => x.first) || cand[0];
@@ -117,6 +120,7 @@
   const App = () => M.App;
   const onGantt = () => { if (!App()) return false; const r = App().route(); return r.mod === 'programma' && r.sub !== 'schedulazione'; };
   const moveRow = (d) => {
+    const V0 = M.Views.attivita; if (S.ui.cell && V0 && V0.cellMove && document.querySelector('#gl td[data-on]')) { V0.cellMove(d, 0); return; }
     const VH = M.VH, V = M.Views.attivita;
     const ctx = VH.ctx(); const rows = V.buildRows(ctx, V.traceInfo(ctx)).filter((r) => !r.g);
     const i = rows.findIndex((r) => r.a.id === S.ui.sel);
@@ -131,6 +135,9 @@
   Keys.register({ id: 'undo', group: 'Modifica', label: 'Annulla', keys: ['Ctrl+z'], run: () => { S.undoLast(); App().render(true); } });
   Keys.register({ id: 'rowUp', group: 'Tabella', label: 'Riga precedente', keys: ['ArrowUp'], when: onGantt, run: () => moveRow(-1) });
   Keys.register({ id: 'rowDown', group: 'Tabella', label: 'Riga successiva', keys: ['ArrowDown'], when: onGantt, run: () => moveRow(1) });
+  const onCellNav = () => onGantt() && !!S.ui.cell && !!document.querySelector('#gl td[data-on]') && !(M.Views.attivita && M.Views.attivita.editing());
+  Keys.register({ id: 'cellLeft', group: 'Tabella', label: 'Cella a sinistra', keys: ['ArrowLeft'], when: onCellNav, run: () => M.Views.attivita.cellMove(0, -1) });
+  Keys.register({ id: 'cellRight', group: 'Tabella', label: 'Cella a destra', keys: ['ArrowRight'], when: onCellNav, run: () => M.Views.attivita.cellMove(0, 1) });
   Keys.register({ id: 'trace', group: 'Programma', label: 'Traccia dall\'attività', keys: ['t'], when: onGantt, run: () => M.A.traceToggle() });
 
   M.Keys = Keys;

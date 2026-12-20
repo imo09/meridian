@@ -102,6 +102,7 @@
     drivenCount: { lab: () => ['Successori spinti', 'Succ. spinti'], short: 'Succ. spinti', w: 60, num: 1, get: (c, a) => (c.s.acts[a.id] || {}).drivenCount },
     margin: { label: 'Margine sul 2° vincolo', short: 'Margine 2°', w: 86, get: (c, a) => { const m = (c.s.acts[a.id] || {}).margin; return m ? m.days + ' g (' + m.by + ')' : ''; } },
     cstr: { lab: () => [L('cstr')], w: 130, get: (c, a) => (a.cstr && a.cstr.t ? a.cstr.t + (a.cstr.d ? ' ' + U.fd(a.cstr.d) : '') : ''), set: (a, v) => { if (!v) { delete a.cstr; return null; } const m = /^(SNET|FNET|SNLT|FNLT|SO|FO|MSO|MFO|ALAP)\s*(.*)$/i.exec(String(v).trim()); if (!m) return 'vincolo non valido (es. SNET 03/03/27)'; const d = m[2] ? U.parseDate(m[2]) : null; a.cstr = { t: m[1].toUpperCase(), d: d !== null ? U.isoOf(d) : '' }; return null; } },
+    cstrD: { lab: () => ['Data ' + low('cstr')], w: 86, date: 1, get: (c, a) => (a.cstr && a.cstr.d ? U.dnOf(a.cstr.d) : null), fmt: dfmt },
     cal: { label: 'Calendario', w: 130, get: (c, a) => (S.cal(a.calId || c.p.calId) || {}).name, set: (a, v) => { const cal = S.db.calendars.find((x) => x.name === v || x.id === v); if (!cal) return 'calendario inesistente'; a.calId = cal.id; return null; } },
     preds: { label: 'Predecessori', w: 150, get: (c, a) => c.p.rels.filter((r) => r.succ === a.id).map((r) => VH.relText(r, c)).join('; '), setRels: true },
     succs: { label: 'Successori', w: 150, get: (c, a) => c.p.rels.filter((r) => r.pred === a.id).map((r) => { const s = c.byId.get(r.succ); return (s ? s.code : r.succ) + ' ' + CPM.lagText(r); }).join('; ') },
@@ -120,13 +121,37 @@
     drawings: { label: 'Tavole', w: 120, get: (c, a) => (a.drawings || []).map((id) => ((c.p.drawings || []).find((d) => d.id === id) || {}).code).filter(Boolean).join(', '), set: (a, v, c) => { const codes = String(v || '').split(/[;,]+/).map((x) => x.trim()).filter(Boolean); const ids = []; for (const code of codes) { const d = (c.p.drawings || []).find((x) => x.code === code); if (!d) return 'tavola ' + code + ' non nel registro'; ids.push(d.id); } a.drawings = ids; return null; } },
     notes: { label: 'Ultima nota', w: 180, get: (c, a) => { const n = (a.notes || [])[a.notes.length - 1]; return n ? n.text : ''; } }
   };
+  /* modifica nelle celle della tabella: tipo, valore di partenza, scelte, controllo e applicazione (regole del pannello in M.Views.detail) */
+  const DT = () => M.Views.detail;
+  const ED = (type, key, o) => Object.assign({ type, key, value: (c, a) => a[key], check: (p, a, v) => DT().fieldError(p, a, key, v), apply: (w, a, v) => DT().applyField(a, key, v, w) }, o || {});
+  const pctCalc = (a) => (a.steps && a.steps.length && a.stepsDrive !== false && (a.pctType || 'phys') === 'phys') || (a.pctType && a.pctType !== 'phys');
+  const EDIT = {
+    code: ED('text', 'code'), name: ED('text', 'name'),
+    od: ED('number', 'od', { when: (a) => !CPM.isMile(a) && a.type !== 'loe' && a.type !== 'wbs' }),
+    rd: ED('number', 'rd', { when: (a) => !!a.as && !a.af && !CPM.isMile(a), value: (c, a) => (a.rd !== undefined ? a.rd : a.od) }),
+    as: ED('date', 'as'), af: ED('date', 'af', { when: (a) => !!a.as }),
+    pct: ED('number', 'pct', { when: (a) => !pctCalc(a) }),
+    wbs: ED('select', 'wbsId', { options: (c) => (c.p.wbs || []).map((w) => [w.id, VH.wbsPath(c, w.id) + ' ' + w.name]) }),
+    cal: ED('select', 'calId', { value: (c, a) => a.calId || '', options: (c) => [['', 'Del progetto']].concat(S.db.calendars.map((x) => [x.id, x.name])) }),
+    cstr: ED('select', 'cstrT', { value: (c, a) => (a.cstr || {}).t || '', options: () => [['', 'nessuno']].concat(Object.entries(CPM.CSTR)) }),
+    cstrD: ED('date', 'cstrD', { value: (c, a) => (a.cstr || {}).d || '', when: (a) => !!(a.cstr && a.cstr.t && a.cstr.t !== 'ALAP') }),
+    /* predecessori scritti come testo: i legami entranti diventano quelli scritti; con lo stesso predecessore il legame tiene il suo id */
+    preds: { type: 'text', key: 'preds', codes: true, value: (c, a) => F.preds.get(c, a),
+      check: (p, a, v) => { const r = VH.parseRels(v, p, a.id); return r.errs.length ? r.errs.join('; ') : null; },
+      apply: (w, a, v) => { const r = VH.parseRels(v, w, a.id); if (r.errs.length) return r.errs.join('; '); const old = w.rels.filter((x) => x.succ === a.id); w.rels = w.rels.filter((x) => x.succ !== a.id).concat(r.rels.map((n) => { const o = old.find((x) => x.pred === n.pred); return o ? Object.assign(o, { type: n.type, lag: n.lag }) : Object.assign({ id: U.uid('r'), succ: a.id }, n); })); return null; } }
+  };
+  /* modifica con la funzione set del campo (codici e campi personalizzati) */
+  const EDS = (f, type, options) => ({ type, key: null, options, value: (c, a) => { const v = f.get(c, a); return v === undefined || v === null ? '' : v; },
+    check: (p, a, v) => f.set(U.clone(a), v, VH.ctx(p)), apply: (w, a, v) => f.set(a, v, VH.ctx(w)) });
+
   /* nomi in inglese della 1.0, accettati ancora all'import */
   const OLD_TYPES = { task: 'Task Dependent', rsrc: 'Resource Dependent', start: 'Start Milestone', finish: 'Finish Milestone', loe: 'Level of Effort', wbs: 'WBS Summary' };
   VH.fieldsAll = function () {
     const out = {};
-    Object.entries(F).forEach(([k, f]) => { if (!f.lab) { out[k] = f; return; } const l = f.lab(); out[k] = Object.assign({}, f, { label: l[0], short: l[1] || (f.short !== undefined ? f.short : undefined) }); if (!out[k].short) delete out[k].short; });
+    Object.entries(F).forEach(([k, f]) => { if (EDIT[k] && !f.edit) f.edit = EDIT[k]; if (!f.lab) { out[k] = f; return; } const l = f.lab(); out[k] = Object.assign({}, f, { label: l[0], short: l[1] || (f.short !== undefined ? f.short : undefined) }); if (!out[k].short) delete out[k].short; });
     (S.db.codeTypes || []).forEach((t) => { out['code_' + t.id] = { label: 'Codice ' + t.name, short: t.name, w: 90, get: (c, a) => (a.codes || {})[t.id] || '', set: (a, v) => { if (!v) { delete (a.codes || {})[t.id]; return null; } if (!t.values.some((x) => x.code === v)) return 'valore ' + v + ' non ammesso per ' + t.name; a.codes = a.codes || {}; a.codes[t.id] = v; return null; } }; });
     (S.db.udfTypes || []).forEach((t) => { out['udf_' + t.id] = { label: 'UDF ' + t.name, short: t.name, w: 86, num: t.type === 'number' || t.type === 'cost' ? 1 : 0, get: (c, a) => (a.udf || {})[t.id], fmt: (v) => (v === undefined || v === null ? '' : t.type === 'number' || t.type === 'cost' ? U.num(v) : String(v)), set: (a, v) => { a.udf = a.udf || {}; if (t.type === 'number' || t.type === 'cost') { const n = U.parseNum(v); if (v !== '' && Number.isNaN(n)) return 'numero non valido'; a.udf[t.id] = v === '' ? undefined : n; } else a.udf[t.id] = v; return null; } }; });
+    Object.keys(out).forEach((k) => { const f = out[k]; if (f.edit) return; if (k.indexOf('code_') === 0) { const t = (S.db.codeTypes || []).find((x) => 'code_' + x.id === k); f.edit = EDS(f, 'select', () => [['', '-']].concat(t.values.map((v) => [v.code, v.code + ' ' + v.desc]))); } else if (k.indexOf('udf_') === 0) { const t = (S.db.udfTypes || []).find((x) => 'udf_' + x.id === k); f.edit = t.type === 'indicator' ? EDS(f, 'select', () => [['', '-'], ['Verde', 'Verde'], ['Giallo', 'Giallo'], ['Rosso', 'Rosso']]) : EDS(f, t.type === 'number' || t.type === 'cost' ? 'number' : t.type === 'date' ? 'date' : 'text'); } });
     return out;
   };
   /* etichetta di un campo con il lessico del progetto (forma breve se short) */

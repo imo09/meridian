@@ -115,7 +115,7 @@
       const a = row.a;
       const lvl = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null;
       const cls = (a.id === S.ui.sel ? 'sel ' : '') + (tr ? (lvl === null ? 'dim' : lvl < 0 ? 'tback' : lvl > 0 ? 'tfwd' : 'tsel') : '');
-      return '<tr class="ar ' + cls + '" draggable="true" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" tabindex="-1" aria-selected="' + (a.id === S.ui.sel) + '">' + cks.map((k, i) => { let c = cellHtml(k, fields[k], ctx, a, tr); if (i === 1 && k === 'name') c = c.replace('<td class="nm"', '<td class="nm" style="padding-left:' + (8 + row.lvl * 14) + 'px"'); return c; }).join('') + '</tr>';
+      return '<tr class="ar ' + cls + '" draggable="true" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" tabindex="-1" aria-selected="' + (a.id === S.ui.sel) + '">' + cks.map((k, i) => { let c = cellHtml(k, fields[k], ctx, a, tr); if (i === 1 && k === 'name') c = c.replace('<td class="nm"', '<td class="nm" style="padding-left:' + (8 + row.lvl * 14) + 'px"'); return c.replace('<td', '<td data-col="' + k + '"' + (S.ui.cell && S.ui.cell.id === a.id && S.ui.cell.col === k ? ' data-on="1"' : '')); }).join('') + '</tr>';
     }).join('');
     return '<table class="gt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
   }
@@ -870,12 +870,101 @@
     relLagIn(el) { const id = el.getAttribute('data-id'), r = relOf(id); const n = Math.round(Number(el.value) || 0); if (!r || n === (r.lag || 0)) return; UI.closePop(); relSet(id, (x) => { x.lag = n; }, M.L('lag') + ' ' + relLabel(r) + ' ' + (r.lag || 0) + ' → ' + n + ' g'); },
     styleCat(el) { S.ui.styleCat = el.value; S.saveUi(); const cur = (M.Focus.effective().gantt || {}).styles || {}; const b = document.getElementById('st-body'); if (b) b.innerHTML = styleBody(cur[el.value] || {}, false); }
   });
+  /* ---------- tabella come un foglio: cella attiva e modifica nelle celle ---------- */
+  let editing = null; /* { id, col, td, inp } */
+  const cellSel = (id, col) => '#gl tr.ar[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"] td[data-col="' + col + '"]';
+  function cellMark() {
+    document.querySelectorAll('#gl td[data-on]').forEach((x) => x.removeAttribute('data-on'));
+    const c = S.ui.cell; if (!c) return;
+    const td = document.querySelector(cellSel(c.id, c.col)); if (td) { td.setAttribute('data-on', '1'); td.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  }
+  function cellSet(id, col) { S.ui.cell = { id, col }; if (S.ui.sel !== id) M.Views.attivita.select(id); else S.saveUi(); cellMark(); }
+  const editOf = (col, a) => { const f = VH.fieldsAll()[col]; const e = f && f.edit; return e && (!e.when || e.when(a)) ? e : null; };
+  function visRows() { return [...document.querySelectorAll('#gl tr.ar[data-id]')].map((tr) => tr.getAttribute('data-id')); }
+  function cellMove(dr, dc) {
+    const c = S.ui.cell; if (!c) return false;
+    const cs = cols(); const ids = visRows();
+    const i = Math.max(0, ids.indexOf(c.id)), j = Math.max(0, cs.indexOf(c.col));
+    const ni = U.clamp(i + dr, 0, ids.length - 1), nj = U.clamp(j + dc, 0, cs.length - 1);
+    cellSet(ids[ni], cs[nj]); return true;
+  }
+  function cellEdit(first) {
+    const c = S.ui.cell; if (!c || editing) return false;
+    const ctx = VH.ctx(); const a = ctx.byId.get(c.id); if (!a) return false;
+    const e = editOf(c.col, a);
+    if (!e) { UI.toast('Questa cella si calcola: non si modifica.', 'info'); return false; }
+    if (!S.can(M.Views.detail.fieldCap(e.key || c.col))) { UI.toast('Il tuo ruolo non permette questa modifica.', 'warn'); return false; }
+    const td = document.querySelector(cellSel(c.id, c.col)); if (!td) return false;
+    let v = e.value(ctx, a); v = v === undefined || v === null ? '' : v;
+    let html;
+    if (e.type === 'select') html = '<select class="cin">' + e.options(ctx).map(([k, l]) => '<option value="' + esc(k) + '"' + (String(k) === String(v) ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>';
+    else {
+      const val = first !== undefined ? first : e.type === 'date' ? (v ? U.isoOf(U.parseDate(v)) : '') : String(v);
+      html = '<input class="cin" type="' + (e.type === 'date' && first === undefined ? 'date' : 'text') + '"' + (e.type === 'number' ? ' inputmode="decimal"' : '') + (e.codes ? ' list="dl-codes"' : '') + ' value="' + esc(val) + '">' + (e.codes ? '<datalist id="dl-codes">' + ctx.p.activities.map((x) => '<option value="' + esc(x.code) + '">').join('') + '</datalist>' : '');
+    }
+    td.classList.add('cedit'); td.innerHTML = html;
+    const inp = td.querySelector('.cin');
+    editing = { id: c.id, col: c.col, td, inp, e };
+    inp.focus();
+    if (first === undefined && inp.select) inp.select();
+    else if (inp.setSelectionRange) { const n = inp.value.length; try { inp.setSelectionRange(n, n); } catch (er) { /* */ } }
+    return true;
+  }
+  function cellCancel() { if (!editing) return; editing = null; M.App.render(true); }
+  /* conferma: d = direzione dopo la conferma ([righe, colonne]) */
+  function cellOk(dr, dc) {
+    if (!editing) return;
+    const ed = editing; const v = ed.inp.value;
+    const r = M.Views.attivita.cellCommit(ed.id, ed.col, v);
+    if (r) { ed.td.classList.add('cerr'); ed.inp.setAttribute('aria-invalid', 'true'); ed.inp.title = r; let m = ed.td.querySelector('.cmsg'); if (!m) { m = document.createElement('span'); m.className = 'cmsg'; ed.td.appendChild(m); } m.textContent = r; ed.inp.focus(); return; }
+    editing = null;
+    M.App.render(true);
+    cellMove(dr || 0, dc || 0);
+  }
+  /* applica il valore di una cella: null se fatto, altrimenti il motivo */
+  M.Views.attivita.cellCommit = function (id, col, v) {
+    const p = S.P(); const a = p.activities.find((x) => x.id === id); if (!a) return 'Attività inesistente.';
+    const e = editOf(col, a); if (!e) return 'Questa cella non si modifica.';
+    const err = e.check(p, a, v); if (err) return err;
+    const key = e.key || col;
+    if (M.Views.detail.fieldWarn && e.key) M.Views.detail.fieldWarn(p, key, v);
+    let e2 = null;
+    const ok = S.mutate((w) => { const x = w.activities.find((y) => y.id === id); if (x) e2 = e.apply(w, x, v); }, { origin: 'manuale', cap: M.Views.detail.fieldCap(key), affects: M.Views.detail.fieldAffects(key), preview: !!S.ui.trace.on });
+    return e2 || (ok ? null : 'Modifica non permessa.');
+  };
+  M.Views.attivita.cellMove = cellMove;
+  M.Views.attivita.cellEdit = cellEdit;
+  M.Views.attivita.editing = () => !!editing;
+  /* clic su una cella: diventa la cella attiva */
+  document.addEventListener('click', (ev) => {
+    const td = ev.target.closest && ev.target.closest('#gl tr.ar td[data-col]'); if (!td) { if (ev.target.closest && ev.target.closest('#gr')) { S.ui.cell = null; cellMark(); } return; }
+    if (td.classList.contains('cedit')) return;
+    S.ui.cell = { id: td.parentNode.getAttribute('data-id'), col: td.getAttribute('data-col') }; S.saveUi();
+    setTimeout(cellMark, 0);
+  });
+  /* un carattere digitato sulla cella attiva apre la modifica e sostituisce il contenuto */
+  M.Keys.typer((ev) => {
+    const r = M.App.route(); if (r.mod !== 'programma' || r.sub === 'schedulazione' || S.ui.view === 'net' || !S.ui.cell || editing) return false;
+    if (!document.querySelector(cellSel(S.ui.cell.id, S.ui.cell.col))) return false;
+    return cellEdit(ev.key);
+  });
+  const onCell = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net' && !!S.ui.cell && !editing && !!document.querySelector('#gl td[data-on]'); };
+  const onEdit = () => !!editing;
+  M.Keys.register({ id: 'editCell', group: 'Tabella', label: 'Modifica la cella', keys: ['F2'], when: onCell, run: () => cellEdit() });
+  M.Keys.register({ id: 'cellOk', group: 'Tabella', label: 'Conferma la cella e scendi', keys: ['Enter'], first: true, inField: true, when: onEdit, run: () => cellOk(1, 0) });
+  M.Keys.register({ id: 'cellOkUp', group: 'Tabella', label: 'Conferma la cella e sali', keys: ['Maiusc+Enter'], first: true, inField: true, when: onEdit, run: () => cellOk(-1, 0) });
+  M.Keys.register({ id: 'cellNext', group: 'Tabella', label: 'Conferma e vai a destra', keys: ['Tab'], first: true, inField: true, when: onEdit, run: () => cellOk(0, 1) });
+  M.Keys.register({ id: 'cellPrev', group: 'Tabella', label: 'Conferma e vai a sinistra', keys: ['Maiusc+Tab'], first: true, inField: true, when: onEdit, run: () => cellOk(0, -1) });
+  M.Keys.register({ id: 'cellEsc', group: 'Tabella', label: 'Annulla la modifica della cella', keys: ['Escape'], first: true, inField: true, when: onEdit, run: cellCancel });
+
   /* ---------- interazioni di contorno del Gantt ---------- */
   const inGantt = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net'; };
   /* doppio clic su riga o barra: pannello dettagli su Stato (iniziata) o Legami */
   document.addEventListener('dblclick', (ev) => {
     const el = ev.target.closest && ev.target.closest('#gw [data-ctx="act"][data-id]'); if (!el) return;
     const a = actOf(el.getAttribute('data-id')); if (!a) return;
+    const td = ev.target.closest('#gl td[data-col]');
+    if (td && editOf(td.getAttribute('data-col'), a)) { S.ui.cell = { id: a.id, col: td.getAttribute('data-col') }; cellMark(); cellEdit(); return; }
     panelTab(a.id, a.as ? 'stato' : 'legami');
   });
   /* scheda al passaggio del mouse: dopo 400 ms fermi su una barra */
