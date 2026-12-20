@@ -186,6 +186,8 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 .embed .part{margin-top:36px}
 .embed .part:first-of-type{margin-top:0}
 .arrivo{color:var(--muted); font-style:italic}
+.lettere{display:flex; flex-wrap:wrap; gap:4px 10px; font-family:var(--font-display); font-size:18px; margin:0 0 18px}
+.gl-dove{font-size:15px; color:var(--muted)}
 </style>
 
 <div class="shell">
@@ -368,14 +370,144 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <section class="chapter" id="g-portafoglio">
 <h2 class="ch"><span class="n">2</span>Portafoglio e progetti</h2>
 <div class="read">
-<h3 id="g-portafoglio-eps"><span class="n">2.1</span>EPS e nodi BASE, CURR, BKG</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<h3 id="g-portafoglio-eps"><span class="n">2.1</span><span data-term="eps"></span> e nodi BASE, CURR, BKG</h3>
+<p>L'<a href="#g-gl-eps"><span data-term="eps" data-min></span></a> ordina tutti i programmi. Sotto la radice Enterprise c'è un nodo per ogni lavoro (es. ED-A Edificio A) e ogni lavoro ha tre sottonodi:</p>
+<ul>
+  <li><b>BASE</b>: i riferimenti approvati (<a href="#g-gl-baseline"><span data-term="baseline" data-min></span></a>). Si aprono in sola lettura: nella barra in alto compare <strong>Baseline: sola lettura</strong>. Se ne aggiungono con <strong>Salva nuova <span data-term="baseline" data-min></span></strong> in <span class="path">Controllo › <span data-term="baseline"></span></span> (vedi <a href="#g-controllo-baseline">6.2</a>).</li>
+  <li><b>CURR</b>: il programma vivo, uno per lavoro. È quello che il Portafoglio legge e confronta.</li>
+  <li><b>BKG</b>: copie datate, scenari e progetti di studio. Qui si prova senza toccare il programma vivo.</li>
+</ul>
+<figure><div class="fig"><img src="img/portafoglio-albero-eps.png" alt="Riquadro Albero EPS del Portafoglio con il lavoro ED-A e i nodi BASE, CURR e BKG"></div><figcaption><b>Albero EPS.</b> Il lavoro ED-A con i tre nodi; il programma aperto ha l'etichetta "aperto".</figcaption></figure>
+
+<h4 id="g-portafoglio-eps-leggere">Leggere il Portafoglio</h4>
+<p><strong>Prima di cominciare</strong>: nessun requisito; il Portafoglio è una vista di sintesi e non modifica i dati.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Portafoglio</span> dalla barra laterale (o premi il marchio meridian in alto a sinistra).</div></li>
+  <li><div>In testa leggi i riquadri: <strong>Progetti correnti</strong>, <strong>Peggior scostamento fine</strong>, <strong><span data-term="issue"></span> aperti</strong>, <strong><span data-term="cutoff" data-forma="esteso"></span> successiva</strong> e <strong><span data-term="eac"></span> portafoglio</strong>.</div></li>
+  <li><div>Nel riquadro <strong>Programmi correnti</strong> trovi una riga per ogni nodo CURR, con <span data-term="dataDate"></span>, Fine <span data-term="baseline" data-min></span>, Fine prevista, Var. fine, <span data-term="spi"></span>, <span data-term="cpi"></span>, <span data-term="eac"></span> e Stato.</div></li>
+  <li><div>Premi un numero sottolineato (es. Var. fine) per aprire l'elenco che lo genera: Var. fine apre il Gantt con il <span data-term="focus"></span> sul <span data-term="critPath" data-min></span>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nulla cambia nei dati. Var. fine è Fine <span data-term="baseline" data-min></span> meno Fine prevista, in giorni lavorativi: un valore negativo è un ritardo. Nei dati dimostrativi ED-A_2026-10-31 ha Var. fine -10 g, <span data-term="spi"></span> 0,80, <span data-term="cpi"></span> 0,87 e Stato "Ritardo e extra costo".</p>
+
+<h4 id="g-portafoglio-eps-nodo">Creare un nodo EPS per un lavoro</h4>
+<p><strong>Prima di cominciare</strong>: serve un ruolo che può modificare la struttura (<span class="path">Amministrazione › Utenti e permessi</span>).</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Portafoglio</span> oppure <span class="path">Struttura › EPS e OBS</span>.</div></li>
+  <li><div>Premi <strong>Nuovo nodo EPS</strong>.</div></li>
+  <li><div>Scrivi <strong>Codice lavoro</strong> (es. SC-D) e <strong>Nome</strong> (es. Scuola D).</div></li>
+  <li><div>Scegli il <strong>Responsabile (OBS)</strong>.</div></li>
+  <li><div>Premi <strong>Crea</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: sotto Enterprise compare il nodo SC-D Scuola D con i sottonodi BASE, CURR e BKG, ancora vuoti. Il codice deve essere nuovo: se esiste già, meridian lo segnala e non crea nulla.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Un nodo creato non si elimina dall'app e non si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>: controlla codice e nome prima di premere Crea.</p></div>
+
+<h4 id="g-portafoglio-eps-obs">Aggiungere un responsabile all'OBS</h4>
+<p><strong>Prima di cominciare</strong>: l'<a href="#g-gl-obs"><span data-term="obs" data-min></span></a> decide chi vede cosa: un utente vede i programmi del proprio nodo e dei nodi figli.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Struttura › EPS e OBS</span>.</div></li>
+  <li><div>Nel riquadro <strong>OBS e responsabili</strong> premi <strong>+</strong> (Aggiungi figlio) accanto al nodo padre.</div></li>
+  <li><div>Nel campo del nuovo nodo, che si chiama "Nuovo nodo", scrivi il nome e premi <kbd>Tab</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il nodo compare sotto il padre e si può scegliere come Responsabile (OBS) dei lavori e dei programmi. Accanto a ogni nodo si leggono gli utenti assegnati. Il cestino (Elimina) toglie un nodo solo se non ha figli né utenti.</p>
+
 <h3 id="g-portafoglio-progetti"><span class="n">2.2</span>Creare e aprire i progetti</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Ogni <span data-term="project" data-min></span> nasce nel nodo CURR di un lavoro. Si lavora sempre su un solo programma alla volta, quello aperto, il cui codice si legge nella barra in alto. Per caricare un programma esistente da un file usa Scambio dati (vedi <a href="#g-scambio-formati">10.1</a>).</p>
+
+<h4 id="g-portafoglio-progetti-creare">Creare un programma nuovo</h4>
+<p><strong>Prima di cominciare</strong>: il lavoro deve avere il suo nodo EPS (vedi sopra) e serve un ruolo che può modificare la struttura.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Portafoglio</span> e premi <strong>Nuovo progetto</strong>.</div></li>
+  <li><div>In <strong>Lavoro (nodo EPS)</strong> scegli il lavoro (es. SC-D Scuola D).</div></li>
+  <li><div>Scrivi <strong>Codice <span data-term="project" data-min></span></strong> (es. SC-D_2027-01-11) e <strong>Nome</strong>.</div></li>
+  <li><div>Imposta <strong><span data-term="plannedStart"></span></strong> e, se c'è, <strong><span data-term="mustFinish"></span> (facoltativa)</strong>.</div></li>
+  <li><div>Scegli il <strong>Calendario</strong> (es. 5x8 Italia 2026-27).</div></li>
+  <li><div>Premi <strong>Crea progetto</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il programma nasce nel nodo CURR del lavoro con una <a href="#g-gl-wbs"><span data-term="wbs" data-min></span></a> radice che ha il codice del lavoro, una <span data-term="milestone" data-min></span> di inizio (M0010 Inizio lavori) e una di fine (M9990 Fine lavori), legate con un <a href="#g-gl-rel">legame</a> <span data-term="relFS" data-forma="esteso"></span>. La <a href="#g-gl-dataDate"><span data-term="dataDate" data-min></span></a> è il giorno prima dell'<span data-term="plannedStart" data-min></span> (con inizio l'11/01/27 diventa 10/01/27). meridian lo schedula, lo apre su <span class="path">Programma › Gantt</span> e lo aggiunge alla tabella Programmi correnti del Portafoglio.</p>
+
+<h4 id="g-portafoglio-progetti-aprire">Aprire un programma</h4>
+<p><strong>Prima di cominciare</strong>: se c'è un'anteprima non confermata, meridian chiede di confermarla o annullarla prima di cambiare programma.</p>
+<ol class="steps">
+  <li><div>Dal Portafoglio, nel riquadro <strong>Programmi correnti</strong>, premi il codice (es. PK-B_2026-10-31): il programma si apre su <span class="path">Programma › Gantt</span>.</div></li>
+  <li><div>In alternativa, nel riquadro <strong>Albero EPS</strong> premi il codice di un programma di qualunque nodo: diventa quello aperto e accanto compare "aperto"; resti sul Portafoglio.</div></li>
+  <li><div>Da qualunque pagina premi il codice nella barra in alto (Cambia progetto) e scegli una voce tra Aperti di recente, Programmi correnti, Copie e scenari (BKG) e Baseline (BASE).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: tutte le pagine di Programma, Avanzamento, Controllo, Costi e ricavi e Risorse mostrano il programma aperto. La selezione e l'elenco delle modifiche da annullare ripartono da zero.</p>
+
+<h4 id="g-portafoglio-progetti-rinominare">Rinominare un programma</h4>
+<p><strong>Prima di cominciare</strong>: apri il programma da rinominare.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Struttura › <span data-term="project"></span> e <span data-term="wbs"></span></span>.</div></li>
+  <li><div>Nel riquadro <strong><span data-term="project"></span></strong> cambia <strong>Codice <span data-term="project" data-min></span></strong> o <strong>Nome</strong>.</div></li>
+  <li><div>Premi <kbd>Tab</kbd> per uscire dal campo.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il nuovo codice compare subito nella barra in alto, nel Portafoglio e nell'Albero EPS. Le date non cambiano e non serve <kbd>F9</kbd>. La modifica si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
+<div class="box tip"><span class="lab">Buona pratica</span><p>Nel codice metti il lavoro e la <span data-term="dataDate" data-min></span> (es. ED-A_2026-10-31): nell'elenco della barra in alto si riconosce a colpo d'occhio a che punto è il programma.</p></div>
+
 <h3 id="g-portafoglio-copie"><span class="n">2.3</span>Copie</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Una copia è un programma completo nel nodo BKG del lavoro. Serve per provare una modifica senza toccare il programma vivo (copia di simulazione) o per fissare il programma a ogni <span data-term="cutoff" data-min></span> e confrontarlo dopo (copia datata). Le copie del lavoro aperto si leggono nel riquadro <strong>Copie e scenari</strong> del Portafoglio, con data di creazione e fine.</p>
+
+<h4 id="g-portafoglio-copie-simulazione">Creare una copia di simulazione</h4>
+<p><strong>Prima di cominciare</strong>: apri il programma da copiare, di solito quello del nodo CURR.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Portafoglio</span>.</div></li>
+  <li><div>Nel riquadro <strong>Copie e scenari</strong> premi <strong>Nuova copia di simulazione</strong>.</div></li>
+  <li><div>In <strong>Nome della copia (nodo BKG)</strong> completa il nome proposto in modo che dica cosa contiene (es. ED-A_2026-10-31_scenario-turni).</div></li>
+  <li><div>Premi <strong>Conferma</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la copia nasce nel nodo BKG con la data di oggi e diventa il programma aperto (il codice nella barra in alto cambia). Le versioni ripartono da 1 e gli inserimenti da campo non vengono copiati. Il programma di partenza resta com'era: tutto quello che modifichi ora vale solo per la copia.</p>
+
+<h4 id="g-portafoglio-copie-datata">Salvare la copia datata del mese</h4>
+<p><strong>Prima di cominciare</strong>: è il primo passo del ciclo di aggiornamento (vedi <a href="#g-avanzamento-ciclo">5.1</a>); va fatto prima di spostare la <span data-term="dataDate" data-min></span>.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Avanzamento › Ciclo del mese</span>.</div></li>
+  <li><div>Se il ciclo è già avanti, premi il passo <strong>Copia datata in BKG</strong> nella fila dei passi.</div></li>
+  <li><div>Premi <strong>Crea copia</strong> seguito dal codice proposto (es. Crea copia ED-A_2026-10-31).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nel nodo BKG nasce una copia con il codice del lavoro e la <span data-term="dataDate" data-min></span>. meridian la assegna al ruolo <span data-term="blSecondary" data-min></span> per i confronti e porta il ciclo al passo 2. Il programma aperto resta quello corrente. Se la copia esiste già, premi <strong>Già fatta, avanti</strong>.</p>
+
+<h4 id="g-portafoglio-copie-versione">Riaprire una versione come copia</h4>
+<p><strong>Prima di cominciare</strong>: ogni <kbd>F9</kbd> salva una versione; il pulsante è spento sulle versioni che conservano solo la sintesi delle date.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Programma › Schedulazione</span>.</div></li>
+  <li><div>Nel riquadro <strong>Storico versioni</strong> premi <strong>Ripristina come copia</strong> sulla riga della versione.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la versione diventa una copia nel nodo BKG con il codice del programma seguito da "- versione" e il numero, e si apre. Il programma corrente non cambia.</p>
+
+<h4 id="g-portafoglio-copie-confrontare">Confrontare una copia con il programma corrente</h4>
+<p><strong>Prima di cominciare</strong>: apri il programma corrente del lavoro.</p>
+<ol class="steps">
+  <li><div>Nel Portafoglio, nel riquadro <strong>Copie e scenari</strong>, premi <strong>Confronta</strong>: si apre <span class="path">Controllo › Earned Value</span>.</div></li>
+  <li><div>Nel riquadro <strong>Confronti</strong> scegli <strong>Programma contro programma</strong>.</div></li>
+  <li><div>In <strong>A</strong> scegli la copia (es. ED-A_scenario+10%); in <strong>B</strong> resta il programma aperto.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la tabella mostra, <span data-term="activity" data-min></span> per <span data-term="activity" data-min></span>, gli scostamenti di date e di budget tra i due programmi. Nessun dato cambia. Nei dati dimostrativi la copia ED-A_scenario+10% finisce il 17/11/27 contro il 14/10/27 del corrente: Scostamento fine (A - B) +23 g.</p>
+
 <h3 id="g-portafoglio-studio"><span class="n">2.4</span>Progetti di studio</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Un progetto di studio è una copia nel nodo BKG in cui gli elementi accesi del registro (<span data-term="risk" data-min></span> e <span data-term="issue" data-min></span>) sono già applicati e le assunzioni sono scritte. Nasce dall'anteprima <a href="#g-gl-whatif">what-if</a> (vedi <a href="#g-controllo-whatif">6.6</a>) e non è mai il programma corrente.</p>
+
+<h4 id="g-portafoglio-studio-creare">Creare un progetto di studio</h4>
+<p><strong>Prima di cominciare</strong>: almeno un elemento (<a href="#g-gl-risk"><span data-term="risk" data-min></span></a> o <a href="#g-gl-issue"><span data-term="issue" data-min></span></a>) deve essere acceso, con giorni lavorativi e <span data-term="activity" data-min></span> interessata (vedi <a href="#g-controllo-issue">6.5</a>); altrimenti il pulsante resta spento.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Controllo › <span data-term="result"></span></span>.</div></li>
+  <li><div>Premi <strong>Anteprima tempi con rischi accesi</strong>.</div></li>
+  <li><div>Leggi Fine di oggi, Fine con rischi accesi, Scostamento e l'elenco Attività spostate.</div></li>
+  <li><div>Se serve, scrivi in <strong>Altre assunzioni (per il progetto di studio)</strong> (es. Squadre e turni invariati).</div></li>
+  <li><div>Premi <strong>Crea progetto di studio</strong>.</div></li>
+  <li><div>Nel messaggio in basso premi <strong>Apri</strong> (resta visibile pochi secondi; poi lo trovi nel Portafoglio).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nel nodo BKG nasce il programma "codice - studio data" (es. ED-A_2026-10-31 - studio 20/12/26). La durata di ogni <span data-term="activity" data-min></span> interessata cresce dei giorni indicati (la <span data-term="rd" data-min></span>, se è già iniziata) e il programma è ricalcolato. Le assunzioni sono una riga per ogni elemento più le altre che hai scritto. Il programma corrente non cambia. Nei dati dimostrativi, con R-03 Ritardo fornitura acciaio acceso a 15 giorni su A1015, la fine passa dal 14/10/27 al 29/10/27 (+11 g lavorativi).</p>
+
+<h4 id="g-portafoglio-studio-usare">Riconoscere un progetto di studio e confrontarlo</h4>
+<p><strong>Prima di cominciare</strong>: apri il progetto di studio dal Portafoglio o dalla barra in alto.</p>
+<ol class="steps">
+  <li><div>Sotto la barra in alto leggi la fascia <strong>Progetto di studio (what-if): non è il programma corrente.</strong></div></li>
+  <li><div>Premi il numero di assunzioni (es. 2 assunzioni) per leggerle.</div></li>
+  <li><div>Premi <strong>Esporta il confronto con il corrente</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: si scarica un file Excel con la fine dei due programmi, lo scostamento in giorni lavorativi e, per ogni <span data-term="activity" data-min></span> spostata, inizio e fine correnti e di studio con le variazioni. Nel Portafoglio il progetto di studio porta l'etichetta "Studio", sia nell'Albero EPS sia in Copie e scenari.</p>
+<figure><div class="fig"><img src="img/progetto-studio-fascia.png" alt="Barra in alto con un progetto di studio aperto e la fascia con le assunzioni e il pulsante di esportazione"></div><figcaption><b>Fascia del progetto di studio.</b> Ricorda che non è il programma corrente e mostra le assunzioni.</figcaption></figure>
+<div class="box warn"><span class="lab">Attenzione</span><p>Le modifiche fatte su un progetto di studio restano lì: per portarle nel programma corrente vanno rifatte sul programma del nodo CURR.</p></div>
 </div>
 </section>
 
@@ -596,8 +728,13 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   // Termini del lessico: <span data-term="spi"></span>, base da ?lessico=pm|cos (predefinita pm), forma con data-forma="esteso"
   var q = new URLSearchParams(location.search), base = q.get('lessico') === 'cos' ? 'cos' : 'pm';
   document.querySelectorAll('[data-term]').forEach(function(el){
-    var v = M.Lex.label(el.getAttribute('data-term'), base, el.getAttribute('data-forma') || 'breve');
+    var v = M.Lex.label(el.getAttribute('data-term'), el.getAttribute('data-base') || base, el.getAttribute('data-forma') || 'breve');
     el.textContent = el.hasAttribute('data-min') ? M.Lex.low(v) : v;
+  });
+  // Titoli del glossario nelle due forme: la seconda si nasconde se uguale alla prima
+  document.querySelectorAll('.gl-alt').forEach(function(a){
+    var t = a.querySelector('[data-term]'), f = a.previousElementSibling;
+    if (t && f && t.textContent.toLowerCase() === f.textContent.toLowerCase()) a.hidden = true;
   });
   // Indice: apertura su mobile ed evidenziazione del capitolo
   var btn=document.getElementById('tocBtn'), nav=document.getElementById('tocNav');
