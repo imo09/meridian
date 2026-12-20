@@ -3,7 +3,7 @@
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc, L = M.L, low = (k, f) => M.Lex.low(L(k, f)), fill = (t) => M.Lex.fill(t);
   /* sottopagina dell'indirizzo -> sezione della struttura */
-  const SUBS = { eps: 'eps', wbs: 'wbs', calendari: 'cal', risorse: 'res', codici: 'codes', curve: 'curves', periodi: 'fp', tavole: 'draw' };
+  const SUBS = { eps: 'eps', wbs: 'wbs', calendari: 'cal', risorse: 'res', codici: 'codes', curve: 'curves', periodi: 'fp', tavole: 'draw', prezzi: 'prices' };
   const can = () => S.can('structure');
   const dis = () => (can() ? '' : ' disabled');
   const DAYS = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
@@ -91,6 +91,23 @@
     return UI.card(L('fperiods') + ' (mensili)', UI.table(['Periodo', 'Inizio', 'Fine', 'Stato'], rows) + (can() ? '<div class="acts"><label class="lbl">Crea periodi mensili fino a <input class="inp sm" type="month" id="fp-to"></label><button type="button" class="btn sm" data-a="fpBatch">Batch create</button></div>' : '') + '<p class="help">I periodi sono globali e non si modificano dopo l\'uso: un mese già storicizzato non si divide più in settimane.</p>', { info: 'fperiods' });
   }
 
+  /* elenco prezzi contrattuale del progetto: voci modificabili, quantità e importi dalle righe di ricavo (T-60) */
+  function tabPrices() {
+    const p = S.P(); const can = S.can('cost'); const d = can ? '' : ' disabled';
+    const uses = new Map();
+    (p.activities || []).forEach((a) => (a.rev || []).forEach((rv) => { const u = uses.get(rv.itemId) || { qty: 0, done: 0 }; u.qty += Number(rv.qty) || 0; u.done += Number(rv.qtyDone) || 0; uses.set(rv.itemId, u); }));
+    const bad = M.Views.struttura._priceErr || {};
+    let tq = 0, td = 0;
+    const rows = (p.priceList || []).map((x, i) => {
+      const u = uses.get(x.id) || { qty: 0, done: 0 }; const pr = Number(x.price) || 0; tq += u.qty * pr; td += u.done * pr;
+      const inp = (k, cls, v) => '<input class="inp ' + cls + (bad.i === i && bad.k === k ? ' bad' : '') + '" value="' + esc(v) + '" data-c="priceF" data-i="' + i + '" data-k="' + k + '"' + d + (bad.i === i && bad.k === k ? ' aria-invalid="true" title="' + esc(bad.msg) + '"' : '') + ' aria-label="' + k + ' ' + esc(x.code) + '">';
+      return '<tr data-ctx="item" data-id="' + esc(x.id) + '"><td>' + inp('code', 'xs mono', x.code) + (bad.i === i && bad.k === 'code' ? '<span class="cmsg0">' + esc(bad.msg) + '</span>' : '') + '</td><td>' + inp('desc', 'md', x.desc || '') + '</td><td>' + inp('um', 'xxs', x.um || '') + '</td><td class="n">' + inp('price', 'xs n', U.num(pr)) + '</td><td class="n" data-v="' + u.qty + '" data-t="num">' + U.num(u.qty) + '</td><td class="n" data-v="' + (u.qty * pr) + '" data-t="eur">' + U.num(u.qty * pr) + '</td><td class="n" data-v="' + u.done + '" data-t="num">' + U.num(u.done) + '</td><td class="n" data-v="' + (u.done * pr) + '" data-t="eur">' + U.num(u.done * pr) + '</td><td>' + (can ? '<button type="button" class="ibx" data-a="priceDel" data-i="' + i + '" aria-label="Elimina la voce ' + esc(x.code) + '">' + UI.ic('trash', 15) + '</button>' : '') + '</td></tr>';
+    });
+    if (rows.length) rows.push('<tr class="tot"><td colspan="5"><b>Totale</b> (' + rows.length + ' voci)</td><td class="n"><b>' + U.num(tq) + '</b></td><td></td><td class="n"><b>' + U.num(td) + '</b></td><td></td></tr>');
+    return UI.card('Elenco prezzi - ' + p.code, UI.table(['Codice', 'Descrizione', 'UM', { t: 'Prezzo unitario', n: 1 }, { t: 'Quantità contrattuale', n: 1 }, { t: 'Importo', n: 1 }, { t: 'Quantità eseguita', n: 1 }, { t: 'Prodotto', n: 1 }, ''], rows, { empty: 'Nessuna voce: aggiungine una o incolla l\'elenco da Excel', cls: 'compact' }) +
+      (can ? '<div class="acts"><button type="button" class="btn sm" data-a="priceAdd">' + UI.ic('plus', 15) + 'Voce</button><button type="button" class="btn sm" data-a="pricePaste">' + UI.ic('paste', 15) + 'Incolla da Excel</button><button type="button" class="btn sm" data-a="pricesExport">' + UI.ic('down', 15) + 'Esporta Excel</button></div>' : '') +
+      '<p class="help">Codici unici. Quantità e importi contrattuali vengono dalle righe di ricavo delle attività che usano la voce.</p>');
+  }
   function tabDraw() {
     const ctx = VH.ctx(); const p = ctx.p;
     const lastF9 = ctx.s.ranAt ? ctx.s.ranAt.slice(0, 10) : '';
@@ -107,7 +124,7 @@
     title: 'Struttura',
     render() {
       const t = SUBS[M.App.route().sub] || 'wbs';
-      const body = { eps: tabEps, wbs: tabWbs, cal: tabCal, res: tabRes, codes: tabCodes, curves: tabCurves, fp: tabFp, draw: tabDraw }[t]();
+      const body = { eps: tabEps, wbs: tabWbs, cal: tabCal, res: tabRes, codes: tabCodes, curves: tabCurves, fp: tabFp, draw: tabDraw, prices: tabPrices }[t]();
       const p = S.P();
       return '<div class="head"><div><p class="ey">Enterprise › ' + esc(p.work || '') + ' › ' + esc(p.status) + '</p><h1>Struttura</h1><p class="sub">Si imposta in quest\'ordine: EPS e OBS, anagrafiche comuni, poi progetto e WBS.</p></div><div class="acts"><a class="btn" href="#/scambio">Importa XER o XML</a><a class="btn-p" href="#/attivita">Vai alle attività</a></div></div>' + body;
     }
@@ -158,6 +175,18 @@
     codeTypeAdd() { if (!guard()) return; UI.prompt('Nuovo tipo di codice', 'Nome (es. Disciplina)', '', (n) => { if (!n) return; S.db.codeTypes.push({ id: U.slug(n).toUpperCase().slice(0, 8) || U.uid('CT'), name: n, scope: 'global', values: [] }); sv(); }); },
     udfAdd() { if (!guard()) return; S.db.udfTypes.push({ id: U.uid('u'), name: 'Nuovo campo', type: 'text' }); sv(); },
     udfDel(el) { if (!guard()) return; S.db.udfTypes.splice(Number(el.getAttribute('data-i')), 1); sv(); },
+    priceAdd() {
+      const p = S.P(); let n = (p.priceList || []).length + 1; let code = 'EP.' + String(n).padStart(3, '0');
+      while ((p.priceList || []).some((x) => x.code === code)) { n++; code = 'EP.' + String(n).padStart(3, '0'); }
+      S.mutate((w) => { w.priceList = (w.priceList || []).concat([{ id: U.uid('pz'), code, desc: '', um: '', price: 0 }]); }, { cap: 'cost', affects: false, label: 'Nuova voce di elenco prezzi ' + code });
+      setTimeout(() => { const i = U.$$('[data-c="priceF"][data-k="desc"]').pop(); if (i) i.focus(); }, 40);
+    },
+    pricePaste() { M.Paste.open('', 'prices'); },
+    priceDel(el) {
+      const i = Number(el.getAttribute('data-i')); const it = (S.P().priceList || [])[i]; if (!it) return;
+      if (S.mutate((w) => { w.priceList = (w.priceList || []).filter((x) => x.id !== it.id); }, { cap: 'cost', affects: false, label: 'Elimina voce ' + it.code }))
+        UI.toast('Eliminata la voce ' + it.code + '.', 'ok', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } });
+    },
     curveAdd() { if (!guard()) return; S.db.curves = S.db.curves || []; const c = M.Curves.resolve('costante'); const item = { id: U.uid('cv'), name: 'Curva personalizzata ' + (S.db.curves.length + 1), start: 0, end: 0, points: c.points.slice() }; S.db.curves.push(item); sv(); M.A.curveEditLib({ getAttribute: () => item.id }); },
     curveDup(el) { if (!guard()) return; const c = M.Curves.resolve(el.getAttribute('data-id'), S.db); S.db.curves = S.db.curves || []; S.db.curves.push({ id: U.uid('cv'), name: c.name + ' (copia)', start: c.start || 0, end: c.end || 0, points: c.points.slice() }); sv(); },
     /* modifica di una curva della libreria con l'editor, su un importo di esempio di 100.000,00 € in 12 mesi */
@@ -195,6 +224,16 @@
     }
   });
   Object.assign(M.C, {
+    /* modifica sul posto di una voce: il codice doppio resta in rosso con il motivo */
+    priceF(el) {
+      const i = Number(el.getAttribute('data-i')), k = el.getAttribute('data-k'); const p = S.P(); const it = (p.priceList || [])[i]; if (!it) return;
+      let v = el.value;
+      const fail = (msg) => { M.Views.struttura._priceErr = { i, k, msg }; el.classList.add('bad'); el.title = msg; el.setAttribute('aria-invalid', 'true'); UI.toast(msg, 'warn'); };
+      if (k === 'code') { v = String(v).trim(); if (!v) return fail('Il codice non può essere vuoto.'); if (p.priceList.some((x, j) => j !== i && String(x.code).trim().toLowerCase() === v.toLowerCase())) return fail('Codice ' + v + ' già usato da un\'altra voce.'); }
+      if (k === 'price') { const n = U.parseNum(v); if (Number.isNaN(n) || n < 0) return fail('Prezzo non valido: un numero da 0 in su.'); v = Math.round(n * 100) / 100; }
+      M.Views.struttura._priceErr = null;
+      S.mutate((w) => { const x = (w.priceList || []).find((y) => y.id === it.id); if (x) x[k] = v; }, { cap: 'cost', affects: false, label: 'Voce ' + it.code + ': ' + ({ code: 'codice', desc: 'descrizione', um: 'unità di misura', price: 'prezzo' })[k] });
+    },
     obsName(el) { if (!guard()) return; const o = S.db.obs.find((x) => x.id === el.getAttribute('data-id')); if (o) o.name = el.value; svq(); },
     wbsName(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const n = w.wbs.find((x) => x.id === id); if (n) n.name = el.value; }, { affects: false }); },
     wbsCode(el) { const id = el.getAttribute('data-id'); S.mutate((w) => { const n = w.wbs.find((x) => x.id === id); if (n) n.code = el.value.trim(); }, { affects: false }); },

@@ -904,3 +904,5 @@ td[data-letter]::after { content: attr(data-letter); position: absolute; top: 1p
 .dsec.acurve { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .cvsel { display: inline-flex; align-items: center; gap: 2px; }
 .cvsel select { max-width: 190px; }
+.cmsg0 { display: block; font-size: 11.5px; color: var(--bad); }
+.inp.bad { border-color: var(--bad); background: var(--bad-bg); }

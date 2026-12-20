@@ -10,9 +10,10 @@
     rels: { label: 'Legami', key: 'succ', fields: () => ({ pred: 'Predecessore (ID)', succ: 'Successore (ID)', type: 'Tipo legame', lag: 'Lag (g)' }) },
     assign: { label: 'Assegnazioni', key: 'act', fields: () => ({ act: 'ID attività', res: 'Risorsa (codice o nome)', upd: L('upd'), bud: L('budgeted'), actual: L('actual'), rem: L('remaining') }) },
     progress: { label: 'Avanzamento', key: 'code', fields: () => ({ code: 'ID attività', as: L('as'), af: L('af'), pct: L('physPct'), rd: L('rd'), actH: 'Ore ' + M.Lex.low(L('actual')) }) },
+    prices: { label: 'Elenco prezzi', key: 'code', fields: () => ({ code: 'Codice', desc: 'Descrizione', um: 'UM', price: 'Prezzo unitario' }) },
     costs: { label: 'Righe di costo', key: 'act', fields: () => ({ act: 'ID attività', company: 'Impresa', desc: 'Descrizione', mat: 'Materiale', um: 'UM', qty: 'Quantità', unit: 'Costo unitario', qtyDone: 'Q.tà eseguita', actual: 'Consuntivo', dist: 'Distribuzione', kind: 'Natura', cbs: 'Conto' }) }
   };
-  const SYN = { code: ['id', 'id attivita', 'activity id', 'codice', 'task code', 'id attivita'], name: ['nome', 'descrizione attivita', 'activity name', 'nome attivita', 'task name'], od: ['durata', 'dur', 'original duration', 'durata originale', 'dur orig'], rd: ['rimanente', 'remaining', 'durata rimanente', 'remaining duration', 'rim'], as: ['inizio reale', 'actual start', 'started'], af: ['fine reale', 'actual finish', 'finished'], pct: ['%', 'percentuale', '% fisica', 'physical %', 'physical % complete', '% completamento'], preds: ['predecessori', 'predecessors', 'legami'], wbs: ['wbs', 'codice wbs'], act: ['id attivita', 'attivita', 'activity id', 'id'], res: ['risorsa', 'resource'], pred: ['predecessore', 'pred', 'predecessor'], succ: ['successore', 'succ', 'successor'], type: ['tipo', 'tipo legame', 'relationship type'], lag: ['lag', 'ritardo'], qty: ['quantita', 'q ta'], unit: ['costo unitario', 'prezzo', 'prezzo unitario', 'costo unit'], company: ['impresa', 'fornitore', 'vendor'], desc: ['descrizione', 'descrizione lavoro'], mat: ['materiale', 'tipo materiale'], um: ['um', 'unita di misura', 'unita'], qtyDone: ['q ta eseguita', 'quantita eseguita', 'eseguito'], actual: ['consuntivo', 'actual', 'costo effettivo'], actH: ['actual h', 'ore effettive', 'actual'], upd: ['unita per giorno', 'units time', 'units/time'], bud: ['budgeted', 'budget'] };
+  const SYN = { code: ['id', 'id attivita', 'activity id', 'codice', 'task code', 'id attivita'], name: ['nome', 'descrizione attivita', 'activity name', 'nome attivita', 'task name'], od: ['durata', 'dur', 'original duration', 'durata originale', 'dur orig'], rd: ['rimanente', 'remaining', 'durata rimanente', 'remaining duration', 'rim'], as: ['inizio reale', 'actual start', 'started'], af: ['fine reale', 'actual finish', 'finished'], pct: ['%', 'percentuale', '% fisica', 'physical %', 'physical % complete', '% completamento'], preds: ['predecessori', 'predecessors', 'legami'], wbs: ['wbs', 'codice wbs'], act: ['id attivita', 'attivita', 'activity id', 'id'], res: ['risorsa', 'resource'], pred: ['predecessore', 'pred', 'predecessor'], succ: ['successore', 'succ', 'successor'], type: ['tipo', 'tipo legame', 'relationship type'], lag: ['lag', 'ritardo'], qty: ['quantita', 'q ta'], unit: ['costo unitario', 'prezzo', 'prezzo unitario', 'costo unit'], company: ['impresa', 'fornitore', 'vendor'], desc: ['descrizione', 'descrizione lavoro'], mat: ['materiale', 'tipo materiale'], um: ['um', 'unita di misura', 'unita'], qtyDone: ['q ta eseguita', 'quantita eseguita', 'eseguito'], actual: ['consuntivo', 'actual', 'costo effettivo'], actH: ['actual h', 'ore effettive', 'actual'], upd: ['unita per giorno', 'units time', 'units/time'], bud: ['budgeted', 'budget'] , desc: ['descrizione', 'descrizione voce', 'voce', 'lavorazione'], um: ['um', 'u m', 'unita di misura', 'unita'], price: ['prezzo', 'prezzo unitario', 'importo unitario', 'euro um', 'prezzo euro'] };
   function autoMap(kind, headers) {
     const fields = KINDS[kind].fields();
     return headers.map((h) => {
@@ -61,6 +62,20 @@
           if (row.pct !== undefined && row.pct !== '') { const n = U.parseNum(row.pct); if (Number.isNaN(n) || n < 0 || n > 100) errs.pct = '% non valida'; else a.pct = n; }
           if (row.rd !== undefined && row.rd !== '') { const n = U.parseNum(row.rd); if (Number.isNaN(n) || n < 0) errs.rd = 'non valida'; else a.rd = n; }
           if (row.actH !== undefined && row.actH !== '') { const n = U.parseNum(row.actH); const lab = (a.assign || []).filter((x) => (S.res(x.resId) || {}).type === 'Labor'); if (Number.isNaN(n)) errs.actH = 'numero non valido'; else if (!lab.length) errs.actH = 'nessuna risorsa Labor'; else lab[0].act = n; }
+        }
+      } else if (kind === 'prices') {
+        /* elenco prezzi: le voci con codice già presente si aggiornano, le nuove si aggiungono */
+        const code = String(row.code || '').trim();
+        if (!code) { rep.skipped.push({ row: ri, msg: 'codice della voce mancante' }); return; }
+        let price;
+        if (row.price !== undefined && row.price !== '') { price = U.parseNum(row.price); if (Number.isNaN(price) || price < 0) errs.price = 'prezzo non valido'; }
+        if (!Object.keys(errs).length) {
+          p.priceList = p.priceList || [];
+          let it = p.priceList.find((x) => String(x.code).trim().toLowerCase() === code.toLowerCase());
+          if (!it) { it = { id: U.uid('pz'), code, desc: '', um: '', price: 0 }; p.priceList.push(it); rep.created++; }
+          if (row.desc !== undefined && row.desc !== '') it.desc = String(row.desc);
+          if (row.um !== undefined && row.um !== '') it.um = String(row.um);
+          if (price !== undefined) it.price = Math.round(price * 100) / 100;
         }
       } else if (kind === 'costs') {
         const a = map.get(String(row.act || '').trim().toLowerCase()); if (!a) errs.act = 'attività inesistente';
@@ -121,10 +136,10 @@
     apply() {
       const st = Paste.state; const parsed = Paste.parse(); if (!parsed) return;
       const objs = Paste.objs(parsed);
-      const cap = st.kind === 'costs' ? 'cost' : st.kind === 'progress' ? 'progress' : 'schedule';
+      const cap = st.kind === 'costs' || st.kind === 'prices' ? 'cost' : st.kind === 'progress' ? 'progress' : 'schedule';
       let rep = null;
-      const affects = st.kind !== 'costs';
-      const ok = S.mutate((w) => { rep = applyTable(w, st.kind, objs, { addNew: st.addNew }); }, { cap, affects, origin: 'incolla' });
+      const affects = st.kind !== 'costs' && st.kind !== 'prices';
+      const ok = S.mutate((w) => { rep = applyTable(w, st.kind, objs, { addNew: st.addNew }); }, { cap, affects, origin: 'incolla', label: st.kind === 'prices' ? 'Incolla elenco prezzi (' + objs.length + ' righe)' : undefined });
       UI.closeModal();
       if (!ok) return;
       Paste.report(rep, KINDS[st.kind].label);
@@ -135,6 +150,12 @@
     }
   };
   M.Paste = Paste;
+  /* elenco prezzi in Excel: numeri come numeri, con il modello vuoto da compilare */
+  function pricesSheet(items) { return [['Codice', 'Descrizione', 'UM', 'Prezzo unitario']].concat(items.map((x) => [x.code, x.desc || '', x.um || '', Number(x.price) || 0])); }
+  Object.assign(M.A, {
+    pricesExport() { const p = S.P(); U.download('Elenco_prezzi_' + U.slug(p.code) + '.xlsx', M.Zip.xlsx([{ name: 'Elenco prezzi', rows: pricesSheet(p.priceList || []), freeze: 1, autoFilter: true, cols: [14, 60, 8, 16] }])); },
+    pricesTemplate() { U.download('Modello_elenco_prezzi.xlsx', M.Zip.xlsx([{ name: 'Elenco prezzi', rows: pricesSheet([{ code: 'EP.001', desc: 'Esempio: scavo di sbancamento', um: 'm³', price: 8.5 }]), freeze: 1, cols: [14, 60, 8, 16] }])); }
+  });
 
   /* ---------- export della vista attività in Excel ---------- */
   M.Views.exportActivitiesView = function () {
@@ -208,6 +229,7 @@
     const n = norm(name); const h = (header || []).map(norm).join(' ');
     if (n.includes('legam') || (h.includes('predecessore') && h.includes('successore'))) return 'rels';
     if (n.includes('assegn')) return 'assign';
+    if (n.includes('prezz') || (h.includes('prezzo') && (h.includes('um') || h.includes('unita di misura')) && !h.includes('id attivita'))) return 'prices';
     if (n.includes('costo') || h.includes('costo unitario')) return 'costs';
     if (n.includes('avanz')) return 'progress';
     return 'activities';
@@ -222,7 +244,7 @@
     render() {
       const p = S.P(); const t = M.App.route().sub === 'import' ? 'import' : 'export';
       const can = S.can('exchange');
-      const exp = '<div class="row">' + UI.card('Excel e CSV', '<ul class="actions"><li><span><b>Vista attività corrente</b>: colonne, filtri e raggruppamenti come a schermo</span><button type="button" class="btn sm" data-a="exportView">Excel</button></li><li><span><b>Modello completo</b>: attività, legami, assegnazioni, righe di costo, avanzamento (reimportabile)</span><button type="button" class="btn sm" data-a="exportTemplate">Excel</button></li><li><span><b>Attività in CSV</b> (separatore punto e virgola)</span><button type="button" class="btn sm" data-a="exportCsv">CSV</button></li><li><span><b>Righe di costo</b></span><button type="button" class="btn sm" data-a="costExport">Excel</button></li></ul>', { info: 'export', style: 'flex:1 1 420px' }) +
+      const exp = '<div class="row">' + UI.card('Excel e CSV', '<ul class="actions"><li><span><b>Vista attività corrente</b>: colonne, filtri e raggruppamenti come a schermo</span><button type="button" class="btn sm" data-a="exportView">Excel</button></li><li><span><b>Modello completo</b>: attività, legami, assegnazioni, righe di costo, avanzamento (reimportabile)</span><button type="button" class="btn sm" data-a="exportTemplate">Excel</button></li><li><span><b>Attività in CSV</b> (separatore punto e virgola)</span><button type="button" class="btn sm" data-a="exportCsv">CSV</button></li><li><span><b>Righe di costo</b></span><button type="button" class="btn sm" data-a="costExport">Excel</button></li><li><span><b>Elenco prezzi</b> (reimportabile) e modello vuoto da compilare</span><span class="acts"><button type="button" class="btn sm" data-a="pricesExport">Excel</button><button type="button" class="btn sm" data-a="pricesTemplate">Modello</button></span></li></ul>', { info: 'export', style: 'flex:1 1 420px' }) +
         UI.card('Progetto meridian', '<ul class="actions"><li><span><b>Progetto meridian (.json)</b>: il progetto con i calendari, le risorse, i codici, le curve e i conti di costo che usa; si reimporta come copia</span><button type="button" class="btn sm" data-a="exportJson">JSON</button></li></ul>', { style: 'flex:1 1 320px' }) +
         UI.card('Formati di scambio', '<ul class="actions"><li><span><b>XER</b>: progetto, calendari, WBS, attività, legami, risorse, assegnazioni, spese, codici</span><button type="button" class="btn sm" data-a="exportXer">XER</button></li><li><span><b>PMXML (XML)</b>, versione semplificata: progetto, WBS, attività, legami e calendari</span><button type="button" class="btn sm" data-a="exportP6xml">XML</button></li><li><span><b>MSPDI (XML)</b>: progetto, attività, legami e calendari. I file .mpp non sono supportati.</span><button type="button" class="btn sm" data-a="exportMsp">XML</button></li></ul><p class="help">Ogni export segnala cosa non è rappresentabile. Nessuna promessa di round trip perfetto con XER.</p>', { info: 'export', style: 'flex:1 1 420px' }) +
         UI.card('PDF e immagini', '<ul class="actions"><li><span><b>PDF della vista</b>: stampa del Gantt o di qualsiasi pagina con il layout di stampa</span><button type="button" class="btn sm" data-a="printView">PDF</button></li><li><span><b>Immagine del Gantt</b> (PNG)</span><button type="button" class="btn sm" data-a="ganttPng">PNG</button></li><li><span><b>Immagine del reticolo</b>: dal Reticolo, pulsante Immagine</span><a class="btn sm" href="#/programma/reticolo">Apri</a></li></ul>', { style: 'flex:1 1 320px' }) + '</div>';
