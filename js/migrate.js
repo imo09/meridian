@@ -26,9 +26,14 @@
     };
   }
 
-  /* porta il database allo schema 2; restituisce true se ha cambiato qualcosa */
+  /* porta il database allo schema 2, poi aggiunge i modelli di pagina predefiniti mancanti; true se ha cambiato qualcosa */
   function run(db) {
     if (!db) return false;
+    const changed = toSchema2(db);
+    const added = M.PrintTpl ? M.PrintTpl.ensure(db) : 0;
+    return changed || added > 0;
+  }
+  function toSchema2(db) {
     db.meta = db.meta || {};
     if (db.meta.schema >= 2) return false;
     db.meta.app = 'meridian';

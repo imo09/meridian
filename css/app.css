@@ -916,3 +916,25 @@ td[data-letter]::after { content: attr(data-letter); position: absolute; top: 1p
 .band.study { background: var(--sky); color: var(--fg); border-bottom-color: var(--c-1); }
 .band.study .assum summary { cursor: pointer; font-weight: 600; }
 .band.study .assum ul { margin: 4px 0 0; }
+
+/* modelli di pagina: editor e anteprima in scala (T-69) */
+.tpl-ed { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+.tpl-ed .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+.tpl-prev { position: sticky; top: 0; }
+.tband-ed { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 10px 0; }
+.tband-ed legend { font-weight: 700; padding: 0 4px; }
+.tzone { border-top: 1px solid var(--line-2); padding: 6px 0; }
+.tpart { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.tpart .sw-c { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); }
+.tthumb { height: 28px; max-width: 120px; object-fit: contain; }
+.tpage { background: var(--surface); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); display: flex; flex-direction: column; box-sizing: border-box; }
+.tband { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; flex: none; overflow: hidden; }
+.tband.hd.line { border-bottom: 1px solid var(--fg); }
+.tband.ft.line { border-top: 1px solid var(--fg); }
+.tz { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; overflow: hidden; }
+.tz.a-center { justify-content: center; } .tz.a-right { justify-content: flex-end; }
+.timg { display: inline-flex; align-items: center; max-width: 100%; }
+.timg svg { height: 100%; width: auto; }
+.timg.ph { border: 1px dashed var(--muted); color: var(--muted); font-size: 8px; padding: 0 4px; }
+.tbody { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; background: var(--line-2); margin: 3px 0; }
+@media (max-width: 900px) { .tpl-ed { grid-template-columns: 1fr; } }
