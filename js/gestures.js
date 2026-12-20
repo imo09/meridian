@@ -270,5 +270,71 @@
     cancel() {}
   });
 
+  /* ---------- sposta: una barra non iniziata lungo la sua riga ---------- */
+  const lo = (k) => M.Lex.low(M.L(k));
+  function moveInfo(s) {
+    const p = S.P(); const r = (p.sched && p.sched.acts || {})[s.id];
+    if (!r) return null;
+    const cal = calOf(s.a);
+    const from = s.a.type === 'finish' ? r.ef - 1 : r.es;
+    const to = G.snap(from + (s.day - s.day0), s.a);
+    const DD = U.dnOf(p.dataDate);
+    const drv = p.rels.find((x) => x.succ === s.id && p.sched.rels && p.sched.rels[x.id] && p.sched.rels[x.id].driving) || null;
+    return { r, cal, from, to, days: M.Cal.between(cal, from, to), before: to <= DD, drv };
+  }
+  const setCstr = (id, d) => (w) => { const a = w.activities.find((x) => x.id === id); if (a) a.cstr = { t: 'SNET', d: U.isoOf(d) }; };
+  const addLag = (relId, n) => (w) => { const r = w.rels.find((x) => x.id === relId); if (r) r.lag = (Number(r.lag) || 0) + n; };
+  function moveDo(s, m, how) {
+    const a = s.a;
+    if (how === 'lag' && m.drv) {
+      const pc = (act(m.drv.pred) || {}).code || '';
+      G.commit(addLag(m.drv.id, m.days), 'Sposta ' + a.code + ': ' + lo('lag') + ' ' + (m.days > 0 ? '+' : '') + m.days + ' g su ' + pc + ' ' + m.drv.type);
+      return;
+    }
+    if (how === 'lag') M.UI.toast(a.code + ' non ha un legame che la comanda: lo spostamento diventa un vincolo.', 'info');
+    G.commit(setCstr(a.id, m.to), 'Sposta ' + a.code + ': ' + M.Lex.low(M.CPM.CSTR.SNET) + ' ' + U.fd(m.to));
+  }
+  G.define('move', {
+    allow(s) {
+      const a = s.a; const pref = (S.pref('gestures') || {}).sameRow || 'moveConstraint';
+      if (!a) return 'Nessuna attività.';
+      if (pref === 'off') return 'Lo spostamento delle barre è spento in Impostazioni > Gesti.';
+      if (a.type === 'wbs' || a.type === 'loe') return 'Riassuntivi e attività di supporto prendono le date dalle altre attività.';
+      if (a.as) return 'L\'attività è iniziata: le date reali non si spostano.';
+      if (!moveInfo(s)) return 'Lancia F9 prima di spostare le barre.';
+      return true;
+    },
+    start(s) { const gb = s.svg.querySelector('g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(s.id) : s.id) + '"]'); s.bar = G.barBox(s.id); s.by = gb ? Number(gb.getAttribute('data-y')) : s.y0; },
+    move(s) {
+      const m = moveInfo(s); if (!m) return;
+      const dx = G.xOf(m.to) - G.xOf(m.from);
+      const b = s.bar || { x1: G.xOf(m.from), x2: G.xOf(m.from) + 8 };
+      const y = s.by;
+      const mile = M.CPM.isMile(s.a);
+      let h = mile ? '<path d="M' + (b.x1 + (b.x2 - b.x1) / 2 + dx) + ' ' + (y + 6) + 'l7 7 -7 7 -7 -7z" class="gxs"/>' : '<rect x="' + (b.x1 + dx) + '" y="' + (y + 6) + '" width="' + Math.max(2, b.x2 - b.x1) + '" height="13" rx="1" class="gxs"/>';
+      if (dx) { const x0 = mile ? b.x1 + (b.x2 - b.x1) / 2 : b.x1, x1 = x0 + dx, yy = y + 24, d = dx > 0 ? -5 : 5; h += '<path d="M' + x0 + ' ' + yy + 'H' + x1 + 'M' + (x1 + d) + ' ' + (yy - 4) + 'L' + x1 + ' ' + yy + 'L' + (x1 + d) + ' ' + (yy + 4) + '" class="gxa"/>'; }
+      G.draw(h);
+      const head = '<b>Sposta: ' + U.esc(M.Lex.low(M.CPM.CSTR.SNET)) + ' ' + U.fd(m.to) + '</b>';
+      if (m.before) { G.tip(head + '<small>prima della ' + U.esc(lo('dataDate')) + ': il rilascio non cambia nulla</small>'); return; }
+      const pref = (S.pref('gestures') || {}).sameRow || 'moveConstraint';
+      const what = pref === 'moveLag' ? (m.drv ? lo('lag') + ' ' + (m.days > 0 ? '+' : '') + m.days + ' g sul legame che la comanda' : 'nessun legame che la comanda: crea un vincolo') : pref === 'ask' ? 'al rilascio: vincolo o ' + lo('lag') : 'crea un vincolo';
+      const fn = pref === 'moveLag' && m.drv ? addLag(m.drv.id, m.days) : setCstr(s.id, m.to);
+      G.estimateLater(fn, (r) => G.tip(head + '<small>' + U.esc(what) + '</small><small>' + G.deltaText(r) + '</small>'));
+    },
+    end(s) {
+      const m = moveInfo(s); if (!m || m.before || m.to === m.from) return;
+      const pref = (S.pref('gestures') || {}).sameRow || 'moveConstraint';
+      if (pref === 'ask' || s.alt) {
+        M.UI.contextMenu(s.ev.clientX, s.ev.clientY, [
+          { label: 'Vincolo: ' + M.Lex.low(M.CPM.CSTR.SNET) + ' ' + U.fd(m.to), run: () => moveDo(s, m, 'cstr') },
+          { label: M.L('lag') + ' ' + (m.days > 0 ? '+' : '') + m.days + ' g sul legame che la comanda', disabled: !m.drv, reason: 'Nessun legame comanda questa attività', run: () => moveDo(s, m, 'lag') }
+        ]);
+        return;
+      }
+      moveDo(s, m, pref === 'moveLag' ? 'lag' : 'cstr');
+    },
+    cancel() {}
+  });
+
   M.Gesture = G;
 })(window.M = window.M || {});
