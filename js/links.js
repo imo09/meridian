@@ -152,7 +152,7 @@
     /* scostamento sulla fine: Gantt del progetto con il Focus Percorso critico */
     varFine: (pid) => { if (!onProject(pid)) return; M.Focus.apply('crit', { render: false }); goGantt(); },
     /* SPI: attività in ritardo sulla baseline (fine prevista oltre la fine di baseline) */
-    spi: (pid) => { if (!onProject(pid)) return; temp('Da SPI: in ritardo sulla baseline', { conds: [{ field: 'varFinish', op: '<', value: 0 }] }); goGantt(); },
+    spi: (pid) => { if (!onProject(pid)) return; temp('Da ' + M.L('spi') + ': in ritardo sulla ' + M.Lex.low(M.L('baseline')), { conds: [{ field: 'varFinish', op: '<', value: 0 }] }); goGantt(); },
     /* CPI: Costi e ricavi per WBS, dal CPI più basso */
     cpi: (pid) => { if (!onProject(pid)) return; S.ui.costDim = 'wbs'; S.ui.costSort = 'cpi'; S.saveUi(); App().go('costi', 'sintesi'); },
     eac: (pid) => { if (!onProject(pid)) return; App().go('costi', 'sintesi'); },

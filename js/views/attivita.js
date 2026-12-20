@@ -223,8 +223,8 @@
 
   function pathsBar(ctx) {
     const s = ctx.s; if (!s.paths) return '';
-    const crit = S.S().criticalMode === 'TF' ? 'Total float ≤ ' + S.S().tfThreshold : 'Longest Path';
-    return '<div class="pathsbar"><b>Percorsi critici: ' + s.paths.length + '</b>' + UI.i('paths') + s.paths.map((x) => '<button type="button" class="pchip' + ((M.Focus.effective().filter || {}).special === 'path:' + x.n ? ' on' : '') + '" data-a="filterPath" data-n="' + x.n + '" title="Filtra il percorso ' + x.n + '"><i style="background:' + VH.pathColor(x.n) + '"></i>P' + x.n + ': ' + x.count + ' att., ' + U.int(x.length) + ' g, TF ' + U.int(x.float) + '</button>').join('') + (S.S().subOn ? '<span class="pchip static"><i style="background:' + VH.SUBCOLOR + '"></i>Sub-critiche (float ≤ ' + S.S().subThreshold + ' g): ' + s.subCount + '</span>' + UI.i('subcrit') : '') + '<span class="muted small">Criterio: ' + crit + '</span>' + UI.i('critical') + '</div>';
+    const crit = S.S().criticalMode === 'TF' ? M.L('tf', 'esteso') + ' ≤ ' + S.S().tfThreshold : M.L('longest');
+    return '<div class="pathsbar"><b>Percorsi critici: ' + s.paths.length + '</b>' + UI.i('paths') + s.paths.map((x) => '<button type="button" class="pchip' + ((M.Focus.effective().filter || {}).special === 'path:' + x.n ? ' on' : '') + '" data-a="filterPath" data-n="' + x.n + '" title="Filtra il percorso ' + x.n + '"><i style="background:' + VH.pathColor(x.n) + '"></i>P' + x.n + ': ' + x.count + ' att., ' + U.int(x.length) + ' g, ' + M.L('tf') + ' ' + U.int(x.float) + '</button>').join('') + (S.S().subOn ? '<span class="pchip static"><i style="background:' + VH.SUBCOLOR + '"></i>Sub-critiche (float ≤ ' + S.S().subThreshold + ' g): ' + s.subCount + '</span>' + UI.i('subcrit') : '') + '<span class="muted small">Criterio: ' + crit + '</span>' + UI.i('critical') + '</div>';
   }
 
   function traceBar(ctx, tr) {
@@ -259,7 +259,7 @@
       else {
         const gh = ganttHtml(ctx, rows, tr);
         content = '<div class="gw" id="gw"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, rows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
-          UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => ['Percorso critico ' + x.n, VH.pathColor(x.n)])).concat([['Sub-critico', VH.SUBCOLOR], ['Baseline ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], ['Level of Effort', 'var(--g-loe)'], ['Data date ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
+          UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => [M.L('critPath') + ' ' + x.n, VH.pathColor(x.n)])).concat([[M.L('subcrit'), VH.SUBCOLOR], [M.L('baseline') + ' ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], [M.L('loe', 'esteso'), 'var(--g-loe)'], [M.L('dataDate') + ' ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
       }
       return '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Attività e Gantt</h1></div><div class="acts">' + changes +
         (canEdit ? '<button type="button" class="btn" data-a="addAct">' + UI.ic('plus') + 'Attività</button><button type="button" class="btn" data-a="pasteOpen">' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') : '') +
@@ -359,7 +359,7 @@
       UI.closeModal();
       const ctx = VH.ctx(); const tr = traceInfo(ctx); if (!tr) return;
       const fields = VH.fieldsAll(); const extra = cols().filter((k) => !['level', 'code', 'name', 'od', 'start', 'finish', 'tf', 'drawings', 'driverType'].includes(k));
-      const head = ['Livello', 'ID', 'Nome', 'Durata', 'Inizio', 'Fine', 'TF', 'Tipo legame', 'Lag', 'Margine (g)', 'Tipo driver', 'Tavole'].concat(extra.map((k) => fields[k].label));
+      const head = ['Livello', 'ID', 'Nome', 'Durata', 'Inizio', 'Fine', M.L('tf'), 'Tipo legame', M.L('lag'), 'Margine (g)', 'Tipo driver', 'Tavole'].concat(extra.map((k) => fields[k].label));
       const mk = (filt) => {
         const ids = [...tr.levels.entries()].filter(([, v]) => filt(v)).sort((a, b) => a[1] - b[1]);
         const rows = [head.map((h) => ({ v: h, s: 1 }))];
@@ -395,8 +395,8 @@
       const a = ctx.byId.get(id), r = ctx.s.acts[id] || {};
       const drv = (r.driverPreds || []).map((pid) => ctx.byId.get(pid).code).join(', ');
       const m = r.margin;
-      const lever = r.driverType === 'Legame' && drv ? (m ? 'Accorciando o anticipando ' + drv + ' recuperi al massimo ' + m.days + ' g su ' + a.code + ', poi spinge ' + m.by + '.' : 'Accorciando ' + drv + ' recuperi giorno per giorno: nessun altro vincolo.') : r.driverType === 'Vincolo' ? 'La data è imposta da un vincolo: si sposta solo rinegoziandolo.' : r.driverType === 'Data reale' ? 'Già iniziata: agisci sulla durata rimanente.' : r.driverType === 'Data date' ? 'Il rimanente parte dalla data date: agisci sulla durata rimanente.' : '';
-      return '<tr><td class="mono">' + (tr.levels.get(id) || 0) + '</td><td class="mono">' + esc(a.code) + '</td><td>' + esc(a.name) + '</td><td>' + esc(r.driverType || '') + '</td><td class="mono">' + esc(drv) + '</td><td class="n">' + (m ? m.days + ' g' : '') + '</td><td>' + esc(m ? m.by : '') + '</td><td>' + esc(lever) + '</td></tr>';
+      const lever = r.driverType === 'Legame' && drv ? (m ? 'Accorciando o anticipando ' + drv + ' recuperi al massimo ' + m.days + ' g su ' + a.code + ', poi spinge ' + m.by + '.' : 'Accorciando ' + drv + ' recuperi giorno per giorno: nessun altro vincolo.') : r.driverType === 'Vincolo' ? 'La data è imposta da un vincolo: si sposta solo rinegoziandolo.' : r.driverType === 'Data reale' ? 'Già iniziata: agisci sulla ' + M.Lex.low(M.L('rd')) + '.' : r.driverType === 'Data date' ? 'Il rimanente parte dalla ' + M.Lex.low(M.L('dataDate')) + ': agisci sulla ' + M.Lex.low(M.L('rd')) + '.' : '';
+      return '<tr><td class="mono">' + (tr.levels.get(id) || 0) + '</td><td class="mono">' + esc(a.code) + '</td><td>' + esc(a.name) + '</td><td>' + esc(VH.driverLabel(r.driverType)) + '</td><td class="mono">' + esc(drv) + '</td><td class="n">' + (m ? m.days + ' g' : '') + '</td><td>' + esc(m ? m.by : '') + '</td><td>' + esc(lever) + '</td></tr>';
     });
     UI.modal({ title: 'Leve sulla catena di ' + ctx.byId.get(S.ui.sel).code, info: 'levers', xwide: true, body: '<p class="help">Per ogni attività della catena all\'indietro: chi la spinge e quanto margine c\'è prima che diventi spingente il secondo vincolo. Le modifiche fatte in Traccia vanno sempre in anteprima.</p>' + UI.table(['Liv.', 'ID', 'Attività', 'Driver', 'Spinta da', { t: 'Margine', n: 1 }, 'Poi spinge', 'Leva'], rows) });
   };
@@ -536,7 +536,7 @@
   function viewMenu(el) {
     const fc = M.Focus.effective(), g = fc.gantt || {};
     const tg = (k, t) => '<button type="button" class="menuit' + (g[k] ? ' on' : '') + '" role="menuitemcheckbox" aria-checked="' + !!g[k] + '" data-a="viewOpt" data-k="' + k + '">' + t + (g[k] ? UI.ic('check', 15) : '') + '</button>';
-    UI.popover(el, '<b class="pt">Visualizza</b>' + tg('baseline', 'Baseline') + tg('links', 'Legami') + tg('progLine', 'Linea di avanzamento') + tg('nonWork', 'Giorni non lavorativi') +
+    UI.popover(el, '<b class="pt">Visualizza</b>' + tg('baseline', M.L('baseline')) + tg('links', 'Legami') + tg('progLine', 'Linea di avanzamento') + tg('nonWork', 'Giorni non lavorativi') +
       '<label class="fld">Scala del tempo<select class="inp sm" data-c="zoomSel">' + Object.entries(ZOOM).map(([k, v]) => '<option value="' + k + '"' + (fc.zoom === k ? ' selected' : '') + '>' + v.label + '</option>').join('') + '</select></label>' +
       '<label class="fld">Raggruppa<select class="inp sm" data-c="groupSel">' + GROUPS().map(([k, v]) => '<option value="' + k + '"' + (fc.group === k ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label>' +
       '<button type="button" class="menuit" data-a="colsOpen">Colonne...</button><p class="help">Le scelte cambiano il Focus attivo: Salva le rende stabili.</p>');
@@ -588,7 +588,7 @@
         '<fieldset class="fs"><legend>Condizioni</legend><div class="seg2"><label class="ck"><input type="radio" name="fe-l" value="E"' + (ed.filter.logic !== 'O' ? ' checked' : '') + '> Tutte (E)</label><label class="ck"><input type="radio" name="fe-l" value="O"' + (ed.filter.logic === 'O' ? ' checked' : '') + '> Almeno una (O)</label></div><div id="fe-conds">' + edConds() + '</div><button type="button" class="btn sm" data-a="edCondAdd">' + UI.ic('plus', 14) + 'Condizione</button>' +
         '<label class="fld">Filtro rapido' + sel('fe-sp', SPECIALS(p), ed.filter.special || '') + '</label></fieldset>' +
         '<div class="grid2"><label class="fld">Raggruppa per' + sel('fe-g', GROUPS(), ed.group) + '</label><label class="fld">Ordina per' + sel('fe-sc', [['', 'Data di inizio']].concat(Object.entries(all).map(([k, x]) => [k, x.label])), (ed.sort || {}).col || '') + sel('fe-sd', [['1', 'Crescente'], ['-1', 'Decrescente']], (ed.sort || {}).dir || 1) + '</label></div>' +
-        '<fieldset class="fs"><legend>Gantt</legend><label class="fld">Scala del tempo' + sel('fe-z', Object.entries(ZOOM).map(([k, v]) => [k, v.label]), ed.zoom) + '</label>' + ck('baseline', 'Baseline') + ck('links', 'Legami') + ck('progLine', 'Linea di avanzamento') + ck('nonWork', 'Giorni non lavorativi') +
+        '<fieldset class="fs"><legend>Gantt</legend><label class="fld">Scala del tempo' + sel('fe-z', Object.entries(ZOOM).map(([k, v]) => [k, v.label]), ed.zoom) + '</label>' + ck('baseline', M.L('baseline')) + ck('links', 'Legami') + ck('progLine', 'Linea di avanzamento') + ck('nonWork', 'Giorni non lavorativi') +
         '<label class="fld">Etichette delle barre' + sel('fe-lb', [['code', 'Codice'], ['name', 'Nome'], ['none', 'Nessuna']], g.labels || 'code') + '</label><label class="fld">Altezza delle righe' + sel('fe-rh', [['normale', 'Normale'], ['compatta', 'Compatta']], g.rowH || 'normale') + '</label></fieldset></div>' +
         '<div class="fedc"><p class="lbl">Colonne (trascina per l\'ordine)</p><ol class="ordl fecl" id="fe-cols">' + edCols() + '</ol></div></div>',
       foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="edSave">Salva e applica</button>',

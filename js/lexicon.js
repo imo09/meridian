@@ -73,7 +73,48 @@
     contingency: { pm: ['Riserva per rischi', 'Riserva per rischi'], cos: ['Accantonamento rischi', 'Accantonamento rischi'] },
     curve: { pm: ['Curva di distribuzione', 'Curva di distribuzione'], cos: ['Curva di distribuzione', 'Curva di distribuzione'] },
     curveTotal: { pm: ['Curva sul totale', 'Curva sul totale'], cos: ['Curva sul totale', 'Curva sul totale'] },
-    curveRemaining: { pm: ['Curva sul residuo', 'Curva sul residuo'], cos: ['Curva sul residuo', 'Curva sul residuo'] }
+    curveRemaining: { pm: ['Curva sul residuo', 'Curva sul residuo'], cos: ['Curva sul residuo', 'Curva sul residuo'] },
+    /* valori e intestazioni che sostituiscono termini in inglese (lessico.md, sezione 3) */
+    mustFinish: { pm: ['Fine obbligatoria', 'Fine obbligatoria'], cos: ['Fine obbligatoria', 'Fine obbligatoria'] },
+    plannedStart: { pm: ['Inizio previsto', 'Inizio previsto'], cos: ['Inizio previsto', 'Inizio previsto'] },
+    fperiods: { pm: ['Periodi contabili', 'Periodi contabili'], cos: ['Periodi contabili', 'Periodi contabili'] },
+    started: { pm: ['Iniziata', 'Iniziata'], cos: ['Iniziata', 'Iniziata'] },
+    finished: { pm: ['Finita', 'Finita'], cos: ['Finita', 'Finita'] },
+    upd: { pm: ['Unità al giorno', 'Unità al giorno'], cos: ['Unità al giorno', 'Unità al giorno'] },
+    budgeted: { pm: ['A budget', 'A budget'], cos: ['A budget', 'A budget'] },
+    actual: { pm: ['Effettive', 'Effettive'], cos: ['Effettive', 'Effettive'] },
+    remaining: { pm: ['Rimanenti', 'Rimanenti'], cos: ['Rimanenti', 'Rimanenti'] },
+    atCompletion: { pm: ['A completamento', 'A completamento'], cos: ['A completamento', 'A completamento'] },
+    unitPrice: { pm: ['Prezzo unitario', 'Prezzo unitario'], cos: ['Prezzo unitario', 'Prezzo unitario'] },
+    unitsPct: { pm: ['% unità', '% unità'], cos: ['% unità', '% unità'] },
+    typeTask: { pm: ['Legata alle attività', 'Legata alle attività'], cos: ['Legata alle attività', 'Legata alle attività'] },
+    typeRsrc: { pm: ['Legata alle risorse', 'Legata alle risorse'], cos: ['Legata alle risorse', 'Legata alle risorse'] },
+    dtFDU: { pm: ['Durata e ritmo fissi', 'Durata e ritmo fissi'], cos: ['Durata e ritmo fissi', 'Durata e ritmo fissi'] },
+    dtFDQ: { pm: ['Durata e quantità fisse', 'Durata e quantità fisse'], cos: ['Durata e quantità fisse', 'Durata e quantità fisse'] },
+    typeStart: { pm: ['Milestone di inizio', 'Milestone di inizio'], cos: ['Scadenza di inizio', 'Scadenza di inizio'] },
+    typeFinish: { pm: ['Milestone di fine', 'Milestone di fine'], cos: ['Scadenza di fine', 'Scadenza di fine'] },
+    dtFR: { pm: ['Ritmo fisso', 'Ritmo fisso'], cos: ['Ritmo fisso', 'Ritmo fisso'] },
+    dtFQ: { pm: ['Quantità fissa', 'Quantità fissa'], cos: ['Quantità fissa', 'Quantità fissa'] },
+    cstrSNET: { pm: ['Inizio non prima del', 'Inizio non prima del'], cos: ['Inizio non prima del', 'Inizio non prima del'] },
+    cstrFNET: { pm: ['Fine non prima del', 'Fine non prima del'], cos: ['Fine non prima del', 'Fine non prima del'] },
+    cstrSNLT: { pm: ['Inizio non oltre il', 'Inizio non oltre il'], cos: ['Inizio non oltre il', 'Inizio non oltre il'] },
+    cstrFNLT: { pm: ['Fine non oltre il', 'Fine non oltre il'], cos: ['Fine non oltre il', 'Fine non oltre il'] },
+    cstrSO: { pm: ['Inizio il', 'Inizio il'], cos: ['Inizio il', 'Inizio il'] },
+    cstrFO: { pm: ['Fine il', 'Fine il'], cos: ['Fine il', 'Fine il'] },
+    cstrMSO: { pm: ['Inizio obbligatorio il', 'Inizio obbligatorio il'], cos: ['Inizio obbligatorio il', 'Inizio obbligatorio il'] },
+    cstrMFO: { pm: ['Fine obbligatoria il', 'Fine obbligatoria il'], cos: ['Fine obbligatoria il', 'Fine obbligatoria il'] },
+    cstrALAP: { pm: ['Il più tardi possibile', 'Il più tardi possibile'], cos: ['Il più tardi possibile', 'Il più tardi possibile'] },
+    blProject: { pm: ['Di progetto', 'Di progetto'], cos: ['Di progetto', 'Di progetto'] },
+    blPrimary: { pm: ['Primaria', 'Primaria'], cos: ['Primaria', 'Primaria'] },
+    blSecondary: { pm: ['Secondaria', 'Secondaria'], cos: ['Secondaria', 'Secondaria'] },
+    blTertiary: { pm: ['Terziaria', 'Terziaria'], cos: ['Terziaria', 'Terziaria'] },
+    respAvoid: { pm: ['Evitare', 'Evitare'], cos: ['Evitare', 'Evitare'] },
+    respMitigate: { pm: ['Mitigare', 'Mitigare'], cos: ['Mitigare', 'Mitigare'] },
+    respTransfer: { pm: ['Trasferire', 'Trasferire'], cos: ['Trasferire', 'Trasferire'] },
+    respAccept: { pm: ['Accettare', 'Accettare'], cos: ['Accettare', 'Accettare'] },
+    respExploit: { pm: ['Sfruttare', 'Sfruttare'], cos: ['Sfruttare', 'Sfruttare'] },
+    respEnhance: { pm: ['Migliorare', 'Migliorare'], cos: ['Migliorare', 'Migliorare'] },
+    respShare: { pm: ['Condividere', 'Condividere'], cos: ['Condividere', 'Condividere'] }
   };
   const BASES = [['pm', 'Project management'], ['cos', 'Costruzioni']];
 
@@ -98,6 +139,11 @@
     }, { cap: 'structure', affects: false, label: 'Lessico ' + (base === 'cos' ? 'costruzioni' : 'project management') });
   }
 
-  M.Lex = { TERMS, BASES, set };
+  /* minuscola iniziale per l'uso dentro una frase, salvo acronimi (SPI resta SPI) */
+  function low(s) { s = String(s); return s.length > 1 && s[1] === s[1].toLowerCase() && s[1] !== s[1].toUpperCase() ? s[0].toLowerCase() + s.slice(1) : s; }
+  /* testo con segnaposto: {chiave}, {chiave|esteso}, {~chiave} in minuscolo */
+  function fill(t) { return String(t).replace(/\{(~?)(\w+)(?:\|(\w+))?\}/g, (m, lo, k, f) => { const v = L(k, f); return lo ? low(v) : v; }); }
+
+  M.Lex = { TERMS, BASES, set, low, fill };
   M.L = L;
 })(window.M = window.M || {});

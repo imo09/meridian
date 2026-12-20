@@ -1,15 +1,15 @@
 /* meridian - Scambio dati: export con fedeltà, import guidato, incolla da Excel */
 (function (M) {
   'use strict';
-  const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;
+  const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc, L = M.L;
 
   /* ---------- tipi di tabella importabili ---------- */
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9%]+/g, ' ').trim();
   const KINDS = {
     activities: { label: 'Attività', key: 'code', fields: () => { const f = VH.fieldsAll(); const out = {}; Object.entries(f).forEach(([k, v]) => { if (v.set || v.setRels) out[k] = v.label; }); return out; } },
     rels: { label: 'Legami', key: 'succ', fields: () => ({ pred: 'Predecessore (ID)', succ: 'Successore (ID)', type: 'Tipo legame', lag: 'Lag (g)' }) },
-    assign: { label: 'Assegnazioni', key: 'act', fields: () => ({ act: 'ID attività', res: 'Risorsa (codice o nome)', upd: 'Unità per giorno', bud: 'Budgeted', actual: 'Actual', rem: 'Remaining' }) },
-    progress: { label: 'Avanzamento', key: 'code', fields: () => ({ code: 'ID attività', as: 'Inizio reale', af: 'Fine reale', pct: '% fisica', rd: 'Durata rimanente', actH: 'Actual (h)' }) },
+    assign: { label: 'Assegnazioni', key: 'act', fields: () => ({ act: 'ID attività', res: 'Risorsa (codice o nome)', upd: L('upd'), bud: L('budgeted'), actual: L('actual'), rem: L('remaining') }) },
+    progress: { label: 'Avanzamento', key: 'code', fields: () => ({ code: 'ID attività', as: L('as'), af: L('af'), pct: L('physPct'), rd: L('rd'), actH: 'Ore ' + M.Lex.low(L('actual')) }) },
     costs: { label: 'Righe di costo', key: 'act', fields: () => ({ act: 'ID attività', company: 'Impresa', desc: 'Descrizione', mat: 'Materiale', um: 'UM', qty: 'Quantità', unit: 'Costo unitario', qtyDone: 'Q.tà eseguita', actual: 'Consuntivo', dist: 'Distribuzione', kind: 'Natura', cbs: 'Conto' }) }
   };
   const SYN = { code: ['id', 'id attivita', 'activity id', 'codice', 'task code', 'id attivita'], name: ['nome', 'descrizione attivita', 'activity name', 'nome attivita', 'task name'], od: ['durata', 'dur', 'original duration', 'durata originale', 'dur orig'], rd: ['rimanente', 'remaining', 'durata rimanente', 'remaining duration', 'rim'], as: ['inizio reale', 'actual start', 'started'], af: ['fine reale', 'actual finish', 'finished'], pct: ['%', 'percentuale', '% fisica', 'physical %', 'physical % complete', '% completamento'], preds: ['predecessori', 'predecessors', 'legami'], wbs: ['wbs', 'codice wbs'], act: ['id attivita', 'attivita', 'activity id', 'id'], res: ['risorsa', 'resource'], pred: ['predecessore', 'pred', 'predecessor'], succ: ['successore', 'succ', 'successor'], type: ['tipo', 'tipo legame', 'relationship type'], lag: ['lag', 'ritardo'], qty: ['quantita', 'q ta'], unit: ['costo unitario', 'prezzo', 'prezzo unitario', 'costo unit'], company: ['impresa', 'fornitore', 'vendor'], desc: ['descrizione', 'descrizione lavoro'], mat: ['materiale', 'tipo materiale'], um: ['um', 'unita di misura', 'unita'], qtyDone: ['q ta eseguita', 'quantita eseguita', 'eseguito'], actual: ['consuntivo', 'actual', 'costo effettivo'], actH: ['actual h', 'ore effettive', 'actual'], upd: ['unita per giorno', 'units time', 'units/time'], bud: ['budgeted', 'budget'] };
@@ -148,7 +148,7 @@
       out.push(cks.map((k) => { const v = VH.cellValueForExcel(fields[k], ctx, r.a); return k === 'name' && r.lvl ? '  '.repeat(r.lvl) + v : v; }));
     });
     const l = A.layout();
-    const info = [[{ v: 'meridian - export della vista', s: 1 }, ''], ['Progetto', ctx.p.code], ['Data date', { v: U.dnOf(ctx.p.dataDate), t: 'd' }], ['Layout', l.name], ['Filtro', S.ui.filter], ['Raggruppamento', S.ui.group], ['Esportato il', U.fts(U.nowStamp())], ['Ritorno', 'Modifica i campi e reimporta da Scambio dati: abbinamento per ID attività.']];
+    const info = [[{ v: 'meridian - export della vista', s: 1 }, ''], [L('project'), ctx.p.code], [L('dataDate'), { v: U.dnOf(ctx.p.dataDate), t: 'd' }], ['Layout', l.name], ['Filtro', S.ui.filter], ['Raggruppamento', S.ui.group], ['Esportato il', U.fts(U.nowStamp())], ['Ritorno', 'Modifica i campi e reimporta da Scambio dati: abbinamento per ID attività.']];
     U.download(U.slug(ctx.p.code) + '_' + U.slug(l.name) + '.xlsx', M.Zip.xlsx([{ name: 'Vista', rows: out, freeze: 1, autoFilter: true, cols: cks.map((k) => Math.max(8, Math.round((fields[k].w || 80) / 7))) }, { name: 'Info', rows: info, cols: [18, 60] }]));
     UI.toast('Vista esportata con colonne, filtro e raggruppamento correnti.', 'ok');
   };
@@ -162,11 +162,11 @@
     const actCols = ['code', 'name', 'wbs', 'type', 'od', 'rd', 'start', 'finish', 'as', 'af', 'pct', 'cstr', 'cal', 'preds', 'tf', 'drawings'].concat(Object.keys(f).filter((k) => k.startsWith('code_') || k.startsWith('udf_')));
     const sheet1 = [actCols.map((k) => ({ v: f[k].label, s: 1 }))].concat(p.activities.map((a) => actCols.map((k) => VH.cellValueForExcel(f[k], ctx, a))));
     const rels = [['Predecessore (ID)', 'Successore (ID)', 'Tipo legame', 'Lag (g)'].map((v) => ({ v, s: 1 }))].concat(p.rels.map((r) => [(ctx.byId.get(r.pred) || {}).code, (ctx.byId.get(r.succ) || {}).code, r.type, r.lag || 0]));
-    const asg = [['ID attività', 'Risorsa (codice o nome)', 'Unità per giorno', 'Budgeted', 'Actual', 'Remaining'].map((v) => ({ v, s: 1 }))];
+    const asg = [['ID attività', 'Risorsa (codice o nome)', L('upd'), L('budgeted'), L('actual'), L('remaining')].map((v) => ({ v, s: 1 }))];
     p.activities.forEach((a) => (a.assign || []).forEach((x) => asg.push([a.code, (S.res(x.resId) || {}).code, x.upd, x.bud, x.act || 0, x.rem || 0])));
     const costs = [['ID attività', 'Impresa', 'Descrizione', 'Materiale', 'UM', 'Quantità', 'Costo unitario', 'Q.tà eseguita', 'Consuntivo', 'Distribuzione', 'Natura', 'Conto'].map((v) => ({ v, s: 1 }))];
     p.activities.forEach((a) => (a.costs || []).forEach((l) => costs.push([a.code, l.company, l.desc, l.mat, l.um, Number(l.qty) || 0, Number(l.unit) || 0, Number(l.qtyDone) || 0, Number(l.actual) || 0, M.Costs.DIST[l.dist] || l.dist, l.kind, l.cbs])));
-    const prog = [['ID attività', 'Inizio reale', 'Fine reale', '% fisica', 'Durata rimanente', 'Actual (h)'].map((v) => ({ v, s: 1 }))].concat(p.activities.filter((a) => !a.af && a.type !== 'wbs').map((a) => [a.code, a.as ? { v: U.dnOf(a.as), t: 'd' } : '', '', Number(a.pct) || 0, a.as ? a.rd || 0 : '', U.sum((a.assign || []).filter((x) => (S.res(x.resId) || {}).type === 'Labor'), (x) => x.act || 0)]));
+    const prog = [['ID attività', L('as'), L('af'), L('physPct'), L('rd'), 'Ore ' + M.Lex.low(L('actual'))].map((v) => ({ v, s: 1 }))].concat(p.activities.filter((a) => !a.af && a.type !== 'wbs').map((a) => [a.code, a.as ? { v: U.dnOf(a.as), t: 'd' } : '', '', Number(a.pct) || 0, a.as ? a.rd || 0 : '', U.sum((a.assign || []).filter((x) => (S.res(x.resId) || {}).type === 'Labor'), (x) => x.act || 0)]));
     U.download('Modello_' + U.slug(p.code) + '.xlsx', M.Zip.xlsx([{ name: 'Attività', rows: sheet1, freeze: 1, autoFilter: true, cols: actCols.map((k) => Math.max(8, Math.round((f[k].w || 80) / 7))) }, { name: 'Legami', rows: rels, freeze: 1, cols: [16, 16, 12, 8] }, { name: 'Assegnazioni', rows: asg, freeze: 1, cols: [14, 22, 14, 12, 12, 12] }, { name: 'Righe di costo', rows: costs, freeze: 1, cols: [12, 26, 36, 18, 8, 10, 12, 12, 12, 12, 12, 10] }, { name: 'Avanzamento', rows: prog, freeze: 1, cols: [14, 13, 13, 10, 14, 12] }]));
     UI.toast('Modello completo scaricato: 5 fogli reimportabili uno per volta.', 'ok');
   }

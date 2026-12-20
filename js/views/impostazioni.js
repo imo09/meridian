@@ -7,7 +7,8 @@
   const DESC = {
     aspetto: 'La palette cambia barra superiore, pulsanti, marchio, splash e linea della data date. I colori del Gantt con un significato restano uguali.',
     interfaccia: 'Disposizione di barre e pannelli. Quasi tutto si cambia anche trascinando; qui si ritrovano le scelte e si torna al predefinito.',
-    scorciatoie: 'Clic su una combinazione per cambiarla. Le combinazioni riservate dal browser non si possono assegnare.'
+    scorciatoie: 'Clic su una combinazione per cambiarla. Le combinazioni riservate dal browser non si possono assegnare.',
+    lessico: 'Le parole usate da etichette, esportazioni e stampe del progetto aperto. Una voce personalizzata vale solo per questo progetto.'
   };
   /* gruppi nell'ordine di docs/v2/riferimenti/scorciatoie.md */
   const GROUPS = ['Generale', 'Navigazione', 'Modifica', 'Tabella', 'Programma'];
@@ -86,6 +87,23 @@
       '<div class="kgrid">' + (list.length ? keyTables(list, true) : '<p class="muted">Nessun comando trovato.</p>') + '</div>';
   }
 
+  /* ---------- Lessico (del progetto aperto) ---------- */
+  function lessico() {
+    const p = S.P(); const lx = p.lexicon || { base: 'pm', custom: {} }; const custom = lx.custom || {};
+    const can = S.can('structure'); const dis = can ? '' : ' disabled';
+    const def = S.S().defaultLexicon || 'pm';
+    const rows = Object.keys(M.Lex.TERMS).map((k) => {
+      const t = M.Lex.TERMS[k][lx.base] || M.Lex.TERMS[k].pm;
+      const c = custom[k]; const cv = c === undefined || c === null ? '' : Array.isArray(c) ? c[0] : String(c);
+      return '<tr><td>' + esc(t[0]) + '</td><td>' + esc(t[1]) + '</td><td><input class="inp sm" value="' + esc(cv) + '" placeholder="' + esc(t[0]) + '" data-c="lexSet" data-k="' + k + '"' + dis + ' aria-label="Personalizza ' + esc(t[0]) + '"></td><td>' + (cv && can ? '<button type="button" class="btn sm" data-a="lexReset" data-k="' + k + '">Ripristina</button>' : '') + '</td></tr>';
+    });
+    return box('', opt('Lessico del progetto', 'Project management: termini dei manuali di gestione dei progetti. Costruzioni: parole del cantiere.', can ? seg('lexBase', M.Lex.BASES, lx.base, 'lexBase') : esc((M.Lex.BASES.find((b) => b[0] === lx.base) || M.Lex.BASES[0])[1])) +
+        '<p class="help">Vale per il progetto ' + esc(p.code) + '.' + (can ? '' : ' Per cambiarlo serve il permesso di modificare la struttura.') + '</p>' +
+        (can ? '<div class="acts"><button type="button" class="btn sm" data-a="lexDefault"' + (def === lx.base ? ' disabled' : '') + '>Usa questo lessico per i nuovi progetti</button><span class="help">Per i nuovi progetti: ' + esc((M.Lex.BASES.find((b) => b[0] === def) || M.Lex.BASES[0])[1]) + '.</span></div>' : '')) +
+      box('Termini', UI.table(['Forma breve', 'Forma estesa', 'Personalizzata', ''], rows, { cls: 'compact' }) + (can && Object.keys(custom).length ? '<div class="acts"><button type="button" class="btn sm" data-a="lexResetAll">Ripristina tutto</button></div>' : ''));
+  }
+  const lexSave = (base, custom) => { const p = S.P(); M.Lex.set(p, base || (p.lexicon || {}).base || 'pm', custom); };
+
   /* ---------- pagina ---------- */
   M.Views.impostazioni = {
     title: 'Impostazioni',
@@ -97,7 +115,7 @@
       const nav = '<nav class="setnav" aria-label="Sezioni delle impostazioni"><p class="hint">Personali: valgono per te e vanno nel backup.</p>' +
         subs.map((k) => '<a href="#/impostazioni/' + k + '" class="' + (k === sec ? 'on' : '') + '"' + (k === sec ? ' aria-current="page"' : '') + '>' + UI.ic(ICONS[k] || 'cog', 16) + esc(M.Router.label('impostazioni', k)) + '</a>').join('') +
         (adm ? '<p class="sgl">Amministrazione</p>' + [['calcolo', 'clock'], ['utenti', 'users'], ['dati', 'exchange']].map(([k, ic]) => '<a href="#/amministrazione/' + k + '">' + UI.ic(ic, 16) + esc(M.Router.label('amministrazione', k)) + '<span class="ext">' + UI.ic('chevR', 12) + '</span></a>').join('') : '') + '</nav>';
-      const body = ({ aspetto, interfaccia, scorciatoie }[sec] || aspetto)();
+      const body = ({ aspetto, interfaccia, scorciatoie, lessico }[sec] || aspetto)();
       return '<div class="head"><div><h1>Impostazioni</h1><p class="sub">' + esc(DESC[sec] || '') + '</p></div></div><div class="setw">' + nav + '<div class="setm"><h2 class="h3">' + esc(M.Router.label('impostazioni', sec)) + '</h2>' + body + '</div></div>';
     },
     after() {
@@ -168,10 +186,19 @@
     keyForce() { if (!rec || !rec.other) return; const id = rec.id, combo = rec.combo; M.Keys.setBinding(id, combo, { force: true }); stop(); M.App.render(true); UI.toast((M.Keys.get(id) || {}).label + ': ' + M.Keys.labelOf(combo) + '.', 'ok'); },
     keyCancel() { stop(); M.App.render(true); },
     keyReset() { UI.confirm('Ripristinare le combinazioni predefinite?', 'Tutte le combinazioni cambiate tornano a quelle iniziali.', 'Ripristina', () => { M.Keys.reset(); stop(); M.App.render(true); UI.toast('Combinazioni predefinite ripristinate.', 'ok'); }); },
-    keyPrint() { printList(); }
+    keyPrint() { printList(); },
+    lexBase(el) { lexSave(el.getAttribute('data-v'), (S.P().lexicon || {}).custom); },
+    lexReset(el) { const c = Object.assign({}, (S.P().lexicon || {}).custom); delete c[el.getAttribute('data-k')]; lexSave(null, c); },
+    lexResetAll() { UI.confirm('Ripristinare tutti i termini?', 'Le voci personalizzate del progetto ' + S.P().code + ' tornano a quelle del lessico scelto.', 'Ripristina', () => lexSave(null, {})); },
+    lexDefault() {
+      const base = (S.P().lexicon || {}).base || 'pm'; const snap = M.Diff.snapDb(S.db);
+      S.db.settings.defaultLexicon = base; S.logDb('Lessico per i nuovi progetti', M.Diff.db(snap, S.db)); S.save();
+      UI.toast('I nuovi progetti useranno il lessico ' + (M.Lex.BASES.find((b) => b[0] === base) || [])[1] + '.', 'ok'); M.App.render(true);
+    }
   });
   Object.assign(M.C, {
-    setToggle(el) { S.setPref(el.getAttribute('data-k'), !!el.checked); }
+    setToggle(el) { S.setPref(el.getAttribute('data-k'), !!el.checked); },
+    lexSet(el) { const c = Object.assign({}, (S.P().lexicon || {}).custom); const v = el.value.trim(); if (v) c[el.getAttribute('data-k')] = v; else delete c[el.getAttribute('data-k')]; lexSave(null, c); }
   });
   M.I.keyQ = function (el) { S.ui.keyQ = el.value; S.saveUi(); M.App.render(true); const i = U.$('[data-i="keyQ"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } };
 

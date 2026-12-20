@@ -90,7 +90,7 @@
     UI.popover(btn, html);
   };
   function thresholdText(id) {
-    return ({ SPI: 'verde da 0,95, giallo 0,90-0,95, rosso sotto 0,90', CPI: 'verde da 0,95, giallo 0,90-0,95, rosso sotto 0,90', TCPI: 'verde fino a 1,00, giallo fino a 1,10, rosso oltre', SV: 'verde da 0, giallo fino a -5% del PV, rosso oltre', CV: 'verde da 0, giallo fino a -5% dell\'EV, rosso oltre', VAC: 'verde da 0, giallo fino a -5% del BAC, rosso oltre', EAC: 'verde entro il BAC, giallo fino a +5%, rosso oltre' })[id] || 'nessuna soglia: è una grandezza di riferimento';
+    return M.Lex.fill(({ SPI: 'verde da 0,95, giallo 0,90-0,95, rosso sotto 0,90', CPI: 'verde da 0,95, giallo 0,90-0,95, rosso sotto 0,90', TCPI: 'verde fino a 1,00, giallo fino a 1,10, rosso oltre', SV: 'verde da 0, giallo fino a -5% di {pv}, rosso oltre', CV: 'verde da 0, giallo fino a -5% di {ev}, rosso oltre', VAC: 'verde da 0, giallo fino a -5% di {bac}, rosso oltre', EAC: 'verde entro {bac}, giallo fino a +5%, rosso oltre' })[id] || 'nessuna soglia: è una grandezza di riferimento');
   }
 
   /* popover generico */

@@ -96,7 +96,7 @@
     notes.push('Calendari: esportati come settimana tipo 08:00-12:00 e 13:00-17:00 più le eccezioni 2025-2030; i dettagli orari non sono rappresentati.');
     notes.push('Righe di costo: esportate come Expenses (PROJCOST) con fornitore, unità, quantità e prezzo; tipo di materiale, natura e conto finiscono nella descrizione.');
     notes.push('Tavole, note, foto, approvazioni da campo, step e UDF non sono esportati nel formato XER di meridian.');
-    notes.push('Tipo % "Quantità" (meridian) esportato come Physical con la percentuale calcolata.');
+    notes.push('Tipo % "Quantità" (meridian) esportato come percentuale fisica con il valore calcolato.');
     notes.push('Gli ID interni sono numerici e generati all\'export: un nuovo import del file crea un progetto nuovo, non aggiorna quello esistente.');
     return { blob: new Blob([lines.join('\r\n')], { type: 'text/plain' }), name: p.code + '.xer', notes };
   }

@@ -38,7 +38,7 @@
     if (!db.printPackages) db.printPackages = [];
     if (!db.pageTemplates) db.pageTemplates = [];
     (db.projects || []).forEach((p) => {
-      if (!p.lexicon) p.lexicon = { base: 'pm', custom: {} };
+      if (!p.lexicon) p.lexicon = { base: (db.settings && db.settings.defaultLexicon) || 'pm', custom: {} };
       if (!p.focus) p.focus = [];
       if (!p.log) p.log = [];
       if (!p.priceList) p.priceList = [];

@@ -11,20 +11,20 @@
     avanzamento: { view: 'avanzamento', label: 'Avanzamento', ready: true, subs: ['ciclo', 'inserimento', 'campo'],
       pages: { ciclo: { label: 'Ciclo del mese' }, inserimento: { label: 'Inserimento e approvazioni' }, campo: { label: 'Modulo da campo' } } },
     controllo: { view: 'controllo', label: 'Controllo', ready: true, subs: ['ev', 'baseline', 'risultato', 'issue-rischi', 'soglie'],
-      pages: { ev: { label: 'Earned Value' }, baseline: { label: 'Baseline' }, risultato: { label: 'Risultato di commessa', ready: false }, 'issue-rischi': { label: 'Issue e rischi' }, soglie: { label: 'Soglie' } } },
+      pages: { ev: { label: 'Earned Value' }, baseline: { label: '{baseline}' }, risultato: { label: 'Risultato di commessa', ready: false }, 'issue-rischi': { label: '{issue} e rischi' }, soglie: { label: 'Soglie' } } },
     costi: { view: 'costi', label: 'Costi e ricavi', ready: true, subs: ['sintesi', 'ricavi', 'curve', 'materiali', 'cashflow', 'contratto'],
       pages: { sintesi: { label: 'Sintesi' }, ricavi: { label: 'Ricavi', ready: false }, curve: { label: 'Curve economiche' }, materiali: { label: 'Materiali' }, cashflow: { label: 'Cash flow' }, contratto: { label: 'Contratto e varianti' } } },
     risorse: { view: 'risorse', label: 'Risorse', ready: true, subs: ['profilo', 'assegnazioni', 'anagrafica'],
       pages: { profilo: { label: 'Profilo di utilizzo' }, assegnazioni: { label: 'Assegnazioni' }, anagrafica: { label: 'Anagrafica (RBS)' } } },
     stampe: { view: 'stampe', label: 'Stampe', ready: false, subs: [] },
     struttura: { view: 'struttura', label: 'Struttura', ready: true, subs: ['eps', 'wbs', 'calendari', 'risorse', 'codici', 'curve', 'periodi', 'tavole', 'prezzi'],
-      pages: { eps: { label: 'EPS e OBS' }, wbs: { label: 'Progetto e WBS' }, calendari: { label: 'Calendari' }, risorse: { label: 'Risorse e ruoli' }, codici: { label: 'Codici e campi' }, curve: { label: 'Curve e conti' }, periodi: { label: 'Periodi finanziari' }, tavole: { label: 'Registro tavole' }, prezzi: { label: 'Elenco prezzi', ready: false } } },
+      pages: { eps: { label: 'EPS e OBS' }, wbs: { label: '{project} e {wbs}' }, calendari: { label: 'Calendari' }, risorse: { label: 'Risorse e ruoli' }, codici: { label: 'Codici e campi' }, curve: { label: 'Curve e conti' }, periodi: { label: 'Periodi finanziari' }, tavole: { label: 'Registro tavole' }, prezzi: { label: 'Elenco prezzi', ready: false } } },
     scambio: { view: 'scambio', label: 'Scambio dati', ready: true, subs: ['export', 'import'],
       pages: { export: { label: 'Esporta' }, import: { label: 'Importa' } } },
     amministrazione: { view: 'admin', label: 'Amministrazione', ready: true, subs: ['utenti', 'calcolo', 'dati', 'catalogo'], views: { catalogo: 'catalogo' },
       pages: { utenti: { label: 'Utenti e permessi' }, calcolo: { label: 'Calcolo e regole' }, dati: { label: 'Dati e backup' }, catalogo: { label: 'Catalogo info' } } },
     impostazioni: { view: 'impostazioni', label: 'Impostazioni', ready: true, subs: ['aspetto', 'interfaccia', 'scorciatoie', 'gesti', 'guida', 'lessico'],
-      pages: { aspetto: { label: 'Aspetto' }, interfaccia: { label: 'Interfaccia' }, scorciatoie: { label: 'Scorciatoie' }, gesti: { label: 'Gesti', ready: false }, guida: { label: 'Guida', ready: false }, lessico: { label: 'Lessico', ready: false } } },
+      pages: { aspetto: { label: 'Aspetto' }, interfaccia: { label: 'Interfaccia' }, scorciatoie: { label: 'Scorciatoie' }, gesti: { label: 'Gesti', ready: false }, guida: { label: 'Guida', ready: false }, lessico: { label: 'Lessico' } } },
     finestra: { view: 'finestra', label: 'Finestra separata', ready: false, subs: null }
   };
 
@@ -32,8 +32,9 @@
   function label(mod, sub) {
     const R = ROUTES[mod];
     if (!R) return '';
-    if (!sub) return R.label;
-    return ((R.pages || {})[sub] || {}).label || sub;
+    const f = (t) => (M.Lex ? M.Lex.fill(t) : t);
+    if (!sub) return f(R.label);
+    return f(((R.pages || {})[sub] || {}).label || sub);
   }
   function ready(mod, sub) {
     const R = ROUTES[mod];
