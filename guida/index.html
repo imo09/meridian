@@ -516,24 +516,185 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <section class="chapter" id="g-struttura">
 <h2 class="ch"><span class="n">3</span>Struttura</h2>
 <div class="read">
-<h3 id="g-struttura-progetto"><span class="n">3.1</span>Progetto</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
-<h3 id="g-struttura-wbs"><span class="n">3.2</span>WBS</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<h3 id="g-struttura-progetto"><span class="n">3.1</span><span data-term="project"></span></h3>
+<p>In <span class="path">Struttura › <span data-term="project"></span> e <span data-term="wbs"></span></span> il riquadro a sinistra raccoglie i dati generali: codice, nome, responsabile, date di riferimento, calendario e dati economici. Sotto ci sono i valori proposti a ogni nuova <span data-term="activity" data-min></span>.</p>
+
+<h4 id="g-struttura-progetto-date">Impostare le date di riferimento</h4>
+<p><strong>Prima di cominciare</strong>: il tuo ruolo deve permettere di modificare il programma, altrimenti i campi sono grigi.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Struttura › <span data-term="project"></span> e <span data-term="wbs"></span></span>.</div></li>
+  <li><div>In <strong><span data-term="plannedStart"></span></strong> scegli la data da cui parte il lavoro.</div></li>
+  <li><div>Se il contratto fissa la fine dei lavori, scrivila in <strong><span data-term="mustFinish"></span></strong>; altrimenti lascia il campo vuoto.</div></li>
+  <li><div>In <strong>Calendario</strong> scegli il calendario di base (per esempio 5x8 Italia 2026-27).</div></li>
+  <li><div>Premi <kbd>F9</kbd> per ricalcolare.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: dopo la modifica in alto compare <strong>Da ricalcolare</strong>. Con <kbd>F9</kbd> le date al più presto partono dall'inizio previsto e quelle al più tardi dalla fine obbligatoria: se la rete non ci sta, le attività hanno <a href="#g-gl-tf"><span data-term="tf" data-forma="esteso" data-min></span></a> negativo. La <a href="#g-gl-dataDate"><span data-term="dataDate" data-min></span></a> non si cambia qui ma nel <a href="#g-avanzamento-ciclo">ciclo mensile</a>.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>La fine obbligatoria non sposta le attività: segnala il ritardo con lo scorrimento negativo. Per una data imposta a una singola attività si usa un <a href="#g-gl-cstr"><span data-term="cstr" data-min></span></a>.</p></div>
+<p>Nello stesso riquadro, chi ha il permesso sui costi compila <strong>Valore contrattuale</strong> e <strong>Giorni di pagamento</strong> (i giorni dalla produzione all'incasso, usati dal <a href="#g-costi-cashflow">cash flow</a>).</p>
+
+<h4 id="g-struttura-progetto-default">Scegliere i default delle nuove attività</h4>
+<p><strong>Prima di cominciare</strong>: <strong><span data-term="durType"></span></strong> compare solo con il livello Esperto (<a href="#g-impostazioni-preferenze">Preferenze</a>).</p>
+<ol class="steps">
+  <li><div>Nella stessa pagina scendi a <strong>Default per le nuove attività</strong>.</div></li>
+  <li><div>Scegli <strong><span data-term="durType"></span></strong> (per esempio <span data-term="dtFDU"></span>), <strong>Tipo di % completamento</strong> (per esempio <span data-term="physPct"></span>) e <strong>Tipo di attività</strong> (per esempio <span data-term="typeTask"></span>).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: i valori valgono per le attività create da quel momento; quelle esistenti non cambiano. Il significato dei tipi è nel <a href="#g-gl-durType">glossario</a> e in <a href="#g-programma-attivita">Attività: tipo, durata e vincoli</a>.</p>
+
+<h3 id="g-struttura-wbs"><span class="n">3.2</span><span data-term="wbs"></span></h3>
+<p>Il riquadro <span data-term="wbs"></span>, nella stessa pagina del 3.1, mostra l'albero con il codice completo, il numero di attività, le date e il budget di ogni nodo. Un nodo non ha durata propria: prende le date dalle attività che contiene. Il concetto è nel <a href="#g-gl-wbs">glossario</a>.</p>
+
+<h4 id="g-struttura-wbs-costruire">Aggiungere e spostare un nodo</h4>
+<p><strong>Prima di cominciare</strong>: decidi i livelli (per esempio fasi, poi opere).</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Struttura › <span data-term="project"></span> e <span data-term="wbs"></span></span>.</div></li>
+  <li><div>Premi il codice del nodo padre (per esempio ED-A.CIV): la riga si evidenzia.</div></li>
+  <li><div>Premi <strong>+ Nodo</strong>: sotto il nodo scelto compare <strong>Nuovo nodo</strong>, già selezionato.</div></li>
+  <li><div>Scrivi il nome nella casella accanto al codice e il codice breve nella colonna <strong>Codice</strong> (per esempio ISO).</div></li>
+  <li><div>Se serve, sposta il nodo selezionato con le frecce: <strong>→</strong> lo mette sotto il nodo che lo precede, <strong>←</strong> lo riporta al livello superiore, <strong>↑</strong> e <strong>↓</strong> cambiano l'ordine.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il codice completo è la catena dei codici dei padri (ED-A.CIV.ISO) e si aggiorna da solo. Le date non cambiano: non serve <kbd>F9</kbd>. Le attività si assegnano al nodo nel <a href="#g-programma-attivita">Programma</a>.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Il cestino (Elimina nodo) toglie solo un nodo vuoto, senza attività e senza sottonodi; la radice non si elimina.</p></div>
+
 <h3 id="g-struttura-calendari"><span class="n">3.3</span>Calendari</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>I calendari sono comuni a tutti i progetti. Ognuno ha una settimana tipo in ore, le festività ricorrenti, i giorni non lavorativi specifici e i lavorativi straordinari. Il calendario di base si sceglie nel riquadro del 3.1, quello di ogni risorsa nel 3.4.</p>
+
+<h4 id="g-struttura-calendari-creare">Creare un calendario</h4>
+<p><strong>Prima di cominciare</strong>: serve il permesso di modificare la struttura.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Struttura › Calendari</span>.</div></li>
+  <li><div>Nell'elenco a sinistra scegli il calendario più simile (per esempio 5x8 Italia 2026-27) e premi <strong>Nuovo da questo</strong>.</div></li>
+  <li><div>Nella copia, già selezionata, cambia <strong>Nome</strong> e <strong>Tipo</strong>.</div></li>
+  <li><div>In <strong>Settimana lavorativa (ore)</strong> scrivi le ore di ogni giorno da L a D; 0 rende il giorno non lavorativo.</div></li>
+  <li><div>Spunta o togli <strong>Festività nazionali italiane ricorrenti</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la copia eredita festività e chiusure dell'originale. Il riquadro <strong>Conversioni</strong> ricalcola ore al giorno, ore a settimana e giorni lavorativi. I progetti correnti vengono segnati <strong>Da ricalcolare</strong>: le nuove date arrivano con <kbd>F9</kbd>.</p>
+
+<h4 id="g-struttura-calendari-festivi">Segnare festività e chiusure</h4>
+<p><strong>Prima di cominciare</strong>: seleziona il calendario nell'elenco a sinistra.</p>
+<ol class="steps">
+  <li><div>Con le frecce accanto al nome del mese raggiungi il mese che ti serve.</div></li>
+  <li><div>Premi un giorno lavorativo per renderlo non lavorativo; premi un sabato o una domenica per renderlo lavorativo straordinario. Un secondo clic annulla.</div></li>
+  <li><div>Per un periodo, in <strong>Giorni non lavorativi specifici</strong> scegli le date di inizio e di fine (la seconda è facoltativa) e premi <strong>Aggiungi periodo non lavorativo</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: i giorni non lavorativi diventano rossi, gli straordinari verdi; i periodi compaiono come etichette, che la x rimuove. Le durate contano solo i giorni lavorativi: dopo <kbd>F9</kbd> le attività che attraversano il periodo finiscono più tardi.</p>
+<figure><div class="fig"><img src="img/struttura-calendario-mese.png" alt="Calendario con la settimana lavorativa in ore, le festività ricorrenti e il mese di agosto con la chiusura estiva in rosso"></div><figcaption><b>Calendario 5x8 Italia 2026-27.</b> Agosto 2026 con la chiusura estiva dal 10/08/26 al 21/08/26 segnata come non lavorativa.</figcaption></figure>
+
 <h3 id="g-struttura-risorse"><span class="n">3.4</span>Risorse e ruoli</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Le risorse (RBS) sono un'anagrafica comune a tutti i progetti, divisa in Manodopera (Labor), Mezzi (Nonlabor) e Materiali (Material). Il riquadro <strong>Ruoli</strong> elenca i ruoli (per esempio Carpentiere, Capocantiere), che servono quando non si sa ancora chi sarà assegnato; qui si consultano soltanto.</p>
+
+<h4 id="g-struttura-risorse-aggiungere">Aggiungere una risorsa</h4>
+<p><strong>Prima di cominciare</strong>: tieni a portata il prezzo per unità di misura e la disponibilità giornaliera.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Struttura › Risorse e ruoli</span>.</div></li>
+  <li><div>Premi <strong>+ Risorsa</strong>: in fondo alla tabella compare <strong>Nuova risorsa</strong>, di tipo Labor, in ore.</div></li>
+  <li><div>Compila <strong>Codice</strong>, <strong>Nome</strong>, <strong>Tipo</strong> e <strong>UM</strong>.</div></li>
+  <li><div>Scrivi <strong>Prezzo €/UM</strong>, <strong>Default/g</strong> (le <span data-term="upd" data-min></span> proposte a ogni nuova assegnazione) e <strong>Max/g</strong> (la disponibilità massima).</div></li>
+  <li><div>Scegli il <strong>Calendario</strong> e, se la risorsa è di un'altra impresa, scrivila in <strong>Impresa</strong> (vuoto vuol dire interna).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la risorsa si può assegnare alle attività di ogni progetto (<a href="#g-risorse-assegnazioni">Assegnazioni</a>). Il prezzo dà il costo delle assegnazioni, Max/g è il limite usato dal <a href="#g-risorse-profilo">Profilo di utilizzo</a> per trovare le sovrallocazioni.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Una risorsa assegnata ad attività non si elimina: togli prima le assegnazioni.</p></div>
+
 <h3 id="g-struttura-codici"><span class="n">3.5</span>Codici e campi personalizzati</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>I codici attività sono attributi con un elenco di valori ammessi (fase, fornitore, area), utili quando la <span data-term="wbs"></span> da sola non basta a leggere il programma. I campi personalizzati (UDF) sono campi liberi. Gli uni e gli altri diventano colonne delle viste ed esportabili in Excel.</p>
+
+<h4 id="g-struttura-codici-creare">Creare un codice attività con i suoi valori</h4>
+<p><strong>Prima di cominciare</strong>: prepara l'elenco dei valori, con un codice breve e una descrizione per ciascuno.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Struttura › Codici e campi</span>.</div></li>
+  <li><div>Premi <strong>+ Tipo di codice</strong>, scrivi il nome (per esempio Disciplina) e premi <strong>Conferma</strong>.</div></li>
+  <li><div>Nel nuovo blocco scrivi <strong>Codice</strong> e <strong>Descrizione</strong> del primo valore e premi <strong>Aggiungi valore</strong>.</div></li>
+  <li><div>Ripeti il passo 3 per ogni valore.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il tipo è comune a tutti i progetti e prende come sigla le prime lettere del nome in maiuscolo (DISCIPLI). I valori compaiono come etichette, che la x rimuove; un codice già presente viene rifiutato. Il codice si può usare anche per raggruppare nei <a href="#g-programma-focus">Focus</a>.</p>
+
+<h4 id="g-struttura-codici-udf">Aggiungere un campo personalizzato</h4>
+<p><strong>Prima di cominciare</strong>: decidi il tipo di dato del campo.</p>
+<ol class="steps">
+  <li><div>Nella stessa pagina, in <strong>Campi personalizzati (UDF)</strong>, premi <strong>+ UDF</strong>: compare <strong>Nuovo campo</strong>.</div></li>
+  <li><div>Scrivi il <strong>Nome</strong>, scegli il <strong>Tipo</strong> (Testo, Numero, Data, Costo o Semaforo) e, se serve, l'<strong>Unità</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il campo è disponibile come colonna nelle viste delle attività e nelle esportazioni Excel.</p>
+
 <h3 id="g-struttura-curve"><span class="n">3.6</span>Curve e conti</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Il riquadro <strong>Curve di distribuzione</strong> è la libreria delle <a href="#g-gl-curve">curve</a>: quelle predefinite (costante, a S, trapezoidale, acconto e saldo...) e quelle personalizzate. La curva di un'attività o di una riga si sceglie poi nelle <a href="#g-costi-righe">righe di costo</a>. Il riquadro <strong>Conti di costo (CBS)</strong> elenca i conti per riconciliare il programma con il budget aziendale.</p>
+
+<h4 id="g-struttura-curve-creare">Creare una curva personalizzata</h4>
+<p><strong>Prima di cominciare</strong>: le curve predefinite non si modificano; per partire da una di esse premi <strong>Duplica</strong> e modifica la copia.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Struttura › Curve e conti</span>.</div></li>
+  <li><div>Premi <strong>+ Curva personalizzata</strong>: si apre l'editor, che mostra la curva su un importo di prova di 100.000,00 € distribuito in 12 mesi.</div></li>
+  <li><div>In alto scegli la forma di partenza (per esempio <strong>A S</strong>) e il dettaglio: <strong>10 tratti</strong> o <strong>20 tratti</strong>.</div></li>
+  <li><div>Trascina in su o in giù i cerchi della linea cumulata. Con un cerchio selezionato, <kbd>↑</kbd> e <kbd>↓</kbd> lo spostano di 1 punto, con <kbd>Maiusc</kbd> di 5. I quadratini ai bordi sono le quote al primo e all'ultimo giorno (acconto e saldo).</div></li>
+  <li><div>In alternativa scrivi nella tabella la <strong>% del periodo</strong> o l'<strong>Importo</strong> di un mese: i mesi seguenti si riproporzionano sul residuo.</div></li>
+  <li><div>Premi <strong>Applica</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la curva entra in libreria già al passo 2, con il nome Curva personalizzata e un numero; <strong>Applica</strong> le dà la forma disegnata e la miniatura in <strong>Forma</strong> si aggiorna. Le icone della riga servono a modificarla, rinominarla, duplicarla o eliminarla. <strong>Ripristina il preset</strong> torna alla forma di partenza, <strong>Salva in libreria...</strong> salva la forma come nuova curva con un nome.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Una curva usata da attività, assegnazioni o righe di costo non si elimina: meridian elenca le righe che la usano.</p></div>
+<figure><div class="fig"><img src="img/struttura-editor-curva.png" alt="Editor della curva con le forme predefinite in alto, la linea cumulata con i cursori e le barre per mese"></div><figcaption><b>Editor della curva.</b> La linea cumulata con i cursori e, sotto, gli importi per mese che cambiano mentre si trascina.</figcaption></figure>
+
+<h4 id="g-struttura-curve-conto">Aggiungere un conto di costo</h4>
+<p><strong>Prima di cominciare</strong>: prendi il piano dei conti aziendale.</p>
+<ol class="steps">
+  <li><div>Nella stessa pagina, in <strong>Conti di costo (CBS)</strong>, premi <strong>+ Conto</strong>: compare <strong>Nuovo conto</strong> con un codice progressivo.</div></li>
+  <li><div>Correggi <strong>Codice</strong> e <strong>Nome</strong> come nel piano dei conti.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il conto è comune a tutti i progetti, si sceglie nella colonna CBS delle <a href="#g-costi-righe">righe di costo</a> e serve ad aggregare i costi; il cestino lo elimina.</p>
+
 <h3 id="g-struttura-periodi"><span class="n">3.7</span>Periodi</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>I <a href="#g-gl-fperiods"><span data-term="fperiods" data-min></span></a> sono i mesi in cui si registra quanto fatto, con <a href="#g-gl-periodStore"><span data-term="periodStore"></span></a> nel <a href="#g-avanzamento-ciclo">ciclo mensile</a>. Sono comuni a tutti i progetti e alimentano le curve per periodo e il cash flow. Nella barra laterale la pagina si chiama Periodi finanziari.</p>
+
+<h4 id="g-struttura-periodi-creare">Creare i periodi mensili</h4>
+<p><strong>Prima di cominciare</strong>: guarda in fondo alla tabella qual è l'ultimo periodo esistente.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Struttura › Periodi finanziari</span>.</div></li>
+  <li><div>In <strong>Crea periodi mensili fino a</strong> scegli mese e anno dell'ultimo periodo che ti serve.</div></li>
+  <li><div>Premi <strong>Batch create</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: meridian aggiunge un periodo per ogni mese, dal mese dopo l'ultimo esistente fino a quello scelto. La colonna <strong>Stato</strong> dice Aperto, Da storicizzare (mese finito ma non ancora chiuso) o Storicizzato; la riga del mese che contiene la <span data-term="dataDate" data-min></span> è evidenziata.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Un periodo usato non si modifica più: un mese già storicizzato non si divide in settimane.</p></div>
+
 <h3 id="g-struttura-tavole"><span class="n">3.8</span>Tavole</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Ogni <span data-term="project" data-min></span> ha il proprio registro tavole: i disegni con codice, titolo, revisione, data e link al file. Ogni attività può riferirsi a una o più tavole; quando una tavola cambia revisione, meridian segnala le attività da rivedere.</p>
+
+<h4 id="g-struttura-tavole-registrare">Registrare una tavola e collegarla alle attività</h4>
+<p><strong>Prima di cominciare</strong>: tieni a portata codice, titolo e indirizzo del file.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Struttura › Registro tavole</span>.</div></li>
+  <li><div>Premi <strong>+ Tavola</strong>: compare <strong>Nuova tavola</strong>, revisione A con la data di oggi.</div></li>
+  <li><div>Scrivi <strong>Codice</strong>, <strong>Titolo</strong> e <strong>Link al file</strong>.</div></li>
+  <li><div>Seleziona l'attività nel <a href="#g-programma-gantt">Gantt</a>, apri la scheda <strong>Note e tavole</strong> del pannello dei dettagli e spunta la tavola.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il codice dell'attività compare in <strong>Attività collegate</strong>; premendolo si apre l'attività nel Gantt.</p>
+
+<h4 id="g-struttura-tavole-revisione">Registrare una nuova revisione</h4>
+<p><strong>Prima di cominciare</strong>: la tavola deve essere già nel registro.</p>
+<ol class="steps">
+  <li><div>Nella riga della tavola premi <strong>Nuova revisione</strong>.</div></li>
+  <li><div>Accetta la revisione proposta (la lettera successiva, per esempio C dopo B) o scrivine un'altra, e premi <strong>Conferma</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: <strong>Rev.</strong> e <strong>Data</strong> si aggiornano e la revisione si aggiunge allo <strong>Storico</strong>. Un messaggio dice quante attività collegate sono da rivedere; accanto a esse compare <strong>da rivedere</strong> fino al prossimo <kbd>F9</kbd>. Nel Programma il filtro rapido dei <a href="#g-programma-focus">Focus</a> trova le attività con "Con tavole revisionate dopo l'ultimo F9" o con "Tavola" seguito dal codice.</p>
+
 <h3 id="g-struttura-prezzi"><span class="n">3.9</span>Elenco prezzi</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>L'elenco prezzi contrattuale è proprio di ogni <span data-term="project" data-min></span> e lo modifica chi ha il permesso sui costi. Le colonne di quantità e importi si riempiono dalle righe di ricavo delle attività che usano ogni voce (<a href="#g-costi-ricavi">Ricavi e produzione</a>).</p>
+
+<h4 id="g-struttura-prezzi-voce">Aggiungere una voce</h4>
+<p><strong>Prima di cominciare</strong>: ogni voce deve avere un codice diverso dalle altre.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Struttura › Elenco prezzi</span>.</div></li>
+  <li><div>Premi <strong>Voce</strong>: compare una riga con il codice EP.001 (o il primo libero) e il cursore in <strong>Descrizione</strong>.</div></li>
+  <li><div>Scrivi descrizione, <strong>UM</strong> e <strong><span data-term="unitPrice"></span></strong>; correggi il codice se serve.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la voce si può scegliere nelle righe di ricavo delle attività. Un codice già usato o un prezzo negativo restano in rosso con il motivo e non vengono salvati. La riga <strong>Totale</strong> somma importi contrattuali e prodotto.</p>
+
+<h4 id="g-struttura-prezzi-incollare">Incollare l'elenco da Excel</h4>
+<p><strong>Prima di cominciare</strong>: in Excel copia le colonne Codice, Descrizione, UM e Prezzo unitario, con la riga delle intestazioni.</p>
+<ol class="steps">
+  <li><div>In <span class="path">Struttura › Elenco prezzi</span> premi <strong>Incolla da Excel</strong>: in <strong>Cosa stai incollando</strong> è già scelto Elenco prezzi.</div></li>
+  <li><div>Fai clic nella casella e incolla con <kbd>Ctrl</kbd>+<kbd>V</kbd>.</div></li>
+  <li><div>Controlla l'abbinamento delle colonne e i contatori <strong>Righe valide</strong>, <strong>Nuove</strong>, <strong>Con errori</strong> e <strong>Scartate</strong>: finché non applichi è una simulazione.</div></li>
+  <li><div>Premi <strong>Applica</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: le voci si abbinano per codice: quelle esistenti si aggiornano, le nuove si aggiungono. Un riepilogo dice cosa non è stato importato. <strong>Esporta Excel</strong> scarica l'elenco nello stesso formato.</p>
 </div>
 </section>
 
