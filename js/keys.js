@@ -32,7 +32,7 @@
       const parts = [];
       if (ev.ctrlKey || ev.metaKey) parts.push('Ctrl');
       if (ev.altKey) parts.push('Alt');
-      if (ev.shiftKey && (!single || letter)) parts.push('Maiusc');
+      if (ev.shiftKey && (!single || letter || k === ' ')) parts.push('Maiusc');
       parts.push(single ? k.toLowerCase() : k);
       return parts.join('+');
     },

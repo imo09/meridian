@@ -837,3 +837,12 @@ g.flash rect { stroke: var(--bar); stroke-width: 3; }
 .pop .leg { padding: 4px 0 0; flex-direction: column; align-items: flex-start; }
 .menuit .pdot { margin-right: 4px; }
 @media (max-width: 1279px) { .ptool .btn.sm .bt { display: none; } .ptool .btn.sm { padding: 0 7px; } }
+
+/* intervalli di celle (T-98) */
+[data-grid] { user-select: none; -webkit-user-select: none; }
+[data-grid] input, [data-grid] textarea, [data-grid] select { user-select: text; -webkit-user-select: text; }
+#gl td[data-ro] { background: color-mix(in srgb, var(--head) 45%, var(--surface)); }
+#gl tr.sel td[data-ro], #gl tr.msel td[data-ro] { background: var(--on-bg); }
+#gl td.selc, table.tb td.selc { background: color-mix(in srgb, var(--focus) 16%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--focus) 45%, transparent); }
+#gl td[data-col="code"] { cursor: grab; }
+#toasts .toast .tact + .tact { margin-left: 4px; }

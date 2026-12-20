@@ -86,6 +86,21 @@
     return { start: s === Infinity ? null : s, finish: f === -Infinity ? null : f, tf: tf === Infinity ? null : tf, bud, ev, ac, pv, rem, pct: bud ? (ev / bud) * 100 : null };
   }
 
+  /* valore tipizzato di una cella: { t, v } con le date in giorni */
+  function cellVal(f, ctx, a) {
+    let v = f.get(ctx, a); const t = f.type || 'testo';
+    if (v === undefined || v === '') v = null;
+    if (t === 'data' && typeof v === 'string') v = U.dnOf(v) !== null ? U.dnOf(v) : U.parseDate(v);
+    if ((t === 'num' || t === 'eur' || t === 'pct' || t === 'int' || t === 'giorni') && typeof v !== 'number') v = v === null ? null : (Number.isNaN(U.parseNum(v)) ? null : U.parseNum(v));
+    if (t === 'testo' && v !== null) v = f.fmt ? f.fmt(v) : String(v);
+    return { t, v };
+  }
+  /* attributi comuni delle celle: colonna, tipo, valore, sola lettura, parte dell'intervallo */
+  function cellAttrs(k, f, ctx, a) {
+    const c = cellVal(f, ctx, a);
+    const ro = !editOf(k, a);
+    return ' data-k="' + k + '" data-t="' + c.t + '" data-v="' + esc(M.CellSel.rawOf(c)) + '"' + (ro ? ' data-ro="1"' : '');
+  }
   function cellHtml(k, f, ctx, a, tr) {
     if (k === 'level') { const l = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null; return '<td class="n mono ' + (l < 0 ? 'tb-back' : l > 0 ? 'tb-fwd' : l === 0 ? 'tb-sel' : '') + '">' + (l === null ? '' : l > 0 ? '+' + l : l) + '</td>'; }
     const v = f.get(ctx, a);
@@ -99,7 +114,7 @@
   }
 
   function tableHtml(ctx, rows, tr, cks, win) {
-    const fields = VH.fieldsAll(); fields.level = { label: 'Livello', short: 'Liv.', w: 44, num: 1, get: () => null };
+    const fields = VH.fieldsAll(); fields.level = { label: 'Livello', short: 'Liv.', w: 44, num: 1, type: 'int', ro: VH.FIELD_RO.level, get: (c, a) => (tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null) };
     const fw = M.Focus.effective().widths || {};
     const head = '<tr>' + cks.map((k) => { const f = fields[k]; const srt = M.Focus.effective().sort || {}; const on = srt.col === k; const w = Number(fw[k]) || f.w || 80; return '<th style="width:' + w + 'px;min-width:' + w + 'px" class="' + (f.num ? 'n' : '') + '" data-ctx="col" data-k="' + k + '"><span class="thr" data-k="' + k + '" aria-hidden="true"></span><button type="button" class="thb" data-a="sortBy" data-k="' + k + '" title="' + esc(f.label) + '">' + esc(f.short || f.label) + (on ? (srt.dir > 0 ? ' ▲' : ' ▼') : '') + '</button>' + (k === 'driverPred' ? UI.i('driverPred') : k === 'driverType' ? UI.i('driverType') : k === 'tf' ? UI.i('tf') : k === 'level' ? UI.i('trace') : '') + '</th>'; }).join('') + '</tr>';
     const rowHtml = (row) => {
@@ -116,10 +131,10 @@
       const a = row.a;
       const lvl = tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null;
       const cls = (a.id === S.ui.sel ? 'sel ' : '') + (Array.isArray(S.ui.multi) && S.ui.multi.includes(a.id) ? 'msel ' : '') + (tr ? (lvl === null ? 'dim' : lvl < 0 ? 'tback' : lvl > 0 ? 'tfwd' : 'tsel') : '');
-      return '<tr class="ar ' + cls + '" draggable="true" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" tabindex="-1" aria-selected="' + (a.id === S.ui.sel) + '">' + cks.map((k, i) => { let c = cellHtml(k, fields[k], ctx, a, tr); if (i === 1 && k === 'name') c = c.replace('<td class="nm"', '<td class="nm" style="padding-left:' + (8 + row.lvl * 14) + 'px"'); return c.replace('<td', '<td data-col="' + k + '"' + (S.ui.cell && S.ui.cell.id === a.id && S.ui.cell.col === k ? ' data-on="1"' : '')); }).join('') + '</tr>';
+      return '<tr class="ar ' + cls + '" data-a="selRow" data-ctx="act" data-id="' + esc(a.id) + '" tabindex="-1" aria-selected="' + (a.id === S.ui.sel) + '">' + cks.map((k, i) => { let c = cellHtml(k, fields[k], ctx, a, tr); if (i === 1 && k === 'name') c = c.replace('<td class="nm"', '<td class="nm" style="padding-left:' + (8 + row.lvl * 14) + 'px"'); return c.replace('<td', '<td data-col="' + k + '"' + cellAttrs(k, fields[k], ctx, a) + (k === 'code' ? ' draggable="true" title="Trascina per spostare la riga; Ctrl+clic e Maiusc+clic selezionano le righe"' : '') + (S.ui.cell && S.ui.cell.id === a.id && S.ui.cell.col === k ? ' data-on="1"' : '')); }).join('') + '</tr>';
     };
     M.Views.attivita._tbody = (w) => tbody(rows, w, cks.length, rowHtml);
-    return '<table class="gt"><thead>' + head + '</thead><tbody>' + tbody(rows, win, cks.length, rowHtml) + '</tbody></table>';
+    return '<table class="gt" data-grid="prog"><thead>' + head + '</thead><tbody>' + tbody(rows, win, cks.length, rowHtml) + '</tbody></table>';
   }
   /* corpo della tabella: solo le righe della finestra, con lo spazio delle altre sopra e sotto */
   function tbody(rows, win, n, rowHtml) {
@@ -388,13 +403,17 @@
         /* dopo il ripristino dello scorrimento della pagina le due metà tornano allineate */
         requestAnimationFrame(() => { if (gr.scrollTop !== gl.scrollTop) gr.scrollTop = gl.scrollTop; vUpdate(); });
       }
-      fitHeight(); toolOverflow();
+      fitHeight(); toolOverflow(); M.CellSel.mark();
       if (gl) { splitter(gl); headDrag(gl); }
       if (gr && M.Gesture) M.Gesture.attach(gr.querySelector(':scope > svg.gantt'));
       if (gl) M.Views.attivita.multi.mark();
       if (S.ui.view === 'net' && M.Views.reticolo.after) M.Views.reticolo.after();
     },
-    paste(text) { if (S.can('schedule')) M.Paste.open(text, 'activities'); },
+    paste(text) {
+      const c = S.ui.cell; const inQ = document.activeElement && document.activeElement.closest && document.activeElement.closest('#gl tr.qrow');
+      if (c && !inQ && S.ui.view !== 'net' && (M.CellSel.get().grid === 'prog')) { M.CellSel.paste(text); return; }
+      if (S.can('schedule')) M.Paste.open(text, 'activities');
+    },
     buildRows, cols, traceInfo, layout,
     ganttSvg() { const ctx = VH.ctx(); const tr = traceInfo(ctx); return ganttHtml(ctx, buildRows(ctx, tr), tr); }
   };
@@ -403,6 +422,8 @@
   Object.assign(M.A, {
     selRow(el, ev) {
       const id = el.getAttribute('data-id');
+      const tdc = ev && ev.target && ev.target.closest && ev.target.closest('#gl td[data-col]');
+      if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey) && tdc && tdc.getAttribute('data-col') !== 'code') return;
       if (ev && (ev.ctrlKey || ev.metaKey) && el.closest('#gl, #gr')) { const m = multi().length ? multi().slice() : S.ui.sel ? [S.ui.sel] : []; const i = m.indexOf(id); if (i >= 0) m.splice(i, 1); else m.push(id); multiSet(m); if (S.ui.sel !== id && i < 0) M.Views.attivita.select(id); return; }
       if (ev && ev.shiftKey && S.ui.sel && el.closest('#gl, #gr')) { const v = visRows(); const a = v.indexOf(S.ui.sel), b = v.indexOf(id); if (a >= 0 && b >= 0) { multiSet(v.slice(Math.min(a, b), Math.max(a, b) + 1)); return; } }
       if (multi().length) multiSet([]);
@@ -925,6 +946,8 @@
   const baseAct = M.Ctx.get('act');
   M.Ctx.register('act', (el, ev) => {
     const id = el.getAttribute('data-id');
+    const tdr = ev && ev.target && ev.target.closest && ev.target.closest('#gl td[data-col]');
+    if (tdr && M.CellSel.count() > 1 && M.CellSel.has(id, tdr.getAttribute('data-col'))) return M.Views.attivita.rangeMenu();
     if (el.closest('#gw')) return actMenu(id, el, ev, baseAct, 'gantt');
     if (el.closest('#netw')) return actMenu(id, el, ev, baseAct, 'net');
     return baseAct ? baseAct(el, ev) : [];
@@ -1002,7 +1025,9 @@
     const c = S.ui.cell; if (!c) return;
     const td = document.querySelector(cellSel(c.id, c.col)); if (td) { td.setAttribute('data-on', '1'); td.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
   }
-  function cellSet(id, col) { S.ui.cell = { id, col }; if (S.ui.sel !== id) M.Views.attivita.select(id); else S.saveUi(); cellMark(); }
+  function cellSet(id, col) { S.ui.cell = { id, col }; if (S.ui.sel !== id) M.Views.attivita.select(id); else S.saveUi(); M.CellSel.one('prog', { id, k: col }); cellMark(); }
+  /* perché una cella non si modifica */
+  function roWhy(col, a) { const f = VH.fieldsAll()[col] || {}; const e = f.edit; const why = e && e.when && !e.when(a) ? e.whyNot || 'non si modifica per questa attività' : f.ro || 'calcolato: non si modifica'; return (f.label || col) + ': ' + why + '.'; }
   const editOf = (col, a) => { const f = VH.fieldsAll()[col]; const e = f && f.edit; return e && (!e.when || e.when(a)) ? e : null; };
   function visRows() { return (M.Views.attivita.rows || []).filter((r) => r.a).map((r) => r.a.id); }
   function cellMove(dr, dc) {
@@ -1016,7 +1041,7 @@
     const c = S.ui.cell; if (!c || editing) return false;
     const ctx = VH.ctx(); const a = ctx.byId.get(c.id); if (!a) return false;
     const e = editOf(c.col, a);
-    if (!e) { UI.toast('Questa cella si calcola: non si modifica.', 'info'); return false; }
+    if (!e) { UI.toast(roWhy(c.col, a), 'info'); return false; }
     if (!S.can(M.Views.detail.fieldCap(e.key || c.col))) { UI.toast('Il tuo ruolo non permette questa modifica.', 'warn'); return false; }
     const td = document.querySelector(cellSel(c.id, c.col)); if (!td) return false;
     let v = e.value(ctx, a); v = v === undefined || v === null ? '' : v;
@@ -1059,6 +1084,133 @@
   M.Views.attivita.cellMove = cellMove;
   M.Views.attivita.cellEdit = cellEdit;
   M.Views.attivita.editing = () => !!editing;
+
+  /* ---------- intervalli di celle (M.CellSel, tabella "prog") ---------- */
+  const PG = 'prog';
+  const tdOf = (id, k) => document.querySelector(cellSel(id, k));
+  /* valori da incollare nelle scelte: chiave, etichetta o prima parola (es. "SNET 03/03/27") */
+  function optionFor(e, ctx, v) {
+    const opts = e.options(ctx); const s0 = String(v || '').trim(); if (!s0) return '';
+    const low = s0.toLowerCase(), first = s0.split(/\s+/)[0].toLowerCase();
+    const hit = opts.find(([k]) => String(k) === s0) || opts.find(([, l]) => String(l).toLowerCase() === low) || opts.find(([, l]) => String(l).toLowerCase().startsWith(low + ' ')) || opts.find(([k, l]) => String(k).toLowerCase() === first || String(l).split(/\s+/)[0].toLowerCase() === low);
+    return hit ? hit[0] : null;
+  }
+  /* applica valori a più celle in una sola modifica: { done, skipped: [{ id, k, why }] } */
+  function applyCells(list, label) {
+    const ctx = VH.ctx(); const p = ctx.p; const f = VH.fieldsAll();
+    const skipped = []; const ok = [];
+    list.forEach((t) => {
+      const a = ctx.byId.get(t.id); if (!a) return;
+      const e = editOf(t.k, a);
+      if (!e) { skipped.push({ id: t.id, k: t.k, why: roWhy(t.k, a) }); return; }
+      const key = e.key || t.k;
+      if (!S.can(M.Views.detail.fieldCap(key))) { skipped.push({ id: t.id, k: t.k, why: 'il tuo ruolo non permette questa modifica' }); return; }
+      let v = t.v;
+      if (e.type === 'select') { const o = optionFor(e, ctx, v); if (o === null) { skipped.push({ id: t.id, k: t.k, why: (f[t.k] || {}).label + ': valore "' + v + '" non riconosciuto' }); return; } v = o; }
+      ok.push({ id: t.id, k: t.k, v, e, key });
+    });
+    let done = 0;
+    if (ok.length) {
+      const caps = new Set(ok.map((x) => M.Views.detail.fieldCap(x.key)));
+      const res = S.mutate((w) => {
+        ok.forEach((x) => {
+          const a = w.activities.find((y) => y.id === x.id); if (!a) return;
+          const err = x.e.check(w, a, x.v) || x.e.apply(w, a, x.v);
+          if (err) skipped.push({ id: x.id, k: x.k, why: err }); else done++;
+        });
+      }, { origin: 'incolla', label: (label || 'Incolla') + ' ' + ok.length + (ok.length === 1 ? ' cella' : ' celle'), cap: caps.has('schedule') ? 'schedule' : 'progress', preview: !!S.ui.trace.on });
+      if (!res) { done = 0; }
+      M.App.render(true);
+    }
+    return { done, skipped };
+  }
+  function reportCells(r, verb) {
+    const n = r.done, k = r.skipped.length;
+    const msg = (n === 1 ? verb[0] + ' 1 cella' : verb[1] + ' ' + n + ' celle') + (k ? ', ' + k + (k === 1 ? ' saltata' : ' saltate') : '') + '.';
+    const acts = [];
+    if (k) acts.push({ label: 'Dettagli', run: () => { const ctx = VH.ctx(); const f = VH.fieldsAll(); UI.modal({ title: 'Celle saltate', body: UI.table(['Attività', 'Colonna', 'Motivo'], r.skipped.map((x) => '<tr><td class="mono">' + esc((ctx.byId.get(x.id) || {}).code || '') + '</td><td>' + esc((f[x.k] || {}).label || x.k) + '</td><td>' + esc(x.why) + '</td></tr>')), foot: '<button type="button" class="btn" data-a="closeModal">Chiudi</button>' }); } });
+    if (n) acts.push({ label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } });
+    UI.toast(msg, n ? (k ? 'warn' : 'ok') : 'warn', acts.length ? { actions: acts } : undefined);
+  }
+  /* svuota: solo i campi che possono restare vuoti */
+  const CLEARABLE = (k, e) => ['as', 'af', 'cstrT', 'cstrD'].includes(e.key) || k.indexOf('code_') === 0 || k.indexOf('udf_') === 0;
+  M.CellSel.define(PG, {
+    live: () => onTab() && !!document.getElementById('gl'),
+    rows: visRows,
+    cols: () => cols(),
+    head: (k) => { const f = VH.fieldsAll()[k]; return f ? f.label : k; },
+    cell(id, k) { const ctx = VH.ctx(); const a = ctx.byId.get(id); const f = VH.fieldsAll()[k]; if (!a || !f) return { t: 'testo', v: null }; if (k === 'level') { const tr = traceInfo(ctx); return { t: 'int', v: tr && tr.levels.has(id) ? tr.levels.get(id) : null }; } return cellVal(f, ctx, a); },
+    each(fn) { document.querySelectorAll('#gl tr.ar[data-id] td[data-col]').forEach((td) => fn(td, td.parentNode.getAttribute('data-id'), td.getAttribute('data-col'))); },
+    reveal(id, k) { if (!tdOf(id, k)) reveal(id); const td = tdOf(id, k); if (td) td.scrollIntoView({ block: 'nearest', inline: 'nearest' }); },
+    preferFallback: () => multi().length > 1,
+    onRange(r) { if (r.cells.length > 1 && multi().length) { S.ui.multi = []; S.saveUi(); multiMark(); } },
+    paste(targets) { if (!targets.length) return null; const r = applyCells(targets, 'Incolla'); reportCells(r, ['Incollata', 'Incollate']); return r; },
+    clear(cells) {
+      const ctx = VH.ctx(); const list = [];
+      const skipped = [];
+      cells.forEach((c) => { const a = ctx.byId.get(c.id); const e = a && editOf(c.k, a); if (e && CLEARABLE(c.k, e)) list.push({ id: c.id, k: c.k, v: '' }); else if (a) skipped.push({ id: c.id, k: c.k, why: e ? 'non può restare vuota' : roWhy(c.k, a) }); });
+      const r = list.length ? applyCells(list, 'Svuota') : { done: 0, skipped: [] };
+      r.skipped = r.skipped.concat(skipped);
+      reportCells(r, ['Svuotata', 'Svuotate']);
+      return r;
+    }
+  });
+  /* clic, trascinamento, Ctrl+clic e Maiusc+clic sulle celle (la cella del codice resta la presa della riga) */
+  let cdrag = null;
+  document.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0 || editing) return;
+    const td = ev.target.closest && ev.target.closest('#gl tr.ar td[data-col]');
+    if (!td || (ev.target.closest('button, input, select, a'))) return;
+    const c = { id: td.parentNode.getAttribute('data-id'), k: td.getAttribute('data-col') };
+    const r = S.ui.range;
+    if (c.k === 'code' && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) { M.CellSel.clear(); return; }
+    if (ev.ctrlKey || ev.metaKey) { M.CellSel.toggle(PG, c); S.ui.cell = { id: c.id, col: c.k }; setTimeout(cellMark, 0); return; }
+    if (ev.shiftKey) { const a0 = r && r.grid === PG && r.anchor ? r.anchor : S.ui.cell ? { id: S.ui.cell.id, k: S.ui.cell.col } : c; M.CellSel.rect(PG, a0, c); return; }
+    M.CellSel.one(PG, c);
+    if (c.k !== 'code') cdrag = { c, x: ev.clientX, y: ev.clientY, on: false };
+  });
+  document.addEventListener('pointermove', (ev) => {
+    if (!cdrag) return;
+    if (!cdrag.on && Math.hypot(ev.clientX - cdrag.x, ev.clientY - cdrag.y) < 4) return;
+    cdrag.on = true;
+    const el = document.elementFromPoint(ev.clientX, ev.clientY);
+    const td = el && el.closest && el.closest('#gl tr.ar td[data-col]'); if (!td) return;
+    const f = { id: td.parentNode.getAttribute('data-id'), k: td.getAttribute('data-col') };
+    const r = S.ui.range; if (r && r.focus && r.focus.id === f.id && r.focus.k === f.k) return;
+    M.CellSel.rect(PG, cdrag.c, f);
+  });
+  document.addEventListener('pointerup', () => { if (cdrag && cdrag.on) { S.ui.cell = { id: cdrag.c.id, col: cdrag.c.k }; S.saveUi(); cellMark(); } cdrag = null; });
+  const onRange = () => onCell() && M.CellSel.get().grid === PG;
+  const onMany = () => onTab() && !editing && M.CellSel.get().grid === PG && M.CellSel.count() > 1 && !!document.getElementById('gl');
+  M.Keys.register({ id: 'extend', group: 'Tabella', label: 'Estendi la selezione di celle', keys: ['Maiusc+ArrowUp', 'Maiusc+ArrowDown', 'Maiusc+ArrowLeft', 'Maiusc+ArrowRight'], when: onRange, run: (ev) => { const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[ev && ev.key] || [0, 0]; M.CellSel.extend(d[0], d[1]); } });
+  M.Keys.register({ id: 'selCol', group: 'Tabella', label: 'Seleziona la colonna', keys: ['Ctrl+ '], when: onRange, run: () => M.CellSel.column() });
+  M.Keys.register({ id: 'selRow', group: 'Tabella', label: 'Seleziona la riga', keys: ['Maiusc+ '], when: onRange, run: () => M.CellSel.row() });
+  M.Keys.register({ id: 'rangeEsc', group: 'Tabella', label: 'Torna alla sola cella attiva', keys: ['Escape'], first: true, hidden: true, when: onMany, run: () => M.CellSel.collapse() });
+  M.Keys.register({ id: 'rangeClear', group: 'Tabella', label: 'Svuota le celle selezionate', keys: ['Delete'], first: true, when: onMany, run: () => M.CellSel.clearCells() });
+  /* voci del menu contestuale sull'intervallo */
+  async function pasteFromMenu() {
+    try { const t = await navigator.clipboard.readText(); if (t) { M.CellSel.paste(t); return; } } catch (e) { /* senza permesso */ }
+    UI.toast('Il browser non permette di leggere gli appunti dal menu: usa Ctrl+V.', 'info');
+  }
+  M.Views.attivita.rangeMenu = function () {
+    const n = M.CellSel.count();
+    const copy = (h) => () => { const t = M.CellSel.copyText({ heads: h }); M.CellSel.writeClip(t); UI.toast('Copiate ' + n + ' celle: si incollano in Excel o nelle celle.', 'info'); };
+    return [{ label: n + ' celle selezionate', disabled: true, reason: '' }, { sep: true },
+      { label: 'Copia', action: 'copy', run: copy(false) }, { label: 'Copia con intestazioni', run: copy(true) },
+      { label: 'Incolla', action: 'paste', run: pasteFromMenu }, { label: 'Svuota', action: 'rangeClear', run: () => M.CellSel.clearCells() },
+      { label: 'Riempi verso il basso', action: 'fillDown', run: fillRange }].concat(M.Calc ? [{ label: 'Calcola nella barra di stato', action: 'calc', run: () => M.A.sbCalc && M.A.sbCalc() }] : []);
+  };
+  /* Ctrl+D su un intervallo: il valore della prima riga in tutte le righe sotto, colonna per colonna */
+  function fillRange() {
+    const g = M.CellSel.get(); if (g.grid !== PG || g.cells.length < 2) return fillDown();
+    const rows = visRows(); const byK = new Map();
+    g.cells.forEach((c) => { const l = byK.get(c.k) || []; l.push(c); byK.set(c.k, l); });
+    const ctx = VH.ctx(); const list = [];
+    byK.forEach((l, k) => { l.sort((x, y) => rows.indexOf(x.id) - rows.indexOf(y.id)); const a0 = ctx.byId.get(l[0].id); const e = a0 && editOf(k, a0); if (!e) return; const v = String(e.value(ctx, a0) === null || e.value(ctx, a0) === undefined ? '' : e.value(ctx, a0)); l.slice(1).forEach((c) => list.push({ id: c.id, k, v: e.type === 'select' ? String(v) : v })); });
+    if (!list.length) return;
+    reportCells(applyCells(list, 'Riempi'), ['Riempita', 'Riempite']);
+  }
+  M.Views.attivita.fillRange = fillRange;
   /* clic su una cella: diventa la cella attiva */
   document.addEventListener('click', (ev) => {
     const td = ev.target.closest && ev.target.closest('#gl tr.ar td[data-col]'); if (!td) { if (ev.target.closest && ev.target.closest('#gr')) { S.ui.cell = null; cellMark(); } return; }
@@ -1068,6 +1220,7 @@
   });
   /* un carattere digitato sulla cella attiva apre la modifica e sostituisce il contenuto */
   M.Keys.typer((ev) => {
+    if (ev.key === ' ' && ev.shiftKey) return false; /* Maiusc+Spazio seleziona la riga di celle */
     const r = M.App.route(); if (r.mod !== 'programma' || r.sub === 'schedulazione' || S.ui.view === 'net' || !S.ui.cell || editing) return false;
     if (!document.querySelector(cellSel(S.ui.cell.id, S.ui.cell.col))) return false;
     return cellEdit(ev.key);
@@ -1120,7 +1273,7 @@
     document.querySelectorAll('#gr g.gb[data-id]').forEach((g) => g.classList.toggle('msel', m.has(g.getAttribute('data-id'))));
     multiBar();
   }
-  function multiSet(list) { S.ui.multi = list.length > 1 ? list : []; S.saveUi(); multiMark(); }
+  function multiSet(list) { S.ui.multi = list.length > 1 ? list : []; S.saveUi(); if (list.length > 1 && M.CellSel.count() > 1) M.CellSel.clear(); multiMark(); }
   function multiBar() {
     const gw = document.getElementById('gw'); if (!gw) return;
     let bar = document.getElementById('mbar');
@@ -1187,12 +1340,16 @@
     const rows = [cs.map((k) => ({ v: f[k].label, s: 1 }))].concat(ids.map((id) => ctx.byId.get(id)).filter(Boolean).map((a) => cs.map((k) => VH.cellValueForExcel(f[k], ctx, a))));
     U.download('Selezione_' + U.slug(ctx.p.code) + '.xlsx', M.Zip.xlsx([{ name: 'Selezione', rows, freeze: 1, autoFilter: true }]));
   }
+  /* righe selezionate come testo a tabulazioni, con l'intestazione e i valori nel formato comune (M.CellSel.fmtCopy) */
+  function rowsText() {
+    const ids = selIds(); if (!ids.length) return ''; const ctx = VH.ctx(); const f = VH.fieldsAll(); const cs = cols().filter((k) => f[k]);
+    return [cs.map((k) => f[k].label).join('\t')].concat(ids.map((id) => ctx.byId.get(id)).filter(Boolean).map((a) => cs.map((k) => M.CellSel.fmtCopy(cellVal(f[k], ctx, a))).join('\t'))).join('\n');
+  }
   function copySel() {
-    const ids = selIds(); if (!ids.length) return false; const ctx = VH.ctx(); const f = VH.fieldsAll(); const cs = cols().filter((k) => f[k]);
-    const txt = [cs.map((k) => f[k].label).join('\t')].concat(ids.map((id) => ctx.byId.get(id)).filter(Boolean).map((a) => cs.map((k) => VH.fmtField(f[k], ctx, a).replace(/[\t\n]/g, ' ')).join('\t'))).join('\n');
-    try { const pr = navigator.clipboard.writeText(txt); if (pr && pr.catch) pr.catch(() => { /* senza permesso resta la copia interna */ }); } catch (e) { /* */ }
+    const txt = rowsText(); if (!txt) return false; const n = txt.split('\n').length - 1;
+    M.CellSel.writeClip(txt);
     M.Views.attivita._clip = txt;
-    UI.toast(ids.length + (ids.length === 1 ? ' riga copiata' : ' righe copiate') + ': si incollano in Excel.', 'info');
+    UI.toast(n + (n === 1 ? ' riga copiata' : ' righe copiate') + ': si incollano in Excel.', 'info');
     return true;
   }
   function fillDown() {
@@ -1217,9 +1374,11 @@
   M.Keys.register({ id: 'selectAll', group: 'Tabella', label: 'Seleziona tutto', keys: ['Ctrl+a'], when: onTab, run: () => multiSet(visRows()) });
   M.Keys.register({ id: 'link', group: 'Programma', label: 'Collega le selezionate fine-inizio', keys: ['Ctrl+F2'], when: onTab, run: linkSeq });
   M.Keys.register({ id: 'unlink', group: 'Programma', label: 'Scollega le selezionate', keys: ['Ctrl+Maiusc+F2'], when: onTab, run: unlinkSel });
-  M.Keys.register({ id: 'fillDown', group: 'Tabella', label: 'Riempi verso il basso', keys: ['Ctrl+d'], when: onTab, run: fillDown });
+  M.Keys.register({ id: 'fillDown', group: 'Tabella', label: 'Riempi verso il basso', keys: ['Ctrl+d'], when: onTab, run: () => (M.CellSel.get().grid === 'prog' && M.CellSel.count() > 1 ? M.Views.attivita.fillRange() : fillDown()) });
   M.Keys.register({ id: 'insert', group: 'Programma', label: 'Nuova attività sotto la selezione', keys: ['Insert'], when: () => onTab() && S.can('schedule'), run: () => M.A.addAct() });
-  M.Keys.register({ id: 'copy', group: 'Tabella', label: 'Copia le righe', keys: ['Ctrl+c'], when: () => onTab() && !String(window.getSelection ? window.getSelection() : '') && selIds().length > 0, run: copySel });
+  /* Ctrl+C lascia passare l'evento copy del browser, gestito da M.CellSel (celle, oppure righe con rowsText) */
+  M.Keys.register({ id: 'copy', group: 'Tabella', label: 'Copia le celle o le righe', keys: ['Ctrl+c'], when: () => false, run: copySel });
+  M.CellSel.fallback = () => (onTab() && document.getElementById('gl') ? rowsText() : '');
   M.Keys.register({ id: 'delete', group: 'Tabella', label: 'Elimina (annullabile)', keys: ['Delete'], when: () => onTab() && S.can('schedule') && selIds().length > 0, run: delSel });
 
   /* ---------- solo le righe visibili: allo scorrimento si ridisegnano righe e barre, non la pagina ---------- */
@@ -1235,6 +1394,7 @@
     if (tb) tb.innerHTML = V._tbody(nw);
     if (gg) gg.innerHTML = V._draw(nw.from, nw.to);
     V._win = nw;
+    M.CellSel.mark();
   }
   function vScroll(gl) {
     let raf = 0;
@@ -1344,6 +1504,7 @@
     const a = actOf(el.getAttribute('data-id')); if (!a) return;
     const td = ev.target.closest('#gl td[data-col]');
     if (td && editOf(td.getAttribute('data-col'), a)) { S.ui.cell = { id: a.id, col: td.getAttribute('data-col') }; cellMark(); cellEdit(); return; }
+    if (td && td.getAttribute('data-col') !== 'code' && td.getAttribute('data-col') !== 'name') { UI.toast(roWhy(td.getAttribute('data-col'), a), 'info'); return; }
     panelTab(a.id, a.as ? 'stato' : 'legami');
   });
   /* scheda al passaggio del mouse: dopo 400 ms fermi su una barra */

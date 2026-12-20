@@ -127,14 +127,14 @@
   const pctCalc = (a) => (a.steps && a.steps.length && a.stepsDrive !== false && (a.pctType || 'phys') === 'phys') || (a.pctType && a.pctType !== 'phys');
   const EDIT = {
     code: ED('text', 'code'), name: ED('text', 'name'),
-    od: ED('number', 'od', { when: (a) => !CPM.isMile(a) && a.type !== 'loe' && a.type !== 'wbs' }),
-    rd: ED('number', 'rd', { when: (a) => !!a.as && !a.af && !CPM.isMile(a), value: (c, a) => (a.rd !== undefined ? a.rd : a.od) }),
-    as: ED('date', 'as'), af: ED('date', 'af', { when: (a) => !!a.as }),
-    pct: ED('number', 'pct', { when: (a) => !pctCalc(a) }),
+    od: ED('number', 'od', { when: (a) => !CPM.isMile(a) && a.type !== 'loe' && a.type !== 'wbs', whyNot: 'milestone, attività di supporto e riassuntivi hanno la durata calcolata' }),
+    rd: ED('number', 'rd', { when: (a) => !!a.as && !a.af && !CPM.isMile(a), value: (c, a) => (a.rd !== undefined ? a.rd : a.od), whyNot: 'solo per le attività in corso (non per le milestone)' }),
+    as: ED('date', 'as'), af: ED('date', 'af', { when: (a) => !!a.as, whyNot: 'serve prima l\'inizio reale' }),
+    pct: ED('number', 'pct', { when: (a) => !pctCalc(a), whyNot: 'la percentuale si calcola dagli step o dal tipo di percentuale' }),
     wbs: ED('select', 'wbsId', { options: (c) => (c.p.wbs || []).map((w) => [w.id, VH.wbsPath(c, w.id) + ' ' + w.name]) }),
     cal: ED('select', 'calId', { value: (c, a) => a.calId || '', options: (c) => [['', 'Del progetto']].concat(S.db.calendars.map((x) => [x.id, x.name])) }),
     cstr: ED('select', 'cstrT', { value: (c, a) => (a.cstr || {}).t || '', options: () => [['', 'nessuno']].concat(Object.entries(CPM.CSTR)) }),
-    cstrD: ED('date', 'cstrD', { value: (c, a) => (a.cstr || {}).d || '', when: (a) => !!(a.cstr && a.cstr.t && a.cstr.t !== 'ALAP') }),
+    cstrD: ED('date', 'cstrD', { value: (c, a) => (a.cstr || {}).d || '', when: (a) => !!(a.cstr && a.cstr.t && a.cstr.t !== 'ALAP'), whyNot: 'prima scegli un vincolo con data' }),
     /* predecessori scritti come testo: i legami entranti diventano quelli scritti; con lo stesso predecessore il legame tiene il suo id */
     preds: { type: 'text', key: 'preds', codes: true, value: (c, a) => F.preds.get(c, a),
       check: (p, a, v) => { const r = VH.parseRels(v, p, a.id); return r.errs.length ? r.errs.join('; ') : null; },
@@ -144,6 +144,20 @@
   const EDS = (f, type, options) => ({ type, key: null, options, value: (c, a) => { const v = f.get(c, a); return v === undefined || v === null ? '' : v; },
     check: (p, a, v) => f.set(U.clone(a), v, VH.ctx(p)), apply: (w, a, v) => f.set(a, v, VH.ctx(w)) });
 
+  /* tipo del valore di ogni colonna (per copia, incolla e calcoli sulla selezione) */
+  const TYPES = { od: 'giorni', rd: 'giorni', tf: 'giorni', ff: 'giorni', near: 'giorni', varStart: 'giorni', varFinish: 'giorni', path: 'int', drivenCount: 'int', pct: 'pct',
+    start: 'data', finish: 'data', as: 'data', af: 'data', es: 'data', ef: 'data', ls: 'data', lf: 'data', cstrD: 'data', blStart: 'data', blFinish: 'data',
+    budget: 'eur', pv: 'eur', ev: 'eur', ac: 'eur', etc: 'eur', spi: 'num', cpi: 'num' };
+  /* perché una colonna non si modifica nella cella */
+  const SCHED = 'calcolato dalla schedulazione: si cambia con durate, legami e vincoli';
+  const RO = { start: SCHED, finish: SCHED, es: SCHED, ef: SCHED, ls: SCHED, lf: SCHED, tf: SCHED, ff: SCHED, near: SCHED, crit: SCHED, path: SCHED, driverPred: SCHED, driverType: SCHED, drivenCount: SCHED, margin: SCHED,
+    status: 'segue le date reali: si cambia con inizio e fine reali', type: 'si cambia nel pannello dettagli, scheda Generale', pctType: 'si cambia nel pannello dettagli, scheda Stato', durType: 'si cambia nel pannello dettagli, scheda Generale',
+    succs: 'si scrive nella colonna Predecessori delle attività che seguono', blStart: 'viene dalla baseline', blFinish: 'viene dalla baseline', varStart: 'confronto con la baseline', varFinish: 'confronto con la baseline',
+    budget: 'si cambia dalle righe di costo e dalle risorse nel pannello dettagli', pv: 'calcolato dai costi e dalle date', ev: 'calcolato dai costi e dall\'avanzamento', ac: 'si cambia con i consuntivi delle righe di costo e delle risorse', etc: 'calcolato dai costi e dall\'avanzamento',
+    spi: 'indice calcolato', cpi: 'indice calcolato', resources: 'si cambia dalle assegnazioni nel pannello dettagli, scheda Risorse', drawings: 'si collega nel pannello dettagli, scheda Tavole', notes: 'si aggiunge nel pannello dettagli, scheda Note', level: 'livello della Traccia' };
+  VH.FIELD_TYPES = TYPES;
+  VH.FIELD_RO = RO;
+
   /* nomi in inglese della 1.0, accettati ancora all'import */
   const OLD_TYPES = { task: 'Task Dependent', rsrc: 'Resource Dependent', start: 'Start Milestone', finish: 'Finish Milestone', loe: 'Level of Effort', wbs: 'WBS Summary' };
   VH.fieldsAll = function () {
@@ -152,6 +166,8 @@
     (S.db.codeTypes || []).forEach((t) => { out['code_' + t.id] = { label: 'Codice ' + t.name, short: t.name, w: 90, get: (c, a) => (a.codes || {})[t.id] || '', set: (a, v) => { if (!v) { delete (a.codes || {})[t.id]; return null; } if (!t.values.some((x) => x.code === v)) return 'valore ' + v + ' non ammesso per ' + t.name; a.codes = a.codes || {}; a.codes[t.id] = v; return null; } }; });
     (S.db.udfTypes || []).forEach((t) => { out['udf_' + t.id] = { label: 'UDF ' + t.name, short: t.name, w: 86, num: t.type === 'number' || t.type === 'cost' ? 1 : 0, get: (c, a) => (a.udf || {})[t.id], fmt: (v) => (v === undefined || v === null ? '' : t.type === 'number' || t.type === 'cost' ? U.num(v) : String(v)), set: (a, v) => { a.udf = a.udf || {}; if (t.type === 'number' || t.type === 'cost') { const n = U.parseNum(v); if (v !== '' && Number.isNaN(n)) return 'numero non valido'; a.udf[t.id] = v === '' ? undefined : n; } else a.udf[t.id] = v; return null; } }; });
     Object.keys(out).forEach((k) => { const f = out[k]; if (f.edit) return; if (k.indexOf('code_') === 0) { const t = (S.db.codeTypes || []).find((x) => 'code_' + x.id === k); f.edit = EDS(f, 'select', () => [['', '-']].concat(t.values.map((v) => [v.code, v.code + ' ' + v.desc]))); } else if (k.indexOf('udf_') === 0) { const t = (S.db.udfTypes || []).find((x) => 'udf_' + x.id === k); f.edit = t.type === 'indicator' ? EDS(f, 'select', () => [['', '-'], ['Verde', 'Verde'], ['Giallo', 'Giallo'], ['Rosso', 'Rosso']]) : EDS(f, t.type === 'number' || t.type === 'cost' ? 'number' : t.type === 'date' ? 'date' : 'text'); } });
+    /* ogni colonna dichiara il tipo e se si modifica (edit) o perché no (ro) */
+    Object.keys(out).forEach((k) => { const f = out[k]; if (!f.type) { const u = k.indexOf('udf_') === 0 && (S.db.udfTypes || []).find((x) => 'udf_' + x.id === k); f.type = TYPES[k] || (u ? (u.type === 'number' ? 'num' : u.type === 'cost' ? 'eur' : u.type === 'date' ? 'data' : 'testo') : 'testo'); } if (!f.edit && !f.ro) f.ro = RO[k] || 'calcolato: non si modifica'; });
     return out;
   };
   /* etichetta di un campo con il lessico del progetto (forma breve se short) */
