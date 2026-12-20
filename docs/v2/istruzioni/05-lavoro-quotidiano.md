@@ -78,7 +78,6 @@ Navigazione, annullamento, cronologia, ricerca, Focus, menu contestuali, collega
   4. Ogni comando mostra a destra la sua scorciatoia (`M.Keys.label`).
   5. Frecce su e giù per scegliere, Invio per eseguire, Esc per chiudere. Attività: apre `programma/gantt?att=<codice>`; progetto: lo apre; pagina: ci va; comando: lo esegue.
   6. Con il campo vuoto il riquadro mostra le ultime 5 ricerche (`S.pref('recent.searches')`).
-  7. Nel Programma togli dalla barra degli strumenti il campo "Cerca ID o nome": la ricerca è una sola, in alto. Per restringere le righe a un testo resta il comando "Filtra le righe con questo testo" in fondo al riquadro dei risultati (crea una condizione `contiene` sul nome o sul codice nella bozza del Focus attivo; si toglie con "Ripristina").
 - **Verifica**: "a1030" apre il Gantt su A1030; "cash" porta a Costi e ricavi › Cash flow; "baseline" mostra il comando "Salva nuova baseline".
 - **Commit**: `Aggiunge la ricerca unica con Ctrl+F`.
 
@@ -114,26 +113,22 @@ Navigazione, annullamento, cronologia, ricerca, Focus, menu contestuali, collega
 - **Verifica**: il Gantt si vede come prima con "Programma completo"; cambiare Focus da console (`M.Focus.apply('lookahead4')`) mostra le 4 settimane a scala Settimane.
 - **Commit**: `Introduce i Focus al posto di layout e filtri`.
 
-## T-40 Barra dei Focus e Programma compatto
+## T-40 Barra dei Focus
 
-- **Backlog**: FOC-02, FOC-03.
-- **Obiettivo**: i Focus si scelgono, salvano, modificano, duplicano, eliminano e riordinano da una riga sopra il Gantt; tutti i comandi del Programma stanno in una sola riga di pulsanti piccoli; Focus e Percorsi critici sono due righe distinte, chiuse quando si apre la pagina ed espandibili, così il Gantt ha più spazio.
-- **Prima leggi**: nel mock la riga `.m-lens` (nel mock si chiama ancora "Lenti": il nome giusto è Focus); `js/focus.js`; in `js/views/attivita.js` il disegno della barra degli strumenti e della riga "Percorsi critici".
-- **File**: modifica `js/views/attivita.js`, `js/focus.js`, `css/app.css`, `tools/verifica.js`.
+- **Backlog**: FOC-02.
+- **Obiettivo**: i Focus si scelgono, salvano, modificano, duplicano, eliminano e riordinano dalla barra sopra il Gantt.
+- **Prima leggi**: nel mock la riga `.m-lens` (nel mock si chiama ancora "Lenti": il nome giusto è Focus); `js/focus.js`.
+- **File**: modifica `js/views/attivita.js`, `js/focus.js`, `css/app.css`.
 - **Passi**:
-  1. **Tre fasce sopra il Gantt**, in quest'ordine, tutte dentro la stessa scheda della tabella: barra degli strumenti (una riga, 36 px), riga Focus (28 px da chiusa), riga Percorsi critici (28 px da chiusa). In tutto al massimo 92 px con le due righe chiuse.
-  2. **Barra degli strumenti**, una riga sola di pulsanti piccoli (`btn sm`, 28 px; sotto i 1.280 px di larghezza solo icona con suggerimento): a sinistra "+ Attività", "Incolla da Excel"; al centro, solo se il Focus attivo ha modifiche non salvate, "Salva" e "Ripristina"; a destra "Traccia", il menu "Visualizza" (baseline, legami, linea di avanzamento, scala del tempo, colonne, raggruppa: modificano il Focus attivo come bozza) e il menu con i tre puntini (Esporta la vista, Stampa, Stile delle barre dopo T-52). Se la larghezza non basta, i pulsanti in eccesso finiscono nel menu con i tre puntini: la barra non va mai a capo.
-  3. **Riga Focus, chiusa** (stato predefinito): etichetta "Focus", il pulsante del Focus attivo (pallino del suo colore e nome, evidenziato con `--on-bg` e `--on-fg`, più un pallino se ha modifiche non salvate), poi il contatore "+N" degli altri e la freccia per espandere. Il clic sul Focus attivo apre un elenco a discesa con tutti i Focus, per cambiare senza espandere.
-  4. **Riga Focus, aperta**: un pulsante per ogni Focus, su più righe se serve, e in fondo "+ Salva focus": finestra con nome, colore (le serie `--c-1` ... `--c-6` e `--accent`), ambito (Personale; Di progetto e Globale solo con il permesso `schedule`).
-  5. **Riga Percorsi critici, chiusa** (stato predefinito): etichetta "Percorsi critici: N", la scelta attiva (es. "Tutti" o "P1") e la freccia. **Aperta**: i pulsanti di oggi (P1, P2..., Sub-critiche con la soglia, Criterio) con i loro numeri. Cliccare un percorso continua a scrivere nella bozza del Focus attivo (T-39).
-  6. Lo stato aperto o chiuso delle due righe si ricorda per utente in `S.pref('programma.focusOpen')` e `S.pref('programma.critOpen')`, tutti e due `false` la prima volta. La freccia ha `aria-expanded`; aprire o chiudere ridisegna solo la fascia (T-11) e il Gantt si adatta in altezza.
-  7. Ogni pulsante di Focus ha un menu (tre puntini e, dopo T-41, clic destro): Modifica, Duplica, Rinomina, Ambito, Elimina (con Annulla nel messaggio). Un Focus predefinito non si modifica: "Modifica" crea una copia personale e la apre.
-  8. Editor del Focus (finestra larga): nome, colore; condizioni (campo, operatore, valore; aggiungi o togli; logica E oppure O); raggruppa per; ordina per; colonne (caselle con ordine trascinabile); scala del tempo; opzioni del Gantt (baseline, legami, linea di avanzamento, giorni non lavorativi, etichette, altezza delle righe).
-  9. Nella riga aperta i pulsanti si riordinano trascinandoli (`S.pref('focusOrder')`); `Alt+1` ... `Alt+9` (azioni `focus1` ... `focus9`) attivano i primi nove anche a riga chiusa.
-  10. Togli dalla barra degli strumenti i comandi Layout, Colonne, Filtro, Raggruppa, la scelta della scala e i pulsanti Baseline, Legami, Linea di avanzamento, e i pulsanti Gantt e Reticolo (ora sono sottopagine). La legenda sotto il Gantt diventa un pulsante "Legenda" nel menu "Visualizza" (riquadro a comparsa), così anche quella riga torna al Gantt.
-  11. In `tools/verifica.js` aggiungi il controllo: nella pagina `programma/gantt` a 1.280 x 720, con le due righe chiuse, la prima riga della tabella comincia entro 170 px dal bordo superiore della finestra; con una riga aperta il Gantt resta visibile per almeno 300 px di altezza.
-- **Verifica**: il controllo del passo 11 passa; crea un Focus "Cantiere MR" con le critiche in corso, riavvia, attivalo con Alt+N; modifica un predefinito: nasce la copia personale; apri la riga Focus, riavvia: resta aperta; immagini a 1.280 x 720 e a 1.440 x 900 con righe chiuse e aperte.
-- **Commit**: `Aggiunge la barra dei Focus e rende compatto il Programma`.
+  1. Sopra il Gantt una riga: etichetta "Focus", poi un pulsante per ogni Focus (pallino del suo colore e nome), quello attivo evidenziato (`--on-bg`, `--on-fg`). Se il Focus attivo ha modifiche non salvate, accanto al nome un pallino e i pulsanti "Salva" e "Ripristina".
+  2. In fondo "+ Salva focus": finestra con nome, colore (le serie `--c-1` ... `--c-6` e `--accent`), ambito (Personale; Di progetto e Globale solo con il permesso `schedule`).
+  3. Ogni pulsante ha un menu (tre puntini e, dopo T-41, clic destro): Modifica, Duplica, Rinomina, Ambito, Elimina (con Annulla nel messaggio). Un Focus predefinito non si modifica: "Modifica" crea una copia personale e la apre.
+  4. Editor del Focus (finestra larga): nome, colore; condizioni (campo, operatore, valore; aggiungi o togli; logica E oppure O); raggruppa per; ordina per; colonne (caselle con ordine trascinabile); scala del tempo; opzioni del Gantt (baseline, legami, linea di avanzamento, giorni non lavorativi, etichette, altezza delle righe).
+  5. I pulsanti si riordinano trascinandoli (`S.pref('focusOrder')`); `Alt+1` ... `Alt+9` (azioni `focus1` ... `focus9`) attivano i primi nove.
+  6. A destra della riga: Traccia e il menu "Visualizza" con le scelte rapide (baseline, legami, linea di avanzamento, scala del tempo, colonne, raggruppa), che modificano il Focus attivo come bozza.
+  7. Togli dalla barra degli strumenti i comandi Layout, Colonne, Filtro, Raggruppa, la scelta della scala e i pulsanti Baseline, Legami, Linea di avanzamento, e i pulsanti Gantt e Reticolo (ora sono sottopagine): la barra degli strumenti diventa una riga sola.
+- **Verifica**: crea un Focus "Cantiere MR" con le critiche in corso, riavvia, attivalo con Alt+N; modifica un predefinito: nasce la copia personale.
+- **Commit**: `Aggiunge la barra dei Focus`.
 
 ## T-41 Menu contestuale comune
 

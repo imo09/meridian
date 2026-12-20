@@ -29,12 +29,12 @@ Aggiornato al 20/12/2026.
 | B04 | T-17, T-18, T-19, T-20, T-21, T-22, T-23 | Icone, palette, palette funzionale, carattere, splash; barra laterale a riquadri e sottopagine | 275 | fase 2 |
 | B05 | T-24, T-25, T-26, T-27, T-28, T-29 | Preferiti, barra laterale a tendina, gestore dei pannelli; pannello dettagli, finestra separata, pannello Schedulazione | 285 | - |
 | B06 | T-30, T-31, T-32, T-33, T-34, T-35 | Barra superiore, campanella, pagina Impostazioni; indietro e Avanti, Annulla e Ripeti, Cronologia | 290 | fase 3 |
-| B07 | T-36, T-37, T-38, T-39, T-40 | Versioni complete, ricerca con Ctrl+F, Vai a e Sostituisci; focus, barra dei Focus e Programma compatto | 280 | - |
+| B07 | T-36, T-37, T-38, T-39, T-40 | Versioni complete, ricerca con Ctrl+F, Vai a e Sostituisci; focus e barra dei Focus | 265 | - |
 | B08 | T-41, T-42, T-43, T-44 | Menu contestuale, Apri in con evidenziazione; KPI cliccabili, registro del lessico | 195 | - |
 | B09 | T-45, T-46, T-47, T-48 | Lessico applicato a tutta l'app; motore dei gesti, lega, sposta | 265 | fase 4 |
 | B10 | T-49, T-50, T-51, T-52, T-53 | Altri gesti, sospensione e Dividi, impostazioni dei gesti; menu contestuali di Gantt e reticolo, zoom e scheda | 275 | - |
-| B11 | T-54, T-55, T-98, T-99 | Tabella: celle modificabili, inserimento rapido, selezione multipla; intervalli di celle con copia e incolla, barra di stato con i calcoli | 270 | - |
-| B12 | T-56, T-57, T-58 | Intestazioni e divisore, solo righe visibili, niente conferme | 160 | fase 5 |
+| B11 | T-54, T-55, T-56, T-57, T-58 | Tabella: celle modificabili, inserimento rapido, selezione multipla; intestazioni e divisore, solo righe visibili, niente conferme | 270 | fase 5 |
+| B12 | T-104, T-98, T-99, T-105 | Revisione dopo la fase 5: Programma compatto, intervalli di celle con copia e incolla, barra di stato con i calcoli, protezione dei dati nel browser | 280 | revisione |
 | B13 | T-91, T-92, T-93, T-59 | Libreria delle curve, editor con cursori; curve su attività, risorse e costi; elenco prezzi | 220 | - |
 | B14 | T-60, T-61, T-62, T-63, T-64, T-65 | Righe di ricavo, calcolo di ricavi e margine; modulo Costi e ricavi, elimina e chiudi issue e rischi; rischi quantificati, what-if e progetto di studio | 300 | - |
 | B15 | T-66, T-67, T-68, T-69 | Registro di issue e rischi, risultato di commessa; libreria PDF e caratteri, modelli di pagina | 200 | fase 6 |
@@ -52,8 +52,8 @@ Aggiornato al 20/12/2026.
 1. **Fase 1 (B03)**: l'app funziona come la 1.0; la larghezza della tabella del Gantt resta dopo un clic.
 2. **Fase 2 (B04)**: logo, nome, splash e le cinque palette.
 3. **Fase 3 (B06)**: barra laterale, pannelli agganciabili, pagina Impostazioni.
-4. **Fase 4 (B09)**: Indietro e Annulla, Cronologia, ricerca, Focus, Programma compatto (righe Focus e Percorsi critici chiuse, Gantt più alto), menu contestuali, lessico.
-5. **Fase 5 (B12)**: gesti nel Gantt, tabella come un foglio di calcolo, intervalli copiati in Excel, barra di stato con somma, media e calcoli tra date.
+4. **Fase 4 (B09)**: Indietro e Annulla, Cronologia, ricerca, Focus, menu contestuali, lessico.
+5. **Fase 5 (B11)**: gesti nel Gantt e tabella come un foglio di calcolo. **Revisione (B12)**: Programma compatto con le righe Focus e Percorsi critici chiuse, intervalli copiati in Excel, barra di stato con somma, media e calcoli tra date.
 6. **Fase 6 (B15)**: curve con cursori, ricavi, rischi, risultato di commessa.
 7. **Fase 7 (B17)**: Centro stampe e un PDF del report mensile; un aggiornamento fatto passando dall'Assistente IA.
 8. **Fase 8 (B21)**: guida, info rapida, percorsi guidati.

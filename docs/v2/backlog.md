@@ -54,6 +54,7 @@ Aggiornato al 20/12/2026.
 - **BAS-07** Indirizzi profondi (modulo, sottopagina, oggetto selezionato). Alta. T-10.
 - **BAS-08** Ridisegno di una sola regione della pagina e selezione senza ridisegno completo. Alta. T-11.
 - **BAS-09** Registro delle immissioni in ogni modifica (vecchio 10). Alta. T-12.
+- **BAS-11** Archiviazione persistente richiesta al browser, spazio usato visibile, promemoria di backup. Alta. T-105.
 - **BAS-10** Esportazione e importazione di un singolo progetto (vecchio 47), usate anche dai PDF reimportabili. Media. T-13.
 
 ### IDE - Identità
@@ -103,7 +104,7 @@ Aggiornato al 20/12/2026.
 
 - **FOC-01** Modello dei Focus e Focus predefiniti (vecchio 17, 19). Alta. T-39.
 - **FOC-02** Barra dei Focus, salva, modifica, duplica, elimina, riordina, ambito, Alt+1...9 (vecchio 18). Alta. T-40.
-- **FOC-03** Programma compatto: una riga di comandi piccoli, righe Focus e Percorsi critici chiuse ed espandibili, ricerca solo in alto, niente intestazione grande. Alta. T-30, T-37, T-40.
+- **FOC-03** Programma compatto: una riga di comandi piccoli, righe Focus e Percorsi critici chiuse ed espandibili, ricerca solo in alto, niente intestazione grande. Alta. T-104.
 
 ### MEN - Menu contestuali e collegamenti
 
@@ -131,7 +132,7 @@ Aggiornato al 20/12/2026.
 - **TAB-01** Modifica nelle celle e colonna Predecessori scrivibile (vecchio 30). Alta. T-54.
 - **TAB-02** Riga di inserimento rapido, Ctrl+D, selezione multipla con barra azioni, Ctrl+F2. Alta. T-55.
 - **TAB-03** Intestazioni di colonna attive, divisore tabella e Gantt ricordato. Alta. T-56.
-- **TAB-04** Intervalli di celle selezionabili, copia verso Excel e incolla sulle celle modificabili; ogni colonna modificabile o in sola lettura con il motivo. Alta. T-54, T-98.
+- **TAB-04** Intervalli di celle selezionabili, copia verso Excel e incolla sulle celle modificabili; ogni colonna modificabile o in sola lettura con il motivo. Alta. T-98.
 - **TAB-05** Barra di stato fissa con i calcoli sulla selezione, campo di calcolo tra numeri e tra date, risultato copiabile. Alta. T-99.
 
 ### VEL - Immediatezza e velocità
@@ -219,7 +220,7 @@ Aggiornato al 20/12/2026.
 - **R-08** Server di sincronizzazione (vecchio 44), backup automatico (vecchio 46).
 - **R-09** Import del formato PMXML (vecchio 48), fedeltà XER (vecchio 49), eliminazione da Excel (vecchio 50), collegamento a un archivio documentale (vecchio 51).
 - **R-10** Tema scuro (vecchio 54): le variabili della 2.0 lo rendono un solo blocco di valori.
-- **R-11** Assistente IA collegato direttamente dall'app (con una chiave dell'utente) e formule salvate nelle colonne: da valutare dopo l'uso della 2.0.
+- **R-11** Assistente IA collegato direttamente dall'app (con una chiave dell'utente) e formule salvate nelle colonne: la connessione diretta è già decisa per una versione successiva alla 2.0.
 
 ## 4. Decisioni ancora aperte (non bloccano lo sviluppo)
 
