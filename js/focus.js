@@ -60,6 +60,8 @@
   }
   const empty = (v) => v === null || v === undefined || v === '';
   function test(c, ctx, a, fields) {
+    /* testo libero della ricerca: codice o nome */
+    if (c.field === 'testo') { const q = String(c.value || '').toLowerCase(); return !q || String(a.code || '').toLowerCase().includes(q) || String(a.name || '').toLowerCase().includes(q); }
     const f = fields[c.field]; if (!f) return true;
     const date = isDateField(f);
     let v = f.get(ctx, a);

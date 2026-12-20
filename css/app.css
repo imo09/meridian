@@ -348,7 +348,7 @@ body:not(.expert) .adv { display: none !important; }
 .pdot { margin-right: 6px; vertical-align: 0; background: transparent; }
 
 /* tabella e Gantt */
-.gw { display: flex; height: calc(100vh - 330px); min-height: 380px; border-bottom: 1px solid var(--line); }
+.gw { display: flex; height: calc(100vh - 230px); min-height: 300px; border-bottom: 1px solid var(--line); }
 .gl { flex: 0 0 auto; width: min(var(--glw, 560px), calc(100% - 10px)); min-width: 0; overflow: auto; position: relative; }
 .gr { flex: 1 1 auto; overflow: auto; background: var(--surface); }
 .gsplit { flex: 0 0 8px; cursor: col-resize; background: var(--line-2); border-left: 1px solid var(--line); border-right: 1px solid var(--line); display: flex; align-items: center; justify-content: center; touch-action: none; }
@@ -815,3 +815,25 @@ g.flash rect { stroke: var(--bar); stroke-width: 3; }
 .klink:hover, .klink:focus-visible { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .ftemp { display: inline-flex; align-items: center; gap: 4px; font-style: italic; }
 .ftemp .ibx { min-width: 22px; height: 22px; color: inherit; }
+
+/* Programma compatto: percorso e comandi su una riga, righe Focus e Percorsi critici chiudibili (T-104) */
+.main:has(> .ptool) { flex-direction: row; flex-wrap: wrap; align-items: center; padding-top: 12px; padding-bottom: 8px; gap: 8px 12px; }
+.fbar.closed .lz svg { margin-left: 3px; }
+.main:has(> .ptool) > .crumb { margin: 0; flex: 0 0 auto; }
+.main:has(> .ptool) > :not(.crumb):not(.ptool) { flex: 1 0 100%; min-width: 0; }
+.ptool { flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; height: 36px; overflow: hidden; }
+.ptool .btn.sm { min-height: 28px; padding: 0 9px; gap: 6px; flex: none; }
+.ptool .btn.sm.ovf { display: none; }
+.ptool .pdraft { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.ptool .chip { flex: none; }
+.fbar.closed, .pathsbar.closed { align-items: center; min-height: 28px; padding: 2px 14px; gap: 8px; }
+.fbar.closed .lz { min-height: 22px; padding: 1px 8px; }
+.fbar .fold, .pathsbar .fold { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 22px; margin-left: auto; border: 1px solid transparent; border-radius: 4px; background: none; color: var(--muted); cursor: pointer; }
+.fbar .fold:hover, .pathsbar .fold:hover { border-color: var(--line); color: var(--fg); }
+.fold[aria-expanded="true"] svg { transform: rotate(180deg); }
+.fbar .fmorec { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 0 8px; min-height: 22px; font-size: 12px; cursor: pointer; }
+.pathsbar.closed .pchip { min-height: 22px; padding: 0 9px; }
+.pathsbar .sp { flex: 1 1 auto; }
+.pop .leg { padding: 4px 0 0; flex-direction: column; align-items: flex-start; }
+.menuit .pdot { margin-right: 4px; }
+@media (max-width: 1279px) { .ptool .btn.sm .bt { display: none; } .ptool .btn.sm { padding: 0 7px; } }

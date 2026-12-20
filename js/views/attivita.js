@@ -23,7 +23,7 @@
 
   /* righe visibili: filtro, ricerca, raggruppamento, ordinamento */
   function buildRows(ctx, tr) {
-    const p = ctx.p, fc = M.Focus.effective(), q = (S.ui.search || '').toLowerCase().trim();
+    const p = ctx.p, fc = M.Focus.effective(), q = '';
     let acts = p.activities.filter((a) => {
       if (q && !(a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q))) return false;
       if (tr && S.ui.trace.hide && !tr.levels.has(a.id)) return false;
@@ -259,11 +259,53 @@
     return { svg: full, head, body, X, t0, W, geom, drawRows };
   }
 
+  /* riga dei percorsi critici: chiusa mostra numero e scelta attiva, aperta i pulsanti dei percorsi */
   function pathsBar(ctx) {
     const s = ctx.s; if (!s.paths) return '';
+    const open = !!S.pref('programma.critOpen');
+    const sp = (M.Focus.effective().filter || {}).special || '';
+    const cur = /^path:/.test(sp) ? 'P' + sp.slice(5) : 'Tutti';
+    const fold = '<button type="button" class="fold" data-a="progFold" data-k="critOpen" aria-expanded="' + open + '" aria-label="' + (open ? 'Chiudi' : 'Apri') + ' la riga dei percorsi critici" title="' + (open ? 'Chiudi' : 'Apri') + '">' + UI.ic('chevD', 14) + '</button>';
+    if (!open) return '<div class="pathsbar closed"><b>Percorsi critici: ' + s.paths.length + '</b><button type="button" class="pchip on sm" data-a="progFold" data-k="critOpen" title="Apri per scegliere un percorso">' + esc(cur) + '</button>' + fold + '</div>';
     const crit = S.S().criticalMode === 'TF' ? M.L('tf', 'esteso') + ' ≤ ' + S.S().tfThreshold : M.L('longest');
-    return '<div class="pathsbar"><b>Percorsi critici: ' + s.paths.length + '</b>' + UI.i('paths') + s.paths.map((x) => '<button type="button" class="pchip' + ((M.Focus.effective().filter || {}).special === 'path:' + x.n ? ' on' : '') + '" data-a="filterPath" data-n="' + x.n + '" title="Filtra il percorso ' + x.n + '"><i style="background:' + VH.pathColor(x.n) + '"></i>P' + x.n + ': ' + x.count + ' att., ' + U.int(x.length) + ' g, ' + M.L('tf') + ' ' + U.int(x.float) + '</button>').join('') + (S.S().subOn ? '<span class="pchip static"><i style="background:' + VH.SUBCOLOR + '"></i>Sub-critiche (float ≤ ' + S.S().subThreshold + ' g): ' + s.subCount + '</span>' + UI.i('subcrit') : '') + '<span class="muted small">Criterio: ' + crit + '</span>' + UI.i('critical') + '</div>';
+    return '<div class="pathsbar"><b>Percorsi critici: ' + s.paths.length + '</b>' + UI.i('paths') + s.paths.map((x) => '<button type="button" class="pchip' + (sp === 'path:' + x.n ? ' on' : '') + '" data-a="filterPath" data-n="' + x.n + '" title="Filtra il percorso ' + x.n + '"><i style="background:' + VH.pathColor(x.n) + '"></i>P' + x.n + ': ' + x.count + ' att., ' + U.int(x.length) + ' g, ' + M.L('tf') + ' ' + U.int(x.float) + '</button>').join('') + (S.S().subOn ? '<span class="pchip static"><i style="background:' + VH.SUBCOLOR + '"></i>Sub-critiche (float ≤ ' + S.S().subThreshold + ' g): ' + s.subCount + '</span>' + UI.i('subcrit') : '') + '<span class="muted small">Criterio: ' + crit + '</span>' + UI.i('critical') + '<span class="sp"></span>' + fold + '</div>';
   }
+
+  /* barra degli strumenti del Programma: una riga sola di pulsanti piccoli (data-ovf: ordine in cui passano nel menu con i tre puntini) */
+  function progTool(view) {
+    const canEdit = S.can('schedule');
+    const draft = view === 'gantt' && M.Focus.hasDraft();
+    const b = (a, ic, t, ovf, extra) => '<button type="button" class="btn sm" data-a="' + a + '" data-ovf="' + ovf + '" title="' + esc(t) + '" aria-label="' + esc(t) + '"' + (extra || '') + '>' + UI.ic(ic, 16) + '<span class="bt">' + esc(t) + '</span></button>';
+    const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : '';
+    return '<div class="ptool" role="toolbar" aria-label="Comandi del programma">' +
+      (canEdit ? b('addAct', 'plus', 'Attività', 3) + b('pasteOpen', 'paste', 'Incolla da Excel', 4) : '') + changes +
+      '<span class="sp"></span>' +
+      (draft ? '<span class="pdraft"><b class="fdot" aria-hidden="true"></b><button type="button" class="btn sm" data-a="focusSaveDraft">Salva</button><button type="button" class="btn sm" data-a="focusRevert">Ripristina</button></span>' : '') +
+      b('traceToggle', 'trace', 'Traccia', 2, ' aria-pressed="' + !!S.ui.trace.on + '"').replace('class="btn sm"', 'class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '"') +
+      (view === 'gantt' ? b('viewMenu', 'eye', 'Visualizza', 1, ' aria-haspopup="menu"') : '') +
+      '<button type="button" class="btn sm" data-a="progMore" aria-haspopup="menu" aria-label="Altri comandi" title="Altri comandi">' + UI.ic('more', 16) + '</button></div>';
+  }
+  function legendHtml(ctx) {
+    const p = ctx.p;
+    return UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => [M.L('critPath') + ' ' + x.n, VH.pathColor(x.n)])).concat([[M.L('subcrit'), VH.SUBCOLOR], [M.L('baseline') + ' ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], [M.L('loe', 'esteso'), 'var(--g-loe)'], [M.L('dataDate') + ' ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
+  }
+  /* il Gantt occupa l'altezza che resta nella finestra */
+  function fitHeight() {
+    const gw = document.getElementById('gw'); if (!gw || M.App.isPhone()) return;
+    if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches) { gw.style.height = ''; return; }
+    const top = gw.getBoundingClientRect().top + window.scrollY;
+    const sb = document.getElementById('sbar');
+    const bottom = (sb ? sb.offsetHeight : 0) + 14;
+    gw.style.height = Math.max(300, Math.floor(window.innerHeight - top - bottom)) + 'px';
+  }
+  /* pulsanti che non entrano nella riga: passano nel menu con i tre puntini */
+  function toolOverflow() {
+    const t = document.querySelector('.ptool'); if (!t) return;
+    const bs = [...t.querySelectorAll('[data-ovf]')].sort((x, y) => Number(x.getAttribute('data-ovf')) - Number(y.getAttribute('data-ovf')));
+    bs.forEach((x) => x.classList.remove('ovf'));
+    for (const x of bs) { if (t.scrollWidth <= t.clientWidth + 1) break; x.classList.add('ovf'); }
+  }
+  window.addEventListener('resize', () => { if (!document.getElementById('gw')) return; fitHeight(); toolOverflow(); });
 
   function traceBar(ctx, tr) {
     const t = S.ui.trace;
@@ -305,17 +347,20 @@
         const gh = ganttHtml(ctx, vrows, tr, win);
         M.Views.attivita.geom = gh.geom;
         M.Views.attivita._win = win; M.Views.attivita._draw = gh.drawRows;
-        content = '<div class="gw" id="gw" style="--rowh:' + ROWH + 'px"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, vrows, tr, cks, win) + '</div><div class="gsplit" id="gsplit" role="separator" aria-orientation="vertical" aria-label="Divisore tra tabella e Gantt: trascina, doppio clic per cambiare la disposizione" title="Trascina per cambiare la larghezza; doppio clic: metà, solo tabella, solo Gantt"><i></i></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
-          UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => [M.L('critPath') + ' ' + x.n, VH.pathColor(x.n)])).concat([[M.L('subcrit'), VH.SUBCOLOR], [M.L('baseline') + ' ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], [M.L('loe', 'esteso'), 'var(--g-loe)'], [M.L('dataDate') + ' ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
+        content = '<div class="gw" id="gw" style="--rowh:' + ROWH + 'px"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, vrows, tr, cks, win) + '</div><div class="gsplit" id="gsplit" role="separator" aria-orientation="vertical" aria-label="Divisore tra tabella e Gantt: trascina, doppio clic per cambiare la disposizione" title="Trascina per cambiare la larghezza; doppio clic: metà, solo tabella, solo Gantt"><i></i></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>';
+        M.Views.attivita._legend = () => legendHtml(ctx);
+        void ([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => [M.L('critPath') + ' ' + x.n, VH.pathColor(x.n)])).concat([[M.L('subcrit'), VH.SUBCOLOR], [M.L('baseline') + ' ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], [M.L('loe', 'esteso'), 'var(--g-loe)'], [M.L('dataDate') + ' ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
       }
-      return '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Attività e Gantt</h1></div><div class="acts">' + changes +
-        (canEdit ? '<button type="button" class="btn" data-a="addAct">' + UI.ic('plus') + 'Attività</button><button type="button" class="btn" data-a="pasteOpen">' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') : '') +
-        '<button type="button" class="btn" data-a="exportView">' + UI.ic('down') + 'Esporta la vista</button>' + UI.i('export') + '</div></div>' +
-        '<section class="card pad0' + (fc.gantt.rowH === 'compatta' ? ' rowc' : '') + '">' + (view === 'gantt' ? focusBar(p) : '') + '<div class="tool">' +
-        '<label class="lbl srch">' + UI.ic('search', 16) + '<input class="inp sm" type="search" placeholder="Cerca ID o nome" value="' + esc(S.ui.search || '') + '" data-i="search" aria-label="Cerca attività"></label>' +
-        '<span class="sp"></span>' + (view === 'net' ? traceBtn() + UI.i('network') : '') +
-        '</div>' + (S.ui.trace.on ? traceBar(ctx, tr) : '') + pathsBar(ctx) + content + '</section>';
+      void canEdit; void changes;
+      return progTool(view) +
+        '<section class="card pad0 prog' + (fc.gantt.rowH === 'compatta' ? ' rowc' : '') + '">' + (view === 'gantt' ? '<div data-region="pfocus">' + focusBar(p) + '</div>' : '') +
+        (S.ui.trace.on ? traceBar(ctx, tr) : '') + '<div data-region="ppaths">' + pathsBar(ctx) + '</div>' + content + '</section>';
     },
+    regions: {
+      pfocus() { return focusBar(S.P()); },
+      ppaths() { return pathsBar(VH.ctx()); }
+    },
+    afterRegion() { fitHeight(); },
     /* seleziona un'attività senza ridisegnare la pagina */
     select(id) {
       S.ui.sel = id; S.saveUi();
@@ -343,6 +388,7 @@
         /* dopo il ripristino dello scorrimento della pagina le due metà tornano allineate */
         requestAnimationFrame(() => { if (gr.scrollTop !== gl.scrollTop) gr.scrollTop = gl.scrollTop; vUpdate(); });
       }
+      fitHeight(); toolOverflow();
       if (gl) { splitter(gl); headDrag(gl); }
       if (gr && M.Gesture) M.Gesture.attach(gr.querySelector(':scope > svg.gantt'));
       if (gl) M.Views.attivita.multi.mark();
@@ -437,7 +483,7 @@
     zoomSel(el) { M.Views.attivita._scrolled = false; M.Focus.setDraft({ zoom: el.value }); },
     traceOpt(el) { const k = el.getAttribute('data-k'); S.ui.trace[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value; S.saveUi(); M.App.render(true); }
   });
-  M.I.search = function (el) { S.ui.search = el.value; S.saveUi(); M.App.render(true); const i = U.$('[data-i="search"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } };
+  /* la ricerca è solo quella della barra superiore: il filtro per testo passa dal Focus (M.Views.attivita.textFilter) */
 
   /* Leve: margini sul secondo vincolo lungo la catena all'indietro */
   M.Views.attivita.levers = function () {
@@ -561,6 +607,12 @@
     replacePreview() { rPreview(); },
     replaceApply() { rApply(); }
   });
+  /* filtro per testo (dalla ricerca della barra superiore): condizione "contiene" su codice o nome nella bozza del Focus */
+  M.Views.attivita.textFilter = function (text) {
+    const fl = M.Focus.effective().filter || {};
+    const conds = (fl.conds || []).filter((c) => c.field !== 'testo').concat([{ field: 'testo', op: 'contiene', value: String(text || '') }]);
+    M.Focus.setDraft({ filter: { logic: 'E', conds, special: fl.special || '' } });
+  };
   M.Views.attivita.focusAct = focusAct;
   M.Views.attivita.replaceRows = rCompute;
   M.Keys.register({ id: 'goto', group: 'Navigazione', label: 'Vai a un\'attività', keys: ['Ctrl+g'], inField: true, when: () => !M.App.isPhone(), run: gotoOpen });
@@ -570,20 +622,24 @@
   const GROUPS = () => [['wbs', 'WBS'], ['none', 'Nessuno'], ['path', 'Percorso critico'], ['driverType', 'Tipo di driver'], ['status', 'Stato']].concat((S.db.codeTypes || []).map((t) => ['code_' + t.id, 'Codice ' + t.name]));
   const SPECIALS = (p) => [['', 'Nessuno']].concat(FILTERS.filter(([k]) => k !== 'all')).concat([['la14', 'Look-ahead 2 settimane'], ['la28', 'Look-ahead 4 settimane'], ['warnings', 'Con avvisi del log'], ['mine', 'Modificate da me'], ['moved', 'Spostate dall\'anteprima']])
     .concat(((p.sched || {}).paths || []).map((x) => ['path:' + x.n, 'Percorso critico ' + x.n])).concat((p.drawings || []).map((d) => ['dw:' + d.id, 'Tavola ' + d.code]));
-  function traceBtn() { return '<button type="button" class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '" aria-pressed="' + !!S.ui.trace.on + '" data-a="traceToggle">' + UI.ic('trace', 16) + 'Traccia</button>'; }
   function focusBar(p) {
     const act = M.Focus.active(), draft = M.Focus.hasDraft(), tmp = draft && S.ui.focusDraft.tempName;
     const list = M.Focus.list(p);
+    const open = !!S.pref('programma.focusOpen');
+    const fold = '<button type="button" class="fold" data-a="progFold" data-k="focusOpen" aria-expanded="' + open + '" aria-label="' + (open ? 'Chiudi' : 'Apri') + ' la riga dei Focus" title="' + (open ? 'Chiudi' : 'Apri') + '">' + UI.ic('chevD', 14) + '</button>';
+    const temp = draft && tmp ? '<span class="lz on ftemp" title="Focus temporaneo">' + esc(tmp) + '<button type="button" class="ibx" data-a="focusRevert" aria-label="Togli il Focus temporaneo ' + esc(tmp) + '">' + UI.ic('x', 13) + '</button></span>' : '';
+    if (!open) {
+      return '<div class="fbar closed" role="toolbar" aria-label="Focus"><span class="flab">Focus</span>' +
+        '<button type="button" class="lz on" data-a="focusList" aria-haspopup="menu" title="Cambia Focus"><i style="background:' + esc(act.color || 'var(--c-1)') + '"></i>' + esc(act.name) + (draft ? '<b class="fdot" title="Modifiche non salvate" aria-label="modifiche non salvate"></b>' : '') + UI.ic('chevD', 12) + '</button>' + temp +
+        (list.length > 1 ? '<button type="button" class="fmorec" data-a="progFold" data-k="focusOpen" title="Mostra tutti i Focus">+' + (list.length - 1) + '</button>' : '') + fold + '</div>';
+    }
     const chip = (f, i) => {
       const on = f.id === act.id;
       return '<span class="fchip' + (on ? ' on' : '') + '" draggable="true" data-ctx="focus" data-id="' + esc(f.id) + '" data-fid="' + esc(f.id) + '"><button type="button" class="lz' + (on ? ' on' : '') + '" data-a="focusPick" data-id="' + esc(f.id) + '" aria-pressed="' + on + '" title="' + esc(f.name) + (i < 9 ? ' (' + esc(M.Keys.label('focus' + (i + 1))) + ')' : '') + '"><i style="background:' + esc(f.color || 'var(--c-1)') + '"></i>' + esc(f.name) + (on && draft ? '<b class="fdot" title="Modifiche non salvate" aria-label="modifiche non salvate"></b>' : '') + '</button>' +
-        '<button type="button" class="fmore" data-a="focusMenu" data-id="' + esc(f.id) + '" aria-haspopup="menu" aria-label="Menu del Focus ' + esc(f.name) + '">' + UI.ic('more', 14) + '</button></span>' +
-        (on && draft && tmp ? '<span class="lz on ftemp" title="Focus temporaneo">' + esc(tmp) + '<button type="button" class="ibx" data-a="focusRevert" aria-label="Togli il Focus temporaneo ' + esc(tmp) + '">' + UI.ic('x', 13) + '</button></span>' : '') +
-        (on && draft ? '<button type="button" class="btn sm" data-a="focusSaveDraft">Salva</button><button type="button" class="btn sm" data-a="focusRevert">Ripristina</button>' : '');
+        '<button type="button" class="fmore" data-a="focusMenu" data-id="' + esc(f.id) + '" aria-haspopup="menu" aria-label="Menu del Focus ' + esc(f.name) + '">' + UI.ic('more', 14) + '</button></span>' + (on ? temp : '');
     };
     return '<div class="fbar" role="toolbar" aria-label="Focus"><span class="flab">Focus ' + UI.i('layout') + '</span><div class="flist">' + list.map(chip).join('') +
-      '<button type="button" class="lz add" data-a="focusSaveNew">' + UI.ic('plus', 13) + 'Salva focus</button></div>' +
-      '<span class="fright">' + traceBtn() + '<button type="button" class="btn sm" data-a="viewMenu" aria-haspopup="menu">' + UI.ic('eye', 16) + 'Visualizza ' + UI.ic('chevD', 13) + '</button></span></div>';
+      '<button type="button" class="lz add" data-a="focusSaveNew">' + UI.ic('plus', 13) + 'Salva focus</button></div>' + fold + '</div>';
   }
   function viewMenu(el) {
     const fc = M.Focus.effective(), g = fc.gantt || {};
@@ -591,7 +647,7 @@
     UI.popover(el, '<b class="pt">Visualizza</b>' + tg('baseline', M.L('baseline')) + tg('links', 'Legami') + tg('progLine', 'Linea di avanzamento') + tg('nonWork', 'Giorni non lavorativi') +
       '<label class="fld">Scala del tempo<select class="inp sm" data-c="zoomSel">' + Object.entries(ZOOM).map(([k, v]) => '<option value="' + k + '"' + (fc.zoom === k ? ' selected' : '') + '>' + v.label + '</option>').join('') + '</select></label>' +
       '<label class="fld">Raggruppa<select class="inp sm" data-c="groupSel">' + GROUPS().map(([k, v]) => '<option value="' + k + '"' + (fc.group === k ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label>' +
-      '<button type="button" class="menuit" data-a="colsOpen">Colonne...</button><p class="help">Le scelte cambiano il Focus attivo: Salva le rende stabili.</p>');
+      '<button type="button" class="menuit" data-a="colsOpen">Colonne...</button>' + (S.can('schedule') ? '<button type="button" class="menuit' + (S.pref('quickLink') !== false ? ' on' : '') + '" role="menuitemcheckbox" aria-checked="' + (S.pref('quickLink') !== false) + '" data-a="quickLinkTgl" title="Riga rapida: la nuova attività si lega fine-inizio all\'ultima del gruppo">Lega le nuove attività alla precedente' + (S.pref('quickLink') !== false ? UI.ic('check', 15) : '') + '</button>' : '') + '<p class="help">Le scelte cambiano il Focus attivo: Salva le rende stabili.</p>');
   }
   function focusMenu(el) {
     const f = M.Focus.get(el.getAttribute('data-id')); if (!f) return;
@@ -672,6 +728,31 @@
 
   Object.assign(M.A, {
     focusPick(el) { M.Focus.apply(el.getAttribute('data-id')); },
+    /* righe Focus e Percorsi critici: aperte o chiuse, ricordate per utente; si ridisegna solo la riga */
+    progFold(el) {
+      const k = el.getAttribute('data-k'); const v = !S.pref('programma.' + k);
+      S.setPref('programma.' + k, v, { render: false });
+      M.App.renderRegion(k === 'focusOpen' ? 'pfocus' : 'ppaths');
+      const b = document.querySelector('[data-a="progFold"].fold[data-k="' + k + '"]'); if (b) b.focus();
+    },
+    /* elenco a discesa dei Focus con la riga chiusa */
+    focusList(el) {
+      if (UI.popOpenFor(el)) { UI.closePop(); return; }
+      const act = M.Focus.active();
+      UI.popover(el, '<b class="pt">Focus</b>' + M.Focus.list().map((f, i) => '<button type="button" class="menuit' + (f.id === act.id ? ' on' : '') + '" role="menuitemradio" aria-checked="' + (f.id === act.id) + '" data-a="focusPick" data-id="' + esc(f.id) + '"><i class="pdot" style="background:' + esc(f.color || 'var(--c-1)') + '"></i> ' + esc(f.name) + (i < 9 ? ' <kbd>' + esc(M.Keys.label('focus' + (i + 1))) + '</kbd>' : '') + '</button>').join(''));
+    },
+    /* menu con i tre puntini: comandi che non entrano nella riga, Esporta la vista, Legenda, Stile delle barre */
+    progMore(el) {
+      if (UI.popOpenFor(el)) { UI.closePop(); return; }
+      const hid = [...document.querySelectorAll('.ptool [data-ovf].ovf')].map((b) => '<button type="button" class="menuit" data-a="progOvf" data-v="' + esc(b.getAttribute('data-a')) + '">' + esc(b.getAttribute('aria-label')) + '</button>').join('');
+      const net = S.ui.view === 'net';
+      UI.popover(el, '<b class="pt">Altri comandi</b>' + hid + '<button type="button" class="menuit" data-a="exportView">Esporta la vista</button>' +
+        (net ? '' : '<button type="button" class="menuit" data-a="progLegend">Legenda</button>') +
+        (net ? '' : '<button type="button" class="menuit" data-a="barStyles">Stile delle barre</button>'));
+    },
+    progOvf(el) { const a = el.getAttribute('data-v'); UI.closePop(); const b = document.querySelector('.ptool [data-a="' + a + '"]'); if (b) b.click(); },
+    progLegend() { const b = document.querySelector('.ptool [data-a="progMore"]'); const f = M.Views.attivita._legend; if (b && f) UI.popover(b, '<b class="pt">Legenda</b>' + f()); },
+    quickLinkTgl() { S.setPref('quickLink', S.pref('quickLink') === false, { render: false }); UI.closePop(); UI.toast(S.pref('quickLink') !== false ? 'Le nuove attività della riga rapida si legano alla precedente.' : 'Le nuove attività della riga rapida non si legano.', 'info'); },
     focusMenu(el) { if (UI.popOpenFor(el)) { UI.closePop(); return; } focusMenu(el); },
     viewMenu(el) { if (UI.popOpenFor(el)) { UI.closePop(); return; } viewMenu(el); },
     viewOpt(el) { const k = el.getAttribute('data-k'); const g = M.Focus.effective().gantt || {}; M.Focus.setDraft({ gantt: { [k]: !g[k] } }); },
@@ -786,6 +867,7 @@
     const a = actOf(id); if (!a) return;
     UI.modal({ title: 'Stile di ' + a.code, body: styleBody(a.style || {}, true), foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn" data-a="styleOneReset" data-id="' + esc(id) + '">Predefinito</button><button type="button" class="btn-p" data-a="styleOneOk" data-id="' + esc(id) + '">Applica</button>' });
   }
+  M.A.barStyles = function () { UI.closePop(); styleCats(); };
   function styleCats() {
     const cur = (M.Focus.effective().gantt || {}).styles || {};
     const cat = S.ui.styleCat || 'crit';
@@ -1016,8 +1098,7 @@
     return out;
   }
   function quickHtml(row, n) {
-    const on = S.pref('quickLink') !== false;
-    return '<tr class="qrow" data-wbs="' + esc(row.wbsId) + '" data-after="' + esc(row.after || '') + '"><td colspan="' + n + '" style="padding-left:' + (8 + row.lvl * 14) + 'px"><span class="qplus" aria-hidden="true">+</span><input class="qin" data-q="name" placeholder="Nuova attività in ' + esc(row.label) + '" aria-label="Nome della nuova attività in ' + esc(row.label) + '"><input class="qdur" data-q="dur" inputmode="numeric" placeholder="g" aria-label="Durata in giorni"><label class="qlk" title="Lega fine-inizio all\'ultima attività del gruppo"><input type="checkbox" data-c="quickLink"' + (on ? ' checked' : '') + '> lega alla precedente</label></td></tr>';
+    return '<tr class="qrow" data-wbs="' + esc(row.wbsId) + '" data-after="' + esc(row.after || '') + '"><td colspan="' + n + '" style="padding-left:' + (8 + row.lvl * 14) + 'px"><span class="qplus" aria-hidden="true">+</span><input class="qin" data-q="name" placeholder="Nuova attività in ' + esc(row.label) + '" aria-label="Nome della nuova attività in ' + esc(row.label) + '"><input class="qdur" data-q="dur" inputmode="numeric" placeholder="g" aria-label="Durata in giorni"></td></tr>';
   }
   function quickAdd(tr) {
     const name = tr.querySelector('.qin').value.trim(); if (!name) return;
