@@ -103,6 +103,7 @@
     const fw = M.Focus.effective().widths || {};
     const head = '<tr>' + cks.map((k) => { const f = fields[k]; const srt = M.Focus.effective().sort || {}; const on = srt.col === k; const w = Number(fw[k]) || f.w || 80; return '<th style="width:' + w + 'px;min-width:' + w + 'px" class="' + (f.num ? 'n' : '') + '" data-ctx="col" data-k="' + k + '"><button type="button" class="thb" data-a="sortBy" data-k="' + k + '" title="' + esc(f.label) + '">' + esc(f.short || f.label) + (on ? (srt.dir > 0 ? ' ▲' : ' ▼') : '') + '</button>' + (k === 'driverPred' ? UI.i('driverPred') : k === 'driverType' ? UI.i('driverType') : k === 'tf' ? UI.i('tf') : k === 'level' ? UI.i('trace') : '') + '</th>'; }).join('') + '</tr>';
     const body = rows.map((row) => {
+      if (row.q) return quickHtml(row, cks.length);
       if (row.g) {
         const sm = groupSummary(ctx, row.members);
         return '<tr class="grp l' + Math.min(row.lvl, 4) + '" data-ctx="grp" data-id="' + esc(row.id) + '"><td colspan="' + Math.min(2, cks.length) + '" style="padding-left:' + (6 + row.lvl * 14) + 'px"><button type="button" class="tg" data-a="toggleGroup" data-id="' + esc(row.id) + '" aria-expanded="' + !row.col + '" aria-label="' + (row.col ? 'Espandi' : 'Comprimi') + ' ' + esc(row.label) + '">' + UI.ic(row.col ? 'chevR' : 'chevD', 13) + '</button>' + esc(row.label) + ' <span class="cntg">' + row.members.length + '</span></td>' + cks.slice(2).map((k) => {
@@ -154,10 +155,11 @@
     if (grid === 'settimane') for (let d = t0; d < t1; d++) if (U.weekday(d) === 0) g += '<line x1="' + X(d) + '" x2="' + X(d) + '" y1="' + HH + '" y2="' + H + '" class="gwl"/>';
     /* righe */
     const ypos = new Map();
-    const selIdx = rows.findIndex((row) => !row.g && row.a.id === S.ui.sel);
+    const selIdx = rows.findIndex((row) => row.a && row.a.id === S.ui.sel);
     g += '<rect id="gsel" x="0" y="' + (selIdx >= 0 ? HH + selIdx * ROWH : -ROWH) + '" width="' + W + '" height="' + ROWH + '" class="gsel"' + (selIdx >= 0 ? '' : ' visibility="hidden"') + '/>';
     rows.forEach((row, i) => {
       const y = HH + i * ROWH;
+      if (row.q) return;
       if (row.g) {
         const sm = groupSummary(ctx, row.members);
         g += '<rect x="0" y="' + y + '" width="' + W + '" height="' + ROWH + '" class="ggrp" data-ctx="grp" data-id="' + esc(row.id) + '"/>';
@@ -219,7 +221,7 @@
       rows.forEach((row, i) => {
         const y = HH + i * ROWH + 13;
         let x = X(DD + 1);
-        if (!row.g) { const a = row.a; const b = VH.blDates(ctx, a); const cur = VH.dates(ctx, a); if ((a.as || (b.start !== undefined && b.start !== null && b.start <= DD)) && !a.af && b.finish !== undefined && b.finish !== null && cur.finish !== null) { x = X(DD + 1 - (cur.finish - b.finish)); } }
+        if (row.a) { const a = row.a; const b = VH.blDates(ctx, a); const cur = VH.dates(ctx, a); if ((a.as || (b.start !== undefined && b.start !== null && b.start <= DD)) && !a.af && b.finish !== undefined && b.finish !== null && cur.finish !== null) { x = X(DD + 1 - (cur.finish - b.finish)); } }
         d += (d ? 'L' : 'M') + x + ' ' + y;
       });
       g += '<path d="' + d + '" class="gprog"/>';
@@ -231,7 +233,7 @@
     const full = '<svg class="gantt" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Diagramma di Gantt">' + hd + g + '</svg>';
     const head = '<svg class="gantt" data-ctx="gantt-time" width="' + W + '" height="' + HH + '" viewBox="0 0 ' + W + ' ' + HH + '" aria-hidden="true">' + hd + '</svg>';
     const body = '<svg class="gantt" data-ctx="gantt-area" width="' + W + '" height="' + Math.max(1, H - HH) + '" viewBox="0 ' + HH + ' ' + W + ' ' + Math.max(1, H - HH) + '" role="img" aria-label="Diagramma di Gantt">' + g + '</svg>';
-    const geom = { t0, days: t1 - t0, W, px: z.px, HH, ROWH, rowIds: rows.map((row) => (row.g ? null : row.a.id)), rowWbs: rows.map((row) => (row.g ? (String(row.id).indexOf('w:') === 0 && row.id !== 'w:none' ? row.id.slice(2) : null) : row.a.wbsId)) };
+    const geom = { t0, days: t1 - t0, W, px: z.px, HH, ROWH, rowIds: rows.map((row) => (row.a ? row.a.id : null)), rowWbs: rows.map((row) => (row.q ? row.wbsId : row.g ? (String(row.id).indexOf('w:') === 0 && row.id !== 'w:none' ? row.id.slice(2) : null) : row.a.wbsId)) };
     return { svg: full, head, body, X, t0, W, geom };
   }
 
@@ -271,9 +273,10 @@
       let content;
       if (view === 'net') content = M.Views.reticolo.render(ctx, tr);
       else {
-        const gh = ganttHtml(ctx, rows, tr);
+        const vrows = withQuick(rows, tr);
+        const gh = ganttHtml(ctx, vrows, tr);
         M.Views.attivita.geom = gh.geom;
-        content = '<div class="gw" id="gw" style="--rowh:' + ROWH + 'px"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, rows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
+        content = '<div class="gw" id="gw" style="--rowh:' + ROWH + 'px"><div class="gl" id="gl" data-keep="gl" style="--glw:' + (Number(S.pref('tableWidth')) || 560) + 'px">' + tableHtml(ctx, vrows, tr, cks) + '</div><div class="gsplit" aria-hidden="true"></div><div class="gr" id="gr" data-keep="gr"><div class="gtop">' + gh.head + '</div>' + gh.body + '</div></div>' +
           UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => [M.L('critPath') + ' ' + x.n, VH.pathColor(x.n)])).concat([[M.L('subcrit'), VH.SUBCOLOR], [M.L('baseline') + ' ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], [M.L('loe', 'esteso'), 'var(--g-loe)'], [M.L('dataDate') + ' ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
       }
       return '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Attività e Gantt</h1></div><div class="acts">' + changes +
@@ -316,6 +319,7 @@
         new ResizeObserver(() => { const w = Math.round(gl.getBoundingClientRect().width); if (w === last) return; last = w; if (pressed) save(w); }).observe(gl);
       }
       if (gr && M.Gesture) M.Gesture.attach(gr.querySelector(':scope > svg.gantt'));
+      if (gl) M.Views.attivita.multi.mark();
       if (S.ui.view === 'net' && M.Views.reticolo.after) M.Views.reticolo.after();
     },
     paste(text) { if (S.can('schedule')) M.Paste.open(text, 'activities'); },
@@ -325,7 +329,13 @@
 
   /* ---------- azioni ---------- */
   Object.assign(M.A, {
-    selRow(el) { const id = el.getAttribute('data-id'); if (S.ui.sel === id && !S.ui.trace.on) return; M.Views.attivita.select(id); },
+    selRow(el, ev) {
+      const id = el.getAttribute('data-id');
+      if (ev && (ev.ctrlKey || ev.metaKey) && el.closest('#gl, #gr')) { const m = multi().length ? multi().slice() : S.ui.sel ? [S.ui.sel] : []; const i = m.indexOf(id); if (i >= 0) m.splice(i, 1); else m.push(id); multiSet(m); if (S.ui.sel !== id && i < 0) M.Views.attivita.select(id); return; }
+      if (ev && ev.shiftKey && S.ui.sel && el.closest('#gl, #gr')) { const v = visRows(); const a = v.indexOf(S.ui.sel), b = v.indexOf(id); if (a >= 0 && b >= 0) { multiSet(v.slice(Math.min(a, b), Math.max(a, b) + 1)); return; } }
+      if (multi().length) multiSet([]);
+      if (S.ui.sel === id && !S.ui.trace.on) return; M.Views.attivita.select(id);
+    },
     toggleGroup(el, ev) { ev.stopPropagation(); const k = el.getAttribute('data-id'); S.ui.collapsed[k] = !S.ui.collapsed[k]; S.saveUi(); M.App.render(true); },
     /* clic sull'intestazione: crescente, decrescente, nessuno; scrive nel Focus attivo come bozza */
     sortBy(el) { const k = el.getAttribute('data-k'); const s0 = M.Focus.effective().sort || {}; let sort; if (s0.col === k) sort = s0.dir > 0 ? { col: k, dir: -1 } : { col: null, dir: 1 }; else sort = { col: k, dir: 1 }; M.Focus.setDraft({ sort }); },
@@ -774,6 +784,12 @@
   const gopt = (k, v) => M.Focus.setDraft({ gantt: { [k]: v } });
   function actMenu(id, el, ev, base, where) {
     const a = actOf(id); if (!a) return base ? base(el, ev) : [];
+    const mm = M.Views.attivita.multi; const ms = Array.isArray(S.ui.multi) ? S.ui.multi : [];
+    if (where === 'gantt' && ms.length > 1 && ms.includes(id)) {
+      const st = (k, t) => D({ label: t, run: () => M.A.mSet({ getAttribute: () => k }) }, 'schedule');
+      return [{ label: ms.length + ' righe selezionate', disabled: true, reason: '' }, { sep: true }, D({ label: 'Collega in sequenza', action: 'link', run: mm.linkSeq }, 'schedule'), D({ label: 'Scollega', action: 'unlink', run: mm.unlinkSel }, 'schedule'),
+        st('wbs', 'Imposta ' + M.L('wbs') + '...'), st('cal', 'Imposta calendario...'), st('code', 'Imposta codice...'), st('cstr', 'Imposta ' + M.Lex.low(M.L('cstr')) + '...'), { label: 'Esporta selezione', run: () => M.A.mExport() }, { sep: true }, D({ label: 'Elimina', icon: 'trash', action: 'delete', run: mm.delSel }, 'schedule')];
+    }
     const started = !!a.as && !a.af;
     const hasRel = S.P().rels.some((r) => r.pred === id || r.succ === id);
     const b = base ? base(el, ev) : [];
@@ -956,6 +972,146 @@
   M.Keys.register({ id: 'cellNext', group: 'Tabella', label: 'Conferma e vai a destra', keys: ['Tab'], first: true, inField: true, when: onEdit, run: () => cellOk(0, 1) });
   M.Keys.register({ id: 'cellPrev', group: 'Tabella', label: 'Conferma e vai a sinistra', keys: ['Maiusc+Tab'], first: true, inField: true, when: onEdit, run: () => cellOk(0, -1) });
   M.Keys.register({ id: 'cellEsc', group: 'Tabella', label: 'Annulla la modifica della cella', keys: ['Escape'], first: true, inField: true, when: onEdit, run: cellCancel });
+
+  /* ---------- inserimento rapido, selezione multipla, comandi in blocco ---------- */
+  /* righe rapide in fondo a ogni gruppo WBS (solo per il disegno: buildRows resta com'è) */
+  function withQuick(rows, tr) {
+    if (tr || !S.can('schedule') || (M.Focus.effective().group || 'wbs') !== 'wbs' || M.App.isPhone()) return rows;
+    const out = rows.slice();
+    for (let i = out.length - 1; i >= 0; i--) {
+      const g = out[i]; if (!g.g || g.col || String(g.id).indexOf('w:') !== 0 || g.id === 'w:none') continue;
+      const wid = g.id.slice(2);
+      let last = -1;
+      for (let j = i + 1; j < out.length && !(out[j].g && out[j].lvl <= g.lvl); j++) if (out[j].a && out[j].a.wbsId === wid) last = j;
+      out.splice(last >= 0 ? last + 1 : i + 1, 0, { q: true, wbsId: wid, lvl: g.lvl + 1, after: last >= 0 ? out[last].a.id : null, label: g.label });
+    }
+    return out;
+  }
+  function quickHtml(row, n) {
+    const on = S.pref('quickLink') !== false;
+    return '<tr class="qrow" data-wbs="' + esc(row.wbsId) + '" data-after="' + esc(row.after || '') + '"><td colspan="' + n + '" style="padding-left:' + (8 + row.lvl * 14) + 'px"><span class="qplus" aria-hidden="true">+</span><input class="qin" data-q="name" placeholder="Nuova attività in ' + esc(row.label) + '" aria-label="Nome della nuova attività in ' + esc(row.label) + '"><input class="qdur" data-q="dur" inputmode="numeric" placeholder="g" aria-label="Durata in giorni"><label class="qlk" title="Lega fine-inizio all\'ultima attività del gruppo"><input type="checkbox" data-c="quickLink"' + (on ? ' checked' : '') + '> lega alla precedente</label></td></tr>';
+  }
+  function quickAdd(tr) {
+    const name = tr.querySelector('.qin').value.trim(); if (!name) return;
+    const dur = Math.max(0, Math.round(U.parseNum(tr.querySelector('.qdur').value)) || 5);
+    const wid = tr.getAttribute('data-wbs'), after = tr.getAttribute('data-after');
+    const link = S.pref('quickLink') !== false && after;
+    const code = VH.newActivity(S.P()).code;
+    let nid = null;
+    S.mutate((w) => { const a = VH.newActivity(w, { wbsId: wid, name, od: dur }); w.activities.push(a); nid = a.id; if (link && w.activities.some((x) => x.id === after)) w.rels.push({ id: U.uid('r'), pred: after, succ: a.id, type: 'FS', lag: 0 }); }, { label: 'Nuova attività ' + code + ' ' + name, preview: !!S.ui.trace.on });
+    if (nid) { S.ui.sel = nid; S.saveUi(); M.App.render(true); }
+    setTimeout(() => { const q = document.querySelector('#gl tr.qrow[data-wbs="' + (window.CSS && CSS.escape ? CSS.escape(wid) : wid) + '"] .qin'); if (q) q.focus(); }, 30);
+  }
+  /* selezione multipla in S.ui.multi, nell'ordine in cui si scelgono le righe */
+  const multi = () => (Array.isArray(S.ui.multi) ? S.ui.multi : []);
+  const selIds = () => (multi().length ? multi().slice() : S.ui.sel ? [S.ui.sel] : []);
+  function multiMark() {
+    const m = new Set(multi());
+    document.querySelectorAll('#gl tr.ar[data-id]').forEach((tr) => tr.classList.toggle('msel', m.has(tr.getAttribute('data-id'))));
+    document.querySelectorAll('#gr g.gb[data-id]').forEach((g) => g.classList.toggle('msel', m.has(g.getAttribute('data-id'))));
+    multiBar();
+  }
+  function multiSet(list) { S.ui.multi = list.length > 1 ? list : []; S.saveUi(); multiMark(); }
+  function multiBar() {
+    const gw = document.getElementById('gw'); if (!gw) return;
+    let bar = document.getElementById('mbar');
+    const ids = multi();
+    if (ids.length < 2) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'mbar'; bar.className = 'mbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Righe selezionate'); gw.appendChild(bar); }
+    const gl = document.getElementById('gl'); if (gl) { const r = gl.getBoundingClientRect(); bar.style.left = Math.max(8, r.left + 12) + 'px'; bar.style.maxWidth = Math.max(320, window.innerWidth - r.left - 40) + 'px'; }
+    const can = S.can('schedule') ? '' : ' disabled';
+    const b = (a, t, k) => '<button type="button" class="btn sm" data-a="' + a + '"' + can + '>' + t + (k ? ' <kbd>' + esc(M.Keys.label(k)) + '</kbd>' : '') + '</button>';
+    bar.innerHTML = '<b>' + ids.length + ' selezionate</b>' + b('mLink', 'Collega in sequenza', 'link') + b('mUnlink', 'Scollega', 'unlink') + b('mSet', 'Imposta ' + esc(M.L('wbs'))).replace('data-a="mSet"', 'data-a="mSet" data-k="wbs"') + b('mSet', 'Imposta calendario').replace('data-a="mSet"', 'data-a="mSet" data-k="cal"') + b('mSet', 'Imposta codice').replace('data-a="mSet"', 'data-a="mSet" data-k="code"') + b('mSet', 'Imposta ' + esc(M.Lex.low(M.L('cstr')))).replace('data-a="mSet"', 'data-a="mSet" data-k="cstr"') + '<button type="button" class="btn sm" data-a="mExport">Esporta selezione</button>' + b('mDel', 'Elimina', 'delete') + '<button type="button" class="ibx" data-a="mClear" aria-label="Togli la selezione">' + UI.ic('x', 15) + '</button>';
+  }
+  /* un ciclo nasce se dal successore si arriva già al predecessore */
+  function reaches(rels, from, to) { const seen = new Set([from]); const st = [from]; while (st.length) { const x = st.pop(); if (x === to) return true; rels.forEach((r) => { if (r.pred === x && !seen.has(r.succ)) { seen.add(r.succ); st.push(r.succ); } }); } return false; }
+  function linkSeq() {
+    const ids = selIds(); if (ids.length < 2) { UI.toast('Seleziona almeno due righe (Ctrl+clic).', 'info'); return; }
+    const p = S.P(); const rels = p.rels.slice(); const add = []; const skip = []; const loop = [];
+    for (let i = 1; i < ids.length; i++) {
+      const a = ids[i - 1], b = ids[i];
+      if (rels.some((r) => (r.pred === a && r.succ === b) || (r.pred === b && r.succ === a))) { skip.push(codeOf(a) + ' → ' + codeOf(b)); continue; }
+      if (reaches(rels, b, a)) { loop.push(codeOf(a) + ' → ' + codeOf(b)); continue; }
+      const r = { id: U.uid('r'), pred: a, succ: b, type: 'FS', lag: 0 }; rels.push(r); add.push(r);
+    }
+    if (add.length) S.mutate((w) => { add.forEach((r) => w.rels.push(Object.assign({}, r))); }, { label: 'Collega in sequenza ' + ids.map(codeOf).join(', ') + ' (' + add.length + ')', preview: !!S.ui.trace.on });
+    const msg = add.length + (add.length === 1 ? ' legame creato' : ' legami creati') + (skip.length ? '; già presenti: ' + skip.join(', ') : '') + (loop.length ? '; rifiutati perché circolari: ' + loop.join(', ') : '') + '.';
+    UI.toast(msg, loop.length ? 'warn' : 'ok');
+  }
+  function unlinkSel() {
+    const ids = selIds(); if (!ids.length) return; const set = new Set(ids);
+    const n = S.P().rels.filter((r) => set.has(r.pred) && set.has(r.succ)).length;
+    if (!n) { UI.toast('Nessun legame tra le righe selezionate.', 'info'); return; }
+    S.mutate((w) => { w.rels = w.rels.filter((r) => !(set.has(r.pred) && set.has(r.succ))); }, { label: 'Scollega ' + ids.map(codeOf).join(', ') + ' (' + n + ')', preview: !!S.ui.trace.on });
+  }
+  function delSel() {
+    const ids = selIds(); if (!ids.length || !S.can('schedule')) return; const set = new Set(ids);
+    const codes = ids.map(codeOf).join(', ');
+    S.mutate((w) => { w.activities = w.activities.filter((a) => !set.has(a.id)); w.rels = w.rels.filter((r) => !set.has(r.pred) && !set.has(r.succ)); }, { label: 'Elimina ' + codes, preview: !!S.ui.trace.on });
+    S.ui.multi = []; if (set.has(S.ui.sel)) S.ui.sel = null; S.saveUi(); M.App.render(true);
+    UI.toast((ids.length === 1 ? 'Eliminata ' : 'Eliminate ') + codes, 'ok', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } });
+  }
+  function setSel(kind) {
+    const ids = selIds(); if (!ids.length) return; const ctx = VH.ctx();
+    const opt = (list) => '<select class="inp" id="ms-v">' + list.map(([k, l]) => '<option value="' + esc(k) + '">' + esc(l) + '</option>').join('') + '</select>';
+    let body = '';
+    if (kind === 'wbs') body = '<label class="fld">' + esc(M.L('wbs')) + opt((ctx.p.wbs || []).map((w) => [w.id, VH.wbsPath(ctx, w.id) + ' ' + w.name])) + '</label>';
+    if (kind === 'cal') body = '<label class="fld">Calendario' + opt([['', 'Del progetto']].concat(S.db.calendars.map((c) => [c.id, c.name]))) + '</label>';
+    if (kind === 'code') body = '<label class="fld">Codice e valore' + opt([].concat(...(S.db.codeTypes || []).map((t) => [[t.id + '|', t.name + ': nessun valore']].concat(t.values.map((v) => [t.id + '|' + v.code, t.name + ': ' + v.code + ' ' + v.desc]))))) + '</label>';
+    if (kind === 'cstr') body = '<label class="fld">' + esc(M.L('cstr')) + opt([['', 'nessuno']].concat(Object.entries(CPM.CSTR))) + '</label><label class="fld">Data<input class="inp" type="date" id="ms-d" value="' + U.isoOf(U.dnOf(ctx.p.dataDate) + 1) + '"></label>';
+    UI.modal({ title: 'Imposta per ' + ids.length + ' attività', body, foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="mSetOk" data-k="' + kind + '">Applica</button>' });
+  }
+  function setSelOk(kind) {
+    const ids = new Set(selIds()); const v = U.$('#ms-v').value; const d = U.$('#ms-d') ? U.$('#ms-d').value : '';
+    UI.closeModal();
+    const lab = { wbs: M.L('wbs'), cal: 'Calendario', code: 'Codice', cstr: M.L('cstr') }[kind];
+    S.mutate((w) => { w.activities.forEach((a) => {
+      if (!ids.has(a.id)) return;
+      if (kind === 'wbs') a.wbsId = v;
+      else if (kind === 'cal') { if (v) a.calId = v; else delete a.calId; }
+      else if (kind === 'code') { const [t, c] = v.split('|'); a.codes = a.codes || {}; if (c) a.codes[t] = c; else delete a.codes[t]; }
+      else if (kind === 'cstr') { if (v) a.cstr = { t: v, d: v === 'ALAP' ? '' : d }; else delete a.cstr; }
+    }); }, { label: lab + ' per ' + [...ids].map(codeOf).join(', '), affects: kind !== 'wbs' && kind !== 'code', preview: !!S.ui.trace.on });
+  }
+  function exportSel() {
+    const ids = selIds(); if (!ids.length) return; const ctx = VH.ctx(); const f = VH.fieldsAll(); const cs = cols().filter((k) => f[k]);
+    const rows = [cs.map((k) => ({ v: f[k].label, s: 1 }))].concat(ids.map((id) => ctx.byId.get(id)).filter(Boolean).map((a) => cs.map((k) => VH.cellValueForExcel(f[k], ctx, a))));
+    U.download('Selezione_' + U.slug(ctx.p.code) + '.xlsx', M.Zip.xlsx([{ name: 'Selezione', rows, freeze: 1, autoFilter: true }]));
+  }
+  function copySel() {
+    const ids = selIds(); if (!ids.length) return false; const ctx = VH.ctx(); const f = VH.fieldsAll(); const cs = cols().filter((k) => f[k]);
+    const txt = [cs.map((k) => f[k].label).join('\t')].concat(ids.map((id) => ctx.byId.get(id)).filter(Boolean).map((a) => cs.map((k) => VH.fmtField(f[k], ctx, a).replace(/[\t\n]/g, ' ')).join('\t'))).join('\n');
+    try { const pr = navigator.clipboard.writeText(txt); if (pr && pr.catch) pr.catch(() => { /* senza permesso resta la copia interna */ }); } catch (e) { /* */ }
+    M.Views.attivita._clip = txt;
+    UI.toast(ids.length + (ids.length === 1 ? ' riga copiata' : ' righe copiate') + ': si incollano in Excel.', 'info');
+    return true;
+  }
+  function fillDown() {
+    const c = S.ui.cell; const ids = multi(); if (!c || ids.length < 2) { UI.toast('Scegli una cella e seleziona le righe da riempire (Ctrl+clic o Maiusc+clic).', 'info'); return; }
+    const ctx = VH.ctx(); const src = ctx.byId.get(c.id); const e = src && editOf(c.col, src); if (!e) { UI.toast('Questa colonna non si modifica.', 'info'); return; }
+    const v = e.value(ctx, src); const val = v === undefined || v === null ? '' : String(v);
+    const tgt = ids.filter((id) => id !== c.id).map((id) => ctx.byId.get(id)).filter((a) => a && editOf(c.col, a));
+    const bad = tgt.map((a) => [a, e.check(ctx.p, a, val)]).filter((x) => x[1]);
+    if (bad.length) { UI.toast('Non applicabile a ' + bad.map((x) => x[0].code + ' (' + x[1] + ')').join('; '), 'warn'); return; }
+    const key = e.key || c.col; const f = VH.fieldsAll()[c.col];
+    S.mutate((w) => { tgt.forEach((a0) => { const a = w.activities.find((x) => x.id === a0.id); if (a) e.apply(w, a, val); }); }, { label: 'Riempi ' + f.label + ' (' + tgt.length + ')', cap: M.Views.detail.fieldCap(key), affects: M.Views.detail.fieldAffects(key), preview: !!S.ui.trace.on });
+  }
+  M.Views.attivita.multi = { linkSeq, unlinkSel, delSel, fillDown, copySel, set: multiSet, mark: multiMark };
+  Object.assign(M.A, {
+    mLink: linkSeq, mUnlink: unlinkSel, mDel: delSel, mExport: exportSel, mClear: () => multiSet([]),
+    mSet(el) { setSel(el.getAttribute('data-k')); }, mSetOk(el) { setSelOk(el.getAttribute('data-k')); }
+  });
+  Object.assign(M.C, { quickLink(el) { S.setPref('quickLink', !!el.checked, { render: false }); } });
+  const onTab = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net'; };
+  const inQuick = () => { const a = document.activeElement; return !!(a && a.closest && a.closest('#gl tr.qrow')); };
+  M.Keys.register({ id: 'quickAdd', group: 'Tabella', label: 'Crea l\'attività della riga rapida', keys: ['Enter'], first: true, inField: true, hidden: true, when: inQuick, run: () => quickAdd(document.activeElement.closest('tr.qrow')) });
+  M.Keys.register({ id: 'selectAll', group: 'Tabella', label: 'Seleziona tutto', keys: ['Ctrl+a'], when: onTab, run: () => multiSet(visRows()) });
+  M.Keys.register({ id: 'link', group: 'Programma', label: 'Collega le selezionate fine-inizio', keys: ['Ctrl+F2'], when: onTab, run: linkSeq });
+  M.Keys.register({ id: 'unlink', group: 'Programma', label: 'Scollega le selezionate', keys: ['Ctrl+Maiusc+F2'], when: onTab, run: unlinkSel });
+  M.Keys.register({ id: 'fillDown', group: 'Tabella', label: 'Riempi verso il basso', keys: ['Ctrl+d'], when: onTab, run: fillDown });
+  M.Keys.register({ id: 'insert', group: 'Programma', label: 'Nuova attività sotto la selezione', keys: ['Insert'], when: () => onTab() && S.can('schedule'), run: () => M.A.addAct() });
+  M.Keys.register({ id: 'copy', group: 'Tabella', label: 'Copia le righe', keys: ['Ctrl+c'], when: () => onTab() && !String(window.getSelection ? window.getSelection() : '') && selIds().length > 0, run: copySel });
+  M.Keys.register({ id: 'delete', group: 'Tabella', label: 'Elimina (annullabile)', keys: ['Delete'], when: () => onTab() && S.can('schedule') && selIds().length > 0, run: delSel });
 
   /* ---------- interazioni di contorno del Gantt ---------- */
   const inGantt = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net'; };
