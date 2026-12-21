@@ -177,13 +177,20 @@
     const cks = A.cols().filter((k) => k !== 'level' || tr);
     const fields = VH.fieldsAll(); fields.level = { label: 'Livello', get: (c, a) => (tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : '') };
     const out = [cks.map((k) => ({ v: fields[k].label, s: 1 }))];
+    const ST = M.Zip.STYLE, INT_T = ['giorni', 'int'];
+    const fw = M.Focus.effective().widths || {};
     rows.forEach((r) => {
-      if (r.g) { out.push(cks.map((k, i) => (i === 0 ? { v: '  '.repeat(r.lvl) + r.label + ' (' + r.members.length + ')', s: 3 } : { v: '', s: 3 }))); return; }
-      out.push(cks.map((k) => { const v = VH.cellValueForExcel(fields[k], ctx, r.a); return k === 'name' && r.lvl ? '  '.repeat(r.lvl) + v : v; }));
+      /* righe di gruppo con fondo grigio e grassetto, rientro come a schermo; numeri come numeri a due decimali (interi per giorni e conteggi), date come date */
+      if (r.g) { out.push(cks.map((k, i) => (i === 0 ? { v: r.label + ' (' + r.members.length + ')', s: ST.groupIndent(r.lvl) } : { v: '', s: ST.group }))); return; }
+      out.push(cks.map((k) => {
+        const f = fields[k]; const v = VH.cellValueForExcel(f, ctx, r.a);
+        if (typeof v === 'number') return { v, s: INT_T.includes(f.type) && Number.isInteger(v) ? ST.int : ST.num };
+        return k === 'name' && r.lvl ? { v, s: ST.indent(r.lvl) } : v;
+      }));
     });
     const l = A.layout();
     const info = [[{ v: 'meridian - export della vista', s: 1 }, ''], [L('project'), ctx.p.code], [L('dataDate'), { v: U.dnOf(ctx.p.dataDate), t: 'd' }], ['Layout', l.name], ['Filtro', S.ui.filter], ['Raggruppamento', S.ui.group], ['Esportato il', U.fts(U.nowStamp())], ['Ritorno', 'Modifica i campi e reimporta da Scambio dati: abbinamento per ID attività.']];
-    U.download(U.slug(ctx.p.code) + '_' + U.slug(l.name) + '.xlsx', M.Zip.xlsx([{ name: 'Vista', rows: out, freeze: 1, autoFilter: true, cols: cks.map((k) => Math.max(8, Math.round((fields[k].w || 80) / 7))) }, { name: 'Info', rows: info, cols: [18, 60] }]));
+    U.download(U.slug(ctx.p.code) + '_' + U.slug(l.name) + '.xlsx', M.Zip.xlsx([{ name: 'Vista', rows: out, freeze: 1, autoFilter: true, cols: cks.map((k) => Math.max(6, Math.round((fw[k] || fields[k].w || 80) / 7))) }, { name: 'Info', rows: info, cols: [18, 60] }]));
     UI.toast('Vista esportata con colonne, filtro e raggruppamento correnti.', 'ok');
   };
 
@@ -209,9 +216,17 @@
   async function importFile(file) {
     const name = file.name.toLowerCase();
     try {
-      if (name.endsWith('.json')) {
+      if (name.endsWith('.pdf')) {
         let dati = null;
-        try { dati = JSON.parse(await U.readFile(file, true)); } catch (e) { throw new Error('il file non contiene dati leggibili'); }
+        try { dati = await M.Pdf.readProject(new Uint8Array(await file.arrayBuffer())); } catch (e) { dati = null; }
+        if (!dati) { UI.toast('Questo PDF non contiene dati di meridian da reimportare.', 'warn'); return; }
+        return transferImport(dati);
+      }
+      if (name.endsWith('.json')) {
+        const raw = await U.readFile(file, true);
+        if (/"format"\s*:\s*"meridian-aggiornamento"/.test(raw) && M.Views.assistente) { M.Views.assistente.review(raw); return; }
+        let dati = null;
+        try { dati = JSON.parse(raw); } catch (e) { throw new Error('il file non contiene dati leggibili'); }
         if (!dati || dati.format !== 'meridian-progetto') throw new Error('il file .json non è un progetto meridian');
         return transferImport(dati);
       }
@@ -223,7 +238,9 @@
         if (pick) { UI.modal({ title: 'Quale foglio importare?', body: '<div class="list">' + sheets.map((s, i) => '<button type="button" class="li" data-a="sheetPick" data-i="' + i + '">' + esc(s.name) + ' <small>' + s.rows.length + ' righe</small></button>').join('') + '</div>', after: () => { M.Views.scambio._sheets = sheets; } }); return; }
         const kind = guessKind(sheets[0].name, sheets[0].rows[0]); return Paste.open('', kind, sheets[0].rows.map((r) => r.map((c) => (c === undefined ? '' : c))));
       }
-      const text = await U.readFile(file, true); return Paste.open(text, 'activities');
+      const text = await U.readFile(file, true);
+      if (/"format"\s*:\s*"meridian-aggiornamento"/.test(text) && M.Views.assistente) { M.Views.assistente.review(text); return; }
+      return Paste.open(text, 'activities');
     } catch (e) { console.error(e); UI.toast('Import non riuscito: ' + e.message, 'bad'); }
   }
   /* progetto meridian (.json): importa come copia e mostra cosa è stato aggiunto e cosa saltato */
@@ -261,7 +278,7 @@
         UI.card('Progetto meridian', '<ul class="actions"><li><span><b>Progetto meridian (.json)</b>: il progetto con i calendari, le risorse, i codici, le curve e i conti di costo che usa; si reimporta come copia</span><button type="button" class="btn sm" data-a="exportJson">JSON</button></li></ul>', { style: 'flex:1 1 320px' }) +
         UI.card('Formati di scambio', '<ul class="actions"><li><span><b>XER</b>: progetto, calendari, WBS, attività, legami, risorse, assegnazioni, spese, codici</span><button type="button" class="btn sm" data-a="exportXer">XER</button></li><li><span><b>PMXML (XML)</b>, versione semplificata: progetto, WBS, attività, legami e calendari</span><button type="button" class="btn sm" data-a="exportP6xml">XML</button></li><li><span><b>MSPDI (XML)</b>: progetto, attività, legami e calendari. I file .mpp non sono supportati.</span><button type="button" class="btn sm" data-a="exportMsp">XML</button></li></ul><p class="help">Ogni export segnala cosa non è rappresentabile. Nessuna promessa di round trip perfetto con XER.</p>', { info: 'export', style: 'flex:1 1 420px' }) +
         UI.card('PDF e immagini', '<ul class="actions"><li><span><b>PDF della vista</b>: stampa del Gantt o di qualsiasi pagina con il layout di stampa</span><button type="button" class="btn sm" data-a="printView">PDF</button></li><li><span><b>Immagine del Gantt</b> (PNG)</span><button type="button" class="btn sm" data-a="ganttPng">PNG</button></li><li><span><b>Immagine del reticolo</b>: dal Reticolo, pulsante Immagine</span><a class="btn sm" href="#/programma/reticolo">Apri</a></li></ul>', { style: 'flex:1 1 320px' }) + '</div>';
-      const imp = UI.card('Import guidato', '<div class="drop" id="drop"><p>' + UI.ic('up', 28) + '</p><p><b>Trascina qui un file</b> oppure scegli</p><input type="file" id="imp-file" accept=".xer,.xml,.xlsx,.csv,.txt,.json" aria-label="Scegli il file da importare"' + (can ? '' : ' disabled') + '><p class="help">XER, MSPDI (XML), Excel (.xlsx), CSV e progetto meridian (.json). Mappatura delle colonne, anteprima, errori per cella, simulazione a vuoto, unione per ID attività o nuovo progetto, report finale di ciò che non è stato importato.</p></div><div class="acts"><button type="button" class="btn" data-a="pasteOpen"' + (can ? '' : ' disabled') + '>' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') + '</div>', { info: 'import' }) +
+      const imp = UI.card('Import guidato', '<div class="drop" id="drop"><p>' + UI.ic('up', 28) + '</p><p><b>Trascina qui un file</b> oppure scegli</p><input type="file" id="imp-file" accept=".xer,.xml,.xlsx,.csv,.txt,.json,.pdf" aria-label="Scegli il file da importare"' + (can ? '' : ' disabled') + '><p class="help">XER, MSPDI (XML), Excel (.xlsx), CSV, progetto meridian (.json), PDF di meridian con i dati del progetto e risposte dell\'Assistente IA (meridian-aggiornamento, con anteprima). Mappatura delle colonne, anteprima, errori per cella, simulazione a vuoto, unione per ID attività o nuovo progetto, report finale di ciò che non è stato importato.</p></div><div class="acts"><button type="button" class="btn" data-a="pasteOpen"' + (can ? '' : ' disabled') + '>' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') + '</div>', { info: 'import' }) +
         UI.card('Ritorno da Excel', '<p>Esporta una vista o il modello, modifica i campi in Excel e reimporta: meridian abbina le righe per ID attività e aggiorna solo i campi presenti. I campi calcolati (date Early e Late, float) vengono ignorati.</p><p class="help">Per eliminare attività usa meridian: l\'import aggiorna o aggiunge, non cancella.</p>');
       return '<div class="head"><div><p class="ey">' + esc(p.code) + '</p><h1>Scambio dati</h1><p class="sub">Import, export e copia-incolla con Excel, CSV e i formati XER, PMXML e MSPDI.</p></div></div>' + (t === 'export' ? exp : imp);
     },

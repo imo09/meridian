@@ -3,7 +3,7 @@
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, esc = U.esc;
 
-  const ORIGINS = { manuale: 'Manuale', incolla: 'Incolla', import: 'Importazione', campo: 'Approvazione da campo', traccia: 'Traccia', gesto: 'Gesto nel Gantt', sostituisci: 'Sostituisci', apprendimento: 'Apprendimento', annulla: 'Annulla', ripeti: 'Ripeti' };
+  const ORIGINS = { manuale: 'Manuale', incolla: 'Incolla', import: 'Importazione', campo: 'Approvazione da campo', traccia: 'Traccia', gesto: 'Gesto nel Gantt', assistente: 'Assistente IA', sostituisci: 'Sostituisci', apprendimento: 'Apprendimento', annulla: 'Annulla', ripeti: 'Ripeti' };
   const NOT_PAGES = ['portafoglio', 'impostazioni', 'finestra'];
 
   const flt = () => { S.ui.hist = Object.assign({ who: 'all', ver: '', act: false, q: '' }, S.ui.hist || {}); return S.ui.hist; };
