@@ -1038,6 +1038,9 @@
     document.querySelectorAll('#gl td[data-on]').forEach((x) => x.removeAttribute('data-on'));
     const c = S.ui.cell; if (!c) return;
     const td = document.querySelector(cellSel(c.id, c.col)); if (td) { td.setAttribute('data-on', '1'); td.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    /* tablet: maniglia della cella attiva, da trascinare per l'intervallo */
+    document.querySelectorAll('#gl .chdl').forEach((x) => x.remove());
+    if (td && M.App.isTablet() && !td.classList.contains('cedit')) td.insertAdjacentHTML('beforeend', '<i class="chdl" data-chdl aria-hidden="true" title="Trascina per selezionare un intervallo"></i>');
   }
   function cellSet(id, col) { S.ui.cell = { id, col }; if (S.ui.sel !== id) M.Views.attivita.select(id); else S.saveUi(); M.CellSel.one('prog', { id, k: col }); cellMark(); }
   /* perché una cella non si modifica */
@@ -1180,8 +1183,29 @@
     if (c.k === 'code' && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) { M.CellSel.clear(); return; }
     if (ev.ctrlKey || ev.metaKey) { M.CellSel.toggle(PG, c); S.ui.cell = { id: c.id, col: c.k }; setTimeout(cellMark, 0); return; }
     if (ev.shiftKey) { const a0 = r && r.grid === PG && r.anchor ? r.anchor : S.ui.cell ? { id: S.ui.cell.id, k: S.ui.cell.col } : c; M.CellSel.rect(PG, a0, c); return; }
+    /* al dito il trascinamento scorre la tabella: l'intervallo parte solo dalla maniglia della cella attiva */
+    if (ev.pointerType === 'touch') {
+      if (!ev.target.closest('[data-chdl]')) return;
+      ev.preventDefault();
+      M.CellSel.one(PG, c); cdrag = { c, x: ev.clientX, y: ev.clientY, on: true }; return;
+    }
     M.CellSel.one(PG, c);
     if (c.k !== 'code') cdrag = { c, x: ev.clientX, y: ev.clientY, on: false };
+  });
+  /* doppio tocco su una cella: modifica (come il doppio clic) */
+  let lastTap = null, tapEdit = 0;
+  document.addEventListener('pointerup', (ev) => {
+    if (ev.pointerType !== 'touch' || editing || cdrag) return;
+    const td = ev.target.closest && ev.target.closest('#gl tr.ar td[data-col]'); if (!td) { lastTap = null; return; }
+    const k = td.parentNode.getAttribute('data-id') + '\u0001' + td.getAttribute('data-col'); const now = Date.now();
+    if (lastTap && lastTap.k === k && now - lastTap.t < 400 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 24) {
+      lastTap = null; tapEdit = now;
+      const a = actOf(td.parentNode.getAttribute('data-id')); if (!a) return;
+      S.ui.cell = { id: a.id, col: td.getAttribute('data-col') }; cellMark();
+      if (editOf(S.ui.cell.col, a)) cellEdit(); else UI.toast(roWhy(S.ui.cell.col, a), 'info');
+      return;
+    }
+    lastTap = { k, t: now, x: ev.clientX, y: ev.clientY };
   });
   document.addEventListener('pointermove', (ev) => {
     if (!cdrag) return;
@@ -1515,6 +1539,7 @@
   const inGantt = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net'; };
   /* doppio clic su riga o barra: pannello dettagli su Stato (iniziata) o Legami */
   document.addEventListener('dblclick', (ev) => {
+    if (Date.now() - tapEdit < 600) return; /* già aperta dal doppio tocco */
     const el = ev.target.closest && ev.target.closest('#gw [data-ctx="act"][data-id]'); if (!el) return;
     const a = actOf(el.getAttribute('data-id')); if (!a) return;
     const td = ev.target.closest('#gl td[data-col]');

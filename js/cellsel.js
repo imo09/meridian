@@ -210,6 +210,8 @@
     if ((ev.ctrlKey || ev.metaKey)) { CellSel.toggle(name, c); return; }
     if (ev.shiftKey && r && r.grid === name && r.anchor) { CellSel.rect(name, r.anchor, c); return; }
     CellSel.one(name, c);
+    /* al dito il trascinamento scorre la pagina */
+    if (ev.pointerType === 'touch') return;
     drag = { name, c, x: ev.clientX, y: ev.clientY, on: false };
   });
   document.addEventListener('pointermove', (ev) => {
