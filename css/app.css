@@ -653,7 +653,8 @@ ul.checks li span { color: var(--fg); }
 .mh { font: 700 16px var(--f-b); margin: 0 0 8px; }
 .mkg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .mk { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.mk b { font: 700 32px/1.1 var(--f-d); overflow-wrap: anywhere; }
+.mk b { font: 700 32px/1.1 var(--f-d); white-space: nowrap; }
+.mk b.long { font-size: 22px; }
 .mk small { font-size: 14px; color: var(--fg); }
 .mk .ey { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .wrn { color: var(--warn); font-weight: 700; }
@@ -697,6 +698,11 @@ ul.checks li span { color: var(--fg); }
 .mact { position: sticky; bottom: 72px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; background: var(--surface); padding: 8px 0 0; }
 .mact button { min-height: 48px; justify-content: center; font-size: 16px; }
 .mback { align-self: flex-start; min-height: 48px; }
+
+.mjob { display: flex; flex-direction: column; gap: 8px; }
+.mjob[hidden], .mbig[hidden] { display: none; }
+.mbar { height: 8px; border-radius: 4px; background: var(--line-2); overflow: hidden; }
+.mbar i { display: block; height: 100%; width: 0; background: var(--primary); transition: width .2s; }
 
 /* telefono ruotato: Gantt semplificato */
 .ph.land { height: 100vh; height: 100dvh; min-height: 0; }

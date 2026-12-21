@@ -8,7 +8,7 @@
   const actName = (a) => '<span class="mono">' + esc(a.code) + '</span> ' + esc(a.name);
   const empty = (t) => '<li class="mempty">' + esc(t) + '</li>';
   /* riquadro con un dato principale: etichetta, valore grande, confronto sotto */
-  const kpi = (label, value, cls, note, extra) => '<div class="mk"><p class="ey">' + label + '</p><b class="' + (cls || '') + '">' + value + '</b><small>' + note + '</small>' + (extra || '') + '</div>';
+  const kpi = (label, value, cls, note, extra) => '<div class="mk"><p class="ey">' + label + '</p><b class="' + (cls || '') + (String(value).length > 7 ? ' long' : '') + '">' + value + '</b><small>' + note + '</small>' + (extra || '') + '</div>';
 
   function sintesi(ctx) {
     const p = ctx.p, s = ctx.s, e = ctx.ev;
@@ -112,24 +112,55 @@
     return leg + (rows.length ? '<div class="mgw" data-dd="' + X(DD + 1) + '">' + names + svg + '</div>' : '<p class="mempty">Nessuna attività nel Focus scelto.</p>');
   }
 
+  /* soglie superate, calcolate senza scrivere nulla (sola lettura) */
+  function hits(ctx) {
+    const c = ctx.p, out = [];
+    (c.thresholds || []).forEach((t) => {
+      let v = null;
+      if (t.param === 'SPI' || t.param === 'CPI') v = M.Costs.ev(c, ctx.s, ctx.bl, ctx.bls, S.db, { wbs: t.wbsId })[t.param];
+      else if (t.param === 'TF') { const f = M.Costs.wbsFilter(c, t.wbsId); const tfs = c.activities.filter(f).map((a) => (ctx.s.acts[a.id] || {}).tf).filter((x) => x !== null && x !== undefined); v = tfs.length ? Math.min.apply(null, tfs) : null; }
+      else if (t.param === 'VarFine') v = ctx.bls ? M.Cal.between(ctx.pcal, ctx.s.finish, ctx.bls.finish) : null;
+      if (v === null || v === undefined) return;
+      if (t.op === '<' ? v < t.value : v > t.value) out.push({ t, v, where: (ctx.wbsMap.get(t.wbsId) || {}).code || '' });
+    });
+    return out;
+  }
+  /* Controllo in sola lettura: indici con il giudizio, soglie superate, issue aperti */
   function controllo(ctx) {
     const e = ctx.ev; M.VH.lastEV = e;
     const k = ['SPI', 'CPI', 'SV', 'CV', 'EAC', 'VAC', 'TCPI', 'BAC'];
-    const rows = M.Costs.curves(ctx.p, ctx.s, ctx.bl, ctx.bls, S.db, e);
-    const ddi = rows.findIndex((r) => r.key === U.monthKey(U.dnOf(ctx.p.dataDate)));
-    const chart = UI.lineChart({ w: 360, h: 220, ml: 40, mr: 64, maxLabels: 5, labels: rows.map((r) => U.monthLabel(r.key, true)), yFmt: (v) => U.num(v / 1e6, 1) + 'M', series: [{ name: L('pv'), color: 'var(--c-4)', pts: rows.map((r, i) => [i, r.pv]), endFmt: () => '' }, { name: L('ev'), color: 'var(--c-2)', pts: rows.map((r, i) => (r.ev !== undefined ? [i, r.ev] : null)), label: false }, { name: L('ac'), color: 'var(--c-3)', pts: rows.map((r, i) => (r.ac !== undefined ? [i, r.ac] : null)), label: false }, { name: L('eac'), color: 'var(--c-3)', dash: '3 3', pts: rows.map((r, i) => (r.fc !== undefined ? [i, r.fc] : null)), endFmt: () => '' }], vline: ddi, vlabel: '', marks: ddi >= 0 ? [{ x: ddi, y: e.EV, color: 'var(--c-2)', label: L('ev'), dy: 14 }, { x: ddi, y: e.AC, color: 'var(--c-3)', label: L('ac') }] : [] });
-    const fld = VH.fieldsAll();
-    const vr = ctx.p.activities.map((a) => ({ a, v: fld.varFinish.get(ctx, a) })).filter((x) => x.v !== null && x.v < 0).sort((x, y) => x.v - y.v).slice(0, 5);
-    return '<div class="mkg">' + k.map((x) => { const ev = M.Info.EVI[x]; const l = ev.light(e); return '<div class="mk ' + (l || '') + '"><p class="ey">' + UI.term(ev.lx, ev.short) + ' ' + UI.i(x, true) + '</p><b class="' + (l === 'bad' ? 'neg' : '') + '">' + (['SPI', 'CPI', 'TCPI'].includes(x) ? U.num(e[x]) : U.keur(e[x])) + '</b><small>' + esc(ev.say(e)) + '</small></div>'; }).join('') + '</div><section class="mcd"><p class="ey">Curve cumulate</p>' + chart + UI.legend([[L('pv'), 'var(--c-4)'], [L('ev'), 'var(--c-2)'], [L('ac'), 'var(--c-3)']]) + '</section><section class="mcd"><p class="ey">Scostamenti sulla fine</p><ul class="mli">' + vr.map((x) => '<li><span><span class="mono">' + esc(x.a.code) + '</span> ' + esc(x.a.name) + '</span><b class="neg">' + U.signed(x.v) + ' g</b></li>').join('') + '</ul></section><section class="mcd"><p class="ey">' + L('issue') + ' aperti</p><ul class="mli">' + (ctx.p.issues || []).filter((i) => i.status !== 'Chiuso').map((i) => '<li><span><span class="mono">' + esc(i.id) + '</span> ' + esc(i.title) + '</span><span class="chip ' + (i.prio === 'Alta' ? 'bad' : i.prio === 'Media' ? 'warn' : 'info') + '">' + esc(i.prio) + '</span></li>').join('') + '</ul></section>';
+    const name = { SPI: L('spi'), CPI: L('cpi'), TF: L('tf'), VarFine: 'Variazione fine' };
+    const fmt = (t, v) => (['SPI', 'CPI'].includes(t.param) ? U.num(v) : U.signed(v) + ' g');
+    const hs = hits(ctx);
+    const iss = (ctx.p.issues || []).filter((i) => i.status !== 'Chiuso');
+    return '<h2 class="mh">Controllo</h2><div class="mkg">' + k.map((x) => { const ev = M.Info.EVI[x]; const l = ev.light(e); return kpi(UI.term(ev.lx, ev.short) + ' ' + UI.i(x, true), ['SPI', 'CPI', 'TCPI'].includes(x) ? U.num(e[x]) : U.keur(e[x]), l === 'bad' ? 'neg' : l === 'warn' ? 'wrn' : '', esc(ev.say(e))); }).join('') + '</div>' +
+      '<section class="mcd"><h2 class="mh">Soglie superate</h2><ul class="mli">' + (hs.length ? hs.map((h) => row(esc(name[h.t.param] + ' ' + fmt(h.t, h.v)), 'Soglia ' + esc(h.t.op + ' ' + fmt(h.t, h.t.value)) + (h.where ? ' su ' + esc(h.where) : ''), UI.chip(h.t.prio, h.t.prio === 'Alta' ? 'bad' : h.t.prio === 'Media' ? 'warn' : 'info'))).join('') : empty('Nessuna soglia superata.')) + '</ul></section>' +
+      '<section class="mcd"><h2 class="mh">' + L('issue') + ' aperti</h2><ul class="mli">' + (iss.length ? iss.map((i) => row('<span class="mono">' + esc(i.id) + '</span> ' + esc(i.title), esc(i.status || ''), UI.chip(i.prio, i.prio === 'Alta' ? 'bad' : i.prio === 'Media' ? 'warn' : 'info'), i.id + ' ' + i.title)).join('') : empty('Nessun ' + low('issue') + ' aperto.')) + '</ul></section>';
   }
-
+  /* Assistente IA sul telefono: scelta del prompt, Copia prompt e dati, Condividi */
+  function assistente() {
+    const st = S.ui.assist || {}; const list = M.Assist.prompts();
+    const cur = list.find((x) => x.id === st.promptId) || list[0];
+    return '<section class="mcd mfh"><h2 class="mh">Assistente IA</h2><label class="mlab">Cosa vuoi fare<select class="mps" data-c="mAssist">' + list.map((x) => '<option value="' + esc(x.id) + '"' + (x === cur ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' +
+      '<p class="m2">Copia il prompt con i dati del progetto e incollalo nel tuo assistente. La risposta si riporta da computer.</p>' +
+      '<div class="' + (navigator.share ? 'mgrid' : 'mfh') + '"><button type="button" class="btn mbig" data-a="asCopyAll">' + UI.ic('copy', 18) + 'Copia prompt e dati</button>' + (navigator.share ? '<button type="button" class="btn mbig" data-a="mShare">' + UI.ic('exchange', 18) + 'Condividi</button>' : '') + '</div></section>';
+  }
+  /* report mensile in PDF con il pacchetto predefinito */
+  function report() {
+    const pk = M.PrintPkg && M.PrintPkg.get('pkg-mensile');
+    if (!pk) return '';
+    return '<section class="mcd mfh"><h2 class="mh">Report mensile in PDF</h2><p class="m2">Pacchetto "' + esc(pk.name) + '": ' + pk.items.length + ' elementi, un solo file.</p>' +
+      '<div class="mjob" id="m-job" hidden><div class="mbar"><i id="m-bar"></i></div><p class="m2" id="m-msg" aria-live="polite">Preparazione</p><button type="button" class="btn mbig" data-a="mReportStop">Annulla</button></div>' +
+      '<button type="button" class="btn mbig" data-a="mReport" id="m-rep">' + UI.ic('print', 18) + 'Crea il report mensile</button></section>';
+  }
   /* scheda Altro: cambio di progetto, Controllo in sola lettura */
   function altro(ctx) {
     const projs = S.projects((p) => p.status === 'CURR');
-    return '<section class="mcd"><label class="mlab">Progetto<select class="mps" data-c="mProject">' + projs.map((p) => '<option value="' + p.id + '"' + (p.id === S.db.activeProject ? ' selected' : '') + '>' + esc(p.code + ' - ' + (p.workName || p.name || '')) + '</option>').join('') + '</select></label></section>' + controllo(ctx);
+    return '<section class="mcd"><label class="mlab">Progetto<select class="mps" data-c="mProject">' + projs.map((p) => '<option value="' + p.id + '"' + (p.id === S.db.activeProject ? ' selected' : '') + '>' + esc(p.code + ' - ' + (p.workName || p.name || '')) + '</option>').join('') + '</select></label></section>' + controllo(ctx) + assistente() + report();
   }
   function avanzamento(ctx) { return M.Views.avanzamento.phoneField(ctx); }
 
+  let mJob = null;
   const TABS = [['sintesi', 'Sintesi', 'grid'], ['programma', 'Programma', 'bars'], ['avanzamento', 'Avanzamento', 'edit'], ['altro', 'Altro', 'more']];
   M.Views.mobile = {
     tab() { const t = S.ui.mTab; return TABS.some((x) => x[0] === t) ? t : 'sintesi'; },
@@ -173,9 +204,33 @@
   Object.assign(M.A, {
     mTab(el) { S.ui.mTab = el.getAttribute('data-k'); S.saveUi(); M.App.render(); window.scrollTo(0, 0); },
     mOpen(el) { const id = el.getAttribute('data-id'); S.ui.mOpen = S.ui.mOpen === id ? null : id; S.saveUi(); M.App.render(true); },
+    /* condivisione del prompt con i dati (Condividi del telefono); se manca, si copia */
+    mShare() {
+      const pr = M.Assist.prompts().find((x) => x.id === (S.ui.assist || {}).promptId) || M.Assist.prompts()[0];
+      const f = M.Assist.fill(pr, S.P(), Object.assign({ noCosts: false, noNames: false }, S.pref('assist') || {}, { sections: pr.sections, scope: pr.scope || 'tutto' }));
+      if (!navigator.share) { M.A.asCopyAll(); return; }
+      navigator.share({ title: pr.name, text: f.full }).catch(() => {});
+    },
+    async mReport() {
+      if (mJob) return;
+      const pk = M.PrintPkg.get('pkg-mensile'); if (!pk) return;
+      const box = document.getElementById('m-job'), bar = document.getElementById('m-bar'), msg = document.getElementById('m-msg'), btn = document.getElementById('m-rep');
+      mJob = { signal: { cancelled: false } };
+      if (box) box.hidden = false; if (btn) btn.hidden = true;
+      try {
+        const items = pk.items.map((x, i) => ({ id: 'm' + i, printable: x.printable, title: x.title, paper: x.paper || '', orient: x.orient || '', opts: Object.assign(M.Printables.defaults(x.printable), U.clone(x.opts || {})) }));
+        const r = await M.Views.stampe.generate({ items, tplId: pk.pageTemplateId, output: 'unico', toc: pk.toc !== false, pkgName: pk.name, signal: mJob.signal, onProgress: (k, n) => { if (bar) bar.style.width = Math.round((k / n) * 100) + '%'; if (msg) msg.textContent = 'Pagina ' + k + ' di ' + n; } });
+        U.download(r.name, new Blob([r.bytes], { type: 'application/pdf' }));
+        UI.toast('Report mensile pronto: ' + r.pages + ' pagine.', 'ok');
+      } catch (e) {
+        UI.toast(mJob.signal.cancelled ? 'Report annullato.' : 'PDF non generato: ' + e.message, mJob.signal.cancelled ? 'info' : 'bad');
+      } finally { mJob = null; if (box) box.hidden = true; if (btn) btn.hidden = false; }
+    },
+    mReportStop() { if (mJob) mJob.signal.cancelled = true; },
     mFieldOpen(el) { S.ui.mAct = el.getAttribute('data-id') || null; S.saveUi(); M.App.render(); window.scrollTo(0, 0); },
     mUpdate(el) { S.ui.mTab = 'avanzamento'; S.ui.mAct = el.getAttribute('data-id'); S.saveUi(); M.App.render(); window.scrollTo(0, 0); }
   });
+  M.C.mAssist = function (el) { S.ui.assist = Object.assign({}, S.ui.assist, { promptId: el.value }); S.saveUi(); };
   M.C.mFocus = function (el) { S.ui.mFocus = el.value; S.ui.mOpen = null; S.saveUi(); M.App.render(); };
   /* ricerca: filtra le righe già disegnate, senza ridisegnare (il campo tiene il focus) */
   M.I.mSearch = function (el) {
