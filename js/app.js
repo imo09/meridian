@@ -18,6 +18,15 @@
       if (location.hash !== h) { App.saveState(); location.hash = h; } else App.render();
     },
     viewName(r) { return M.Router.view(r || App.route()); },
+    /* ultime scelte in S.pref('recent.lastChoices'): sub (sottopagina per modulo), focus (Focus per progetto), export (formato di export), printPkg (pacchetto di stampa) */
+    recall(kind, key) { const v = (S.pref('recent.lastChoices') || {})[kind]; return key === undefined ? v : (v && typeof v === 'object' ? v[key] : undefined); },
+    remember(kind, key, value) {
+      const scalar = value === undefined, val = scalar ? key : value;
+      if ((scalar ? App.recall(kind) : App.recall(kind, key)) === val) return;
+      S.setPref('recent.lastChoices.' + kind + (scalar ? '' : '.' + key), val, { render: false });
+    },
+    /* sottopagina con cui si apre un modulo: l'ultima vista, altrimenti la prima */
+    lastSub(mod) { const subs = M.Router.subsReady(mod); const s = App.recall('sub', mod); return subs.includes(s) ? s : subs[0] || ''; },
     /* voce della barra laterale che corrisponde all'indirizzo: il modulo */
     navKey(r) { return r.mod; },
     /* sezione delle sottopagine aperta (S.pref('sidebar.open')) */
@@ -36,7 +45,7 @@
     crumb(r) {
       const bx = M.Nav.BOXES.find((b) => b.items.some(([m]) => m === r.mod));
       const parts = [];
-      if (bx) { const first = M.Nav.items(bx)[0]; parts.push([bx.title, first ? '#/' + first.mod : '']); }
+      if (bx) { const first = M.Nav.items(bx)[0]; parts.push([bx.title, first ? '#/' + first.mod + (M.Router.subsReady(first.mod).length > 1 ? '/' + App.lastSub(first.mod) : '') : '']); }
       if (r.mod === 'impostazioni') parts.push(['Impostazioni', '#/impostazioni']);
       else parts.push([M.Router.label(r.mod), '#/' + r.mod]);
       if (r.sub && M.Router.subsReady(r.mod).length > 1 && r.mod !== 'impostazioni') parts.push([M.Router.label(r.mod, r.sub), '']);
@@ -115,6 +124,7 @@
       App.applyParams(r);
       if (App._lastMod !== r.mod) { if (M.Router.subsReady(r.mod).length > 1 && !App.navOpen(r.mod)) App.openSection(r.mod); App._lastMod = r.mod; }
       S.ui.route = r.mod + (r.sub ? '/' + r.sub : ''); S.saveUi();
+      if (r.sub && M.Router.subsReady(r.mod).length > 1) App.remember('sub', r.mod, r.sub);
       App.noteRecent();
       App.sendPreview();
       document.body.classList.toggle('expert', !!S.pref('expert'));
@@ -258,7 +268,7 @@
         const has = subs.length > 1;
         const isOpen = has && App.navOpen(it.mod, r, open);
         const cnt = it.mod === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '';
-        const link = '<a href="#/' + it.mod + (has ? '/' + subs[0] : '') + '" class="nv' + (r === it.mod ? ' on' : '') + (isOpen ? ' open' : '') + '"' + (r === it.mod && !has ? ' aria-current="page"' : '') + (has ? ' data-a="navMod" data-mod="' + it.mod + '"' : '') + '>' + UI.ic(it.icon, 17) + '<span>' + esc(it.label) + '</span>' + cnt + '</a>';
+        const link = '<a href="#/' + it.mod + (has ? '/' + App.lastSub(it.mod) : '') + '" class="nv' + (r === it.mod ? ' on' : '') + (isOpen ? ' open' : '') + '"' + (r === it.mod && !has ? ' aria-current="page"' : '') + (has ? ' data-a="navMod" data-mod="' + it.mod + '"' : '') + '>' + UI.ic(it.icon, 17) + '<span>' + esc(it.label) + '</span>' + cnt + '</a>';
         const arrow = has ? '<button type="button" class="nchv" data-a="navSec" data-mod="' + it.mod + '" aria-expanded="' + isOpen + '" aria-label="' + (isOpen ? 'Chiudi' : 'Apri') + ' ' + esc(it.label) + '">' + UI.ic(isOpen ? 'chevD' : 'chevR', 14) + '</button>' : '';
         const sec = isOpen ? '<div class="nsubs">' + subs.map((sb) => { const on = rt.mod === it.mod && rt.sub === sb; const lab = M.Router.label(it.mod, sb); return '<div class="nsrow" data-ctx="nav" data-path="' + it.mod + '/' + sb + '"><a href="#/' + it.mod + '/' + sb + '" class="nsub' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(lab) + '</a>' + star(it.mod + '/' + sb, lab) + '</div>'; }).join('') + '</div>' : '';
         return '<div class="nitem" data-ctx="nav" data-path="' + it.mod + '" data-box="' + boxId + '" data-key="' + it.mod + '"><div class="nrow">' + grip + link + star(it.mod, it.label) + arrow + '</div>' + sec + '</div>';
@@ -378,6 +388,16 @@
       if (!S.can('schedule', c)) { UI.toast('Il tuo ruolo non permette di schedulare.', 'warn'); return; }
       if (S.S().noteRequired && !(el && el.note)) {
         UI.prompt('Nota della versione', 'Cosa cambia in questa versione (obbligatoria)', '', (note) => { if (!String(note || '').trim()) { UI.toast('La nota della versione è obbligatoria.', 'warn'); return; } M.A.f9({ note: String(note).trim() }); }, { ok: 'Schedula' });
+        return;
+      }
+      /* progetti grandi: prima l'indicatore di calcolo, poi la schedulazione (risposta entro 100 ms) */
+      const n = (c.activities || []).length;
+      if (n > 500 && !(el && el.now)) {
+        const note = el && el.note;
+        document.body.classList.add('busy');
+        const sb = document.querySelector('[data-a="f9"]'); if (sb) { sb.disabled = true; sb.setAttribute('aria-busy', 'true'); }
+        UI.toast('Calcolo di ' + U.int(n) + ' attività in corso...', 'info');
+        setTimeout(() => { document.body.classList.remove('busy'); M.A.f9({ note, now: true }); }, 30);
         return;
       }
       const before = c.sched && c.sched.finishDay;
