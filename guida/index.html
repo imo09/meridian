@@ -1602,11 +1602,105 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h2 class="ch"><span class="n">10</span>Scambio dati</h2>
 <div class="read">
 <h3 id="g-scambio-formati"><span class="n">10.1</span>Formati XER, PMXML, MSPDI</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Per passare un programma ad altri strumenti di pianificazione, o riceverlo, meridian usa tre formati: XER, PMXML e MSPDI (XML). L'esportazione esiste per tutti e tre; l'importazione per XER e MSPDI. Ogni export dichiara cosa resta fuori; ogni import mostra prima una simulazione a vuoto.</p>
+<div class="tw"><table class="plain">
+<thead><tr><th>Formato</th><th>Esporta</th><th>Importa</th><th>Cosa contiene</th></tr></thead>
+<tbody>
+<tr><td>XER</td><td>sì</td><td>sì</td><td>calendari, <a href="#g-gl-wbs"><span data-term="wbs"></span></a>, attività, legami, risorse, assegnazioni, righe di costo (come spese), codici</td></tr>
+<tr><td>PMXML (XML)</td><td>sì</td><td>no</td><td>versione semplificata: <span data-term="wbs"></span>, attività, legami e calendari</td></tr>
+<tr><td>MSPDI (XML)</td><td>sì</td><td>sì</td><td>attività, legami e calendari; i file .mpp non sono supportati</td></tr>
+</tbody></table></div>
+
+<h4 id="g-scambio-formati-esportare">Esportare in XER, PMXML o MSPDI</h4>
+<p><strong>Prima di cominciare</strong>: apri dal selettore in alto il programma da esportare e premi <kbd>F9</kbd>, perché il file porta le date dell'ultima schedulazione.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Scambio dati › Esporta</span>.</div></li>
+  <li><div>Nel riquadro <strong>Formati di scambio</strong> premi <strong>XER</strong>, oppure <strong>XML</strong> nella riga <strong>PMXML (XML)</strong> o nella riga <strong>MSPDI (XML)</strong>.</div></li>
+  <li><div>Leggi la finestra <strong>Export completato: cosa non è rappresentabile</strong> e premi <strong>Chiudi</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il browser scarica il file con il codice del programma nel nome (per esempio ED-A_2026-10-31.xer, oppure ED-A_2026-10-31_MSPDI.xml). In meridian non cambia nulla.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Nessun formato porta tutto. In XER i calendari diventano una settimana tipo 08:00-12:00 e 13:00-17:00 con le eccezioni dal 2025 al 2030; tavole, note, foto, step e campi personalizzati restano fuori; gli identificativi interni si rigenerano a ogni export, quindi reimportare il file crea un programma nuovo invece di aggiornare quello esistente. In MSPDI i nodi della <span data-term="wbs"></span> diventano attività di riepilogo, l'ID attività finisce nel campo Testo1, e risorse, costi, codici e <a href="#g-gl-baseline"><span data-term="baseline" data-min></span></a> non ci sono. PMXML non contiene risorse, costi, codici né campi personalizzati.</p></div>
+
+<h4 id="g-scambio-formati-importare">Importare un file XER o MSPDI come nuovo programma</h4>
+<p><strong>Prima di cominciare</strong>: servono il ruolo Amministratore, Pianificatore o Controllo costi e un file .xer o .xml in formato MSPDI. Un file PMXML viene rifiutato con un avviso.</p>
+<figure><div class="fig"><img src="img/scambio-import-xer-simulazione.png" alt="Finestra Import XER con l'esito della simulazione a vuoto: 19 attività, 25 legami, 12 wbs, 8 assegnazioni, 21 costi, Data date 31/10/26 e Inizio 01/06/26; sotto, il riquadro Destinazione con le due scelte e il menu Lavoro (EPS)."></div><figcaption><b>Simulazione a vuoto.</b> Prima di premere Importa vedi cosa contiene il file e scegli dove metterlo.</figcaption></figure>
+<ol class="steps">
+  <li><div>Apri <span class="path">Scambio dati › Importa</span>.</div></li>
+  <li><div>Trascina il file nel riquadro <strong>Import guidato</strong>, oppure premi il pulsante di scelta del file e selezionalo.</div></li>
+  <li><div>Nella finestra <strong>Import XER</strong> (o <strong>Import MSPDI (XML)</strong>) leggi la simulazione a vuoto: quante attività, legami, nodi <span data-term="wbs"></span>, assegnazioni e righe di costo entrano, la <a href="#g-gl-dataDate"><span data-term="dataDate" data-min></span></a> e l'inizio. Se c'è l'elenco <strong>Cosa non viene importato</strong>, leggilo.</div></li>
+  <li><div>In <strong>Destinazione</strong> lascia <strong>Nuovo progetto nel nodo CURR di un lavoro</strong> e nel menu <strong>Lavoro (EPS)</strong> scegli il lavoro.</div></li>
+  <li><div>Premi <strong>Importa</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: meridian crea il programma nel nodo CURR del lavoro scelto (vedi <a href="#g-portafoglio-eps">2.1</a>), lo schedula e apre il Gantt. Un messaggio riporta attività, legami e fine calcolata (con il file dimostrativo: 19 attività, 25 legami, fine 14/10/27). Se il codice esiste già, il nuovo prende il suffisso _import. Calendari uguali (stesso nome e stessa settimana) e risorse con lo stesso codice o nome si riusano; gli altri si aggiungono ai dati comuni.</p>
+<div class="box note"><span class="lab">Nota</span><p>Se un file XER contiene più programmi, la finestra lo dice e viene importato solo il primo. I legami verso altri programmi restano fuori e compaiono nell'elenco <strong>Cosa non viene importato</strong>.</p></div>
+
+<h4 id="g-scambio-formati-unire">Unire un file XER o MSPDI al programma aperto</h4>
+<p><strong>Prima di cominciare</strong>: apri il programma di destinazione; le attività del file vengono abbinate per ID attività.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Scambio dati › Importa</span> e scegli il file come nella procedura precedente.</div></li>
+  <li><div>In <strong>Destinazione</strong> scegli <strong>Unisci per ID attività nel progetto aperto</strong> (tra parentesi c'è il codice del programma aperto).</div></li>
+  <li><div>Premi <strong>Importa</strong> e leggi la finestra <strong>Report import - unione per ID</strong>.</div></li>
+  <li><div>Premi <strong>Chiudi</strong> per tenere l'unione, oppure <strong>Annulla import</strong> per tornare indietro.</div></li>
+  <li><div>Premi <kbd>F9</kbd> per ricalcolare le date.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: per ogni attività con lo stesso ID il file aggiorna nome, tipo, <span data-term="od" data-min></span>, <span data-term="rd" data-min></span>, <span data-term="as" data-min></span>, <span data-term="af" data-min></span>, percentuale di avanzamento e vincolo. Le attività con ID nuovo si aggiungono sotto il nodo principale della <span data-term="wbs"></span>; i legami mancanti si aggiungono. Nulla viene cancellato.</p>
+
 <h3 id="g-scambio-excel"><span class="n">10.2</span>Excel e CSV</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Excel e CSV servono per gli elenchi: attività, legami, assegnazioni, avanzamento, righe di costo, elenco prezzi. Si esportano, si modificano nel foglio e si reimportano: meridian abbina le righe per ID attività e aggiorna solo le colonne presenti. Per incollare celle copiate da Excel senza passare da un file vedi <a href="#g-programma-celle">4.7 Intervalli di celle, copia e incolla</a>.</p>
+
+<h4 id="g-scambio-excel-esportare">Esportare un elenco in Excel o CSV</h4>
+<p><strong>Prima di cominciare</strong>: per la vista attività, imposta prima nel Programma colonne, filtro e raggruppamento che vuoi nel file.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Scambio dati › Esporta</span>.</div></li>
+  <li><div>Nel riquadro <strong>Excel e CSV</strong> premi il pulsante della riga che ti serve:
+    <ul>
+      <li><strong>Vista attività corrente</strong> (<strong>Excel</strong>): le colonne, il filtro e il raggruppamento attuali, con un foglio <strong>Info</strong> che li descrive;</li>
+      <li><strong>Modello completo</strong> (<strong>Excel</strong>): cinque fogli reimportabili, <strong>Attività</strong>, <strong>Legami</strong>, <strong>Assegnazioni</strong>, <strong>Righe di costo</strong> e <strong>Avanzamento</strong>;</li>
+      <li><strong>Attività in CSV</strong> (<strong>CSV</strong>): testo separato da punto e virgola;</li>
+      <li><strong>Righe di costo</strong> (<strong>Excel</strong>);</li>
+      <li><strong>Elenco prezzi</strong>: <strong>Excel</strong> per l'elenco attuale, <strong>Modello</strong> per un foglio vuoto con una riga di esempio.</li>
+    </ul></div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il browser scarica il file (per esempio Modello_ED-A_2026-10-31.xlsx). In meridian non cambia nulla.</p>
+
+<h4 id="g-scambio-excel-importare">Importare un elenco da Excel o CSV</h4>
+<p><strong>Prima di cominciare</strong>: servono il ruolo Amministratore, Pianificatore o Controllo costi e un file .xlsx, .csv o .txt con una colonna ID attività (per l'elenco prezzi, il codice della voce).</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Scambio dati › Importa</span> e trascina il file nel riquadro <strong>Import guidato</strong>, oppure sceglilo con il pulsante.</div></li>
+  <li><div>Se il file .xlsx ha più fogli, nella finestra <strong>Quale foglio importare?</strong> premi il foglio (per esempio <strong>Attività</strong>). Con il modello completo si importa un foglio per volta.</div></li>
+  <li><div>Nella finestra <strong>Incolla o importa da Excel</strong> controlla <strong>Cosa stai incollando</strong>: meridian lo propone dal nome del foglio e dalle intestazioni.</div></li>
+  <li><div>Sotto ogni intestazione di colonna controlla il campo abbinato nel menu; per le colonne da non importare scegli <strong>(ignora)</strong>. Se il file non ha intestazioni, togli la spunta a <strong>La prima riga contiene le intestazioni</strong>.</div></li>
+  <li><div>Leggi l'anteprima: le celle con errori sono evidenziate con il motivo, e i riquadri <strong>Righe valide</strong>, <strong>Nuove</strong>, <strong>Con errori</strong> e <strong>Scartate</strong> riassumono la simulazione a vuoto.</div></li>
+  <li><div>Premi <strong>Applica</strong> (il pulsante riporta il numero di righe, per esempio <strong>Applica 19 righe</strong>).</div></li>
+  <li><div>Nella finestra <strong>Report import</strong> leggi i conteggi e, se c'è, l'elenco <strong>Cosa non è stato importato</strong> (con <strong>Scarica il report</strong> lo salvi in CSV). Premi <strong>Chiudi</strong> per tenere l'import, oppure <strong>Annulla import</strong> per tornare indietro.</div></li>
+  <li><div>Premi <kbd>F9</kbd> per ricalcolare le date.</div></li>
+</ol>
+<figure><div class="fig"><img src="img/scambio-import-excel-mappatura.png" alt="Finestra Incolla o importa da Excel con un file CSV di attività: menu Cosa stai incollando, testo del file, intestazioni con il campo abbinato (Inizio e Fine su ignora), anteprima delle righe e i riquadri Righe valide 19, Nuove 0, Con errori 0, Scartate 0; in basso il pulsante Applica 19 righe."></div><figcaption><b>Mappatura e anteprima.</b> Ogni colonna del file ha il suo campo; i conteggi in basso vengono dalla simulazione a vuoto.</figcaption></figure>
+<p><strong>Cosa succede</strong>: le righe valide aggiornano le attività con lo stesso ID; le righe con errori entrano senza le celle errate; le scartate non entrano. Le colonne calcolate (date al più presto e al più tardi, <a href="#g-gl-tf"><span data-term="tf"></span></a>, <span data-term="ff"></span>) vengono ignorate. Con <strong>Aggiungi le attività con ID nuovo</strong> spuntato, gli ID che non esistono diventano attività nuove; senza spunta quelle righe vengono scartate. L'import aggiorna o aggiunge, non cancella.</p>
+<div class="box tip"><span class="lab">Buona pratica</span><p>Per correggere molti dati insieme scarica il <strong>Modello completo</strong>, modifica in Excel solo le colonne che ti servono e reimporta il foglio. Le date si scrivono gg/mm/aa, gg/mm/aaaa o come date di Excel; i legami come testo, per esempio "A1020 FS+2; A1015 SS".</p></div>
+
 <h3 id="g-scambio-progetto"><span class="n">10.3</span>Progetto meridian</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Il file di trasferimento (.meridian.json) porta un solo programma da un archivio di meridian a un altro, insieme ai dati comuni che usa: calendari, risorse, tipi di codice, campi personalizzati, curve e conti di costo. Per spostare tutto l'archivio usa invece il backup (vedi <a href="#g-primi-passi-dati">1.2</a>).</p>
+
+<h4 id="g-scambio-progetto-esportare">Esportare un progetto meridian</h4>
+<p><strong>Prima di cominciare</strong>: apri dal selettore in alto il programma da trasferire.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Scambio dati › Esporta</span>.</div></li>
+  <li><div>Nel riquadro <strong>Progetto meridian</strong> premi <strong>JSON</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il browser scarica il file (per esempio ED-A_2026-10-31.meridian.json) e meridian mostra <strong>Progetto esportato con i dati comuni che usa.</strong> Il file contiene un'impronta di controllo: se viene modificato a mano, l'import lo rifiuta.</p>
+
+<h4 id="g-scambio-progetto-importare">Importare un progetto meridian</h4>
+<p><strong>Prima di cominciare</strong>: servono il ruolo Amministratore, Pianificatore o Controllo costi e un file .meridian.json esportato da meridian 2.0.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Scambio dati › Importa</span>.</div></li>
+  <li><div>Trascina il file nel riquadro <strong>Import guidato</strong>, oppure sceglilo con il pulsante.</div></li>
+  <li><div>Nella finestra <strong>Progetto importato</strong> leggi i due elenchi <strong>Dati comuni aggiunti</strong> e <strong>Dati comuni già presenti, non sovrascritti</strong>.</div></li>
+  <li><div>Premi <strong>Apri il progetto</strong> per andare al suo Gantt, oppure <strong>Chiudi</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il programma entra come copia nel nodo BKG del suo lavoro; se il codice esiste già prende il suffisso _copia. I dati comuni che mancano si aggiungono, quelli già presenti restano come sono. Le <span data-term="baseline" data-min></span> restano collegate solo se il programma di riferimento esiste in questo archivio.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Non modificare il file a mano. Se è stato modificato o è danneggiato, o viene da una versione diversa del formato, meridian non lo importa e nessun dato cambia.</p></div>
+
 <h3 id="g-scambio-assistente"><span class="n">10.4</span>Assistente IA</h3>
 <p class="arrivo">Contenuto in arrivo.</p>
 </div>
