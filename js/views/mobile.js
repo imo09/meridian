@@ -63,7 +63,54 @@
       '<dt>Fine ' + low('baseline') + '</dt><dd>' + U.fd(VH.blDates(ctx, a).finish) + '</dd><dt>Tavole</dt><dd>' + esc(VH.fieldsAll().drawings.get(ctx, a) || '-') + '</dd></dl>' + (r.why ? '<p class="m2">' + esc(r.why) + '</p>' : '') +
       (can ? '<button type="button" class="btn-p mbig" data-a="mUpdate" data-id="' + esc(a.id) + '">' + UI.ic('edit', 18) + 'Aggiorna</button>' : '') + '</div>';
   }
-  function gantt(ctx) { return '<section class="mcd"><p>Gantt.</p></section>'; }
+  /* Programma in orizzontale: Gantt semplificato in sola lettura; scala cambiata con due dita (settimana, mese, trimestre) */
+  const SCALES = [['settimana', 'Settimana', 22], ['mese', 'Mese', 5], ['trimestre', 'Trimestre', 1.8]];
+  const ROWH = 32, HEADH = 32;
+  function scaleIdx() { const i = SCALES.findIndex((x) => x[0] === S.ui.mScale); return i < 0 ? 1 : i; }
+  function gantt(ctx) {
+    const s = ctx.s, list = M.Focus.list(ctx.p);
+    const fid = list.some((f) => f.id === S.ui.mFocus) ? S.ui.mFocus : 'full';
+    const foc = M.Focus.get(fid, ctx.p);
+    const DD = U.dnOf(ctx.p.dataDate);
+    const rows = ctx.p.activities.filter((a) => a.type !== 'wbs').filter((a) => !foc || fid === 'full' || M.Focus.match(foc, ctx, a)).map((a) => ({ a, d: VH.dates(ctx, a), r: s.acts[a.id] || {} })).filter((x) => x.d.start !== null || x.d.finish !== null)
+      .sort((x, y) => (x.d.start !== null ? x.d.start : x.d.finish) - (y.d.start !== null ? y.d.start : y.d.finish));
+    const sc = SCALES[scaleIdx()], px = sc[2];
+    const lo = Math.min.apply(null, rows.map((x) => (x.d.start !== null ? x.d.start : x.d.finish)).concat([DD])) - 7;
+    const hi = Math.max.apply(null, rows.map((x) => (x.d.finish !== null ? x.d.finish : x.d.start)).concat([DD])) + 14;
+    const X = (dn) => Math.round((dn - lo) * px * 10) / 10;
+    const W = Math.ceil(X(hi)), H = HEADH + rows.length * ROWH;
+    /* scala dei tempi: lunedì, primo del mese o del trimestre */
+    let head = '', lines = '';
+    for (let dn = lo; dn <= hi; dn++) {
+      const [y, m, d] = U.ymd(dn);
+      const wk = sc[0] === 'settimana' && U.dateOf(dn).getUTCDay() === 1;
+      const mo = sc[0] === 'mese' && d === 1;
+      const qu = sc[0] === 'trimestre' && d === 1 && m % 3 === 0;
+      if (!wk && !mo && !qu) continue;
+      const t = wk ? String(d).padStart(2, '0') + '/' + String(m + 1).padStart(2, '0') : mo ? U.monthLabel(y * 12 + m, m === 0) : 'T' + (m / 3 + 1) + ' ' + String(y % 100).padStart(2, '0');
+      head += '<line x1="' + X(dn) + '" x2="' + X(dn) + '" y1="0" y2="' + H + '" class="mgl"/><text x="' + (X(dn) + 4) + '" y="21" class="mgt">' + t + '</text>';
+      lines += '<line x1="' + X(dn) + '" x2="' + X(dn) + '" y1="' + HEADH + '" y2="' + H + '" class="mgl"/>';
+    }
+    const bars = rows.map((x, i) => {
+      const a = x.a, d = x.d, r = x.r, y = HEADH + i * ROWH;
+      const crit = !!r.crit && !a.af;
+      const rem = crit ? VH.pathColor(r.path) : a.type === 'loe' ? 'var(--g-loe)' : 'var(--g-remaining)';
+      if (M.CPM.isMile(a)) { const dn = d.finish !== null ? d.finish : d.start; const cx = X(dn + (d.finish !== null ? 1 : 0)), cy = y + ROWH / 2; return '<path d="M' + cx + ' ' + (cy - 7) + 'l7 7l-7 7l-7-7z" style="fill:' + (a.af || (d.sA && d.fA) ? 'var(--g-actual)' : rem) + '"/>'; }
+      const st = d.start, fi = d.finish !== null ? d.finish : d.start;
+      let g = '';
+      if (a.as) { const ae = a.af ? fi : Math.min(DD, fi); g += '<rect x="' + X(st) + '" y="' + (y + 8) + '" width="' + Math.max(2, X(ae + 1) - X(st)) + '" height="16" rx="2" style="fill:var(--g-actual)"/>'; if (!a.af) g += '<rect x="' + X(Math.max(DD + 1, st)) + '" y="' + (y + 8) + '" width="' + Math.max(2, X(fi + 1) - X(Math.max(DD + 1, st))) + '" height="16" rx="2" style="fill:' + rem + '"/>'; }
+      else g += '<rect x="' + X(st) + '" y="' + (y + 8) + '" width="' + Math.max(2, X(fi + 1) - X(st)) + '" height="16" rx="2" style="fill:' + rem + '"/>';
+      return g;
+    }).join('');
+    const grid = rows.map((x, i) => '<line x1="0" x2="' + W + '" y1="' + (HEADH + (i + 1) * ROWH) + '" y2="' + (HEADH + (i + 1) * ROWH) + '" class="mgr"/>').join('');
+    const dd = '<line x1="' + X(DD + 1) + '" x2="' + X(DD + 1) + '" y1="' + HEADH + '" y2="' + H + '" class="mgdd"/>';
+    /* scala dei tempi in un disegno a parte che resta in alto durante lo scorrimento */
+    const svg = '<div class="mgc"><svg class="mgsh" width="' + W + '" height="' + HEADH + '" viewBox="0 0 ' + W + ' ' + HEADH + '" aria-hidden="true"><rect x="0" y="0" width="' + W + '" height="' + HEADH + '" class="mgh"/>' + head + '</svg>' +
+      '<svg class="mgs" width="' + W + '" height="' + (H - HEADH) + '" viewBox="0 ' + HEADH + ' ' + W + ' ' + (H - HEADH) + '" role="img" aria-label="Gantt dalla ' + esc(low('dataDate')) + ' ' + U.fd(DD) + ', scala ' + sc[1].toLowerCase() + '">' + lines + grid + dd + bars + '</svg></div>';
+    const names = '<div class="mgn" style="height:' + H + 'px"><div class="mgnh">Attività</div>' + rows.map((x) => '<div class="mgnr' + (x.r.crit && !x.a.af ? ' crit' : '') + '" title="' + esc(x.a.code + ' ' + x.a.name) + '"><span class="mono">' + esc(x.a.code) + '</span> ' + esc(x.a.name) + '</div>').join('') + '</div>';
+    const leg = '<p class="mgleg"><span><i style="background:var(--g-actual)"></i>Consuntivo</span><span><i style="background:var(--g-remaining)"></i>Rimanente</span><span><i style="background:var(--g-crit-1)"></i>' + L('crit') + '</span><span><i class="mgddl"></i>' + L('dataDate') + ' ' + U.fd(DD) + '</span><span class="mgsc">Scala: ' + sc[1].toLowerCase() + ' (due dita per cambiarla)</span></p>';
+    return leg + (rows.length ? '<div class="mgw" data-dd="' + X(DD + 1) + '">' + names + svg + '</div>' : '<p class="mempty">Nessuna attività nel Focus scelto.</p>');
+  }
 
   function controllo(ctx) {
     const e = ctx.ev; M.VH.lastEV = e;
@@ -91,10 +138,34 @@
       const c = S.confirmed();
       const ctx = VH.ctx(c);
       const body = { sintesi, programma, avanzamento, altro }[tab](ctx);
-      return '<div class="ph"><header class="mhd"><span class="mpj"><b class="mono">' + esc(c.code) + '</b><small>' + L('dataDate') + ' ' + U.fd(c.dataDate) + '</small></span>' + M.App.topBell() + '</header>' +
+      const land = tab === 'programma' && M.App.isLandscape();
+      return '<div class="ph' + (land ? ' land' : '') + '"><header class="mhd"><span class="mpj"><b class="mono">' + esc(c.code) + '</b><small>' + L('dataDate') + ' ' + U.fd(c.dataDate) + '</small></span>' + M.App.topBell() + '</header>' +
         '<main class="mct" id="main" tabindex="-1">' + body + (S.ui.forcePhone ? '<p class="mnt">' + UI.ic('monitor') + '<span>Vista da telefono aperta dal computer. <button type="button" class="lnk" data-a="exitPhone">Torna alla vista completa</button></span></p>' : '') + '</main>' +
         '<nav class="mtb" aria-label="Sezioni">' + TABS.map(([k, l, ic]) => '<button type="button" class="' + (k === tab ? 'on' : '') + '"' + (k === tab ? ' aria-current="page"' : '') + ' data-a="mTab" data-k="' + k + '">' + UI.ic(ic, 22) + '<span>' + l + '</span></button>').join('') + '</nav></div>';
     }
+  };
+  /* dopo il disegno: Gantt posizionato sulla data date; due dita per cambiare scala */
+  M.Views.mobile.after = function () {
+    const gw = document.querySelector('.mgw'); if (!gw) return;
+    gw.scrollLeft = Math.max(0, Number(gw.getAttribute('data-dd')) + 168 - gw.clientWidth / 3);
+    let pinch = null;
+    const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    gw.addEventListener('touchstart', (ev) => { if (ev.touches.length === 2) pinch = { d: dist(ev.touches), done: false }; }, { passive: true });
+    gw.addEventListener('touchmove', (ev) => {
+      if (!pinch || ev.touches.length !== 2) return;
+      ev.preventDefault();
+      if (pinch.done) return;
+      const k = dist(ev.touches) / pinch.d;
+      if (k > 1.3 || k < 0.77) { pinch.done = true; M.Views.mobile.zoom(k > 1 ? -1 : 1); }
+    }, { passive: false });
+    gw.addEventListener('touchend', (ev) => { if (ev.touches.length < 2) pinch = null; });
+  };
+  /* scala del Gantt: -1 più dettagliata (verso la settimana), +1 più ampia (verso il trimestre) */
+  M.Views.mobile.zoom = function (dir) {
+    const i = U.clamp(scaleIdx() + dir, 0, SCALES.length - 1);
+    if (SCALES[i][0] === S.ui.mScale || (i === scaleIdx() && S.ui.mScale)) return;
+    S.ui.mScale = SCALES[i][0]; S.saveUi(); M.App.render();
+    UI.toast('Scala: ' + SCALES[i][1].toLowerCase() + '.', 'info');
   };
   Object.assign(M.A, {
     mTab(el) { S.ui.mTab = el.getAttribute('data-k'); S.saveUi(); M.App.render(); window.scrollTo(0, 0); },
