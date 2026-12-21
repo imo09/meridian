@@ -41,7 +41,7 @@
     const el = ev.target.closest && ev.target.closest('[data-ctx]');
     if (!el || !reg[el.getAttribute('data-ctx')] || isField(ev.target)) return;
     const x = ev.clientX, y = ev.clientY;
-    press = { x, y, t: setTimeout(() => { press = null; if (Ctx.open(el, x, y, ev)) { const stop = (e) => { e.preventDefault(); e.stopPropagation(); }; document.addEventListener('click', stop, { capture: true, once: true }); } }, 500) };
+    press = { x, y, t: setTimeout(() => { press = null; if (M.Gesture && M.Gesture.active()) M.Gesture.cancel(); if (Ctx.open(el, x, y, ev)) { const stop = (e) => { e.preventDefault(); e.stopPropagation(); }; document.addEventListener('click', stop, { capture: true, once: true }); } }, 500) };
   });
   const cancel = () => { if (press) { clearTimeout(press.t); press = null; } };
   document.addEventListener('pointermove', (ev) => { if (press && Math.hypot(ev.clientX - press.x, ev.clientY - press.y) > 8) cancel(); });

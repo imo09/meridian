@@ -130,9 +130,43 @@
   const spaceOn = () => Date.now() - space < 700;
   G.spaceDown = () => { space = Date.now(); document.body.classList.add('panready'); clearTimeout(spaceT); spaceT = setTimeout(() => document.body.classList.remove('panready'), 700); };
 
+  /* dito (tablet): tieni premuto 300 ms e poi muovi = gesto; movimento prima = scorrimento; fermo 500 ms = menu contestuale (ctx.js) */
+  const HOLD = 300;
+  let hold = null;
+  function touchDown(svg, ev) {
+    if (hold || st) return;
+    const gr = document.getElementById('gr');
+    hold = { svg, ev, pid: ev.pointerId, x: ev.clientX, y: ev.clientY, l: gr ? gr.scrollLeft : 0, t: gr ? gr.scrollTop : 0, gr, pan: false, el: null };
+    hold.timer = setTimeout(() => {
+      if (!hold || hold.pan) return;
+      /* sagoma evidenziata e vibrazione breve: il gesto è pronto */
+      const bar = ev.target.closest ? ev.target.closest('g.gb[data-id]') : null;
+      if (bar) { bar.classList.add('garm'); hold.el = bar; }
+      if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) { /* */ } }
+      const h = hold; hold = null; tEnd();
+      start(h.svg, h.ev);
+      if (st) st.armEl = h.el;
+    }, HOLD);
+    window.addEventListener('pointermove', tMove);
+    window.addEventListener('pointerup', tUp);
+    window.addEventListener('pointercancel', tUp);
+  }
+  function tMove(ev) {
+    if (!hold || ev.pointerId !== hold.pid) return;
+    const dx = ev.clientX - hold.x, dy = ev.clientY - hold.y;
+    if (!hold.pan && Math.hypot(dx, dy) > 8) { hold.pan = true; clearTimeout(hold.timer); mute = true; }
+    if (hold.pan && hold.gr) { ev.preventDefault(); hold.gr.scrollLeft = hold.l - dx; hold.gr.scrollTop = hold.t - dy; }
+  }
+  function tUp(ev) { if (!hold || ev.pointerId !== hold.pid) return; clearTimeout(hold.timer); hold = null; tEnd(); }
+  function tEnd() { window.removeEventListener('pointermove', tMove); window.removeEventListener('pointerup', tUp); window.removeEventListener('pointercancel', tUp); }
+
   function down(svg, ev) {
     /* sul telefono il Gantt è in sola lettura */
     if (M.App && M.App.isPhone()) return;
+    if (ev.pointerType === 'touch') { touchDown(svg, ev); return; }
+    start(svg, ev);
+  }
+  function start(svg, ev) {
     if (!st && (ev.button === 1 || (spaceOn() && ev.button === 0))) { panStart(ev); return; }
     if (st || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
     const g = geom(); if (!g) return;
@@ -217,7 +251,7 @@
     window.removeEventListener('pointermove', move);
     window.removeEventListener('pointerup', up);
     window.removeEventListener('pointercancel', cancelEv);
-    if (st) { const gx = st.svg.querySelector('#gx'); if (gx) gx.remove(); if (!st.started) mute = false; }
+    if (st) { const gx = st.svg.querySelector('#gx'); if (gx) gx.remove(); if (!st.started) mute = false; if (st.armEl) st.armEl.classList.remove('garm'); }
     clearTimeout(estTimer);
     document.body.classList.remove('gesturing');
     M.Keys.release();

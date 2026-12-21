@@ -462,6 +462,9 @@ body.tablet #gl table { touch-action: manipulation; }
 #gl td[data-on] { position: relative; }
 .chdl { position: absolute; right: 1px; bottom: 1px; width: 12px; height: 12px; border-radius: 2px; background: var(--focus); border: 2px solid var(--surface); touch-action: none; cursor: crosshair; }
 .chdl::after { content: ''; position: absolute; inset: -14px; }
+/* tablet: il Gantt si scorre al dito dal motore dei gesti; sagoma evidenziata quando il gesto è pronto */
+body.tablet #gr svg { touch-action: none; }
+.gb.garm { filter: drop-shadow(0 0 3px var(--focus)) drop-shadow(0 0 1px var(--focus)); }
 #gl td.cedit { padding: 0; overflow: visible; position: relative; } #gl td.cedit .cin { width: 100%; height: 100%; min-height: 24px; border: 2px solid var(--focus); padding: 0 4px; font: inherit; background: var(--surface); color: var(--fg); box-sizing: border-box; }
 #gl td.cerr .cin { border-color: var(--bad); background: var(--bad-bg); } #gl td .cmsg { position: absolute; right: 0; top: 100%; z-index: 5; white-space: normal; min-width: 200px; padding: 4px 8px; border-radius: 4px; background: var(--bad); color: var(--bad-bg); font-size: 12px; }
 #gl tr.grp.dropon td { background: var(--sel); box-shadow: inset 0 -2px 0 var(--bar); } #gl tr.ar.drag td { opacity: .5; }
