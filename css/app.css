@@ -981,3 +981,10 @@ td[data-letter]::after { content: attr(data-letter); position: absolute; top: 1p
 .as-how { margin: 12px 0 0; padding-left: 20px; }
 .as-how li { margin: 2px 0; }
 .as-steps { display: flex; flex-direction: column; gap: 16px; }
+/* Assistente IA: anteprima della risposta (T-102) */
+.as-warn { padding: 8px 12px; margin-bottom: 10px; border-radius: 6px; border: 1px solid var(--line); border-left: 4px solid var(--c-4); background: var(--head); }
+.as-warn p { margin: 2px 0; }
+.as-warn ul { margin: 4px 0 0; padding-left: 20px; }
+.as-rev tr.grp td { background: var(--head); }
+.as-rev tr.ko td { color: var(--muted); }
+.as-howto { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line-2); }

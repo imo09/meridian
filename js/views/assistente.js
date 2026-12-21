@@ -57,6 +57,22 @@
       return head + safe + '<div class="as-steps">' + step1() + step2() + step3() + '</div>';
     },
     copy,
+    /* anteprima della risposta: dubbi, tabella delle operazioni raggruppata per tipo, contatori, approvazione */
+    review(text) {
+      let dati;
+      try { dati = M.Assist.parseReply(text); } catch (e) { UI.toast('Risposta non letta: ' + e.message + '.', 'bad'); return null; }
+      if (!S.can('exchange') && !S.can('progress')) { UI.toast('Il tuo ruolo non permette di riportare aggiornamenti.', 'warn'); return null; }
+      const rv = { dati, approval: !S.can('approve') || !!st().approval };
+      rv.res = M.Assist.check(S.P(), dati, { approval: rv.approval });
+      rv.sel = rv.res.items.filter((x) => x.esito !== 'rifiutata' && !x.nochange).map((x) => x.i);
+      M.Views.assistente._rv = rv;
+      UI.modal({ title: 'Anteprima dell\'aggiornamento', xwide: true, sticky: true, body: reviewBody(rv), foot: '<span class="small muted" id="as-cnt">' + counters(rv) + '</span><span class="sp"></span><button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="asApply">Applica</button>' });
+      return rv;
+    },
+    /* sotto il passo 3: come si fa l'aggiornamento con l'assistente */
+    howTo() {
+      return '<div class="as-howto"><p class="lbl">Come si fa l\'aggiornamento con l\'assistente</p><ol class="as-how"><li>Salva una copia datata del progetto e imposta la nuova ' + M.Lex.low(L('dataDate')) + ' (Avanzamento › Ciclo del mese).</li><li>Scegli il prompt "Aggiornare l\'avanzamento" (da appunti o da tabella) e copia prompt e dati.</li><li>Nel tuo assistente aggiungi gli appunti o la tabella del periodo.</li><li>Riporta qui la risposta, incollandola o caricando il file.</li><li>Controlla l\'anteprima e i dubbi: togli le righe che non ti convincono.</li><li>Applica e schedula (F9); se qualcosa non va, Annulla riporta tutto com\'era.</li></ol><p class="small"><a href="guida/index.html#g-scambio-assistente" target="_blank" rel="noopener">Approfondisci nella guida</a></p></div>';
+    },
     /* editor dei prompt personali */
     edit(pr, isNew) {
       draft = U.clone(pr); draft._new = !!isNew;
@@ -68,12 +84,36 @@
     }
   };
 
+  const counters = (rv) => { const n = rv.sel.length, w = rv.res.items.filter((x) => rv.sel.includes(x.i) && x.esito === 'avviso').length; return n + ' da applicare, ' + w + (w === 1 ? ' avviso, ' : ' avvisi, ') + rv.res.ko + (rv.res.ko === 1 ? ' rifiutata' : ' rifiutate'); };
+  function reviewBody(rv) {
+    const r = rv.res;
+    const top = (r.head.length ? '<div class="as-warn">' + r.head.map((h) => '<p>' + UI.ic('alert', 14) + ' ' + esc(h) + ' Puoi proseguire.</p>').join('') + '</div>' : '') +
+      (r.dubbi.length ? '<div class="as-warn"><p><b>Dubbi dell\'assistente</b></p><ul>' + r.dubbi.map((d) => '<li>' + esc(d) + '</li>').join('') + '</ul></div>' : '');
+    const groups = [...new Set(r.items.map((x) => x.group))];
+    const body = groups.map((g) => '<tr class="grp"><td colspan="5"><b>' + esc(g) + '</b></td></tr>' + r.items.filter((x) => x.group === g).map((x) => {
+      const ch = x.changes.length ? x.changes : [{ field: '', before: '', after: '' }];
+      return ch.map((c, k) => '<tr class="' + (x.esito === 'rifiutata' ? 'ko' : '') + '">' + (k ? '<td></td><td></td>' : '<td><input type="checkbox" data-c="asSel" data-i="' + x.i + '"' + (rv.sel.includes(x.i) ? ' checked' : '') + (x.esito === 'rifiutata' ? ' disabled' : '') + ' aria-label="Applica ' + esc(x.target) + '"></td><td>' + esc(x.target) + '</td>') +
+        '<td>' + esc(c.field) + '</td><td>' + (c.before !== '' || c.after !== '' ? '<span class="muted">' + esc(c.before) + '</span> → <b>' + esc(c.after) + '</b>' : '') + '</td>' + (k ? '<td></td>' : '<td>' + UI.chip(x.esito, x.esito === 'ok' ? 'ok' : x.esito === 'avviso' ? 'warn' : 'bad') + (x.motivo ? ' <span class="small">' + esc(x.motivo) + '</span>' : '') + '</td>') + '</tr>').join('');
+    }).join('')).join('');
+    const appr = '<label class="sw"><input type="checkbox" data-c="asAppr"' + (rv.approval ? ' checked' : '') + (S.can('approve') ? '' : ' disabled') + '> Passa dall\'approvazione</label> <span class="small muted">' + (S.can('approve') ? 'Le operazioni di avanzamento diventano inserimenti da approvare, come quelli da campo.' : 'Senza il permesso di approvare, l\'avanzamento passa sempre dall\'approvazione.') + '</span>';
+    return top + '<div class="acts">' + appr + '</div>' + UI.table(['Applica', 'Oggetto', 'Campo', 'Prima → Dopo', 'Esito'], [body], { cls: 'compact as-rev', empty: 'Nessuna operazione' }) + '<p class="help">Le righe rifiutate non si applicano; quelle senza cambiamenti sono tolte. Tutto si applica con una sola modifica, annullabile, che segue la modalità di ricalcolo.</p>';
+  }
+
   /* prompt personali in S.pref('assist.prompts') */
   const personal = () => (S.pref('assist.prompts') || []).slice();
   const setPersonal = (list) => S.setPref('assist.prompts', list, { render: false });
 
   M.A = M.A || {}; M.C = M.C || {}; M.I = M.I || {};
   Object.assign(M.A, {
+    asCheck() { const s = st(); if (!String(s.reply || '').trim()) { UI.toast('Incolla prima la risposta dell\'assistente.', 'warn'); return; } M.Views.assistente.review(s.reply); },
+    asApply() {
+      const rv = M.Views.assistente._rv; if (!rv) return;
+      const r = M.Assist.apply(rv.dati, rv.sel, { approval: rv.approval });
+      if (!r.ok) { if (!rv.sel.length) UI.toast('Nessuna operazione scelta.', 'warn'); return; }
+      UI.closeModal(); M.Views.assistente._rv = null;
+      UI.toast('Aggiornamento da assistente: ' + r.n + (r.n === 1 ? ' modifica applicata' : ' modifiche applicate') + (rv.approval && rv.dati.ops.some((x, i) => rv.sel.includes(i) && x.op === 'avanzamento') ? ', avanzamento da approvare' : '') + (r.fail.length ? ', ' + r.fail.length + ' non applicabili' : '') + '.', r.fail.length ? 'warn' : 'ok', { actions: [{ label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } }, { label: 'Apri la Cronologia', run: () => { if (M.A.histOpen) M.A.histOpen(); else if (M.Commands) M.Commands.run('history'); } }] });
+      M.App.render(true);
+    },
     asPick(el) { st().promptId = el.getAttribute('data-id'); S.saveUi(); M.App.render(true); },
     asCopyAll() { copy(filled().full, 'prompt e dati'); },
     asCopyPrompt() { copy(filled().prompt, 'solo il prompt'); },
@@ -117,6 +157,8 @@
     }
   });
   Object.assign(M.C, {
+    asSel(el) { const rv = M.Views.assistente._rv; if (!rv) return; const i = Number(el.getAttribute('data-i')); rv.sel = rv.sel.filter((x) => x !== i); if (el.checked) rv.sel.push(i); const c = document.getElementById('as-cnt'); if (c) c.textContent = counters(rv); },
+    asAppr(el) { const rv = M.Views.assistente._rv; if (!rv || !S.can('approve')) return; rv.approval = el.checked; st().approval = el.checked; S.saveUi(); rv.res = M.Assist.check(S.P(), rv.dati, { approval: rv.approval }); const m = document.querySelector('.modal-bg:last-child .modal-b'); if (m) m.innerHTML = reviewBody(rv); const c = document.getElementById('as-cnt'); if (c) c.textContent = counters(rv); },
     asOpt(el) { S.setPref('assist.' + el.getAttribute('data-k'), el.checked, { render: false }); M.App.render(true); },
     asSec(el) { const pr = current(); const s = st(); s.over = s.over || {}; const c = chosen(pr); const k = el.getAttribute('data-k'); const secs = el.checked ? c.sections.concat([k]) : c.sections.filter((x) => x !== k); s.over[pr.id] = Object.assign({}, s.over[pr.id], { sections: M.Assist.ORDER.filter((x) => secs.includes(x)) }); S.saveUi(); M.App.render(true); },
     asScope(el) { const pr = current(); const s = st(); s.over = s.over || {}; s.over[pr.id] = Object.assign({}, s.over[pr.id], { scope: el.value }); S.saveUi(); M.App.render(true); },

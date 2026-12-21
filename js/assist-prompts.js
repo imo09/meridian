@@ -28,8 +28,6 @@
     { id: 'ritardo', name: 'Spiegare un ritardo', descr: 'Cause, catena di attività che porta il ritardo alla fine e possibili recuperi.', sections: ['programma', 'avanzamento', 'log'], scope: 'tutto', reply: 'testo', attach: 'Indica quale ritardo spiegare (attività o fine del progetto) e, se li hai, i fatti noti.',
       text: testo('Compito: spiega il ritardo indicato: cause, catena di attività che lo porta alla fine, possibili recuperi.', '1. Il ritardo in una frase, in giorni lavorativi.\n2. Catena delle attività dalla causa alla fine, con scorrimenti.\n3. Cause probabili, distinguendo i fatti dalle ipotesi.\n4. Recuperi possibili, con il guadagno stimato in giorni e cosa richiedono.\nLunghezza: al massimo una pagina.') }
   ];
-  /* descrizione del formato di risposta: la scrive per intero il task della reimportazione */
-  const FORMAT_HELP = 'Formato meridian-aggiornamento, schema 1: un oggetto JSON con format, schema, project, dataDate, ops (operazioni) e dubbi (elenco di frasi).';
 
-  M.Assist = Object.assign(M.Assist || {}, { PROMPTS, FORMAT_HELP: M.Assist && M.Assist.FORMAT_HELP || FORMAT_HELP, PLACEHOLDERS: ['progetto', 'dataDate', 'lessico', 'formato', 'dati'] });
+  M.Assist = Object.assign(M.Assist || {}, { PROMPTS, PLACEHOLDERS: ['progetto', 'dataDate', 'lessico', 'formato', 'dati'] });
 })(window.M = window.M || {});
