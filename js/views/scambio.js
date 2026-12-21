@@ -177,13 +177,20 @@
     const cks = A.cols().filter((k) => k !== 'level' || tr);
     const fields = VH.fieldsAll(); fields.level = { label: 'Livello', get: (c, a) => (tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : '') };
     const out = [cks.map((k) => ({ v: fields[k].label, s: 1 }))];
+    const ST = M.Zip.STYLE, INT_T = ['giorni', 'int'];
+    const fw = M.Focus.effective().widths || {};
     rows.forEach((r) => {
-      if (r.g) { out.push(cks.map((k, i) => (i === 0 ? { v: '  '.repeat(r.lvl) + r.label + ' (' + r.members.length + ')', s: 3 } : { v: '', s: 3 }))); return; }
-      out.push(cks.map((k) => { const v = VH.cellValueForExcel(fields[k], ctx, r.a); return k === 'name' && r.lvl ? '  '.repeat(r.lvl) + v : v; }));
+      /* righe di gruppo con fondo grigio e grassetto, rientro come a schermo; numeri come numeri a due decimali (interi per giorni e conteggi), date come date */
+      if (r.g) { out.push(cks.map((k, i) => (i === 0 ? { v: r.label + ' (' + r.members.length + ')', s: ST.groupIndent(r.lvl) } : { v: '', s: ST.group }))); return; }
+      out.push(cks.map((k) => {
+        const f = fields[k]; const v = VH.cellValueForExcel(f, ctx, r.a);
+        if (typeof v === 'number') return { v, s: INT_T.includes(f.type) && Number.isInteger(v) ? ST.int : ST.num };
+        return k === 'name' && r.lvl ? { v, s: ST.indent(r.lvl) } : v;
+      }));
     });
     const l = A.layout();
     const info = [[{ v: 'meridian - export della vista', s: 1 }, ''], [L('project'), ctx.p.code], [L('dataDate'), { v: U.dnOf(ctx.p.dataDate), t: 'd' }], ['Layout', l.name], ['Filtro', S.ui.filter], ['Raggruppamento', S.ui.group], ['Esportato il', U.fts(U.nowStamp())], ['Ritorno', 'Modifica i campi e reimporta da Scambio dati: abbinamento per ID attività.']];
-    U.download(U.slug(ctx.p.code) + '_' + U.slug(l.name) + '.xlsx', M.Zip.xlsx([{ name: 'Vista', rows: out, freeze: 1, autoFilter: true, cols: cks.map((k) => Math.max(8, Math.round((fields[k].w || 80) / 7))) }, { name: 'Info', rows: info, cols: [18, 60] }]));
+    U.download(U.slug(ctx.p.code) + '_' + U.slug(l.name) + '.xlsx', M.Zip.xlsx([{ name: 'Vista', rows: out, freeze: 1, autoFilter: true, cols: cks.map((k) => Math.max(6, Math.round((fw[k] || fields[k].w || 80) / 7))) }, { name: 'Info', rows: info, cols: [18, 60] }]));
     UI.toast('Vista esportata con colonne, filtro e raggruppamento correnti.', 'ok');
   };
 
