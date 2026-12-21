@@ -539,6 +539,8 @@
     if (!(V.rows || []).some((r) => r.a && r.a.id === id)) { M.Focus.setDraft({ filter: { logic: 'E', conds: [] } }, { render: false }); S.ui.collapsed = {}; if (S.ui.trace.on) S.ui.trace.hide = false; S.saveUi(); }
     M.App.render(true);
     const tr = shown(); if (!tr) return;
+    /* la cella attiva va sulla riga trovata: le frecce, F2 e Invio lavorano da lì anche senza mouse */
+    if (S.ui.view !== 'net') cellSet(id, (S.ui.cell && S.ui.cell.col) || 'code');
     tr.classList.add('flash'); setTimeout(() => tr.classList.remove('flash'), 2000);
     const gr = document.getElementById('gr'), gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"] rect');
     if (gr && gb) { const x = Number(gb.getAttribute('x')) || 0; gr.scrollLeft = Math.max(0, x - gr.clientWidth * 0.3); }

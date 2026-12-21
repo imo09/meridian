@@ -48,8 +48,14 @@
 
   /* tastiera */
   const K = M.Keys, open = () => UI().contextOpen();
-  K.register({ id: 'contextMenu', group: 'Tabella', label: 'Menu contestuale', keys: ['Maiusc+F10'], when: () => { const a = document.activeElement; return !!(a && a.closest && a.closest('[data-ctx]')); },
-    run: () => { const el = document.activeElement.closest('[data-ctx]'); const r = el.getBoundingClientRect(); Ctx.open(el, r.left + 8, r.bottom + 2); } });
+  /* elemento del menu: quello con il focus, altrimenti la riga selezionata della tabella del Programma */
+  const ctxTarget = () => {
+    const a = document.activeElement; const f = a && a.closest && a.closest('[data-ctx]'); if (f) return f;
+    const sel = M.Store.ui.sel; if (!sel || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''))) return null;
+    return document.querySelector('#gl tr[data-ctx][data-id="' + (window.CSS && CSS.escape ? CSS.escape(sel) : sel) + '"]');
+  };
+  K.register({ id: 'contextMenu', group: 'Tabella', label: 'Menu contestuale', keys: ['Maiusc+F10'], when: () => !!ctxTarget(),
+    run: () => { const el = ctxTarget(); const r = el.getBoundingClientRect(); Ctx.open(el, r.left + 8, r.bottom + 2); } });
   K.register({ id: 'ctxDown', hidden: true, first: true, group: 'Menu', label: 'Voce successiva', keys: ['ArrowDown'], inField: true, inModal: true, when: open, run: () => UI().contextKey(1) });
   K.register({ id: 'ctxUp', hidden: true, first: true, group: 'Menu', label: 'Voce precedente', keys: ['ArrowUp'], inField: true, inModal: true, when: open, run: () => UI().contextKey(-1) });
   K.register({ id: 'ctxIn', hidden: true, first: true, group: 'Menu', label: 'Apri il sottomenu', keys: ['ArrowRight'], inField: true, inModal: true, when: open, run: () => UI().contextKey('in') });

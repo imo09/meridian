@@ -75,7 +75,7 @@
     return names.map((g) => [g, all.filter((a) => a.group === g)]).filter(([, l]) => l.length);
   }
   function keyTables(list, edit) {
-    return list.map(([g, acts]) => box(g, '<table class="kt">' + acts.map((a) => {
+    return list.map(([g, acts]) => box(g, '<table class="kt"><thead class="sr"><tr><th scope="col">Comando</th><th scope="col">Combinazione</th></tr></thead><tbody>' + acts.map((a) => {
       let k = keyHtml(a.id);
       if (edit) {
         if (rec && rec.id === a.id) k = '<span class="krec" role="status">Premi la combinazione... <small>Esc annulla</small></span>';
@@ -85,7 +85,7 @@
       if (edit && rec && rec.id === a.id && rec.other) msg = '<tr><td colspan="2"><p class="kwarn">' + esc(M.Keys.labelOf(rec.combo)) + ' è già usata da "' + esc((M.Keys.get(rec.other) || {}).label || rec.other) + '". <button type="button" class="btn sm" data-a="keyForce">Sostituisci</button> <button type="button" class="btn sm" data-a="keyCancel">Annulla</button></p></td></tr>';
       else if (edit && rec && rec.id === a.id && rec.msg) msg = '<tr><td colspan="2"><p class="kwarn">' + esc(rec.msg) + '</p></td></tr>';
       return '<tr><td>' + esc(a.label) + '</td><td class="k">' + k + '</td></tr>' + msg;
-    }).join('') + '</table>', 'kbox')).join('');
+    }).join('') + '</tbody></table>', 'kbox')).join('');
   }
   function scorciatoie() {
     const list = groups(S.ui.keyQ);

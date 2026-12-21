@@ -131,6 +131,8 @@
   Keys.register({ id: 'close', group: 'Generale', label: 'Chiudi menu, riquadro o finestra', keys: ['Escape'], inField: true, inModal: true,
     when: () => !!document.querySelector('.pop') || UI().modalOpen(),
     run: () => { if (document.querySelector('.pop')) UI().closePop(); else UI().closeModal(); } });
+  /* Tab resta dentro finestre e menu aperti (T-87) */
+  Keys.register({ id: 'trapTab', hidden: true, first: true, group: 'Generale', label: 'Tab dentro la finestra o il menu aperto', keys: ['Tab', 'Maiusc+Tab'], inField: true, inModal: true, when: () => !!(UI() && UI().trapRoot && UI().trapRoot()), run: (ev) => UI().trapTab(!!(ev && ev.shiftKey)) });
   Keys.register({ id: 'help', group: 'Generale', label: 'Guida: info rapida dell\'elemento attivo o paragrafo della pagina', keys: ['F1'], inField: true, inModal: true, when: () => !!M.Guide && !App().isPhone(), run: () => M.Guide.help() });
   Keys.register({ id: 'print', group: 'Generale', label: 'Centro stampe con la vista corrente', keys: ['Ctrl+p'], when: () => !App().isPhone() && !!M.Views.printCurrent, run: () => M.Views.printCurrent() });
   Keys.register({ id: 'undo', group: 'Modifica', label: 'Annulla', keys: ['Ctrl+z'], run: () => { S.undoLast(); App().render(true); } });

@@ -746,6 +746,8 @@ ul.checks li span { color: var(--fg); }
 .kt { width: 100%; border-collapse: collapse; font-size: 14px; }
 .kt td { padding: 4px 0; border-top: 1px solid var(--line-2); vertical-align: middle; }
 .kt tr:first-child td { border-top: 0; }
+/* testo solo per chi usa un lettore di schermo */
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .kt td.k { text-align: right; white-space: nowrap; padding-left: 10px; }
 .kbtn { border: 1px solid transparent; background: none; border-radius: 6px; min-height: 32px; padding: 0 6px; cursor: pointer; }
 .kbtn:hover, .kbtn:focus-visible { border-color: var(--line); background: var(--head); }
@@ -807,6 +809,11 @@ tr.flash td:last-child { box-shadow: inset -2px 2px var(--bar), inset 0 -2px var
 g.flash { outline: 0; animation: none; }
 g.flash rect { stroke: var(--bar); stroke-width: 3; }
 @keyframes flashbg { 0%, 50% { background-color: var(--sel); } 100% { background-color: transparent; } }
+/* riduci animazioni (impostazione del sistema): evidenziazione flash ferma, nessuna transizione di pannelli, messaggi e barre */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+  .flash, tr.flash td { animation: none !important; background-color: var(--sel); }
+}
 .rpopt { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
 .rpopt .fs { display: flex; flex-direction: column; gap: 4px; }
 #rp-prev .tw { max-height: 42vh; overflow: auto; }
