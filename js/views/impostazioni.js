@@ -40,7 +40,7 @@
     return box('Palette', '<div class="palg">' + cards + '</div>') +
       box('', opt('Densità', 'Compatta mostra più righe nel Gantt e nelle tabelle', seg('density', [['comoda', 'Comoda'], ['compatta', 'Compatta']], S.pref('density') || 'comoda')) +
         opt('Tema', 'Il tema scuro è in arrivo', seg('theme', [['chiaro', 'Chiaro'], ['scuro', 'Scuro', true]], 'chiaro')) +
-        opt('Animazione di avvio', 'Ferma in automatico se il sistema chiede di ridurre le animazioni', tog('splash', S.pref('splash') !== false, 'Animazione di avvio')));
+        opt('Schermata di avvio', 'Si chiude da sola quando i dati sono pronti, al massimo dopo 5 secondi, oppure con un tocco. Disattivata, non compare più', tog('splash', S.pref('splash') !== false, 'Schermata di avvio')));
   }
 
   /* ---------- Interfaccia ---------- */
