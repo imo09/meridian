@@ -1712,19 +1712,214 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h2 class="ch"><span class="n">11</span>Impostazioni e amministrazione</h2>
 <div class="read">
 <h3 id="g-impostazioni-preferenze"><span class="n">11.1</span>Preferenze</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Le preferenze valgono solo per il tuo utente e finiscono nel backup. Si aprono con l'icona a ingranaggio <strong>Impostazioni</strong> nella barra superiore o con <kbd>Ctrl+,</kbd>. Palette e densità sono già in <a href="#g-primi-passi-aspetto">1.3 Palette e lessico</a>; qui il resto.</p>
+
+<h4 id="g-impostazioni-preferenze-livello">Scegliere tra Base ed Esperto</h4>
+<p><strong>Prima di cominciare</strong>: nessun requisito, ogni utente sceglie il suo livello.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Impostazioni › Interfaccia</span>.</div></li>
+  <li><div>Nella riga <strong>Livello</strong> premi <strong>Base</strong> o <strong>Esperto</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: con <strong>Base</strong> spariscono i campi avanzati: <span data-term="durType" data-min></span>, tipo di percentuale, curve, <a href="#g-gl-levers">Leve</a>, alcune colonne e i parametri avanzati della schedulazione. I dati restano tutti: cambia solo quello che vedi. Base va bene per chi aggiorna l'avanzamento, Esperto per chi pianifica.</p>
+
+<h4 id="g-impostazioni-preferenze-guida">Mostrare o nascondere le icone i</h4>
+<p><strong>Prima di cominciare</strong>: le icone i sono i piccoli pulsanti rotondi accanto a comandi e riquadri; un clic apre <strong>Cosa fa</strong>, <strong>Cosa impatta</strong>, <strong>Quando usarlo</strong> e il collegamento a questa guida.</p>
+<ol class="steps">
+  <li><div>Premi il cerchio con le tue iniziali, a destra nella barra superiore.</div></li>
+  <li><div>Nel menu premi <strong>Modalità guida</strong>: la scritta accanto passa da <strong>completa</strong> a <strong>essenziale</strong> o viceversa.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: con <strong>completa</strong> vedi tutte le icone i; con <strong>essenziale</strong> restano solo quelle dei comandi principali. Nulla cambia nei dati.</p>
+
+<h4 id="g-impostazioni-preferenze-disposizione">Sistemare pannelli e barra laterale</h4>
+<p><strong>Prima di cominciare</strong>: quasi tutto si cambia anche trascinando bordi e voci; questa pagina raccoglie le scelte.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Impostazioni › Interfaccia</span>.</div></li>
+  <li><div>Nel riquadro <strong>Pannelli e barre</strong> scegli dove sta il <strong>Pannello dettagli</strong> (<strong>A destra</strong>, <strong>In basso</strong>, <strong>Finestra nella pagina</strong>) o premi <strong>Apri il pannello dettagli</strong> per spostarlo in una finestra separata, utile con un secondo monitor.</div></li>
+  <li><div>Nella riga <strong>Barra laterale</strong> scegli <strong>Espansa</strong> o <strong>Solo icone</strong> (anche con <kbd>Ctrl+B</kbd>); con <strong>Sottopagine a fisarmonica</strong> acceso resta aperta una sezione alla volta.</div></li>
+  <li><div>Nel riquadro <strong>Ordine dei moduli</strong> trascina i moduli o usa le frecce. Le voci della <strong>Barra di stato</strong> sono descritte in <a href="#g-programma-barra-stato">4.8</a>.</div></li>
+  <li><div>Per tornare alla disposizione iniziale premi <strong>Ripristina disposizione predefinita</strong> e conferma con <strong>Ripristina</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la disposizione cambia subito, solo per te. Il ripristino riporta ai valori iniziali larghezza e ordine della barra laterale, Preferiti, sezioni aperte, pannelli e larghezza della tabella del Gantt.</p>
+
 <h3 id="g-impostazioni-scorciatoie"><span class="n">11.2</span>Scorciatoie</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Ogni comando con un tasto si può riassegnare. Le combinazioni sono personali e vanno nel backup. L'elenco in sola lettura si apre con <kbd>?</kbd> (vedi <a href="#g-navigazione-scorciatoie">12.6</a>).</p>
+<figure><div class="fig"><img src="img/impostazioni-scorciatoie-conflitto.png" alt="Impostazioni, Scorciatoie: gruppo Navigazione con la riga Vai alla data date in registrazione e l'avviso che la combinazione scelta è già usata da un altro comando, con i pulsanti Sostituisci e Annulla."></div><figcaption><b>Cambio di una scorciatoia.</b> Se la combinazione è già occupata, meridian chiede se sostituirla.</figcaption></figure>
+
+<h4 id="g-impostazioni-scorciatoie-cambiare">Cambiare un tasto</h4>
+<p><strong>Prima di cominciare</strong>: tieni a portata di mano la combinazione che vuoi usare.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Impostazioni › Scorciatoie</span>.</div></li>
+  <li><div>Trova il comando nel suo gruppo (<strong>Generale</strong>, <strong>Navigazione</strong>, <strong>Modifica</strong>, <strong>Tabella</strong>, <strong>Programma</strong>) o scrivine il nome nel campo <strong>Cerca un comando o una combinazione</strong>.</div></li>
+  <li><div>Premi sulla combinazione attuale, per esempio <kbd>D</kbd> accanto a <strong>Vai alla <span data-term="dataDate" data-min></span></strong>: compare <strong>Premi la combinazione...</strong>.</div></li>
+  <li><div>Premi la nuova combinazione sulla tastiera. <kbd>Esc</kbd> annulla.</div></li>
+  <li><div>Se la combinazione è già di un altro comando, meridian lo scrive: premi <strong>Sostituisci</strong> per prenderla comunque, oppure <strong>Annulla</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il comando risponde subito al nuovo tasto, che sostituisce i precedenti. Con <strong>Sostituisci</strong> l'altro comando perde quella combinazione e, se era l'unica, resta senza tasto (<strong>nessuna</strong>).</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Le combinazioni riservate dal browser (per esempio <kbd>Ctrl+N</kbd>, <kbd>Ctrl+T</kbd>, <kbd>Ctrl+W</kbd>, <kbd>F5</kbd>, <kbd>F11</kbd>, <kbd>F12</kbd>) non si possono assegnare: meridian lo dice e aspetta un'altra combinazione.</p></div>
+
+<h4 id="g-impostazioni-scorciatoie-ripristinare">Stampare o ripristinare le scorciatoie</h4>
+<p><strong>Prima di cominciare</strong>: per la stampa il browser deve permettere le finestre a comparsa.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Impostazioni › Scorciatoie</span>.</div></li>
+  <li><div>Premi <strong>Stampa elenco</strong> per un foglio con tutte le tue combinazioni, oppure <strong>Ripristina predefinite</strong> e conferma con <strong>Ripristina</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la stampa non cambia nulla; il ripristino riporta tutte le combinazioni a quelle iniziali.</p>
+
 <h3 id="g-impostazioni-gesti"><span class="n">11.3</span>Gesti</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Qui scegli cosa fa ogni trascinamento sulle barre del Gantt; come si fanno i gesti è in <a href="#g-programma-gesti">4.9 Gesti</a>. Ogni voce si può spegnere con <strong>Disattivato</strong>; la prima scelta dell'elenco è la predefinita.</p>
+<div class="tw"><table>
+<thead><tr><th>Voce</th><th>Scelte</th></tr></thead>
+<tbody>
+<tr><td>Su un'altra barra</td><td>Lega fine-inizio (FS); Lega e chiedi il tipo; Tipo dai lati di partenza e arrivo (se parti dalla fine o dall'inizio della barra e arrivi sulla prima o sulla seconda metà dell'altra, ne viene il tipo di legame, vedi <a href="#g-gl-rel">legami</a>)</td></tr>
+<tr><td>Sulla stessa riga</td><td>Sposta con vincolo "Inizio non prima del"; Sposta con lag sul legame spingente (cambia il <span data-term="lag"></span> del legame <span data-term="driving" data-min></span>); Chiedi ogni volta</td></tr>
+<tr><td>Attività iniziata, parte rimanente</td><td>Sospendi e riprendi</td></tr>
+<tr><td>Bordo destro</td><td>Cambia la durata</td></tr>
+<tr><td>Riga vuota</td><td>Crea un'attività</td></tr>
+<tr><td>Parte consuntivata</td><td>Disattivato (predefinito); Imposta la percentuale</td></tr>
+<tr><td>Alt durante il gesto</td><td>Chiedi cosa fare; Azione alternativa (fa subito l'altra scelta, per esempio il lag al posto del vincolo)</td></tr>
+<tr><td>Aggancio</td><td>Giorni lavorativi; Giorni di calendario</td></tr>
+</tbody></table></div>
+
+<h4 id="g-impostazioni-gesti-spostare">Spostare un'attività con il lag invece del vincolo</h4>
+<p><strong>Prima di cominciare</strong>: la scelta vale solo per te.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Impostazioni › Gesti</span>.</div></li>
+  <li><div>Nella riga <strong>Sulla stessa riga</strong> scegli <strong>Sposta con lag sul legame spingente</strong>.</div></li>
+  <li><div>Torna in <span class="path">Programma › Gantt</span> e trascina lungo la riga la barra di un'attività non iniziata.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: invece di un <a href="#g-gl-cstr">vincolo</a>, il gesto cambia il lag del legame che comanda l'attività; se non c'è un legame che la comanda, crea il vincolo. Le date cambiano secondo la modalità di ricalcolo: subito in <a href="#g-programma-anteprima">anteprima</a>, con <kbd>F9</kbd> in ricalcolo manuale.</p>
+
 <h3 id="g-impostazioni-lessico"><span class="n">11.4</span>Lessico</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Come scegliere la base e personalizzare un termine è in <a href="#g-primi-passi-aspetto">1.3 Palette e lessico</a>. Il lessico appartiene al <span data-term="project" data-min></span> aperto, non all'utente: lo vedono tutti quelli che lo aprono, e vale anche per esportazioni e stampe.</p>
+
+<h4 id="g-impostazioni-lessico-confrontare">Confrontare le parole delle due basi</h4>
+<p><strong>Prima di cominciare</strong>: per cambiare la base serve il permesso di modificare la struttura; senza, la pagina mostra la base in sola lettura.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Impostazioni › Lessico</span>.</div></li>
+  <li><div>Nel riquadro <strong>Termini</strong> leggi le colonne <strong>Forma breve</strong> (quella delle etichette) e <strong>Forma estesa</strong> (quella dei titoli e delle spiegazioni).</div></li>
+  <li><div>Nella riga <strong>Lessico del progetto</strong> premi l'altra base e rileggi la tabella: per esempio con <strong>Costruzioni</strong> Progetto diventa Commessa e WBS diventa Struttura lavori. Poi torna alla base di prima.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: le parole cambiano in tutta l'app per quel lavoro, le voci personalizzate restano. Date, costi e calcoli non cambiano. La riga sotto dice a quale lavoro si applica il lessico e quale base ricevono i nuovi lavori.</p>
+
+<h4 id="g-impostazioni-lessico-ripristinare">Togliere tutte le voci personalizzate</h4>
+<p><strong>Prima di cominciare</strong>: il pulsante compare solo se il lavoro ha almeno una voce personalizzata.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Impostazioni › Lessico</span>.</div></li>
+  <li><div>Sotto la tabella <strong>Termini</strong> premi <strong>Ripristina tutto</strong>.</div></li>
+  <li><div>Nella finestra <strong>Ripristinare tutti i termini?</strong> premi <strong>Ripristina</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la colonna <strong>Personalizzata</strong> si svuota e tornano le parole della base scelta. Gli altri lavori non cambiano.</p>
+
 <h3 id="g-impostazioni-utenti"><span class="n">11.5</span>Utenti e permessi</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Ogni utente ha un ruolo, che decide cosa può modificare, e un ramo <a href="#g-gl-obs"><span data-term="obs"></span></a>, che decide quali lavori vede: i lavori del suo ramo e dei rami sotto. In questa versione gli utenti stanno nello stesso browser e servono a provare ruoli e permessi; sul telefono ogni ruolo è in sola lettura.</p>
+<div class="tw"><table>
+<thead><tr><th>Ruolo</th><th>Cosa può fare</th></tr></thead>
+<tbody>
+<tr><td>Amministratore</td><td>Tutto, compresa l'Amministrazione</td></tr>
+<tr><td>Pianificatore</td><td>Programma, struttura, costi e soglie, avanzamento, approvazioni, <span data-term="baseline" data-min></span>, import ed export</td></tr>
+<tr><td>Controllo costi</td><td>Costi e soglie, <span data-term="baseline" data-min></span>, import ed export</td></tr>
+<tr><td>Capocantiere (campo)</td><td>Solo inserimento dell'avanzamento (vedi <a href="#g-avanzamento-campo">5.3</a>)</td></tr>
+<tr><td>Sola lettura</td><td>Consultazione</td></tr>
+</tbody></table></div>
+
+<h4 id="g-impostazioni-utenti-aggiungere">Aggiungere un utente</h4>
+<p><strong>Prima di cominciare</strong>: serve il ruolo Amministratore.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Amministrazione › Utenti e permessi</span>.</div></li>
+  <li><div>Nel riquadro <strong>Utenti</strong> premi <strong>+ Utente</strong>: compare la riga <strong>Nuovo utente</strong>, con ruolo Sola lettura e ramo Direzione tecnica.</div></li>
+  <li><div>Scrivi il nome nella colonna <strong>Nome</strong>, poi scegli <strong>Ruolo</strong> e <strong>Ramo OBS</strong>.</div></li>
+  <li><div>Controlla la colonna <strong>Progetti visibili</strong>: nel progetto dimostrativo il ramo Cantiere Edificio A vede solo ED-A, il ramo Direzione tecnica vede ED-A, PK-B e VA-C.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: l'utente si salva subito. Il riquadro <strong>Permessi per ruolo</strong> riassume i permessi di ogni ruolo. Il cestino sulla riga elimina un utente; l'utente attivo non si può eliminare.</p>
+
+<h4 id="g-impostazioni-utenti-cambiare">Lavorare come un altro utente</h4>
+<p><strong>Prima di cominciare</strong>: conferma o annulla un'eventuale anteprima aperta.</p>
+<ol class="steps">
+  <li><div>Premi il cerchio con le tue iniziali nella barra superiore, oppure apri <span class="path">Amministrazione › Utenti e permessi</span>.</div></li>
+  <li><div>Premi il nome dell'utente nel menu, oppure <strong>Usa</strong> sulla sua riga.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: compare "Ora sei ..." con il ruolo. Comandi e campi non permessi diventano grigi; se il lavoro aperto è fuori dal ramo del nuovo utente, si apre il primo lavoro che può vedere.</p>
+
+<h4 id="g-impostazioni-utenti-conflitto">Risolvere un conflitto tra utenti</h4>
+<p><strong>Prima di cominciare</strong>: il conflitto nasce quando due persone, o due schede del browser, lavorano sullo stesso <span data-term="project" data-min></span>: mentre tu sei in <a href="#g-programma-anteprima">anteprima</a>, l'altra conferma una nuova versione.</p>
+<ol class="steps">
+  <li><div>Leggi la fascia dell'anteprima: compare <strong>Conflitto: versione ... confermata da ...</strong>.</div></li>
+  <li><div>Premi <strong>Conferma tutto</strong> e, nella finestra <strong>Conferma l'anteprima</strong>, premi di nuovo <strong>Conferma tutto</strong>: si apre la finestra <strong>Conflitto con un altro utente</strong>.</div></li>
+  <li><div>Scegli <strong>(b) Annulla e ricarica</strong> per ripartire dalla versione nuova, oppure <strong>(a) Sovrascrivi</strong> se le tue modifiche devono prevalere.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: con (b) l'anteprima si scarta e vedi la versione confermata dall'altro. Con (a) la tua anteprima diventa la versione successiva.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Con <strong>(a) Sovrascrivi</strong> le modifiche confermate dall'altro utente si perdono. In caso di dubbio scegli (b) e rifai le tue modifiche sulla versione nuova.</p></div>
+
 <h3 id="g-impostazioni-calcolo"><span class="n">11.6</span>Calcolo e regole</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Queste regole valgono per tutti i lavori e tutti gli utenti. Si cambiano con il ruolo Amministratore; per gli altri la pagina è in sola lettura. Criterio delle critiche e ricalcolo si cambiano anche in <span class="path">Programma › Schedulazione</span> (vedi <a href="#g-programma-schedulazione-parametri">4.13</a>): è la stessa impostazione.</p>
+<figure><div class="fig"><img src="img/amministrazione-calcolo-e-regole.png" alt="Amministrazione, Calcolo e regole: riquadri Calcolo e percorso critico, Earned Value e Finestre di inserimento da campo, sotto le soglie dei controlli di qualità."></div><figcaption><b>Calcolo e regole.</b> Criterio delle critiche, ricalcolo, Earned Value, finestre del campo e soglie dei controlli.</figcaption></figure>
+
+<h4 id="g-impostazioni-calcolo-critiche">Cambiare il criterio delle attività critiche</h4>
+<p><strong>Prima di cominciare</strong>: serve il ruolo Amministratore.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Amministrazione › Calcolo e regole</span>.</div></li>
+  <li><div>In <strong>Criterio delle attività critiche</strong> scegli <strong><span data-term="longest"></span></strong> (predefinito) oppure <strong><span data-term="tf" data-forma="esteso"></span> minore o uguale a</strong>, e in questo caso scrivi la <strong>Soglia total float (criterio TF)</strong> in giorni.</div></li>
+  <li><div>Con <strong>Livello sub-critico</strong> acceso, scrivi la <strong>Soglia sub-critico (g)</strong> (10 nei dati dimostrativi).</div></li>
+  <li><div>Lancia <kbd>F9</kbd> sul lavoro aperto.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: meridian risponde <strong>Opzione aggiornata. Lancia F9 per applicarla.</strong> Dalla schedulazione successiva cambiano quali attività sono <a href="#g-gl-crit">critiche</a> e <a href="#g-gl-subcrit">sub-critiche</a> e quindi i <a href="#g-gl-critPath">percorsi critici</a>; le date non cambiano.</p>
+
+<h4 id="g-impostazioni-calcolo-ricalcolo">Scegliere come si ricalcola</h4>
+<p><strong>Prima di cominciare</strong>: serve il ruolo Amministratore.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Amministrazione › Calcolo e regole</span>.</div></li>
+  <li><div>In <strong>Ricalcolo</strong> scegli <strong>Manuale con F9</strong> o <strong>Anteprima da confermare</strong>.</div></li>
+  <li><div>Se ogni versione deve avere una spiegazione, accendi <strong>Nota obbligatoria alla conferma</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: in manuale le date cambiano solo con <kbd>F9</kbd>; in anteprima ogni modifica si ricalcola subito e va confermata (vedi <a href="#g-programma-anteprima">4.14</a>). Con la nota obbligatoria, <kbd>F9</kbd> e <strong>Conferma tutto</strong> non procedono senza la <strong>Nota della versione</strong>.</p>
+
+<h4 id="g-impostazioni-calcolo-ev">Impostare l'Earned Value e le finestre del campo</h4>
+<p><strong>Prima di cominciare</strong>: serve il ruolo Amministratore; decidi la regola insieme a chi legge gli indici.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Amministrazione › Calcolo e regole</span>.</div></li>
+  <li><div>Nel riquadro <strong>Earned Value</strong> scegli il <strong>Calcolo della % per l'EV</strong> (<strong>% di completamento dell'attività</strong>, <strong>0/100</strong>, <strong>50/50</strong>) e il <strong>Calcolo dell'EAC</strong> fra le quattro formule.</div></li>
+  <li><div>Nel riquadro <strong>Finestre di inserimento da campo</strong> scrivi <strong>N giorni prima</strong> e <strong>M giorni dopo</strong> il <span data-term="cutoff"></span> (5 e 3 nei dati dimostrativi).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: <a href="#g-gl-ev"><span data-term="ev"></span></a>, <a href="#g-gl-eac"><span data-term="eac"></span></a> e gli indici del Controllo si ricalcolano subito con la nuova regola. Dal modulo da campo si inserisce solo dentro la finestra; fuori, l'inserimento diventa una proposta da approvare (vedi <a href="#g-avanzamento-campo">5.3</a>).</p>
+<div class="box note"><span class="lab">Nota</span><p>Il campo <strong>Data di sistema per prove</strong> fa credere a meridian che oggi sia un altro giorno, per provare finestre e promemoria. Lascialo vuoto nel lavoro reale.</p></div>
+
+<h4 id="g-impostazioni-calcolo-soglie">Cambiare le soglie dei controlli di qualità</h4>
+<p><strong>Prima di cominciare</strong>: serve il ruolo Amministratore; i controlli sono descritti in <a href="#g-programma-qualita">4.15</a>.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Amministrazione › Calcolo e regole</span>.</div></li>
+  <li><div>Nel riquadro <strong>Soglie dei controlli di qualità (DCMA)</strong> cambia il valore, per esempio <strong>Legami FS min %</strong> (90 nei dati dimostrativi) o <strong>Float elevato oltre (g)</strong> (44).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: i <a href="#g-gl-quality">controlli di qualità</a> usano subito le nuove soglie, per tutti i lavori: lo vedi riaprendo <span class="path">Programma › Schedulazione</span>.</p>
+
 <h3 id="g-impostazioni-dati"><span class="n">11.7</span>Dati e backup</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Controllo dell'archivio, protezione, backup e ripristino sono descritti in <a href="#g-primi-passi-dati">1.2 Dati nel browser e backup</a>. Qui ciò che riguarda l'amministratore: chi può fare cosa e come portare i dati da una persona all'altra.</p>
+<div class="tw"><table>
+<thead><tr><th>Comando in <span class="path">Amministrazione › Dati e backup</span></th><th>Chi può usarlo</th></tr></thead>
+<tbody>
+<tr><td>Backup</td><td>Ogni ruolo</td></tr>
+<tr><td>Ripristina</td><td>Solo Amministratore</td></tr>
+<tr><td>Ripristina demo</td><td>Solo Amministratore</td></tr>
+<tr><td>Richiedi di nuovo (archiviazione protetta)</td><td>Ogni ruolo</td></tr>
+</tbody></table></div>
+
+<h4 id="g-impostazioni-dati-condividere">Passare tutti i dati a un'altra persona</h4>
+<p><strong>Prima di cominciare</strong>: meridian non ha un server, quindi i dati non si sincronizzano da soli tra dispositivi; chi riceve deve avere il ruolo Amministratore sul suo meridian.</p>
+<ol class="steps">
+  <li><div>Sul tuo dispositivo apri <span class="path">Amministrazione › Dati e backup</span> e premi <strong>Backup</strong>.</div></li>
+  <li><div>Manda il file .json all'altra persona.</div></li>
+  <li><div>Sul suo dispositivo, nella stessa pagina, premi <strong>Ripristina</strong>, scegli il file e conferma con <strong>Ripristina</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: l'altro archivio diventa uguale al tuo, con utenti, regole di calcolo e preferenze. Per passare un solo lavoro senza toccare il resto usa <a href="#g-scambio-progetto">10.3 Progetto meridian</a>.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Il ripristino sostituisce tutto l'archivio di chi riceve: se ha dati suoi, prima deve scaricare un backup.</p></div>
+
+<h4 id="g-impostazioni-dati-demo">Ripartire dai dati dimostrativi</h4>
+<p><strong>Prima di cominciare</strong>: serve il ruolo Amministratore; scarica un backup se i dati attuali ti servono.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Amministrazione › Dati e backup</span>.</div></li>
+  <li><div>Accanto a <strong>Ripristina i dati dimostrativi (ED-A, PK-B, VA-C)</strong> premi <strong>Ripristina demo</strong>.</div></li>
+  <li><div>Nella finestra <strong>Ripristinare i dati dimostrativi?</strong> premi <strong>Ripristina demo</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: tutti i dati del browser tornano quelli di esempio, compresi utenti e regole di calcolo; meridian mostra <strong>Dati dimostrativi ripristinati.</strong>, apre il Portafoglio e la riga <strong>Dati dimostrativi</strong> torna a <strong>sì</strong>.</p>
 </div>
 </section>
 
