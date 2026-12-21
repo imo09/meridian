@@ -657,6 +657,7 @@ ul.checks li span { color: var(--fg); }
 .mpj b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mpj small { font-size: 12px; color: var(--top-muted); }
 .mhd .tib { width: 48px; height: 48px; }
+.mhd .tib em { font-size: 12px; }
 .mlab { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
 .mps { min-height: 48px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); font: 600 16px var(--f-b); padding: 0 8px; width: 100%; }
 .mct { flex: 1 1 auto; padding: 16px 16px 96px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -718,13 +719,17 @@ ul.checks li span { color: var(--fg); }
 .mprog i { display: block; height: 100%; width: 0; background: var(--primary); transition: width .2s; }
 
 /* telefono ruotato: Gantt semplificato */
+@media (orientation: landscape) and (max-height: 499px) {
+  .mhd { min-height: 48px; padding: 0 8px 0 16px; }
+  .mpj { flex-direction: row; align-items: baseline; gap: 16px; }
+  .mhd .tib { width: 44px; height: 44px; }
+  .mtb button { flex-direction: row; min-height: 48px; gap: 8px; }
+  .mct { padding-bottom: 72px; }
+  .mact { bottom: 56px; }
+}
 .ph.land { height: 100vh; height: 100dvh; min-height: 0; }
-.ph.land .mhd { min-height: 48px; padding: 0 8px 0 16px; }
-.ph.land .mpj { flex-direction: row; align-items: baseline; gap: 16px; }
-.ph.land .mhd .tib { width: 44px; height: 44px; }
 .ph.land .mct { flex: 1 1 auto; min-height: 0; padding: 8px 8px 0; gap: 8px; }
-.ph.land .mtb { position: static; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.ph.land .mtb button { flex-direction: row; min-height: 48px; gap: 8px; }
+.ph.land .mtb { position: static; }
 .mgleg { display: flex; align-items: center; gap: 16px; margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
 .mgleg span { display: inline-flex; align-items: center; gap: 4px; }
 .mgleg i { width: 16px; height: 8px; border-radius: 2px; display: inline-block; }
@@ -743,10 +748,10 @@ ul.checks li span { color: var(--fg); }
 .mgt { font: 600 12px var(--f-b); fill: var(--muted); }
 .mgdd { stroke: var(--dd); stroke-width: 2; stroke-dasharray: 4 3; }
 
-/* tablet: bersagli di almeno 40 x 40 px; i pulsanti dentro il testo allargano solo l'area di tocco (come l'icona i), senza cambiare l'impaginazione */
-body.tablet :is(button, select, a.btn, a.btn-p, a.btn-d):not(.lnk, .ii, .term, .thb, .rwarn, .klink, .prjb, .fold, .pchip, .lz, .fmorec, .tg, .sbb) { min-height: 40px; min-width: 40px; }
-body.tablet :is(.term, .thb, .rwarn, .klink, .prjb, .fold, .pchip, .lz, .fmorec, .tg, .sbb) { position: relative; }
-body.tablet :is(.term, .thb, .rwarn, .klink, .prjb, .fold, .pchip, .lz, .fmorec, .tg, .sbb)::after { content: ''; position: absolute; inset: -14px -16px; }
+/* tablet e telefono: bersagli di almeno 40 x 40 px; i pulsanti dentro il testo allargano solo l'area di tocco (come l'icona i), senza cambiare l'impaginazione */
+:is(body.tablet, body.phone) :is(button, select, a.btn, a.btn-p, a.btn-d):not(.lnk, .ii, .term, .thb, .rwarn, .klink, .prjb, .fold, .pchip, .lz, .fmorec, .tg, .sbb) { min-height: 40px; min-width: 40px; }
+:is(body.tablet, body.phone) :is(.term, .thb, .rwarn, .klink, .prjb, .fold, .pchip, .lz, .fmorec, .tg, .sbb) { position: relative; }
+:is(body.tablet, body.phone) :is(.term, .thb, .rwarn, .klink, .prjb, .fold, .pchip, .lz, .fmorec, .tg, .sbb)::after { content: ''; position: absolute; inset: -14px -16px; }
 body.tablet :is(.menuit, .ctxi) { min-height: 40px; align-items: center; }
 body.tablet .inp { min-height: 40px; }
 body.tablet .sbar { height: 40px; }
