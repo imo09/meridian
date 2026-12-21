@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>meridian - mock della revisione di interfaccia</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+/* ============================================================
+   meridian - mock della revisione (docs/v2/revisione.md)
+   Le regole CSS tra "INIZIO MISURE" e "FINE MISURE" sono il
+   riferimento da copiare in css/app.css (task T-116).
+   ============================================================ */
+:root {
+  /* palette Meridiana: uguale a css/app.css */
+  --top: #141B2D; --top-fg: #E6E9EF; --top-muted: #9AA3B5; --top-2: #222C43; --top-line: #36415C;
+  --primary: #141B2D; --primary-fg: #FFFFFF; --primary-hover: #222C43;
+  --accent: #F26A1B; --accent-fg: #141B2D;
+  --bg: #F7F5F0; --surface: #FFFFFF; --line: #E4DFD6; --line-2: #EFEBE4; --head: #F5F2EC; --fg: #1B2230; --muted: #5E6675; --rail-bg: #F2EFE9;
+  --on-bg: #FDEBDD; --on-fg: #9A3D07; --bar: #F26A1B; --sel: #FDF3EA; --focus: #D85A10;
+  --g-crit-1: #D7263D; --g-actual: #3566C8; --g-remaining: #3C9A5F; --g-baseline: #9AA3AF; --g-sub: #E8A317;
+  --ok: #1D6B3A; --ok-bg: #E3F3E8; --warn: #7A4F00; --warn-bg: #FDF0D8; --bad: #A12626; --bad-bg: #FBE3E3; --neg: #B42828; --info: #1F4E8C; --info-bg: #E4EDF9;
+  --f-d: 'Space Grotesk', 'Arial Narrow', sans-serif; --f-c: 'Barlow Condensed', 'Arial Narrow', sans-serif; --f-b: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif; --f-m: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* ===================== INIZIO MISURE ===================== */
+:root {
+  /* altezze dei comandi: una sola per riga */
+  --ctl: 36px;      /* pulsanti, campi, menu a tendina, segmenti */
+  --ctl-s: 28px;    /* barre degli strumenti dense e righe di tabella */
+  --ctl-t: 44px;    /* al tocco: tablet e telefono */
+  /* distanze: solo questi sei valori */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  /* raggi: comandi 6, schede 8, finestre 12, pillole 999 */
+  --r1: 4px; --r2: 6px; --r3: 8px; --r4: 12px;
+  /* corpi del testo */
+  --t1: 12px; --t2: 13px; --t3: 14px; --t4: 15px; --t5: 17px; --t6: 22px; --t7: 28px;
+}
+/* pulsanti: quattro tipi, due misure */
+.btn, .btn-p, .btn-d, .btn-g { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); height: var(--ctl); padding: 0 var(--s3); border-radius: var(--r2); border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 var(--t3) var(--f-b); white-space: nowrap; cursor: pointer; text-decoration: none; flex: none; }
+.btn:hover { background: var(--head); }
+.btn-p { border-color: var(--primary); background: var(--primary); color: var(--primary-fg); }
+.btn-d { border-color: var(--bad); color: var(--bad); }
+.btn-g { border-color: transparent; background: transparent; color: var(--fg); }
+.btn-g:hover { background: var(--head); }
+.btn.on { background: var(--on-bg); border-color: var(--accent); color: var(--on-fg); }
+.btn:disabled, .btn-p:disabled, .btn-d:disabled { opacity: .45; cursor: default; }
+.sm { height: var(--ctl-s); padding: 0 var(--s2); font-size: var(--t2); gap: var(--s1); }
+/* pulsante con sola icona: quadrato, alto come gli altri */
+.ib { display: inline-flex; align-items: center; justify-content: center; width: var(--ctl); height: var(--ctl); border-radius: var(--r2); border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; flex: none; }
+.ib.sm { width: var(--ctl-s); height: var(--ctl-s); padding: 0; }
+.ib.g { border-color: transparent; background: transparent; color: var(--muted); }
+.ib.g:hover { background: var(--head); color: var(--fg); }
+/* campi: stessa altezza dei pulsanti */
+.inp, select.inp { height: var(--ctl); border: 1px solid var(--line); border-radius: var(--r2); padding: 0 var(--s3); font: 400 var(--t3) var(--f-b); color: var(--fg); background: var(--surface); min-width: 0; }
+.inp.sm { height: var(--ctl-s); padding: 0 var(--s2); font-size: var(--t2); }
+.inp.n { text-align: right; font-variant-numeric: tabular-nums; }
+.inp:focus, .btn:focus-visible, .ib:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* segmenti: un solo bordo, stessa altezza */
+.seg { display: inline-flex; height: var(--ctl); border: 1px solid var(--line); border-radius: var(--r2); overflow: hidden; background: var(--surface); flex: none; }
+.seg.sm { height: var(--ctl-s); }
+.seg button { border: 0; background: none; padding: 0 var(--s3); font: 600 var(--t3) var(--f-b); color: var(--fg); cursor: pointer; }
+.seg.sm button { padding: 0 var(--s2); font-size: var(--t2); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--on-bg); color: var(--on-fg); }
+/* gruppi di comandi: 8 px tra i pulsanti, 16 px tra i gruppi */
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.acts.end { justify-content: flex-end; }
+.acts .gap { width: var(--s2); flex: none; }
+.acts .sp { flex: 1 1 auto; }
+.acts .vr { width: 1px; height: 20px; background: var(--line); margin: 0 var(--s1); flex: none; }
+/* riga di comandi sotto una tabella o un elenco: sempre staccata di 12 px */
+.card > .acts, .tw + .acts, table + .acts, .list + .acts { margin-top: var(--s3); }
+/* schede */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r3); padding: var(--s4) 20px 20px; min-width: 0; }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: var(--ctl-s); margin-bottom: var(--s3); }
+.card-h h2 { font: 600 var(--t5) var(--f-d); margin: 0; display: inline-flex; align-items: center; gap: var(--s2); }
+.grid { display: grid; gap: var(--s4); }
+/* intestazione di pagina: una sola riga con titolo a sinistra e azioni a destra */
+.ph { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4); min-height: 52px; }
+.ph h1 { font: 700 var(--t7)/1.1 var(--f-d); margin: 2px 0 0; }
+.ph .ey { font: 600 var(--t1) var(--f-c); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.ph .sub { font-size: var(--t3); color: var(--muted); margin: 2px 0 0; }
+/* tabelle */
+.tw { overflow-x: auto; }
+.tb { width: 100%; border-collapse: collapse; font-size: var(--t3); }
+.tb th { font: 600 var(--t2) var(--f-c); letter-spacing: .04em; text-align: left; color: var(--muted); background: var(--head); height: 32px; padding: 0 var(--s3); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tb td { height: 44px; padding: 0 var(--s3); border-bottom: 1px solid var(--line-2); white-space: nowrap; vertical-align: middle; }
+.tb.dense td { height: 32px; }
+.tb .n { text-align: right; font-variant-numeric: tabular-nums; }
+.tb .ra { text-align: right; width: 1%; }           /* colonna delle azioni: stretta, a destra */
+.tb .ra .acts { justify-content: flex-end; flex-wrap: nowrap; gap: var(--s1); }
+.tb td .inp { width: 100%; min-width: 96px; }          /* un campo in tabella non scende mai sotto 96 px */
+.tb td select.inp { min-width: 120px; }
+/* moduli: etichetta a sinistra 180 px, campo a destra, righe da 36 px con 12 px tra una e l'altra */
+.form { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--s3) var(--s4); align-items: center; }
+.form > label, .form > .lb { font-size: var(--t3); color: var(--muted); }
+.form .fld { display: flex; align-items: center; gap: var(--s2); min-height: var(--ctl); }
+.form .fld .u { font-size: var(--t2); color: var(--muted); white-space: nowrap; }
+.form .w1 { width: 96px; } .form .w2 { width: 200px; } .form .w3 { width: 100%; max-width: 420px; }
+/* pillole di stato */
+.chip { display: inline-flex; align-items: center; gap: var(--s1); height: 22px; padding: 0 var(--s2); border-radius: 999px; font: 700 var(--t1) var(--f-b); white-space: nowrap; background: var(--head); color: var(--muted); }
+.chip.ok { background: var(--ok-bg); color: var(--ok); } .chip.warn { background: var(--warn-bg); color: var(--warn); } .chip.bad { background: var(--bad-bg); color: var(--bad); } .chip.info { background: var(--info-bg); color: var(--info); } .chip.on { background: var(--on-bg); color: var(--on-fg); }
+/* al tocco tutto sale a 44 px */
+.touch { --ctl: var(--ctl-t); --ctl-s: 40px; }
+/* ====================== FINE MISURE ====================== */
+
+/* ---------- cornice del mock ---------- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #E9E6DF; color: var(--fg); font: var(--t4)/1.45 var(--f-b); }
+svg.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.mk { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); }
+.mk-in { max-width: 1400px; margin: 0 auto; padding: 10px 20px 0; }
+.mk h1 { font: 700 20px var(--f-d); margin: 0; }
+.mk p { margin: 2px 0 8px; color: var(--muted); font-size: 13px; }
+.mk nav { display: flex; gap: 2px; overflow-x: auto; }
+.mk nav a { padding: 8px 12px; font: 600 13px var(--f-b); color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+.mk nav a.on { color: var(--fg); border-bottom-color: var(--accent); }
+.tav { max-width: 1400px; margin: 0 auto; padding: 20px; display: none; }
+.tav.on { display: block; }
+.tav > h2 { font: 700 22px var(--f-d); margin: 0 0 4px; }
+.tav > .lead { margin: 0 0 16px; color: var(--muted); max-width: 900px; }
+.note { margin: 16px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 20px; font-size: 14px; }
+.note li { display: flex; gap: 8px; align-items: flex-start; }
+.note b.k, .k { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #1F4E8C; color: #fff; font: 700 11px var(--f-b); flex: none; }
+.pin { position: absolute; z-index: 9; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px #fff; }
+.frame { background: var(--bg); border: 1px solid #c9c4b8; border-radius: 10px; overflow: hidden; box-shadow: 0 6px 24px rgba(20, 27, 45, .12); position: relative; }
+.scroll-x { overflow-x: auto; padding-bottom: 6px; }
+.lbl { font: 700 12px var(--f-c); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 20px 0 8px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.two > * { min-width: 0; }
+.stack { display: grid; gap: 16px; }
+.before { outline: 2px dashed #b9b3a6; outline-offset: 6px; border-radius: 6px; opacity: .92; }
+.tag-b, .tag-a { display: inline-block; font: 700 11px var(--f-b); padding: 1px 8px; border-radius: 999px; margin-bottom: 8px; }
+.tag-b { background: var(--bad-bg); color: var(--bad); } .tag-a { background: var(--ok-bg); color: var(--ok); }
+.spec { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.spec th, .spec td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+.spec th { background: var(--head); font: 600 13px var(--f-c); letter-spacing: .04em; color: var(--muted); }
+.spec code, .note code, .lead code { font: 12.5px var(--f-m); background: var(--head); padding: 0 4px; border-radius: 4px; }
+.sw { display: inline-block; height: 12px; background: var(--accent); border-radius: 2px; vertical-align: middle; }
+.rule { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.rule + .rule { margin-top: 8px; }
+.rule > .d { font-size: 13px; color: var(--muted); flex: 1 1 260px; }
+
+/* ---------- barra superiore ---------- */
+.top { display: flex; align-items: center; gap: var(--s3); height: 56px; padding: 0 var(--s4); background: var(--top); color: var(--top-fg); }
+.brand { display: flex; flex-direction: column; line-height: 1; margin-right: var(--s1); }
+.brand b { font: 700 19px var(--f-d); letter-spacing: -.01em; } .brand small { font-size: 10.5px; color: var(--top-muted); margin-top: 3px; } .brand small b { font: 700 10.5px var(--f-b); color: var(--top-fg); }
+.psw { display: flex; flex-direction: column; justify-content: center; height: var(--ctl); padding: 0 var(--s3); border: 1px solid var(--top-line); background: var(--top-2); border-radius: var(--r3); line-height: 1.15; min-width: 0; }
+.psw b { font: 600 13px var(--f-m); display: flex; align-items: center; gap: 6px; white-space: nowrap; } .psw small { font-size: 11px; color: var(--top-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.est { display: inline-flex; align-items: center; gap: 6px; height: var(--ctl-s); padding: 0 10px; border-radius: 999px; font: 700 12px var(--f-b); border: 1px solid transparent; white-space: nowrap; cursor: pointer; }
+.est.ed { background: rgba(60, 154, 95, .18); color: #9BE0B4; border-color: rgba(60, 154, 95, .5); }
+.est.ro { background: rgba(255, 216, 77, .16); color: #FFD84D; border-color: rgba(255, 216, 77, .5); }
+.est.calc { background: rgba(242, 106, 27, .18); color: #FFB183; border-color: rgba(242, 106, 27, .55); }
+.top .sp { flex: 1 1 auto; }
+.tsearch { display: flex; align-items: center; gap: var(--s2); height: var(--ctl); flex: 0 1 300px; min-width: 150px; white-space: nowrap; overflow: hidden; padding: 0 var(--s3); border: 1px solid var(--top-line); background: var(--top-2); border-radius: var(--r3); color: var(--top-muted); font-size: 14px; }
+.tsearch kbd { margin-left: auto; font: 11px var(--f-m); border: 1px solid var(--top-line); border-radius: 4px; padding: 0 5px; }
+.tib { display: inline-flex; align-items: center; justify-content: center; width: var(--ctl); height: var(--ctl); border-radius: var(--r3); border: 1px solid var(--top-line); background: transparent; color: var(--top-fg); position: relative; flex: none; }
+.tib em { position: absolute; top: -6px; right: -6px; font: 700 11px var(--f-b); font-style: normal; background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 0 5px; min-width: 18px; text-align: center; }
+.tgrp { display: inline-flex; border: 1px solid var(--top-line); border-radius: var(--r3); flex: none; }
+.tgrp .tib { border: 0; border-radius: 0; height: calc(var(--ctl) - 2px); } .tgrp .tib + .tib { border-left: 1px solid var(--top-line); }
+.sched { display: inline-flex; height: var(--ctl); border-radius: var(--r3); overflow: hidden; flex: none; }
+.sched button { border: 0; background: var(--accent); color: var(--accent-fg); font: 700 14px var(--f-b); padding: 0 var(--s3); display: inline-flex; align-items: center; gap: 6px; }
+.sched button + button { border-left: 1px solid rgba(20, 27, 45, .35); padding: 0 var(--s2); }
+.sched kbd { font: 11px var(--f-m); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; opacity: .8; }
+.tav-u { display: inline-flex; align-items: center; gap: var(--s2); height: var(--ctl); padding: 0 var(--s2) 0 3px; border: 1px solid var(--top-line); border-radius: 999px; background: var(--top-2); font-size: 12px; white-space: nowrap; flex: none; }
+.tav-u i { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: inline-flex; align-items: center; justify-content: center; font: 700 12px var(--f-d); font-style: normal; }
+.tav-u small { color: var(--top-muted); display: block; font-size: 10.5px; line-height: 1; } .tav-u b { display: block; line-height: 1.1; }
+
+/* ---------- corpo dell'app ---------- */
+.body { display: flex; min-height: 0; }
+.rail { flex: 0 0 216px; background: var(--rail-bg); border-right: 1px solid var(--line); padding: var(--s3) var(--s2); display: flex; flex-direction: column; gap: var(--s2); }
+.rail.ico { flex-basis: 56px; padding: var(--s2) 6px; align-items: center; }
+.nboxh { font: 600 11px var(--f-b); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: var(--s2) var(--s2) var(--s1); }
+.nv { display: flex; align-items: center; gap: var(--s2); height: var(--ctl); padding: 0 var(--s2); border-radius: var(--r2); font: 600 14px var(--f-b); color: var(--fg); }
+.nv.on { background: var(--on-bg); color: var(--on-fg); }
+.nv.sub { height: var(--ctl-s); font-weight: 400; font-size: 13px; padding-left: 34px; color: var(--muted); }
+.nv.sub.on { color: var(--on-fg); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+.rail.ico .nv { width: 44px; height: 44px; justify-content: center; padding: 0; }
+.rail.ico hr { width: 28px; border: 0; border-top: 1px solid var(--line); margin: 2px 0; }
+.main { flex: 1 1 auto; min-width: 0; padding: var(--s4) var(--s5); display: flex; flex-direction: column; gap: var(--s4); }
+.crumb { display: flex; align-items: center; gap: var(--s2); font-size: 12.5px; color: var(--muted); height: var(--ctl-s); }
+.crumb b { color: var(--fg); }
+.sbar { display: flex; align-items: center; justify-content: space-between; height: 26px; padding: 0 var(--s3); background: var(--surface); border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.sbar b { color: var(--fg); }
+
+/* ---------- Programma ---------- */
+.ptool { display: flex; align-items: center; gap: var(--s2); height: 44px; padding: 0 var(--s3); background: var(--surface); border-bottom: 1px solid var(--line); }
+.ptool .ttl { font: 600 14px var(--f-b); margin-right: var(--s2); white-space: nowrap; }
+.ptool .ttl small { font-weight: 400; color: var(--muted); }
+.pick { display: inline-flex; align-items: center; gap: 6px; height: var(--ctl-s); padding: 0 var(--s2); border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font: 600 13px var(--f-b); white-space: nowrap; }
+.pick small { font-weight: 400; color: var(--muted); } .pick.on { background: var(--on-bg); border-color: var(--accent); color: var(--on-fg); }
+.gw { display: flex; background: var(--surface); position: relative; }
+.gl { flex: 0 0 470px; min-width: 0; display: flex; flex-direction: column; }
+.gr { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.gsplit { flex: 0 0 6px; background: var(--line-2); border-left: 1px solid var(--line); border-right: 1px solid var(--line); cursor: col-resize; display: flex; align-items: center; justify-content: center; }
+.gsplit i { width: 2px; height: 28px; border-left: 2px dotted var(--muted); }
+.gh { display: flex; height: 40px; background: var(--head); border-bottom: 1px solid var(--line); font: 600 13px var(--f-c); color: var(--muted); flex: none; }
+.gh > div, .gt > div { padding: 0 var(--s2); display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+.gt { display: flex; height: 28px; border-bottom: 1px solid var(--line-2); font-size: 14px; }
+.gt.grp { background: var(--head); font-weight: 700; } .gt.sel { background: var(--sel); }
+.c-id { flex: 0 0 84px; font-family: var(--f-m); font-size: 13px; } .c-nm { flex: 1 1 auto; } .c-n { flex: 0 0 52px; justify-content: flex-end; font-variant-numeric: tabular-nums; } .c-d { flex: 0 0 84px; font-variant-numeric: tabular-nums; }
+.gt.q { color: var(--muted); font-size: 13px; } .gt.q span { border-bottom: 1px dashed var(--line); padding: 0 40px 0 2px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--g-crit-1); margin-right: 6px; flex: none; } .dot.s { background: var(--g-sub); }
+.gbody { position: relative; flex: 1 1 auto; overflow: hidden; }
+.ts { height: 40px; background: var(--head); border-bottom: 1px solid var(--line); position: relative; font: 12px var(--f-c); color: var(--muted); flex: none; }
+.ts span { position: absolute; top: 20px; } .ts b { position: absolute; top: 3px; font: 600 13px var(--f-c); }
+.gridv { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line-2); }
+.row { height: 28px; border-bottom: 1px solid var(--line-2); position: relative; } .row.grp { background: var(--head); }
+.b { position: absolute; top: 7px; height: 13px; border-radius: 2px; background: var(--g-remaining); } .b.a { background: var(--g-actual); } .b.c { background: var(--g-crit-1); } .b.s { background: var(--g-sub); }
+.b.bl { top: 21px; height: 4px; background: var(--g-baseline); border-radius: 1px; } .b.sum { top: 9px; height: 5px; background: var(--primary); border-radius: 0; }
+.b em { position: absolute; left: calc(100% + 6px); top: -3px; font: 11.5px var(--f-m); font-style: normal; color: var(--muted); white-space: nowrap; }
+.dd { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--accent); }
+.dd b { position: absolute; top: 22px; left: 2px; background: var(--accent); color: var(--accent-fg); font: 700 10.5px var(--f-b); padding: 0 5px; border-radius: 2px; white-space: nowrap; }
+/* barre di scorrimento disegnate: nel mock sono finte, nell'app sono quelle del browser */
+.hsb { height: 14px; background: #F0F0F0; border-top: 1px solid var(--line); position: relative; flex: none; } .hsb i { position: absolute; top: 3px; height: 8px; border-radius: 4px; background: #B9B9B9; }
+.vsb { position: absolute; right: 0; top: 40px; bottom: 14px; width: 14px; background: #F0F0F0; border-left: 1px solid var(--line); } .vsb i { position: absolute; left: 3px; width: 8px; border-radius: 4px; background: #B9B9B9; }
+.vsb.mid { right: auto; left: 470px; }
+.corner { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; background: #F0F0F0; border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+
+/* ---------- varie ---------- */
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r3); padding: var(--s3) var(--s4); display: grid; grid-template-rows: 30px 34px auto; }
+.kpi .l { font: 600 12px/1.25 var(--f-c); letter-spacing: .06em; overflow: hidden; text-transform: uppercase; color: var(--muted); display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.kpi .v { font: 700 20px/1 var(--f-d); align-self: center; white-space: nowrap; } .kpi .v.neg { color: var(--neg); }
+.kpi p { margin: 0; font-size: 13px; color: var(--muted); }
+.kpi.bad { background: var(--bad-bg); border-color: #F0C7C7; } .kpi.warn { background: var(--warn-bg); border-color: #EFD9A8; }
+.ii { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--primary); font: italic 700 11px Georgia, serif; flex: none; }
+.pop { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r4); box-shadow: 0 12px 32px rgba(15, 42, 64, .22); padding: var(--s4); }
+.pop h3 { font: 700 15px var(--f-d); margin: 0 0 var(--s1); } .pop p { margin: 0 0 var(--s3); font-size: 14px; color: var(--muted); }
+.modal { background: var(--surface); border-radius: var(--r4); box-shadow: 0 18px 48px rgba(15, 42, 64, .3); overflow: hidden; }
+.modal-h { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 var(--s4) 0 20px; border-bottom: 1px solid var(--line); } .modal-h h3 { font: 700 var(--t5) var(--f-d); margin: 0; }
+.modal-b { padding: var(--s4) 20px; } .modal-f { display: flex; align-items: center; gap: var(--s2); padding: var(--s3) 20px; border-top: 1px solid var(--line); background: var(--head); }
+.ex { border: 1px solid var(--line); border-radius: var(--r3); padding: var(--s3) var(--s4) var(--s4); display: flex; flex-direction: column; gap: var(--s2); background: var(--surface); }
+.ex h4 { font: 700 15px var(--f-d); margin: 0; } .ex p { margin: 0; font-size: 13px; color: var(--muted); flex: 1 1 auto; }
+.ex .mini { height: 54px; border-radius: 4px; background: var(--head); position: relative; overflow: hidden; }
+.ex .mini i { position: absolute; height: 6px; border-radius: 2px; background: var(--g-remaining); }
+.list { margin: 0; padding: 0; list-style: none; }
+.list li { display: flex; align-items: center; gap: var(--s3); min-height: 52px; padding: var(--s2) 0; border-bottom: 1px solid var(--line-2); }
+.list li > span { flex: 1 1 auto; font-size: 14px; } .list li small { display: block; color: var(--muted); font-size: 13px; }
+.list .btn { min-width: 104px; }
+.band { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s4); background: var(--warn-bg); color: var(--warn); font-size: 13.5px; border-bottom: 1px solid #EFD9A8; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 26px; height: 46%; background: var(--surface); border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 32px rgba(15, 42, 64, .22); padding: var(--s3) var(--s4); }
+.sheet .grip { width: 44px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto var(--s2); }
+.phone { width: 390px; border-radius: 28px; border: 8px solid #20263a; }
+.mtab { display: grid; grid-template-columns: repeat(4, 1fr); height: 56px; background: var(--surface); border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.mtab div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; } .mtab .on { color: var(--fg); font-weight: 700; box-shadow: inset 0 3px 0 var(--accent); }
+.mrow { display: flex; align-items: center; gap: var(--s3); min-height: 56px; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line-2); border-left: 4px solid var(--g-remaining); background: var(--surface); }
+.mrow.c { border-left-color: var(--g-crit-1); } .mrow.a { border-left-color: var(--g-actual); }
+.mrow span { flex: 1 1 auto; font-size: 14px; } .mrow small { display: block; color: var(--muted); font-size: 12px; } .mrow b { font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></symbol>
+    <symbol id="redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 004 0"/></symbol>
+    <symbol id="cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+    <symbol id="chevD" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="chevR" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="gantt" viewBox="0 0 24 24"><path d="M4 6h9M8 12h10M5 18h8"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-6"/></symbol>
+    <symbol id="euro" viewBox="0 0 24 24"><path d="M18 6a7 7 0 100 12M4 10h9M4 14h9"/></symbol>
+    <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 5a3.5 3.5 0 010 7M18 14.5a6 6 0 013.5 5.5"/></symbol>
+    <symbol id="print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/></symbol>
+    <symbol id="tree" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="10" width="6" height="5" rx="1"/><rect x="15" y="17" width="6" height="5" rx="1"/><path d="M6 9v10.5h9M6 12.5h9"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="trace" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.3 11l9.3-4M7.3 13l9.3 4"/></symbol>
+    <symbol id="dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+    <symbol id="pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V9M7 13l5-5 5 5M5 4h14"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+    <symbol id="hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><path d="M9 9a3 3 0 115 2.2c-1 .8-2 1.5-2 2.8M12 17.5v.5"/></symbol>
+    <symbol id="paste" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h6"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+    <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+  </defs>
+</svg>
+
+<header class="mk">
+  <div class="mk-in">
+    <h1>meridian by <b>nautargo</b> - mock della revisione di interfaccia</h1>
+    <p>Riferimento visivo di <code>docs/v2/revisione.md</code> e delle schede T-109 ... T-126. Le misure del blocco "MISURE" nel foglio di stile di questa pagina sono quelle da portare nell'app.</p>
+    <nav id="nav">
+      <a href="#t1">1. Misure e pulsanti</a>
+      <a href="#t2">2. Barra superiore</a>
+      <a href="#t3">3. Programma</a>
+      <a href="#t4">4. Pagine, tabelle, moduli</a>
+      <a href="#t5">5. Controllo</a>
+      <a href="#t6">6. Stato di modifica e ruoli</a>
+      <a href="#t7">7. Esempi ed eliminazione</a>
+      <a href="#t8">8. Tablet e telefono</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ 1. MISURE ============ -->
+<section class="tav" id="t1">
+  <h2>1. Misure e pulsanti</h2>
+  <p class="lead">Oggi nell'app i pulsanti hanno più di venti altezze diverse (da 15 a 48 px), i campi cinque (24, 30, 32, 38, 46 px) e le distanze tra pulsanti vicini nove (0, 3, 4, 6, 8, 10, 12, 22 px e oltre). La proposta: tre altezze, sei distanze, quattro raggi, validi ovunque.</p>
+  <table class="spec">
+    <tr><th>Cosa</th><th>Valore</th><th>Variabile</th><th>Dove si usa</th></tr>
+    <tr><td>Altezza dei comandi</td><td>36 px</td><td><code>--ctl</code></td><td>Pulsanti, campi, menu a tendina, segmenti: in una riga tutti alti uguali</td></tr>
+    <tr><td>Altezza piccola</td><td>28 px</td><td><code>--ctl-s</code></td><td>Barre degli strumenti dense (Programma), comandi dentro le righe di tabella</td></tr>
+    <tr><td>Altezza al tocco</td><td>44 px</td><td><code>--ctl-t</code></td><td>Tablet e telefono (prende il posto di 36; la piccola diventa 40)</td></tr>
+    <tr><td>Distanze</td><td>4, 8, 12, 16, 24, 32 px</td><td><code>--s1 ... --s6</code></td><td>8 tra pulsanti, 16 tra gruppi e tra schede, 12 tra una tabella e i suoi comandi, 24 ai lati della pagina</td></tr>
+    <tr><td>Raggi</td><td>4, 6, 8, 12 px</td><td><code>--r1 ... --r4</code></td><td>6 i comandi, 8 le schede, 12 finestre e riquadri, 999 le pillole</td></tr>
+    <tr><td>Corpi del testo</td><td>12, 13, 14, 15, 17, 22, 28 px</td><td><code>--t1 ... --t7</code></td><td>14 nei comandi e nelle tabelle, 15 nel testo, 17 i titoli di scheda, 28 il titolo di pagina</td></tr>
+  </table>
+
+  <p class="lbl">Tipi di pulsante</p>
+  <div class="rule"><button class="btn-p"><svg class="i"><use href="#plus"/></svg>Nuovo progetto</button><div class="d"><b>Primario</b> (<code>.btn-p</code>): l'azione principale della pagina o della finestra. Uno solo per zona, sempre l'ultimo a destra.</div></div>
+  <div class="rule"><button class="btn"><svg class="i"><use href="#down"/></svg>Esporta in Excel</button><button class="btn">Nuovo nodo EPS</button><div class="d"><b>Secondario</b> (<code>.btn</code>): tutte le altre azioni con un testo.</div></div>
+  <div class="rule"><button class="btn-g">Annulla</button><button class="btn-g"><svg class="i"><use href="#eye"/></svg>Visualizza</button><div class="d"><b>Discreto</b> (<code>.btn-g</code>): azioni di contorno, Annulla nelle finestre, comandi nelle barre dense.</div></div>
+  <div class="rule"><button class="btn-d"><svg class="i"><use href="#trash"/></svg>Elimina progetto</button><div class="d"><b>Pericolo</b> (<code>.btn-d</code>): solo per ciò che non si annulla. Nelle finestre sta a sinistra, lontano dalla conferma.</div></div>
+  <div class="rule"><button class="ib" aria-label="Indietro"><svg class="i"><use href="#back"/></svg></button><button class="ib g" aria-label="Elimina"><svg class="i"><use href="#trash"/></svg></button><button class="ib sm g" aria-label="Elimina"><svg class="i"><use href="#trash"/></svg></button><div class="d"><b>Solo icona</b> (<code>.ib</code>): quadrato, alto come i pulsanti della riga; senza bordo (<code>.g</code>) dentro tabelle ed elenchi. Sempre con <code>aria-label</code> e suggerimento.</div></div>
+
+  <p class="lbl">Una riga, una altezza</p>
+  <div class="stack">
+    <div><span class="tag-b">Oggi</span>
+      <div class="rule before" style="align-items:flex-start">
+        <input class="inp" style="height:38px;width:150px" value="SPI">
+        <div style="display:flex;flex-direction:column;gap:2px"><select class="inp" style="height:38px;width:110px"><option>&lt;</option></select><input class="inp" style="height:30px;width:70px" value="0.9"></div>
+        <select class="inp" style="height:38px;width:110px"><option>Alta</option></select><input class="inp" style="height:32px;width:130px" value="Direzione tecnica">
+        <button class="btn" style="height:34px;padding:0 10px;font-size:13px">+ Soglia</button><button class="btn-p" style="height:34px;padding:0 10px;font-size:13px">Monitora ora</button>
+      </div>
+    </div>
+    <div><span class="tag-a">Proposta</span>
+      <div class="rule">
+        <select class="inp" style="width:120px"><option>SPI</option></select><select class="inp" style="width:64px"><option>&lt;</option></select><input class="inp n" style="width:72px" value="0,90">
+        <select class="inp" style="width:100px"><option>Alta</option></select><input class="inp" style="width:150px" value="Direzione tecnica">
+        <span class="acts"><button class="btn"><svg class="i"><use href="#plus"/></svg>Aggiungi soglia</button><button class="btn-p">Monitora ora</button></span>
+      </div>
+    </div>
+  </div>
+
+  <p class="lbl">Distanze tra i comandi</p>
+  <div class="rule">
+    <div class="acts"><button class="btn"><svg class="i"><use href="#plus"/></svg>Attività</button><button class="btn"><svg class="i"><use href="#paste"/></svg>Incolla da Excel</button><span class="vr"></span><div class="seg"><button class="on">Aperti</button><button>Chiusi</button><button>Tutti</button></div><span class="sp"></span><button class="btn-g">Annulla</button><button class="btn-p">Salva</button></div>
+    <div class="d">8 px tra pulsanti dello stesso gruppo; tra due gruppi una linea verticale con 12 px per lato, oppure lo spazio elastico che manda a destra l'azione principale.</div>
+  </div>
+  <div class="rule">
+    <div style="flex:1 1 420px"><div class="tw"><table class="tb dense"><tr><th>Codice</th><th>Titolo</th><th>Rev.</th><th class="ra"></th></tr><tr><td>STR-001</td><td>Pianta fondazioni e pali</td><td>C</td><td class="ra"><div class="acts"><button class="btn sm">Nuova revisione</button><button class="ib sm g" aria-label="Elimina"><svg class="i"><use href="#trash"/></svg></button></div></td></tr></table></div><div class="acts"><button class="btn"><svg class="i"><use href="#plus"/></svg>Aggiungi tavola</button></div></div>
+    <div class="d">La riga dei comandi sotto una tabella è staccata di 12 px (oggi 0 px in 35 pulsanti dell'app). I comandi di riga stanno nell'ultima colonna, a destra, alti 28 px.</div>
+  </div>
+
+  <p class="lbl">Parole sui pulsanti</p>
+  <table class="spec">
+    <tr><th>Oggi</th><th>Proposta</th><th>Regola</th></tr>
+    <tr><td>"+ Soglia", "+ Tavola", "+ Conto", "+ UDF", "+ Utente", "+ Nodo"</td><td>icona più e "Aggiungi soglia", "Aggiungi tavola", "Aggiungi conto"...</td><td>Verbo e oggetto; il segno più è un'icona, non un carattere</td></tr>
+    <tr><td>"Aggiungi: Issue" accanto a "Nuovo rischio"</td><td>"Nuovo issue", "Nuovo rischio"</td><td>Stessa forma per azioni sorelle</td></tr>
+    <tr><td>"Excel", "CSV", "XML", "PNG", "Apri" larghi da 42 a 58 px</td><td>"Scarica Excel", "Scarica CSV"... tutti larghi almeno 104 px</td><td>In un elenco di azioni i pulsanti hanno la stessa larghezza e sono allineati a destra</td></tr>
+    <tr><td>"Monitora soglie" in alto e "Monitora ora" in basso</td><td>un solo "Monitora ora", in alto a destra</td><td>Un'azione compare una volta sola per pagina</td></tr>
+  </table>
+</section>
+
+<!-- ============ 2. BARRA SUPERIORE ============ -->
+<section class="tav" id="t2">
+  <h2>2. Barra superiore</h2>
+  <p class="lead">Oggi la barra cambia disposizione da pagina a pagina (la Cronologia compare e scompare e sposta la ricerca di 52 px), ha due icone "i" isolate e sotto i 1.180 px va su due righe (108 px). Proposta: una riga da 56 px a ogni larghezza, posizioni fisse, stato di modifica sempre visibile.</p>
+  <p class="lbl">Computer, da 1.280 px</p>
+  <div class="scroll-x"><div class="frame" style="width:1320px">
+    <div class="top">
+      <div class="brand"><b>meridian</b><small>by <b>nautargo</b></small></div>
+      <div class="psw"><b>ED-A_2026-10-31 <svg class="i" style="width:13px;height:13px"><use href="#chevD"/></svg></b><small>Data date 31/10/26 - Baseline ED-A_BL01</small></div>
+      <span class="est ed"><svg class="i" style="width:14px;height:14px"><use href="#pencil"/></svg>Modifica attiva</span>
+      <span class="est calc"><svg class="i" style="width:14px;height:14px"><use href="#refresh"/></svg>Da ricalcolare</span>
+      <span class="sp"></span>
+      <div class="tsearch"><svg class="i"><use href="#search"/></svg><span style="overflow:hidden;text-overflow:ellipsis">Cerca attività, Focus, pagine</span><kbd>Ctrl+F</kbd></div>
+      <div class="tgrp"><span class="tib"><svg class="i"><use href="#undo"/></svg></span><span class="tib"><svg class="i"><use href="#redo"/></svg></span><span class="tib"><svg class="i"><use href="#hist"/></svg></span></div>
+      <div class="sched"><button><svg class="i"><use href="#clock"/></svg>Schedula <kbd>F9</kbd></button><button aria-label="Opzioni"><svg class="i"><use href="#chevD"/></svg></button></div>
+      <span class="tib"><svg class="i"><use href="#bell"/></svg><em>7</em></span>
+      <span class="tib"><svg class="i"><use href="#help"/></svg></span>
+      <span class="tib"><svg class="i"><use href="#cog"/></svg></span>
+      <div class="tav-u"><i>S</i><span><b>Simo</b><small>Amministratore</small></span><svg class="i" style="width:13px;height:13px"><use href="#chevD"/></svg></div>
+    </div>
+  </div></div>
+  <p class="lbl">Da 700 a 1.279 px (computer con finestra stretta e tablet)</p>
+  <div class="scroll-x"><div class="frame" style="width:1024px">
+    <div class="top">
+      <div class="brand"><b>meridian</b><small>by <b>nautargo</b></small></div>
+      <div class="psw" style="max-width:230px"><b>ED-A_2026-10-31 <svg class="i" style="width:13px;height:13px"><use href="#chevD"/></svg></b><small>Data date 31/10/26 - Baseline ED-A_BL01</small></div>
+      <span class="est ro"><svg class="i" style="width:14px;height:14px"><use href="#lock"/></svg>Sola lettura</span>
+      <span class="sp"></span>
+      <span class="tib"><svg class="i"><use href="#search"/></svg></span>
+      <div class="tgrp"><span class="tib"><svg class="i"><use href="#undo"/></svg></span><span class="tib"><svg class="i"><use href="#redo"/></svg></span></div>
+      <div class="sched"><button><svg class="i"><use href="#clock"/></svg>Schedula</button><button aria-label="Opzioni"><svg class="i"><use href="#chevD"/></svg></button></div>
+      <span class="tib"><svg class="i"><use href="#bell"/></svg><em>7</em></span>
+      <span class="tib"><svg class="i"><use href="#dots"/></svg></span>
+      <div class="tav-u" style="padding-right:3px"><i>S</i></div>
+    </div>
+  </div></div>
+  <ul class="note">
+    <li><b class="k">1</b><span><b>Una riga sola</b>, alta 56 px, a ogni larghezza da 700 px in su. Mai a capo.</span></li>
+    <li><b class="k">2</b><span><b>Ordine fisso</b>: marchio, progetto, stato; poi a destra ricerca, Annulla, Ripeti e Cronologia, Schedula, campanella, guida, impostazioni, utente. La Cronologia resta sempre al suo posto (spenta dove non serve) così gli altri comandi non si spostano.</span></li>
+    <li><b class="k">3</b><span><b>Stato di modifica</b>: pillola sempre presente accanto al progetto. Verde "Modifica attiva", gialla "Sola lettura" con il motivo al clic (tavola 6), arancio "Da ricalcolare".</span></li>
+    <li><b class="k">4</b><span><b>Via le due icone i isolate</b>: la spiegazione della data date va nel menu del progetto, quella di F9 nel menu della freccia di Schedula.</span></li>
+    <li><b class="k">5</b><span><b>Utente con nome e ruolo</b> in chiaro da 1.280 px: chi prova i ruoli vede sempre con quale sta lavorando.</span></li>
+    <li><b class="k">6</b><span><b>Sotto 1.280 px</b> la ricerca diventa un'icona (si apre sopra la barra), il tasto F9 sparisce dall'etichetta, guida, impostazioni e Cronologia entrano nel menu con i tre punti.</span></li>
+  </ul>
+</section>
+
+<!-- ============ 3. PROGRAMMA ============ -->
+<section class="tav" id="t3">
+  <h2>3. Programma (Gantt)</h2>
+  <p class="lead">Oggi con le barre di scorrimento classiche (Windows) il Programma ne mostra tre verticali: una in mezzo tra tabella e Gantt, una a destra del Gantt e quella della pagina. La parte alta occupa tre righe. Proposta: una sola barra verticale a destra, la pagina non scorre, comandi su una riga.</p>
+  <div class="two" style="grid-template-columns: 380px 1fr; align-items:start">
+    <div><span class="tag-b">Oggi</span>
+      <div class="frame before" style="font-size:12px;color:var(--muted)">
+        <div style="height:26px;background:var(--top)"></div>
+        <div style="padding:8px 10px;display:grid;gap:6px;position:relative">
+          <div style="height:22px;border:1px solid var(--line);background:#fff;border-radius:4px;padding:2px 8px">indietro, percorso, + Attività ... Traccia, Visualizza</div>
+          <div style="height:20px;border:1px solid var(--line);background:#fff;padding:1px 8px">Focus</div>
+          <div style="height:20px;border:1px solid var(--line);background:#fff;padding:1px 8px">Percorsi critici</div>
+          <div style="display:flex;height:170px;border:1px solid var(--line);background:#fff">
+            <div style="flex:0 0 150px;padding:8px">tabella</div>
+            <div style="flex:0 0 14px;background:#F0F0F0;border-left:1px solid var(--line);position:relative"><i style="position:absolute;left:3px;top:6px;width:8px;height:60px;border-radius:4px;background:var(--bad)"></i></div>
+            <div style="flex:0 0 6px;background:var(--line-2)"></div>
+            <div style="flex:1;padding:8px">Gantt</div>
+            <div style="flex:0 0 14px;background:#F0F0F0;border-left:1px solid var(--line);position:relative"><i style="position:absolute;left:3px;top:6px;width:8px;height:60px;border-radius:4px;background:#B9B9B9"></i></div>
+          </div>
+          <div style="height:14px"></div>
+          <div style="position:absolute;right:0;top:0;bottom:0;width:14px;background:#F0F0F0;border-left:1px solid var(--line)"><i style="position:absolute;left:3px;top:6px;width:8px;height:150px;border-radius:4px;background:var(--bad)"></i></div>
+          <b class="k pin" style="left:171px;top:190px;background:var(--bad)">A</b><b class="k pin" style="left:360px;top:120px;background:var(--bad)">B</b><b class="k pin" style="left:300px;top:66px;background:var(--bad)">C</b>
+        </div>
+      </div>
+      <ul class="note" style="grid-template-columns:1fr">
+        <li><b class="k" style="background:var(--bad)">A</b><span>Barra verticale della tabella, in mezzo: doppione di quella del Gantt.</span></li>
+        <li><b class="k" style="background:var(--bad)">B</b><span>Scorre anche la pagina: l'altezza del Gantt è fissata a "finestra meno 230 px" e a 1.366 x 768 sporge di 26 px.</span></li>
+        <li><b class="k" style="background:var(--bad)">C</b><span>Tre righe sopra la tabella: a 1.366 x 768 restano 18 righe di attività.</span></li>
+      </ul>
+    </div>
+    <div><span class="tag-a">Proposta</span>
+      <div class="scroll-x"><div class="frame" style="width:960px">
+        <div class="ptool">
+          <button class="ib sm" aria-label="Indietro"><svg class="i"><use href="#back"/></svg></button>
+          <span class="ttl">Gantt</span>
+          <button class="btn sm"><svg class="i"><use href="#plus"/></svg>Attività</button>
+          <button class="btn sm"><svg class="i"><use href="#paste"/></svg>Incolla</button>
+          <span class="acts"><span class="vr"></span></span>
+          <span class="pick on">Focus <b>Programma completo</b><svg class="i" style="width:13px;height:13px"><use href="#chevD"/></svg></span>
+          <span class="pick">Critici <b>2</b><svg class="i" style="width:13px;height:13px"><use href="#chevD"/></svg></span>
+          <span style="flex:1"></span>
+          <div class="seg sm"><button aria-label="Riduci"><svg class="i"><use href="#minus"/></svg></button><button>Mesi</button><button aria-label="Ingrandisci"><svg class="i"><use href="#plus"/></svg></button></div>
+          <button class="btn-g sm"><svg class="i"><use href="#trace"/></svg>Traccia</button>
+          <button class="btn-g sm"><svg class="i"><use href="#eye"/></svg>Visualizza</button>
+          <button class="ib sm g" aria-label="Altro"><svg class="i"><use href="#dots"/></svg></button>
+        </div>
+        <div class="gw" style="height:404px">
+          <div class="gl">
+            <div class="gh"><div class="c-id">ID</div><div class="c-nm">Nome attività</div><div class="c-n">Dur.</div><div class="c-d">Inizio</div><div class="c-d">Fine</div></div>
+            <div class="gbody">
+              <div class="gt grp"><div class="c-nm">ED-A Edificio A</div><div class="c-n">332</div><div class="c-d">01/06/26</div><div class="c-d">14/10/27</div></div>
+              <div class="gt grp"><div class="c-nm" style="padding-left:22px">MIL Milestone</div><div class="c-n">332</div><div class="c-d">01/06/26</div><div class="c-d">14/10/27</div></div>
+              <div class="gt"><div class="c-id">M0000</div><div class="c-nm">Inizio lavori</div><div class="c-n">0</div><div class="c-d">01/06/26 A</div><div class="c-d"></div></div>
+              <div class="gt"><div class="c-id"><i class="dot"></i>M1999</div><div class="c-nm">Fine lavori</div><div class="c-n">0</div><div class="c-d"></div><div class="c-d">14/10/27</div></div>
+              <div class="gt grp"><div class="c-nm" style="padding-left:22px">APP Approvvigionamenti</div><div class="c-n">33</div><div class="c-d">28/09/26</div><div class="c-d">11/11/26</div></div>
+              <div class="gt"><div class="c-id"><i class="dot s"></i>A1015</div><div class="c-nm">Fornitura acciaio B450C</div><div class="c-n">30</div><div class="c-d">28/09/26 A</div><div class="c-d">11/11/26</div></div>
+              <div class="gt grp"><div class="c-nm" style="padding-left:22px">CIV Opere civili</div><div class="c-n">203</div><div class="c-d">27/07/26</div><div class="c-d">26/05/27</div></div>
+              <div class="gt"><div class="c-id">A1010</div><div class="c-nm">Scavi e sbancamenti</div><div class="c-n">25</div><div class="c-d">27/07/26 A</div><div class="c-d">18/09/26 A</div></div>
+              <div class="gt sel"><div class="c-id"><i class="dot"></i>A1020</div><div class="c-nm" style="box-shadow:inset 0 0 0 2px var(--focus)">Fondazioni</div><div class="c-n">40</div><div class="c-d">21/09/26 A</div><div class="c-d">17/11/26</div></div>
+              <div class="gt"><div class="c-id">A1025</div><div class="c-nm">Rinterri e drenaggi</div><div class="c-n">15</div><div class="c-d">18/11/26</div><div class="c-d">09/12/26</div></div>
+              <div class="gt q"><div class="c-nm" style="padding-left:92px">+ <span>Nuova attività in CIV Opere civili</span></div></div>
+              <div class="gt"><div class="c-id"><i class="dot"></i>A1030</div><div class="c-nm">Strutture in elevazione</div><div class="c-n">131</div><div class="c-d">18/11/26</div><div class="c-d">26/05/27</div></div>
+            </div>
+            <div class="hsb"><i style="left:6px;width:300px"></i></div>
+          </div>
+          <div class="gsplit"><i></i></div>
+          <div class="gr">
+            <div class="ts"><b style="left:8px">2026</b><span style="left:8px">Set</span><span style="left:108px">Ott</span><span style="left:208px">Nov</span><span style="left:308px">Dic</span></div>
+            <div class="gbody">
+              <i class="gridv" style="left:100px"></i><i class="gridv" style="left:200px"></i><i class="gridv" style="left:300px"></i>
+              <div class="row grp"><i class="b sum" style="left:0;right:14px"></i></div>
+              <div class="row grp"><i class="b sum" style="left:0;right:14px"></i></div>
+              <div class="row"></div>
+              <div class="row"></div>
+              <div class="row grp"><i class="b sum" style="left:90px;width:147px"></i></div>
+              <div class="row"><i class="b a" style="left:90px;width:110px"></i><i class="b s" style="left:202px;width:35px"><em>A1015</em></i><i class="b bl" style="left:40px;width:120px"></i></div>
+              <div class="row grp"><i class="b sum" style="left:0;right:14px"></i></div>
+              <div class="row"><i class="b a" style="left:0;width:58px"><em>A1010</em></i><i class="b bl" style="left:0;width:50px"></i></div>
+              <div class="row" style="background:var(--sel)"><i class="b a" style="left:67px;width:133px"></i><i class="b c" style="left:202px;width:55px"><em>A1020</em></i><i class="b bl" style="left:50px;width:140px"></i></div>
+              <div class="row"><i class="b" style="left:260px;width:70px"><em>A1025</em></i><i class="b bl" style="left:235px;width:65px"></i></div>
+              <div class="row"></div>
+              <div class="row"><i class="b c" style="left:260px;right:14px"></i><i class="b bl" style="left:235px;right:14px"></i></div>
+              <div class="dd" style="left:200px"><b>DD 31/10/26</b></div>
+            </div>
+            <div class="hsb"><i style="left:40px;width:150px"></i></div>
+            <div class="vsb"><i style="top:6px;height:120px"></i></div><div class="corner"></div>
+          </div>
+          <b class="k pin" style="left:953px;top:150px">1</b><b class="k pin" style="left:473px;top:214px">2</b><b class="k pin" style="left:330px;top:397px">3</b><b class="k pin" style="left:70px;top:334px">4</b>
+        </div>
+        <div class="sbar"><span><b>ED-A_2026-10-31</b> &nbsp; 19 righe &nbsp; Focus Programma completo &nbsp; Ricalcolo manuale</span><span>Seleziona più celle per vedere i calcoli</span></div>
+        <b class="k pin" style="left:400px;top:3px">5</b><b class="k pin" style="left:700px;top:3px">6</b>
+      </div></div>
+      <ul class="note">
+        <li><b class="k">1</b><span><b>Una sola barra verticale</b>, a destra del Gantt: muove insieme tabella e barre. La rotella e il dito funzionano anche sulla tabella.</span></li>
+        <li><b class="k">2</b><span><b>Divisore di 6 px</b> senza barra accanto: si trascina, doppio clic per la larghezza predefinita.</span></li>
+        <li><b class="k">3</b><span><b>Barre orizzontali alla stessa quota</b> in tutte e due le parti, sempre presenti: le ultime righe restano allineate.</span></li>
+        <li><b class="k">4</b><span><b>Riga di inserimento rapido solo nel gruppo dell'attività selezionata</b> e in fondo al programma (oggi una per ogni nodo WBS: 9 righe su 28 nel dimostrativo).</span></li>
+        <li><b class="k">5</b><span><b>Focus e percorsi critici nella barra degli strumenti</b>, come due selettori: si aprono in un riquadro con l'elenco completo. Si guadagnano 56 px, due righe di attività in più.</span></li>
+        <li><b class="k">6</b><span><b>Scala del tempo in vista</b> (meno, livello, più) accanto a Traccia e Visualizza; il Gantt riempie la finestra fino alla barra di stato, la pagina non scorre.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. PAGINE ============ -->
+<section class="tav" id="t4">
+  <h2>4. Pagine, tabelle e moduli</h2>
+  <p class="lead">Un solo schema per tutte le pagine: percorso, titolo con le azioni sulla stessa riga, schede. Il titolo è il nome della sottopagina (oggi "Costi e ricavi", "Struttura" e "Avanzamento" si ripetono uguali su tutte le sottopagine e il titolo della scheda li ripete ancora).</p>
+  <div class="scroll-x"><div class="frame" style="width:1100px">
+    <div class="main" style="position:relative">
+      <div class="crumb"><button class="ib sm" aria-label="Indietro"><svg class="i"><use href="#back"/></svg></button><span>Configurazione</span><svg class="i" style="width:12px;height:12px"><use href="#chevR"/></svg><span>Struttura</span><svg class="i" style="width:12px;height:12px"><use href="#chevR"/></svg><b>Registro tavole</b></div>
+      <div class="ph">
+        <div><p class="ey">ED-A_2026-10-31 - Edificio A</p><h1>Registro tavole</h1><p class="sub">Le tavole collegate alle attività: una nuova revisione segnala le attività da rivedere.</p></div>
+        <div class="acts"><button class="btn"><svg class="i"><use href="#down"/></svg>Esporta in Excel</button><button class="btn-p"><svg class="i"><use href="#plus"/></svg>Aggiungi tavola</button></div>
+      </div>
+      <div class="card">
+        <div class="tw"><table class="tb">
+          <tr><th style="width:120px">Codice</th><th>Titolo</th><th style="width:56px">Rev.</th><th style="width:88px">Data</th><th style="width:200px">Collegamento al file</th><th style="width:130px">Attività</th><th class="ra"></th></tr>
+          <tr><td><input class="inp sm" value="STR-001"></td><td><input class="inp sm" value="Pianta fondazioni e pali"></td><td>C</td><td>15/09/26</td><td><input class="inp sm" placeholder="https://"></td><td><a href="#t4">A1020</a></td><td class="ra"><div class="acts"><button class="btn sm">Nuova revisione</button><button class="ib sm g" aria-label="Elimina"><svg class="i"><use href="#trash"/></svg></button></div></td></tr>
+          <tr><td><input class="inp sm" value="STR-010"></td><td><input class="inp sm" value="Carpenterie piano tipo"></td><td>B</td><td>20/10/26</td><td><input class="inp sm" placeholder="https://"></td><td><a href="#t4">A1030</a></td><td class="ra"><div class="acts"><button class="btn sm">Nuova revisione</button><button class="ib sm g" aria-label="Elimina"><svg class="i"><use href="#trash"/></svg></button></div></td></tr>
+          <tr><td><input class="inp sm" value="ARC-100"></td><td><input class="inp sm" value="Piante architettoniche"></td><td>D</td><td>30/09/26</td><td><input class="inp sm" placeholder="https://"></td><td><a href="#t4">A1030</a> <a href="#t4">A1060</a></td><td class="ra"><div class="acts"><button class="btn sm">Nuova revisione</button><button class="ib sm g" aria-label="Elimina"><svg class="i"><use href="#trash"/></svg></button></div></td></tr>
+        </table></div>
+        <div class="acts"><button class="btn"><svg class="i"><use href="#plus"/></svg>Aggiungi tavola</button></div>
+      </div>
+      <b class="k pin" style="left:12px;top:94px">1</b><b class="k pin" style="left:1088px;top:112px">2</b><b class="k pin" style="left:12px;top:218px">3</b><b class="k pin" style="left:1088px;top:218px">4</b><b class="k pin" style="left:12px;top:358px">5</b>
+    </div>
+  </div></div>
+  <ul class="note">
+    <li><b class="k">1</b><span><b>Titolo della sottopagina</b>, 28 px; sopra il progetto in maiuscoletto, sotto una riga di spiegazione. Niente titolo ripetuto dentro la scheda quando la pagina ha una scheda sola.</span></li>
+    <li><b class="k">2</b><span><b>Azioni di pagina</b> sulla riga del titolo, in basso a destra, 36 px; la principale è l'ultima. Al massimo tre: le altre in un menu "Altro".</span></li>
+    <li><b class="k">3</b><span><b>Campi in tabella</b> larghi quanto la colonna, mai sotto 96 px (oggi sul tablet il Titolo si riduce a 29 px e mostra una lettera). Se la tabella non ci sta, scorre in orizzontale dentro la scheda con la prima colonna ferma.</span></li>
+    <li><b class="k">4</b><span><b>Colonna delle azioni</b> stretta e a destra: pulsanti da 28 px, cestino senza bordo, tutti alla stessa altezza.</span></li>
+    <li><b class="k">5</b><span><b>Riga dei comandi</b> sotto la tabella a 12 px, allineata a sinistra con la tabella.</span></li>
+  </ul>
+
+  <div class="two" style="margin-top:24px; align-items:start">
+    <div>
+      <p class="lbl" style="margin-top:0">Modulo: etichetta e campo sulla stessa linea</p>
+      <div class="frame"><div class="main"><div class="card">
+        <div class="card-h"><h2>Squadra carpentieri <span class="chip bad">Sovrallocata</span></h2><div class="acts"><button class="btn-g sm">Tutte le risorse</button></div></div>
+        <div class="form">
+          <label>Tipo</label><div class="fld"><select class="inp w2"><option>Manodopera</option></select></div>
+          <label>Composizione</label><div class="fld"><input class="inp w3" value="squadra fino a 10 persone"></div>
+          <label>Unità al giorno predefinite</label><div class="fld"><input class="inp n w1" value="72,00"><span class="u">h/g</span></div>
+          <label>Unità al giorno massime</label><div class="fld"><input class="inp n w1" value="80,00"><span class="u">h/g - 0 = senza limite</span></div>
+          <label>Prezzo unitario</label><div class="fld"><input class="inp n w1" value="38,50"><span class="u">€/h</span></div>
+          <label>Calendario</label><div class="fld"><select class="inp w2"><option>5x8 Italia 2026-27</option></select></div>
+          <span class="lb">Giorni sovrallocati</span><div class="fld"><b style="color:var(--neg)">55</b></div>
+        </div>
+      </div></div></div>
+      <ul class="note" style="grid-template-columns:1fr">
+        <li><b class="k">6</b><span>Colonna delle etichette fissa a 180 px, campi da 36 px, 12 px tra le righe. Tre larghezze di campo: 96 (numeri), 200 (scelte), piena fino a 420 (testi).</span></li>
+        <li><b class="k">7</b><span>Numeri con la virgola e due decimali anche dentro i campi (oggi 38.5, 0.9, 5300000); unità di misura a destra del campo, sulla stessa riga.</span></li>
+      </ul>
+    </div>
+    <div>
+      <p class="lbl" style="margin-top:0">Elenco di azioni: pulsanti uguali, allineati a destra</p>
+      <div class="frame"><div class="main"><div class="card">
+        <div class="card-h"><h2>Excel e CSV <span class="ii">i</span></h2></div>
+        <ul class="list">
+          <li><span><b>Vista attività corrente</b><small>Colonne, filtri e raggruppamenti come a schermo</small></span><button class="btn"><svg class="i"><use href="#down"/></svg>Excel</button></li>
+          <li><span><b>Modello completo</b><small>Attività, legami, assegnazioni, righe di costo, avanzamento: si reimporta</small></span><button class="btn"><svg class="i"><use href="#down"/></svg>Excel</button></li>
+          <li><span><b>Attività in CSV</b><small>Separatore punto e virgola</small></span><button class="btn"><svg class="i"><use href="#down"/></svg>CSV</button></li>
+          <li><span><b>Elenco prezzi</b><small>Si reimporta; il modello è vuoto, da compilare</small></span><button class="btn"><svg class="i"><use href="#down"/></svg>Modello</button><button class="btn"><svg class="i"><use href="#down"/></svg>Excel</button></li>
+        </ul>
+      </div></div></div>
+      <ul class="note" style="grid-template-columns:1fr">
+        <li><b class="k">8</b><span>Ogni riga è alta almeno 52 px, descrizione su due righe a sinistra, pulsanti larghi almeno 104 px a destra con l'icona di scarico. Due pulsanti stanno affiancati, mai uno sopra l'altro.</span></li>
+        <li><b class="k">9</b><span>La scelta dei file usa un pulsante dell'app ("Scegli un file") al posto del comando del browser, che oggi compare in inglese.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. CONTROLLO ============ -->
+<section class="tav" id="t5">
+  <h2>5. Controllo: riquadri degli indici e soglie</h2>
+  <p class="lead">Oggi i dodici riquadri di Earned Value hanno etichette su una o due righe e formule in carattere a spaziatura fissa che vanno a capo: i valori non sono alla stessa altezza e sotto resta una fascia vuota. Proposta: griglia regolare, tre fasce fisse per riquadro.</p>
+  <div class="scroll-x"><div class="frame" style="width:1240px"><div class="main">
+    <div class="ph"><div><p class="ey">ED-A_2026-10-31 - Edificio A</p><h1>Earned Value</h1><p class="sub">Alla data date 31/10/26, rispetto alla baseline ED-A_BL01.</p></div>
+      <div class="acts"><select class="inp" style="width:190px"><option>Tutto il progetto</option></select><button class="btn"><svg class="i"><use href="#down"/></svg>Esporta in Excel</button></div></div>
+    <div class="grid" style="grid-template-columns:repeat(6, 1fr); gap:12px">
+      <div class="kpi"><div class="l">Budget a completamento <span class="ii">i</span></div><div class="v">4.800,00 k€</div><p>BAC - costo pianificato del progetto</p></div>
+      <div class="kpi"><div class="l">Valore pianificato <span class="ii">i</span></div><div class="v">1.200,00 k€</div><p>PV - lavoro previsto a oggi</p></div>
+      <div class="kpi"><div class="l">Valore guadagnato <span class="ii">i</span></div><div class="v">960,00 k€</div><p>EV - lavoro fatto a prezzi di budget</p></div>
+      <div class="kpi"><div class="l">Costo effettivo <span class="ii">i</span></div><div class="v">1.104,00 k€</div><p>AC - speso per farlo</p></div>
+      <div class="kpi bad"><div class="l">Varianza di schedulazione <span class="ii">i</span></div><div class="v neg">-240,00 k€</div><p>SV = EV - PV: indietro sul piano</p></div>
+      <div class="kpi bad"><div class="l">Varianza dei costi <span class="ii">i</span></div><div class="v neg">-144,00 k€</div><p>CV = EV - AC: speso più del prodotto</p></div>
+      <div class="kpi bad"><div class="l">Indice di schedulazione <span class="ii">i</span></div><div class="v neg">0,80</div><p>SPI = EV / PV</p></div>
+      <div class="kpi bad"><div class="l">Indice dei costi <span class="ii">i</span></div><div class="v neg">0,87</div><p>CPI = EV / AC</p></div>
+      <div class="kpi bad"><div class="l">Stima a completamento <span class="ii">i</span></div><div class="v neg">5.520,00 k€</div><p>EAC = BAC / CPI</p></div>
+      <div class="kpi"><div class="l">Stima per completare <span class="ii">i</span></div><div class="v">4.416,00 k€</div><p>ETC = EAC - AC</p></div>
+      <div class="kpi bad"><div class="l">Varianza a completamento <span class="ii">i</span></div><div class="v neg">-720,00 k€</div><p>VAC = BAC - EAC</p></div>
+      <div class="kpi warn"><div class="l">Indice per completare <span class="ii">i</span></div><div class="v">1,04</div><p>TCPI - efficienza che serve da qui</p></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Soglie <span class="ii">i</span></h2><div class="acts"><button class="btn-p sm">Monitora ora</button></div></div>
+      <div class="tw"><table class="tb">
+        <tr><th>Parametro</th><th>WBS</th><th style="width:170px">Condizione</th><th style="width:130px">Priorità</th><th>Responsabile</th><th class="ra"></th></tr>
+        <tr><td><select class="inp sm"><option>SPI</option></select></td><td><select class="inp sm"><option>ED-A.CIV</option></select></td><td><div class="acts" style="flex-wrap:nowrap"><select class="inp sm" style="min-width:56px;width:56px"><option>&lt;</option></select><input class="inp sm n" style="min-width:72px" value="0,90"></div></td><td><select class="inp sm"><option>Alta</option></select></td><td><input class="inp sm" value="Direzione tecnica"></td><td class="ra"><button class="ib sm g" aria-label="Elimina"><svg class="i"><use href="#trash"/></svg></button></td></tr>
+        <tr><td><select class="inp sm"><option>Total float</option></select></td><td><select class="inp sm"><option>ED-A</option></select></td><td><div class="acts" style="flex-wrap:nowrap"><select class="inp sm" style="min-width:56px;width:56px"><option>&lt;</option></select><input class="inp sm n" style="min-width:72px" value="0"></div></td><td><select class="inp sm"><option>Alta</option></select></td><td><input class="inp sm" value="Planner"></td><td class="ra"><button class="ib sm g" aria-label="Elimina"><svg class="i"><use href="#trash"/></svg></button></td></tr>
+      </table></div>
+      <div class="acts"><button class="btn"><svg class="i"><use href="#plus"/></svg>Aggiungi soglia</button></div>
+    </div>
+  </div></div></div>
+  <ul class="note">
+    <li><b class="k">1</b><span><b>Riquadri in griglia a 6 colonne</b> (3 sul tablet, 2 sul telefono), tutti alti uguali, 12 px tra uno e l'altro.</span></li>
+    <li><b class="k">2</b><span><b>Tre fasce fisse</b>: etichetta (30 px, due righe al massimo), valore (34 px, sempre alla stessa altezza), spiegazione breve. La frase lunga e la formula completa passano nel riquadro dell'icona i.</span></li>
+    <li><b class="k">3</b><span><b>Niente pallino davanti al valore</b>: il giudizio è già nel colore del riquadro e del numero.</span></li>
+    <li><b class="k">4</b><span><b>Condizione su una riga</b>: segno e valore affiancati (oggi uno sopra l'altro, con righe alte 83 px); numero con la virgola.</span></li>
+    <li><b class="k">5</b><span><b>Sottotitolo proprio di ogni sottopagina</b>: oggi Baseline, Soglie e Issue e rischi ripetono la frase di Earned Value.</span></li>
+  </ul>
+</section>
+
+<!-- ============ 6. STATO DI MODIFICA ============ -->
+<section class="tav" id="t6">
+  <h2>6. Stato di modifica e ruoli</h2>
+  <p class="lead">Oggi ogni blocco dice "Il tuo ruolo non permette questa modifica", anche quando il ruolo non c'entra: progetto baseline, vista telefono (finestra sotto i 700 px), anteprima aperta in un'altra finestra. Inoltre sotto i 1.180 px l'app passa ai comandi da tablet anche con il mouse, e il primo clic su una riga apre un foglio che copre la tabella. Proposta: lo stato è sempre scritto in alto, con il motivo e il rimedio.</p>
+  <div class="two" style="align-items:start">
+    <div>
+      <p class="lbl" style="margin-top:0">La pillola nella barra superiore</p>
+      <div class="frame"><div class="top" style="gap:10px;flex-wrap:wrap;height:auto;padding:12px 16px">
+        <span class="est ed"><svg class="i" style="width:14px;height:14px"><use href="#pencil"/></svg>Modifica attiva</span>
+        <span class="est ro"><svg class="i" style="width:14px;height:14px"><use href="#lock"/></svg>Sola lettura: baseline</span>
+        <span class="est ro"><svg class="i" style="width:14px;height:14px"><use href="#lock"/></svg>Sola lettura: ruolo</span>
+        <span class="est ro"><svg class="i" style="width:14px;height:14px"><use href="#phone"/></svg>Sola lettura: vista telefono</span>
+        <span class="est ro"><svg class="i" style="width:14px;height:14px"><use href="#lock"/></svg>Sola lettura: anteprima altrove</span>
+      </div></div>
+      <p class="lbl">Al clic sulla pillola</p>
+      <div class="pop" style="max-width:420px">
+        <h3>Questo progetto è una baseline</h3>
+        <p>ED-A_BL01 è un riferimento salvato: non si modifica, per non cambiare i confronti. Per lavorare apri il programma corrente.</p>
+        <div class="acts"><button class="btn-p">Apri ED-A_2026-10-31</button><button class="btn-g">Chiudi</button></div>
+      </div>
+      <div class="pop" style="max-width:420px;margin-top:12px">
+        <h3>Finestra stretta: vista telefono</h3>
+        <p>Sotto i 700 px di larghezza meridian mostra la vista da telefono, che consulta e aggiorna l'avanzamento ma non modifica il programma. Allarga la finestra per tornare a lavorare.</p>
+        <div class="acts"><button class="btn-g">Chiudi</button></div>
+      </div>
+    </div>
+    <div>
+      <p class="lbl" style="margin-top:0">I messaggi quando una modifica non passa</p>
+      <table class="spec">
+        <tr><th>Causa</th><th>Messaggio</th></tr>
+        <tr><td>Ruolo</td><td>"Il ruolo Controllo costi non modifica il programma. Cambia utente dal menu in alto a destra."</td></tr>
+        <tr><td>Baseline</td><td>"ED-A_BL01 è una baseline: sola lettura. Apri il programma corrente per modificare."</td></tr>
+        <tr><td>Vista telefono</td><td>"La vista telefono non modifica il programma. Allarga la finestra oltre 700 px."</td></tr>
+        <tr><td>Anteprima altrove</td><td>"C'è un'anteprima aperta nella finestra principale: conferma o annulla lì."</td></tr>
+        <tr><td>Campo calcolato</td><td>"Inizio è calcolato. Scrivi una data per fissare un vincolo, oppure cambia durata e legami." (tavola 3 e T-115)</td></tr>
+      </table>
+      <p class="lbl">Amministrazione › Utenti e permessi</p>
+      <div class="frame"><div class="main"><div class="card">
+        <div class="tw"><table class="tb">
+          <tr><th>Nome</th><th>Ruolo</th><th>Ramo OBS</th><th class="ra"></th></tr>
+          <tr><td><input class="inp sm" value="Simo"></td><td><select class="inp sm" disabled><option>Amministratore</option></select></td><td><select class="inp sm"><option>Impresa</option></select></td><td class="ra"><span class="chip ok">attivo</span></td></tr>
+          <tr><td><input class="inp sm" value="Controllo costi"></td><td><select class="inp sm"><option>Controllo costi</option></select></td><td><select class="inp sm"><option>Controllo costi</option></select></td><td class="ra"><div class="acts"><button class="btn sm">Usa</button><button class="ib sm g" aria-label="Elimina"><svg class="i"><use href="#trash"/></svg></button></div></td></tr>
+        </table></div>
+        <p style="font-size:13px;color:var(--muted);margin:12px 0 0"><svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#lock"/></svg> Il ruolo dell'unico amministratore non si cambia e l'utente non si elimina: serve almeno un amministratore.</p>
+        <div class="acts"><button class="btn"><svg class="i"><use href="#plus"/></svg>Aggiungi utente</button></div>
+      </div></div></div>
+    </div>
+  </div>
+  <ul class="note">
+    <li><b class="k">1</b><span><b>Sempre il motivo vero</b>, con il rimedio: ruolo, baseline, vista telefono, anteprima in un'altra finestra.</span></li>
+    <li><b class="k">2</b><span><b>Le azioni generali</b> (nuovo progetto, EPS, calendari, risorse, codici, utenti) non dipendono dal progetto aperto: oggi con una baseline aperta anche l'amministratore non può creare un progetto.</span></li>
+    <li><b class="k">3</b><span><b>Comandi da tablet solo con il dito</b>: con mouse o trackpad l'app resta quella da computer anche in una finestra stretta; il foglio dei dettagli si apre solo quando lo si chiede.</span></li>
+    <li><b class="k">4</b><span><b>Almeno un amministratore</b>: oggi l'amministratore può togliersi il ruolo da solo e nessuno può più ridarglielo.</span></li>
+  </ul>
+</section>
+
+<!-- ============ 7. ESEMPI ED ELIMINAZIONE ============ -->
+<section class="tav" id="t7">
+  <h2>7. Progetti di esempio ed eliminazione di un progetto</h2>
+  <p class="lead">I progetti di esempio esistono (Polo scolastico, Piattaforma gestionale web, Convegno nazionale, progetto di riferimento, 3.000 attività) ma si caricano solo da Amministrazione › Dati e backup, con il nome "Progetti di collaudo". Proposta: una galleria raggiungibile dal Portafoglio e dalla finestra di benvenuto. E un comando per eliminare un progetto, che oggi manca.</p>
+  <div class="two" style="align-items:start">
+    <div class="modal">
+      <div class="modal-h"><h3>Progetti di esempio</h3><button class="ib g" aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></div>
+      <div class="modal-b">
+        <p style="margin:0 0 12px;font-size:14px;color:var(--muted)">Si aggiungono al ramo EPS "Esempi", accanto ai tuoi progetti. Si tolgono quando vuoi, uno alla volta.</p>
+        <div class="grid" style="grid-template-columns:1fr 1fr; gap:12px">
+          <div class="ex"><div class="mini"><i style="left:6%;top:8px;width:30%"></i><i style="left:30%;top:22px;width:40%;background:var(--g-crit-1)"></i><i style="left:62%;top:36px;width:30%"></i></div><h4>Villetta bifamiliare</h4><p>25 attività - costruzioni. Il primo piano da leggere e modificare.</p><div class="acts"><span class="chip ok">caricato</span><span class="sp"></span><button class="btn-g sm">Togli</button><button class="btn sm">Apri</button></div></div>
+          <div class="ex"><div class="mini"><i style="left:4%;top:8px;width:50%"></i><i style="left:20%;top:22px;width:70%;background:var(--g-crit-1)"></i><i style="left:40%;top:36px;width:50%"></i></div><h4>Polo scolastico</h4><p>800 attività - costruzioni. Tutte le funzioni su un progetto grande.</p><div class="acts"><span class="sp"></span><button class="btn-p sm">Carica</button></div></div>
+          <div class="ex"><div class="mini"><i style="left:8%;top:8px;width:24%"></i><i style="left:30%;top:22px;width:26%"></i><i style="left:54%;top:36px;width:36%;background:var(--g-crit-1)"></i></div><h4>Piattaforma gestionale web</h4><p>150 attività - project management. Risorse per ruolo, rilasci.</p><div class="acts"><span class="sp"></span><button class="btn-p sm">Carica</button></div></div>
+          <div class="ex"><div class="mini"><i style="left:10%;top:8px;width:60%"></i><i style="left:70%;top:22px;width:8%;background:var(--g-crit-1)"></i><i style="left:20%;top:36px;width:40%"></i></div><h4>Convegno nazionale</h4><p>60 attività - project management. Date fisse, acconti e saldi.</p><div class="acts"><span class="sp"></span><button class="btn-p sm">Carica</button></div></div>
+        </div>
+      </div>
+      <div class="modal-f"><span style="font-size:13px;color:var(--muted)">Livello Esperto: anche il progetto di riferimento e quello da 3.000 attività.</span><span style="flex:1"></span><button class="btn-g">Chiudi</button></div>
+    </div>
+    <div>
+      <p class="lbl" style="margin-top:0">Dove si apre</p>
+      <div class="frame"><div class="main"><div class="ph"><div><p class="ey">Enterprise</p><h1>Portafoglio</h1></div><div class="acts"><button class="btn">Esempi</button><button class="btn">Nuovo nodo EPS</button><button class="btn-p"><svg class="i"><use href="#plus"/></svg>Nuovo progetto</button></div></div></div></div>
+      <p class="lbl">Elimina progetto (menu della riga nel Portafoglio e nell'albero EPS)</p>
+      <div class="modal" style="max-width:480px">
+        <div class="modal-h"><h3>Eliminare ED-A_scenario+10%?</h3><button class="ib g" aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></div>
+        <div class="modal-b">
+          <p style="margin:0 0 12px;font-size:14px">Si eliminano il progetto, le sue versioni e il suo registro. <b>Non si annulla</b>: prima puoi scaricare una copia.</p>
+          <div class="form" style="grid-template-columns:1fr"><div class="fld"><button class="btn"><svg class="i"><use href="#down"/></svg>Scarica una copia del progetto</button></div>
+          <label style="margin-top:4px">Per confermare scrivi il codice del progetto</label><div class="fld"><input class="inp w3" placeholder="ED-A_scenario+10%"></div></div>
+        </div>
+        <div class="modal-f"><span style="flex:1"></span><button class="btn-g">Annulla</button><button class="btn-d" disabled><svg class="i"><use href="#trash"/></svg>Elimina</button></div>
+      </div>
+      <ul class="note" style="grid-template-columns:1fr">
+        <li><b class="k">1</b><span>Un programma corrente con baseline e copie chiede se eliminare anche quelle; una baseline in uso avvisa quali progetti la perdono.</span></li>
+        <li><b class="k">2</b><span>Non si elimina l'ultimo progetto rimasto né il progetto con un'anteprima aperta.</span></li>
+        <li><b class="k">3</b><span>Finestre: titolo a 52 px, comandi in basso a destra con Annulla prima della conferma, pericolo in rosso e spento finché la conferma non è scritta.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. TABLET E TELEFONO ============ -->
+<section class="tav" id="t8">
+  <h2>8. Tablet e telefono</h2>
+  <p class="lead">Oggi sul tablet la barra superiore è su due righe, tabella e Gantt sono uno sopra l'altro (le barre non stanno più accanto alle loro righe) e il foglio dei dettagli si apre a ogni tocco. Proposta: stessa struttura del computer, con i comandi a 44 px.</p>
+  <div class="two" style="grid-template-columns: 1fr 410px; align-items:start">
+    <div>
+      <p class="lbl" style="margin-top:0">Tablet in orizzontale, 1.024 x 768</p>
+      <div class="scroll-x"><div class="frame touch" style="width:1024px;height:620px;display:flex;flex-direction:column">
+        <div class="top">
+          <div class="brand"><b>meridian</b><small>by <b>nautargo</b></small></div>
+          <div class="psw" style="max-width:220px"><b>ED-A_2026-10-31 <svg class="i" style="width:13px;height:13px"><use href="#chevD"/></svg></b><small>Data date 31/10/26</small></div>
+          <span class="est ed"><svg class="i" style="width:14px;height:14px"><use href="#pencil"/></svg>Modifica attiva</span>
+          <span class="sp"></span>
+          <span class="tib"><svg class="i"><use href="#search"/></svg></span>
+          <div class="tgrp"><span class="tib"><svg class="i"><use href="#undo"/></svg></span><span class="tib"><svg class="i"><use href="#redo"/></svg></span></div>
+          <div class="sched"><button><svg class="i"><use href="#clock"/></svg>Schedula</button><button aria-label="Opzioni"><svg class="i"><use href="#chevD"/></svg></button></div>
+          <span class="tib"><svg class="i"><use href="#bell"/></svg><em>7</em></span>
+          <span class="tib"><svg class="i"><use href="#dots"/></svg></span>
+        </div>
+        <div class="body" style="flex:1 1 auto;position:relative">
+          <div class="rail ico">
+            <span class="nv"><svg class="i"><use href="#grid"/></svg></span><hr>
+            <span class="nv on"><svg class="i"><use href="#gantt"/></svg></span><span class="nv"><svg class="i"><use href="#refresh"/></svg></span><span class="nv"><svg class="i"><use href="#gauge"/></svg></span><span class="nv"><svg class="i"><use href="#euro"/></svg></span><span class="nv"><svg class="i"><use href="#users"/></svg></span><span class="nv"><svg class="i"><use href="#print"/></svg></span><hr>
+            <span class="nv"><svg class="i"><use href="#tree"/></svg></span><span class="nv"><svg class="i"><use href="#file"/></svg></span><span class="nv"><svg class="i"><use href="#cog"/></svg></span>
+          </div>
+          <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+            <div class="ptool" style="height:56px">
+              <span class="ttl">Gantt</span>
+              <button class="ib sm" aria-label="Nuova attività"><svg class="i"><use href="#plus"/></svg></button>
+              <span class="pick on" style="height:40px">Focus <b>Programma completo</b><svg class="i" style="width:13px;height:13px"><use href="#chevD"/></svg></span>
+              <span style="flex:1"></span>
+              <button class="ib sm g" aria-label="Dettagli"><svg class="i"><use href="#panel"/></svg></button>
+              <button class="ib sm g" aria-label="Visualizza"><svg class="i"><use href="#eye"/></svg></button>
+              <button class="ib sm g" aria-label="Altro"><svg class="i"><use href="#dots"/></svg></button>
+            </div>
+            <div class="gw" style="flex:1 1 auto">
+              <div class="gl" style="flex-basis:340px">
+                <div class="gh"><div class="c-id">ID</div><div class="c-nm">Nome attività</div><div class="c-n">Dur.</div></div>
+                <div class="gbody">
+                  <div class="gt grp" style="height:40px"><div class="c-nm">CIV Opere civili</div><div class="c-n">203</div></div>
+                  <div class="gt" style="height:40px"><div class="c-id">A1010</div><div class="c-nm">Scavi e sbancamenti</div><div class="c-n">25</div></div>
+                  <div class="gt sel" style="height:40px"><div class="c-id"><i class="dot"></i>A1020</div><div class="c-nm">Fondazioni</div><div class="c-n">40</div></div>
+                  <div class="gt" style="height:40px"><div class="c-id">A1025</div><div class="c-nm">Rinterri e drenaggi</div><div class="c-n">15</div></div>
+                  <div class="gt" style="height:40px"><div class="c-id"><i class="dot"></i>A1030</div><div class="c-nm">Strutture in elevazione</div><div class="c-n">131</div></div>
+                </div>
+              </div>
+              <div class="gsplit" style="flex-basis:12px"><i></i></div>
+              <div class="gr">
+                <div class="ts"><b style="left:8px">2026</b><span style="left:8px">Set</span><span style="left:108px">Ott</span><span style="left:208px">Nov</span><span style="left:308px">Dic</span><span style="left:408px">Gen</span></div>
+                <div class="gbody">
+                  <i class="gridv" style="left:100px"></i><i class="gridv" style="left:200px"></i><i class="gridv" style="left:300px"></i><i class="gridv" style="left:400px"></i>
+                  <div class="row grp" style="height:40px"><i class="b sum" style="left:0;right:0;top:15px"></i></div>
+                  <div class="row" style="height:40px"><i class="b a" style="left:0;width:58px;top:12px"><em>A1010</em></i></div>
+                  <div class="row" style="height:40px;background:var(--sel)"><i class="b a" style="left:67px;width:133px;top:12px"></i><i class="b c" style="left:202px;width:55px;top:12px"><em>A1020</em></i></div>
+                  <div class="row" style="height:40px"><i class="b" style="left:260px;width:70px;top:12px"><em>A1025</em></i></div>
+                  <div class="row" style="height:40px"><i class="b c" style="left:260px;right:0;top:12px"></i></div>
+                  <div class="dd" style="left:200px"><b>DD 31/10/26</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sheet" style="left:56px">
+            <div class="grip"></div>
+            <div class="card-h" style="margin-bottom:8px"><h2>A1020 Fondazioni <span class="chip bad">Critica, -10 g</span></h2><div class="acts"><div class="seg"><button class="on">Stato</button><button>Generale</button><button>Legami</button><button>Costi</button></div><button class="ib g" aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></div></div>
+            <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:12px 24px">
+              <div class="form" style="grid-template-columns:120px 1fr"><label>Durata originale</label><div class="fld"><input class="inp n w1" value="40"><span class="u">g</span></div><label>Rimanente</label><div class="fld"><input class="inp n w1" value="12"><span class="u">g</span></div></div>
+              <div class="form" style="grid-template-columns:90px 1fr"><label>Iniziata</label><div class="fld"><input class="inp" style="width:130px" value="21/09/26"></div><label>% fisica</label><div class="fld"><input class="inp n w1" value="70,00"></div></div>
+              <div class="form" style="grid-template-columns:110px 1fr"><label>Vincolo</label><div class="fld"><select class="inp" style="width:150px"><option>nessuno</option></select></div><label>Total float</label><div class="fld"><b style="color:var(--neg)">-10 g</b></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="sbar"><span><b>ED-A_2026-10-31</b> &nbsp; 19 righe</span><span></span></div>
+      </div></div>
+      <ul class="note">
+        <li><b class="k">1</b><span><b>Tabella e Gantt sempre affiancati</b> da 700 px in su: nella tabella restano ID, nome e durata, le altre colonne scorrono. Mai uno sopra l'altro.</span></li>
+        <li><b class="k">2</b><span><b>Barra laterale a sole icone</b>, in una colonna unica da 56 px con due linee di separazione (oggi tre riquadri, ognuno con una freccia).</span></li>
+        <li><b class="k">3</b><span><b>Il foglio dei dettagli si apre a richiesta</b> (pulsante Dettagli, doppio tocco sulla barra, menu del tocco prolungato), occupa il 46% dell'altezza e lascia visibile la riga scelta.</span></li>
+        <li><b class="k">4</b><span><b>Comandi a 44 px</b>, pulsanti con sola icona nella barra del Programma, etichette nei suggerimenti e nel menu Altro.</span></li>
+      </ul>
+    </div>
+    <div>
+      <p class="lbl" style="margin-top:0">Telefono, 390 x 844</p>
+      <div class="frame phone touch">
+        <div class="top" style="height:52px;padding:0 12px"><div class="psw" style="border:0;background:none;padding:0"><b>ED-A_2026-10-31 <svg class="i" style="width:13px;height:13px"><use href="#chevD"/></svg></b><small>Data date 31/10/26</small></div><span class="sp"></span><span class="tib"><svg class="i"><use href="#bell"/></svg><em>7</em></span></div>
+        <div class="band"><svg class="i"><use href="#lock"/></svg><span>Sul telefono il programma si consulta. Per aggiornare l'avanzamento vai su <b>Avanzamento</b>.</span></div>
+        <div style="padding:12px;display:grid;gap:8px;background:var(--bg)">
+          <select class="inp" style="width:100%"><option>Focus: Programma completo</option></select>
+          <div class="tsearch" style="width:100%;background:var(--surface);border-color:var(--line);color:var(--muted)"><svg class="i"><use href="#search"/></svg>Codice o nome</div>
+          <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden">
+            <div class="mrow a"><span><b>A1020</b> Fondazioni<small>21/09/26 A - 17/11/26</small></span><span style="flex:none;text-align:right"><b>70,00%</b><br><span class="chip bad">Critica, -10 g</span></span></div>
+            <div class="mrow"><span><b>A1025</b> Rinterri e drenaggi<small>18/11/26 - 09/12/26</small></span><b>0,00%</b></div>
+            <div class="mrow c"><span><b>A1030</b> Strutture in elevazione<small>18/11/26 - 26/05/27</small></span><span style="flex:none;text-align:right"><b>0,00%</b><br><span class="chip bad">Critica, -10 g</span></span></div>
+          </div>
+        </div>
+        <div class="mtab"><div><svg class="i"><use href="#grid"/></svg>Sintesi</div><div class="on"><svg class="i"><use href="#gantt"/></svg>Programma</div><div><svg class="i"><use href="#pencil"/></svg>Avanzamento</div><div><svg class="i"><use href="#dots"/></svg>Altro</div></div>
+      </div>
+      <ul class="note" style="grid-template-columns:1fr">
+        <li><b class="k">5</b><span>Il telefono non cambia struttura (decisione D-34). Si aggiunge la fascia che spiega la sola lettura e porta ad Avanzamento; il campo della foto usa il pulsante dell'app.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var nav = document.getElementById('nav'), links = nav.querySelectorAll('a'), tavs = document.querySelectorAll('.tav');
+  function mostra() {
+    var id = (location.hash || '#t1').slice(1);
+    if (!document.getElementById(id)) id = 't1';
+    var tutte = /[?&]tutte=1/.test(location.search);
+    tavs.forEach(function (t) { t.classList.toggle('on', tutte || t.id === id); });
+    links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + id); });
+    if (!tutte) window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', mostra);
+  mostra();
+})();
+</script>
+</body>
+</html>

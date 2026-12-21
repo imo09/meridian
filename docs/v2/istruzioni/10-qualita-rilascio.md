@@ -1,6 +1,6 @@
 # 10 - Fase 9, qualità, collaudo e rilascio (T-85 ... T-97, T-103, T-108)
 
-Ordine: T-85, T-86, T-87, T-88, T-103, T-108, T-94, T-95, T-96, T-97, T-90, T-89. Il collaudo di T-97 è obbligatorio: senza esito tutto positivo non si fa il rilascio.
+Ordine: T-85, T-86, T-87, T-88, T-103, T-108, T-94, T-95, T-96, T-97; poi la fase 10 ([11-revisione.md](11-revisione.md), T-109 ... T-126); per ultimi T-90 e T-89 (blocco B30). Il collaudo di T-97 è obbligatorio: senza esito tutto positivo non si fa il rilascio.
 
 Immediatezza e velocità misurate, accessibilità, test del motore, rilascio della 2.0 e verifiche su dispositivi reali.
 
