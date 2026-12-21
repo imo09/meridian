@@ -108,13 +108,20 @@
       App._sentPreview = on;
       if (M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'preview', on, projectId: S.db.activeProject }); } catch (e) { /* */ } }
     },
-    isPhone() { return S.ui.forcePhone || (window.matchMedia && window.matchMedia('(max-width: 640px)').matches); },
+    /* telefono sotto i 700 px di larghezza, anche ruotato (orizzontale con altezza sotto i 500 px); tablet da 700 a 1.180 px */
+    PHONE_MQ: '(max-width: 699px), (orientation: landscape) and (max-height: 499px) and (max-width: 999px)',
+    isPhone() { return !!S.ui.forcePhone || !!(window.matchMedia && window.matchMedia(App.PHONE_MQ).matches); },
+    isTablet() { return !App.isPhone() && !!(window.matchMedia && window.matchMedia('(min-width: 700px) and (max-width: 1180px)').matches); },
+    /* telefono ruotato: Gantt semplificato nella scheda Programma */
+    isLandscape() { return App.isPhone() && !!(window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 499px)').matches); },
 
     render(keepScroll) {
       UI.closePop(); UI.closeContext();
       if (M.Views.ricerca) M.Views.ricerca.close();
       const phone = App.isPhone();
       S.phone = phone;
+      document.body.classList.toggle('phone', phone);
+      document.body.classList.toggle('tablet', App.isTablet());
       const root = document.getElementById('app');
       const r = App.route();
       const first = (location.hash || '').replace(/^#\/?/, '').split(/[/?]/)[0];
@@ -605,7 +612,12 @@
   M.Keys.register({ id: 'toggleSidebar', group: 'Navigazione', label: 'Barra laterale', keys: ['Ctrl+b'], when: () => !App.isPhone(), run: () => M.A.toggleSidebar() });
   window.addEventListener('beforeunload', (ev) => { if (S.saveTimer) S.flush(); if (S.inPreview()) { ev.preventDefault(); ev.returnValue = 'Anteprima non confermata'; return 'Anteprima non confermata'; } });
   let lastPhone = null;
-  window.addEventListener('resize', U.debounce(() => { const ph = App.isPhone(); if (ph !== lastPhone) { lastPhone = ph; App.render(); } }, 200));
+  let lastLand = null;
+  window.addEventListener('resize', U.debounce(() => {
+    const ph = App.isPhone(), ld = App.isLandscape();
+    document.body.classList.toggle('tablet', App.isTablet());
+    if (ph !== lastPhone || ld !== lastLand) { lastPhone = ph; lastLand = ld; App.render(); }
+  }, 200));
   window.addEventListener('online', () => { if (M.Views.avanzamento && M.Views.avanzamento.syncOutbox) M.Views.avanzamento.syncOutbox(true); });
 
   S.on((why) => {
@@ -643,7 +655,7 @@
   window.addEventListener('DOMContentLoaded', async () => {
     await S.init();
     M.Palettes.apply(S.pref('palette'));
-    lastPhone = App.isPhone();
+    lastPhone = App.isPhone(); lastLand = App.isLandscape();
     if (!location.hash) history.replaceState(null, '', '#/' + (S.ui.route || 'portafoglio'));
     const st0 = App.isSolo() ? null : App.navEnter();
     if (st0) { App._lastHash = location.hash; S.ui.sel = st0.sel; S.saveUi(); }

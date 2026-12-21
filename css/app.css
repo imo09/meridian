@@ -281,7 +281,7 @@ button:disabled, .btn[disabled] { opacity: .5; cursor: not-allowed; }
 .wch span { color: var(--muted); font-size: 13px; }
 .wch:hover, .wch:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 0; }
 .wch:first-child { border-color: var(--accent); }
-@media (max-width: 720px) { .welc { grid-template-columns: 1fr; } }
+@media (max-width: 699px) { .welc { grid-template-columns: 1fr; } }
 /* termini del lessico: in Completa sottolineati a puntini e cliccabili, negli altri livelli nome esteso al passaggio del mouse */
 .term { display: inline; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
 .term:hover, .term:focus-visible { color: var(--primary); }
@@ -354,7 +354,7 @@ textarea.inp { resize: vertical; }
 .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 14px; }
 .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 14px; }
 .span2 { grid-column: span 2; }
-@media (max-width: 700px) { .span2 { grid-column: auto; } }
+@media (max-width: 699px) { .span2 { grid-column: auto; } }
 .adv { }
 body:not(.expert) .adv { display: none !important; }
 
