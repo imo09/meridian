@@ -1,4 +1,4 @@
-# 09 - Fase 8, guida e apprendimento (T-77 ... T-84)
+# 09 - Fase 8, guida e apprendimento (T-77 ... T-84, T-106)
 
 La guida diventa il manuale d'uso di meridian, con i concetti nel glossario; le icone i aprono un'info rapida che porta al paragrafo giusto; l'apprendimento guidato insegna usando l'interfaccia vera.
 
@@ -134,6 +134,28 @@ La guida diventa il manuale d'uso di meridian, con i concetti nel glossario; le 
   3. Finale: riepilogo di cosa si è costruito e proposta del percorso "Aggiornamento mensile".
 - **Verifica**: cancellati i dati del browser, il benvenuto compare; il percorso completo crea un progetto schedulato con baseline.
 - **Commit**: `Aggiunge il benvenuto e il percorso Il tuo primo piano`.
+
+## T-106 Correzioni emerse scrivendo la guida
+
+- **Backlog**: nessuna voce nuova; correzioni di testi e difetti trovati provando l'app per i capitoli della guida (diario, righe di T-78 e T-79).
+- **Obiettivo**: l'app dice quello che fa, le etichette concordano con i due lessici e la guida cita le etichette corrette.
+- **Prima leggi**: in `docs/v2/diario.md` le note di T-78 capitoli 1-6 e 7-12; [lessico.md](../riferimenti/lessico.md); i file elencati qui sotto, nei punti indicati.
+- **File**: modifica `js/views/portafoglio.js`, `js/views/struttura.js`, `js/router.js`, `js/views/controllo.js`, `js/commands.js`, `js/views/risorse.js`, `js/views/admin.js`, `js/views/scambio.js`, `js/app.js`, `guida/index.html`, `docs/v2/riferimenti/scorciatoie.md`, `docs/v2/riferimenti/menu-contestuali.md`; altri file solo se una delle etichette qui sotto si trova altrove (cercala con grep).
+- **Passi**:
+  1. Portafoglio, riquadro del ciclo di aggiornamento: "Copia datata nel nodo CURR" diventa "Copia datata in BKG", come in Avanzamento.
+  2. Struttura: la sottopagina dei periodi si chiama come il riquadro, con `L('fperiods')` ("Periodi contabili") sia nel router sia nella pagina; il pulsante "Batch create" diventa "Crea in serie".
+  3. Struttura › Calendari: togli la frase che dice che festività e chiusure del calendario globale sono ereditate da tutti i progetti (il calcolo non le eredita), oppure riscrivila con quello che succede davvero.
+  4. Etichette che non concordano con il lessico costruzioni: "Salva nuova " + baseline (finestra e comando) diventa "Salva " + `L('baseline')` senza aggettivo; "Nuovo " + issue diventa "Aggiungi: " + `L('issue')`; il KPI "{issue} aperti" diventa "{issue} da chiudere"; dove compare "ruolo " seguito dal nome della baseline (es. "ruolo secondaria") il nome va tra virgolette con la forma del lessico ("ruolo "Secondaria""). Controlla il risultato con le due basi.
+  5. Risorse › Assegnazioni: le intestazioni in inglese (Units/Time, Budgeted, Actual, Remaining, At completion) usano `L('upd')`, `L('budgeted')`, `L('actual')`, `L('remaining')`, `L('atCompletion')`.
+  6. Amministrazione › Dati e backup: "meridian 1.0" diventa "meridian 2.0"; il file di backup si chiama `meridian_backup_<data>.json` (minuscolo).
+  7. Scambio dati, import del file di progetto: in `importFile` di `js/views/scambio.js` aggiungi `await` davanti alle chiamate `transferImport(dati)`, così un file modificato o danneggiato mostra il messaggio d'errore invece di finire solo in console.
+  8. Import da Excel: nell'anteprima della mappatura le colonne di date mostrano la data in formato `gg/mm/aaaa` e non il numero seriale di Excel (es. 46174).
+  9. Campanella: "Approva" applica gli stessi controlli del pulsante della pagina Avanzamento › Inserimento e approvazioni; se l'inserimento ha errori il pulsante è spento con il motivo nel suggerimento.
+  10. Riferimenti allineati all'app: in `scorciatoie.md` segna Ctrl+X e Ctrl+V come gestiti dal browser (non registrati in `M.Keys`), aggiungi Canc "Svuota le celle selezionate", segna Ctrl+rotella come gesto del Gantt; lascia F1 (arriva con T-80) e indica Alt+Maiusc+frecce come non ancora presente. In `menu-contestuali.md` allinea il menu del reticolo (Mostra con il solo percorso critico tra le scelte, "Campi nel nodo" come sottomenu).
+  11. Guida: cerca in `guida/index.html` le etichette cambiate ai passi 1-6 e 9 (es. "Batch create", "Periodi finanziari", "Salva nuova", "Units/Time") e aggiorna il testo e i riquadri "Attenzione" che descrivevano i difetti corretti (capitoli 2, 3, 5, 8, 10).
+- **Non fare**: non aggiungere l'eliminazione dei progetti dall'interfaccia né cambiare il comportamento delle proposte dal campo di tipo Legame, Nuova attività e Altro: sono decisioni da prendere a parte.
+- **Verifica**: `node tools/regole.js` a 0; ogni punto provato nell'app con il lessico project management e con quello costruzioni; un file `.meridian.json` modificato a mano mostra il messaggio d'errore; un `.xlsx` con date mostra le date in anteprima.
+- **Commit**: `Corregge testi e difetti emersi scrivendo la guida`.
 
 ## T-84 Percorso "Aggiornamento mensile"
 
