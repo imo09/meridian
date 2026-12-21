@@ -196,7 +196,7 @@
     costSortOff() { S.ui.costSort = ''; S.saveUi(); M.App.render(true); },
     costDim(el) { S.ui.costDim = el.getAttribute('data-k'); S.saveUi(); M.App.render(true); },
     chgAdd() { S.mutate((w) => { w.changes = w.changes || []; w.changes.push({ id: 'V-' + String(w.changes.length + 1).padStart(2, '0'), type: 'Variante', title: 'Nuova variante', amount: 0, status: 'Proposta', date: U.isoOf(U.todayDn()) }); }, { cap: 'cost', affects: false }); },
-    chgDel(el) { const i = Number(el.getAttribute('data-i')); S.mutate((w) => { w.changes.splice(i, 1); }, { cap: 'cost', affects: false }); },
+    chgDel(el) { const i = Number(el.getAttribute('data-i')); const c = (S.P().changes || [])[i]; if (!c) return; if (S.mutate((w) => { w.changes.splice(i, 1); }, { cap: 'cost', affects: false, label: 'Elimina ' + c.id })) UI.toast('Eliminata ' + c.id + '.', 'ok', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } }); },
     costExport() {
       const ctx = VH.ctx(); const p = ctx.p;
       const head = ['ID attività', 'Attività', 'WBS', 'Impresa', 'Descrizione', 'Materiale', 'UM', 'Quantità', 'Costo unitario', 'Importo', 'Q.tà eseguita', 'Consuntivo', 'Distribuzione', 'Natura', 'Conto', 'Con manodopera'];

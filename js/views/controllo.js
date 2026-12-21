@@ -411,7 +411,7 @@
     irEdit(el) { M.Views.controllo.editIR(el.getAttribute('data-k'), el.getAttribute('data-id')); },
     irEditOk(el) { M.Views.controllo.saveIR(el.getAttribute('data-k'), el.getAttribute('data-id')); },
     thAdd() { S.mutate((w) => { w.thresholds = w.thresholds || []; w.thresholds.push({ id: U.uid('th'), param: 'SPI', wbsId: (w.wbs.find((x) => !x.parent) || {}).id, op: '<', value: 0.9, prio: 'Media', owner: S.user().name }); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); },
-    thDel(el) { const i = Number(el.getAttribute('data-i')); S.mutate((w) => { w.thresholds.splice(i, 1); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost' }); }
+    thDel(el) { const i = Number(el.getAttribute('data-i')); const t = (S.P().thresholds || [])[i]; if (!t) return; if (S.mutate((w) => { w.thresholds.splice(i, 1); }, { affects: false, cap: S.can('schedule') ? 'schedule' : 'cost', label: 'Elimina soglia ' + t.param })) UI.toast('Soglia ' + t.param + ' eliminata.', 'ok', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } }); }
   });
   Object.assign(M.C, {
     blAssign(el) { const k = el.getAttribute('data-k'); S.mutate((w) => { w.baselines = w.baselines || {}; w.baselines[k] = el.value; }, { affects: false, cap: 'baseline' }); },
