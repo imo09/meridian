@@ -1,8 +1,8 @@
 # meridian 2.0 - lavoro a blocchi
 
-Il lavoro della 2.0 è diviso in 23 blocchi: **una sessione (chat) per blocco**, poi si apre una sessione nuova. I blocchi seguono l'ordine dei task (con le eccezioni del [README](README.md)) e sono dimensionati per stare dentro una sessione senza riassunti automatici del contesto.
+Il lavoro della 2.0 è diviso in 24 blocchi: **una sessione (chat) per blocco**, poi si apre una sessione nuova. I blocchi seguono l'ordine dei task (con le eccezioni del [README](README.md)) e sono dimensionati per stare dentro una sessione senza riassunti automatici del contesto.
 
-Aggiornato al 20/12/2026.
+Aggiornato al 21/12/2026.
 
 ## 1. Come si usa
 
@@ -44,8 +44,9 @@ Aggiornato al 20/12/2026.
 | B19 | T-78 capitoli 7-12, T-79 | Costi e ricavi, Risorse, Stampe, Scambio dati, Impostazioni, Navigazione; Glossario | 235 | - |
 | B20 | T-80, T-81, T-82, T-83, T-106 | Info rapida, livelli e pannello Guida, controllo delle ancore; motore dei percorsi guidati, Il tuo primo piano; correzioni emerse scrivendo la guida | 275 | - |
 | B21 | T-84, T-107, T-85, T-86, T-87, T-88 | Aggiornamento mensile guidato; immediatezza in tutta l'app, prestazioni, accessibilità e contrasti, test del motore | 275 | fase 8 (con T-84) |
-| B22 | T-103, T-94, T-95, T-96 | Telefono e tablet (ipotesi da confermare all'inizio del blocco); progetto di riferimento, generatori dei progetti di collaudo, scenari completi automatici | 270 | - |
-| B23 | T-97, T-90, T-89 | Controlli trasversali, copertura, collaudo unico; prove su dispositivi reali (con te), rilascio della 2.0 | 230 | fase 9 |
+| B22 | T-103 | Telefono e tablet con le ipotesi confermate: soglie, quattro schede, Programma con Gantt in orizzontale, modulo da campo e approvazioni sul telefono; tablet con foglio dei dettagli, bersagli da 40 px, tabella e gesti al dito; verifiche a tre formati | 260 | - |
+| B23 | T-108, T-94, T-95, T-96 | Scambio dell'avanzamento tra telefono e computer con un file; progetto di riferimento, generatori dei progetti di collaudo, scenari completi automatici | 280 | - |
+| B24 | T-97, T-90, T-89 | Controlli trasversali, copertura, collaudo unico; prove su dispositivi reali (con te), rilascio della 2.0 | 230 | fase 9 |
 
 ## 4. Cosa guardare a fine fase (facoltativo, consigliato)
 
@@ -57,4 +58,4 @@ Aggiornato al 20/12/2026.
 6. **Fase 6 (B15)**: curve con cursori, ricavi, rischi, risultato di commessa.
 7. **Fase 7 (B17)**: Centro stampe e un PDF del report mensile; un aggiornamento fatto passando dall'Assistente IA.
 8. **Fase 8 (B21)**: guida, info rapida, percorsi guidati.
-9. **Fase 9 (B23)**: esito del collaudo in `docs/v2/collaudo.md` e prove sui dispositivi. All'inizio di B22 servono le tue risposte alle ipotesi su telefono e tablet (T-103).
+9. **Fase 9 (B24)**: esito del collaudo in `docs/v2/collaudo.md` e prove sui dispositivi. Dopo B22 e B23 conviene provare l'app su un telefono e un tablet veri, con il giro telefono, computer, approvazione.

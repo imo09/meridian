@@ -39,7 +39,7 @@ Aggiornato al 20/12/2026.
 - **D-31 Assistente IA**: meridian prepara prompt specifici e un estratto dei dati da passare a un assistente di intelligenza artificiale scelto da chi usa l'app, e reimporta la risposta in un formato dichiarato, sempre con anteprima e annullabile. L'app non si collega a nessun servizio e non chiede chiavi: i dati escono solo con una copia fatta dall'utente. Nessun nome di prodotti o fornitori. La regola sul non citare strumenti di intelligenza artificiale riguarda come si scrive il codice, non questa funzione.
 - **D-32 Celle come un foglio**: nella tabella del Programma (e nelle altre tabelle) si selezionano intervalli di celle, si copiano verso Excel e si incollano; ogni colonna è dichiarata modificabile o in sola lettura con il motivo.
 - **D-33 Programma compatto**: i comandi del Programma stanno in una sola riga di pulsanti piccoli; la ricerca è solo quella della barra superiore; Focus e Percorsi critici sono due righe distinte, chiuse quando si apre la pagina ed espandibili; l'intestazione grande della pagina sparisce, per dare spazio al Gantt.
-- **D-34 Telefono e tablet**: la revisione si fa per ultima, su ipotesi scritte nella scheda T-103 e da confermare prima di eseguirla.
+- **D-34 Telefono e tablet**: la revisione si fa per ultima, su ipotesi scritte nella scheda T-103. Confermate il 21/12/2026: soglia del telefono a 700 px, Gantt in orizzontale in sola lettura sul telefono, gesti sul tablet con tocco prolungato di 300 ms e movimento, scambio dei dati tra telefono e computer con un file (T-108), attenzione alla leggibilità dei dati e all'ordine dell'interfaccia.
 
 ## 2. Voci della 2.0
 
@@ -207,7 +207,8 @@ Aggiornato al 20/12/2026.
 
 ### MOB - Telefono e tablet
 
-- **MOB-01** Revisione dell'uso su telefono e tablet, su ipotesi da confermare. Media. T-103.
+- **MOB-01** Revisione dell'uso su telefono e tablet, sulle ipotesi confermate (D-34). Media. T-103.
+- **MOB-02** Scambio dell'avanzamento tra telefono e computer con un file, con anteprima e approvazione. Media. T-108.
 
 ## 3. Rinviate dopo la 2.0
 
