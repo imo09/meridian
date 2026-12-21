@@ -82,6 +82,7 @@
       const tr = A.traceInfo(ctx);
       let rows = A.buildRows(ctx, tr);
       if (extra && extra.filter) rows = prune(rows.filter((r) => r.g || extra.filter(r.a)));
+      if (o.summary) rows = rows.filter((r) => r.g || r.a.type === 'start' || r.a.type === 'finish');
       const cks = A.cols().filter((k) => k !== 'level' || tr).slice(0, o.cols || 6);
       const F = VH.fieldsAll();
       const out = [];
@@ -155,7 +156,7 @@
     } });
 
   register({ id: 'gantt', label: 'Gantt', paper: 'A3', orient: 'landscape', excel: true,
-    opts: [{ k: 'focusId', label: 'Focus', type: 'select', values: focusValues, def: '' }, { k: 'zoom', label: 'Scala del tempo', type: 'select', values: () => ZOOMS, def: '' }, { k: 'fitPages', label: 'Adatta a N pagine in larghezza', type: 'number', def: 1 }, { k: 'wbsBreak', label: () => 'Interruzione di pagina per ' + L('wbs'), type: 'check', def: false }, { k: 'baseline', label: () => 'Mostra la ' + low('baseline'), type: 'check', def: false }, { k: 'legend', label: 'Legenda', type: 'check', def: true }],
+    opts: [{ k: 'focusId', label: 'Focus', type: 'select', values: focusValues, def: '' }, { k: 'zoom', label: 'Scala del tempo', type: 'select', values: () => ZOOMS, def: '' }, { k: 'fitPages', label: 'Adatta a N pagine in larghezza', type: 'number', def: 1 }, { k: 'wbsBreak', label: () => 'Interruzione di pagina per ' + L('wbs'), type: 'check', def: false }, { k: 'baseline', label: () => 'Mostra la ' + low('baseline'), type: 'check', def: false }, { k: 'summary', label: () => 'Solo i riassuntivi ' + L('wbs'), type: 'check', def: false }, { k: 'legend', label: 'Legenda', type: 'check', def: true }],
     blocks(o, ctx) { return ganttBlocks(o, ctx); } });
 
   register({ id: 'lookahead', label: 'Look-ahead di cantiere', paper: 'A3', orient: 'landscape', excel: true,

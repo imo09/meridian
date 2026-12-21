@@ -80,6 +80,37 @@
       });
     },
     newItem, st, snaps,
+    currentPackage() { const id = st().pkgId; return id && M.PrintPkg ? M.PrintPkg.get(id) : null; },
+    /* elenco dei pacchetti con i comandi del pacchetto scelto */
+    packagesHtml() {
+      if (!M.PrintPkg) return '';
+      const s = st(); const cur = M.Views.stampe.currentPackage();
+      const li = M.PrintPkg.list().map((p) => '<button type="button" class="li' + (cur && cur.id === p.id ? ' on' : '') + '" aria-pressed="' + !!(cur && cur.id === p.id) + '" data-a="prPkg" data-id="' + esc(p.id) + '">' + esc(p.name) + (p.builtIn ? (M.PrintPkg.modified(p) ? ' <span class="chip warn">modificato</span>' : ' <span class="chip info">predefinito</span>') : '') + '</button>').join('');
+      const b = (a, l, dis) => '<button type="button" class="btn sm" data-a="' + a + '"' + (dis ? ' disabled' : '') + '>' + l + '</button>';
+      return '<div class="pr-pk list">' + li + '</div><div class="acts">' + b('pkgSave', cur ? 'Salva pacchetto' : 'Salva pacchetto...', !s.items.length) + b('pkgSaveNew', 'Salva come nuovo', !s.items.length) +
+        (cur ? b('pkgDup', 'Duplica') + (cur.builtIn ? '' : b('pkgRen', 'Rinomina') + b('pkgDel', 'Elimina')) + (cur.builtIn && M.PrintPkg.modified(cur) ? b('pkgRestore', 'Ripristina originale') : '') : '') + '</div>' +
+        (cur ? '<p class="small muted">Pacchetto scelto: <b>' + esc(cur.name) + '</b>. Le modifiche agli elementi restano nella pagina finché non salvi.</p>' : '');
+    },
+    /* carica un pacchetto: elementi, opzioni, modello e uscita */
+    loadPackage(id) {
+      const p = M.PrintPkg && M.PrintPkg.get(id); if (!p) return;
+      const s = st(); const missing = [];
+      s.items = (p.items || []).map((x) => {
+        const it = newItem(x.printable, { title: x.title, paper: x.paper || '', orient: x.orient || '' }); if (!it) return null;
+        it.opts = Object.assign(M.Printables.defaults(x.printable), U.clone(x.opts || {}));
+        if (it.opts.focusId && !M.Focus.get(it.opts.focusId)) { missing.push(it.opts.focusId); it.opts.focusId = 'full'; }
+        return it;
+      }).filter(Boolean);
+      s.tplId = M.PrintTpl.get(p.pageTemplateId) ? p.pageTemplateId : 'tpl-std-v';
+      s.output = p.output || 'unico'; s.toc = p.toc !== false; s.embedData = !!p.embedData; s.pkgId = p.id;
+      save();
+      if (missing.length) UI.toast('Focus non presente in questo progetto (' + missing.join(', ') + '): si usa "Programma completo".', 'warn');
+    },
+    /* il pacchetto come si salva: elementi senza gli identificativi della pagina */
+    packageOf(name, base) {
+      const s = st();
+      return Object.assign({}, base || {}, { name, pageTemplateId: s.tplId, output: s.output, toc: !!s.toc, embedData: !!s.embedData, items: s.items.map((it) => ({ printable: it.printable, title: it.title, paper: it.paper || '', orient: it.orient || '', opts: U.clone(it.opts || {}) })) });
+    },
     /* apre il Centro stampe con gli elementi indicati */
     open(items) { const s = st(); s.items = items.filter(Boolean); delete s.pkgId; S.saveUi(); M.App.go('stampe'); },
     /* prepara e genera: { kind: 'pdf' | 'zip', bytes, pages, name } */
@@ -135,10 +166,35 @@
     }
   }
   let lastUrl = null;
+  /* modifica dei pacchetti nel database, con l'immissione nel registro */
+  function pkgWrite(label, fn) { const before = (S.db.printPackages || []).length; fn(); S.logDb(label, [{ type: 'pkg', id: '', code: label, field: 'pacchetti', before, after: (S.db.printPackages || []).length }]); S.save(); }
 
   M.A = M.A || {}; M.C = M.C || {}; M.I = M.I || {};
   Object.assign(M.A, {
     prClear() { st().items = []; delete st().pkgId; save(); },
+    prPkg(el) { M.Views.stampe.loadPackage(el.getAttribute('data-id')); },
+    pkgSave() {
+      const cur = M.Views.stampe.currentPackage();
+      if (!cur) { M.A.pkgSaveNew(); return; }
+      pkgWrite('Salva il pacchetto "' + cur.name + '"', () => M.PrintPkg.save(M.Views.stampe.packageOf(cur.name, cur)));
+      UI.toast('Pacchetto "' + cur.name + '" salvato.', 'ok');
+    },
+    pkgSaveNew() {
+      UI.prompt('Salva come nuovo pacchetto', 'Nome del pacchetto', '', (v) => {
+        if (!v) return; let p = null;
+        pkgWrite('Nuovo pacchetto "' + v + '"', () => { p = M.PrintPkg.save(Object.assign(M.Views.stampe.packageOf(v), { id: U.uid('pkg'), builtIn: false })); });
+        st().pkgId = p.id; save(); UI.toast('Pacchetto "' + v + '" salvato: si usa in tutti i progetti.', 'ok');
+      });
+    },
+    pkgDup() { const cur = M.Views.stampe.currentPackage(); if (!cur) return; let p = null; pkgWrite('Duplica il pacchetto "' + cur.name + '"', () => { p = M.PrintPkg.duplicate(cur.id); }); st().pkgId = p.id; save(); UI.toast('Creato "' + p.name + '".', 'ok'); },
+    pkgRen() { const cur = M.Views.stampe.currentPackage(); if (!cur || cur.builtIn) return; UI.prompt('Rinomina il pacchetto', 'Nome', cur.name, (v) => { if (!v) return; pkgWrite('Rinomina il pacchetto "' + cur.name + '"', () => { M.PrintPkg.get(cur.id).name = v; }); save(); }); },
+    pkgDel() {
+      const cur = M.Views.stampe.currentPackage(); if (!cur || cur.builtIn) return; let r = null;
+      pkgWrite('Elimina il pacchetto "' + cur.name + '"', () => { r = M.PrintPkg.remove(cur.id); });
+      delete st().pkgId; save();
+      UI.toast('Pacchetto "' + cur.name + '" eliminato.', 'ok', { action: { label: 'Annulla', run: () => { pkgWrite('Ripristina il pacchetto "' + r.pkg.name + '"', () => { S.db.printPackages.splice(r.index, 0, r.pkg); }); st().pkgId = r.pkg.id; save(); } } });
+    },
+    pkgRestore() { const cur = M.Views.stampe.currentPackage(); if (!cur || !cur.builtIn) return; pkgWrite('Ripristina l\'originale del pacchetto "' + cur.name + '"', () => M.PrintPkg.restore(cur.id)); M.Views.stampe.loadPackage(cur.id); UI.toast('Ripristinato il pacchetto originale.', 'ok'); },
     prRemove(el) { const s = st(); s.items = s.items.filter((x) => x.id !== el.getAttribute('data-id')); save(); },
     prMove(el) { const s = st(); const i = s.items.findIndex((x) => x.id === el.getAttribute('data-id')); const j = i + Number(el.getAttribute('data-d')); if (i < 0 || j < 0 || j >= s.items.length) return; const [x] = s.items.splice(i, 1); s.items.splice(j, 0, x); save(); },
     prOut(el) { st().output = el.getAttribute('data-k'); save(); },

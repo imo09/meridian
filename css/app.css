@@ -957,6 +957,7 @@ td[data-letter]::after { content: attr(data-letter); position: absolute; top: 1p
 .pr-tplprev { margin-top: 10px; }
 .acts.col { flex-direction: column; align-items: stretch; }
 .pr-job { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.pr-job[hidden] { display: none; }
 .pr-bar { height: 8px; background: var(--line-2); border-radius: 4px; overflow: hidden; }
 .pr-bar i { display: block; height: 100%; background: var(--primary); transition: width .15s; }
 .pr-frame { width: 100%; height: 72vh; border: 1px solid var(--line); background: var(--line-2); }

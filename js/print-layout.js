@@ -50,11 +50,13 @@
     const put = (block, x, h, w, slice) => { page.items.push({ block, x, y, w, h, slice: slice || null }); y += h; };
     const ensure = (h) => { if (!page || (page.items.length && left() < h)) newPage(); };
     newPage();
-    (blocks || []).forEach((b) => {
+    /* altezza di un grafico non diviso, per non lasciare il suo titolo da solo in fondo alla pagina */
+    const svgH = (b) => { if (!b || b.type !== 'svg' || b.split === 'x') return ROW * 3; const W0 = b.crop ? b.crop.x1 - b.crop.x0 : b.w; return Math.min(A.h - TITLE_H - SPACE, b.h * Math.min(1.2, A.w / W0)); };
+    (blocks || []).forEach((b, bi) => {
       if (!b) return;
       if (page.items.length) y += SPACE;
       if (b.type === 'pagebreak') { if (page.items.length) newPage(); return; }
-      if (b.type === 'title') { ensure(TITLE_H + ROW * 3); put(b, A.x, TITLE_H, A.w); return; }
+      if (b.type === 'title') { ensure(TITLE_H + SPACE + svgH(blocks[bi + 1])); put(b, A.x, TITLE_H, A.w); return; }
       if (b.type === 'text') {
         const sz = b.size || 9, lh = sz * 1.35; const lines = wrap(b.text, sz, A.w);
         let i = 0;
