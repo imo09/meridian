@@ -110,7 +110,7 @@
     paste: E('Incolla da Excel', 'Incolla una tabella copiata da Excel: mappatura colonne, validazione per cella, annulla. I legami si scrivono come testo ("A1020 FS+2").', 'Attività, legami, assegnazioni, avanzamento o righe di costo.', 'Per modifiche in blocco senza passare da un file.', 'g-programma-celle'),
     export: E('Export e fedeltà', 'Excel/CSV con modello, PDF e immagine delle viste, XER, PMXML (XML) e MSPDI (XML). Ogni export segnala cosa non è rappresentabile nel formato.', 'Nulla.', 'Per consegnare il programma o lavorare con altri software. Nessuna promessa di round trip perfetto con XER.', 'g-scambio-formati'),
     roles: E('Ruoli e permessi', 'I permessi dipendono dal ruolo e dal ramo OBS, non dal dispositivo. Sul telefono l\'app è sempre in sola lettura.', 'Cosa ogni utente può vedere e modificare.', 'Alla creazione degli utenti.', 'g-impostazioni-utenti'),
-    guideMode: E('Modalità guida', 'Mostra tutte le icone i. Spenta, restano solo quelle essenziali.', 'Solo l\'interfaccia.', 'Spegnila quando conosci l\'app.', 'g-impostazioni-preferenze'),
+    guideMode: E('Modalità guida', 'Tre livelli: Disattivata nasconde tutte le icone i; Essenziale mostra solo quelle dei concetti chiave; Completa le mostra tutte e rende cliccabili gli acronimi, sottolineati a puntini.', 'Solo l\'interfaccia.', 'Completa mentre impari, Essenziale o Disattivata quando conosci l\'app.', 'g-impostazioni-preferenze-guida'),
     expert: E('Base ed Esperto', 'In Base i campi avanzati (tipo di durata, calendario dei {~lag}, opzioni di calcolo) sono nascosti.', 'Solo l\'interfaccia.', 'Base per chi aggiorna, Esperto per chi pianifica.', 'g-impostazioni-preferenze'),
     phone: E('Telefono in sola lettura', 'Su telefono meridian mostra Sintesi, Programma e Controllo senza modifiche.', 'Nulla.', 'Per consultare il programma in cantiere o in riunione.', 'g-primi-passi-aprire')
   };
@@ -120,29 +120,50 @@
   const k = (x) => M.U.keur(x);
   const lo = (key) => M.Lex.low(M.L(key));
   const EVI = {
-    BAC: { f: 'Somma dei budget di tutte le attività', say: (e) => 'Il progetto, come pianificato, costa ' + k(e.BAC) + '.', light: () => null, act: 'Si aggiorna solo con varianti approvate.' },
-    PV: { f: 'Budget della {~baseline} distribuito sulle sue date fino alla {~dataDate}', say: (e) => 'Alla ' + lo('dataDate') + ' avremmo dovuto produrre ' + k(e.PV) + ' di lavoro.', light: () => null, act: 'Riferimento per {sv} e {spi}.' },
-    EV: { f: 'Budget x % di completamento', say: (e) => 'Il lavoro fatto vale ' + k(e.EV) + ' a prezzi di budget.', light: () => null, act: 'Dipende da percentuali stimate bene: preferisci {physPct} o Quantità.' },
-    AC: { f: 'Ore effettive x tariffe + consuntivo delle righe di costo', say: (e) => 'Per farlo abbiamo speso ' + k(e.AC) + '.', light: () => null, act: 'Controlla che i consuntivi siano completi alla {~cutoff|esteso}.' },
-    SV: { f: '{ev} - {pv}', say: (e) => (e.SV < 0 ? 'Siamo indietro di ' + k(-e.SV) + ' di lavoro rispetto al piano.' : 'Siamo avanti di ' + k(e.SV) + ' di lavoro rispetto al piano.'), light: (e) => (e.SV >= 0 ? 'ok' : e.PV && e.SV / e.PV >= -0.05 ? 'warn' : 'bad'), act: 'Se rosso: verifica le attività critiche in ritardo e il percorso critico.' },
-    SPI: { f: '{ev} / {pv}', say: (e) => 'Stiamo producendo ' + pctS(e.SPI || 0) + ' del lavoro previsto a questa data.', light: (e) => (e.SPI === null ? null : e.SPI >= 0.95 ? 'ok' : e.SPI >= 0.9 ? 'warn' : 'bad'), act: 'Sotto 0,90: piano di recupero sulle critiche. Verso fine lavori tende a 1: guarda anche l\'indicatore {es|esteso}.' },
-    CV: { f: '{ev} - {ac}', say: (e) => (e.CV < 0 ? 'Abbiamo speso ' + k(-e.CV) + ' più del valore prodotto.' : 'Abbiamo speso ' + k(e.CV) + ' meno del valore prodotto.'), light: (e) => (e.CV >= 0 ? 'ok' : e.EV && e.CV / e.EV >= -0.05 ? 'warn' : 'bad'), act: 'Se rosso: analizza per impresa e per conto dove si concentra lo scostamento.' },
-    CPI: { f: '{ev} / {ac}', say: (e) => 'Per ogni euro speso produciamo ' + M.U.num(e.CPI || 0, 2) + ' € di lavoro.', light: (e) => (e.CPI === null ? null : e.CPI >= 0.95 ? 'ok' : e.CPI >= 0.9 ? 'warn' : 'bad'), act: 'Sotto 0,90: rivedi produttività, prezzi e stima a finire.' },
-    EAC: { f: '{bac} / {cpi} (metodo modificabile)', say: (e) => 'Se si continua così il progetto costerà ' + k(e.EAC) + '.', light: (e) => (e.EAC <= e.BAC ? 'ok' : e.EAC <= e.BAC * 1.05 ? 'warn' : 'bad'), act: 'Confrontala con il valore contrattuale per il margine atteso.' },
-    ETC: { f: '{eac} - {ac}', say: (e) => 'Per finire servono ancora ' + k(e.ETC) + '.', light: () => null, act: 'Base del cash flow futuro.' },
-    VAC: { f: '{bac} - {eac}', say: (e) => (e.VAC < 0 ? 'A fine lavori sforeremo il budget di ' + k(-e.VAC) + '.' : 'A fine lavori resteremo sotto budget di ' + k(e.VAC) + '.'), light: (e) => (e.VAC >= 0 ? 'ok' : e.VAC >= -0.05 * e.BAC ? 'warn' : 'bad'), act: 'Se rosso: serve un piano di recupero dei costi o una variante.' },
-    TCPI: { f: '({bac} - {ev}) / ({bac} - {ac})', say: (e) => 'Per chiudere nel budget serve d\'ora in poi un\'efficienza di ' + M.U.num(e.TCPI || 0, 2) + ', contro ' + M.U.num(e.CPI || 0, 2) + ' attuale.', light: (e) => (e.TCPI === null ? null : e.TCPI <= 1 ? 'ok' : e.TCPI <= 1.1 ? 'warn' : 'bad'), act: 'Sopra 1,10 il budget non è più realistico: rivedi il valore {eac}.' }
+    BAC: { cosa: 'Il budget totale del progetto: quanto costa il lavoro come è stato pianificato.', f: 'Somma dei budget di tutte le attività', say: (e) => 'Il progetto, come pianificato, costa ' + k(e.BAC) + '.', light: () => null, act: 'Si aggiorna solo con varianti approvate.' },
+    PV: { cosa: 'Il valore del lavoro che la {~baseline} prevedeva di aver fatto alla {~dataDate}.', f: 'Budget della {~baseline} distribuito sulle sue date fino alla {~dataDate}', say: (e) => 'Alla ' + lo('dataDate') + ' avremmo dovuto produrre ' + k(e.PV) + ' di lavoro.', light: () => null, act: 'Riferimento per {sv} e {spi}.' },
+    EV: { cosa: 'Il valore, a prezzi di budget, del lavoro fatto davvero alla {~dataDate}.', f: 'Budget x % di completamento', say: (e) => 'Il lavoro fatto vale ' + k(e.EV) + ' a prezzi di budget.', light: () => null, act: 'Dipende da percentuali stimate bene: preferisci {physPct} o Quantità.' },
+    AC: { cosa: 'Quanto si è speso davvero per il lavoro fatto.', f: 'Ore effettive x tariffe + consuntivo delle righe di costo', say: (e) => 'Per farlo abbiamo speso ' + k(e.AC) + '.', light: () => null, act: 'Controlla che i consuntivi siano completi alla {~cutoff|esteso}.' },
+    SV: { cosa: 'La differenza tra il lavoro fatto e quello previsto, espressa in euro.', f: '{ev} - {pv}', say: (e) => (e.SV < 0 ? 'Siamo indietro di ' + k(-e.SV) + ' di lavoro rispetto al piano.' : 'Siamo avanti di ' + k(e.SV) + ' di lavoro rispetto al piano.'), light: (e) => (e.SV >= 0 ? 'ok' : e.PV && e.SV / e.PV >= -0.05 ? 'warn' : 'bad'), act: 'Se rosso: verifica le attività critiche in ritardo e il percorso critico.' },
+    SPI: { cosa: 'Quanto lavoro si è prodotto rispetto a quello previsto alla {~dataDate}.', f: '{ev} / {pv}', say: (e) => 'Stiamo producendo ' + pctS(e.SPI || 0) + ' del lavoro previsto a questa data.', light: (e) => (e.SPI === null ? null : e.SPI >= 0.95 ? 'ok' : e.SPI >= 0.9 ? 'warn' : 'bad'), act: 'Sotto 0,90: piano di recupero sulle critiche. Verso fine lavori tende a 1: guarda anche l\'indicatore {es|esteso}.' },
+    CV: { cosa: 'La differenza tra il valore del lavoro fatto e quanto è costato.', f: '{ev} - {ac}', say: (e) => (e.CV < 0 ? 'Abbiamo speso ' + k(-e.CV) + ' più del valore prodotto.' : 'Abbiamo speso ' + k(e.CV) + ' meno del valore prodotto.'), light: (e) => (e.CV >= 0 ? 'ok' : e.EV && e.CV / e.EV >= -0.05 ? 'warn' : 'bad'), act: 'Se rosso: analizza per impresa e per conto dove si concentra lo scostamento.' },
+    CPI: { cosa: 'Il valore prodotto per ogni euro speso.', f: '{ev} / {ac}', say: (e) => 'Per ogni euro speso produciamo ' + M.U.num(e.CPI || 0, 2) + ' € di lavoro.', light: (e) => (e.CPI === null ? null : e.CPI >= 0.95 ? 'ok' : e.CPI >= 0.9 ? 'warn' : 'bad'), act: 'Sotto 0,90: rivedi produttività, prezzi e stima a finire.' },
+    EAC: { cosa: 'Quanto costerà il progetto alla fine, se l\'andamento resta quello di oggi.', f: '{bac} / {cpi} (metodo modificabile)', say: (e) => 'Se si continua così il progetto costerà ' + k(e.EAC) + '.', light: (e) => (e.EAC <= e.BAC ? 'ok' : e.EAC <= e.BAC * 1.05 ? 'warn' : 'bad'), act: 'Confrontala con il valore contrattuale per il margine atteso.' },
+    ETC: { cosa: 'Quanto resta da spendere per finire il lavoro.', f: '{eac} - {ac}', say: (e) => 'Per finire servono ancora ' + k(e.ETC) + '.', light: () => null, act: 'Base del cash flow futuro.' },
+    VAC: { cosa: 'Il margine o lo sforamento atteso a fine lavori rispetto al budget.', f: '{bac} - {eac}', say: (e) => (e.VAC < 0 ? 'A fine lavori sforeremo il budget di ' + k(-e.VAC) + '.' : 'A fine lavori resteremo sotto budget di ' + k(e.VAC) + '.'), light: (e) => (e.VAC >= 0 ? 'ok' : e.VAC >= -0.05 * e.BAC ? 'warn' : 'bad'), act: 'Se rosso: serve un piano di recupero dei costi o una variante.' },
+    TCPI: { cosa: 'L\'efficienza dei costi che serve d\'ora in poi per chiudere nel budget.', f: '({bac} - {ev}) / ({bac} - {ac})', say: (e) => 'Per chiudere nel budget serve d\'ora in poi un\'efficienza di ' + M.U.num(e.TCPI || 0, 2) + ', contro ' + M.U.num(e.CPI || 0, 2) + ' attuale.', light: (e) => (e.TCPI === null ? null : e.TCPI <= 1 ? 'ok' : e.TCPI <= 1.1 ? 'warn' : 'bad'), act: 'Sopra 1,10 il budget non è più realistico: rivedi il valore {eac}.' }
   };
 
   /* titolo dal lessico (forma estesa e, se diversa, la breve tra parentesi), formula e azione con i segnaposto */
   Object.entries(EVI).forEach(([key, e]) => {
-    const f = e.f, act = e.act; delete e.f; delete e.act;
+    const f = e.f, act = e.act, cosa = e.cosa; delete e.f; delete e.act; delete e.cosa;
+    /* formula con i segnaposto, per disegnarla con i termini cliccabili (UI.formula) */
+    Object.defineProperty(e, 'fx', { value: f });
     e.lx = key.toLowerCase();
     e.guida = 'g-gl-' + e.lx;
     Object.defineProperty(e, 't', { enumerable: true, get: () => { const l = M.L(e.lx, 'esteso'), b = M.L(e.lx); return l === b ? l : l + ' (' + b + ')'; } });
     Object.defineProperty(e, 'short', { enumerable: true, get: () => M.L(e.lx) });
-    lazy(e, { f, act });
+    lazy(e, { cosa, f, act });
   });
 
-  M.Info = { I, EVI };
+  /* paragrafo della guida di ogni modulo e sottopagina (pulsante "?" e F1): chiave modulo o modulo/sottopagina */
+  const PAGES = {
+    portafoglio: 'g-portafoglio-eps',
+    programma: 'g-programma', 'programma/gantt': 'g-programma-gantt', 'programma/reticolo': 'g-programma-reticolo', 'programma/schedulazione': 'g-programma-schedulazione',
+    avanzamento: 'g-avanzamento', 'avanzamento/ciclo': 'g-avanzamento-ciclo', 'avanzamento/inserimento': 'g-avanzamento-inserimento', 'avanzamento/campo': 'g-avanzamento-campo',
+    controllo: 'g-controllo', 'controllo/ev': 'g-controllo-indici', 'controllo/baseline': 'g-controllo-baseline', 'controllo/risultato': 'g-controllo-risultato', 'controllo/issue-rischi': 'g-controllo-issue', 'controllo/soglie': 'g-controllo-soglie',
+    costi: 'g-costi', 'costi/sintesi': 'g-costi-righe', 'costi/ricavi': 'g-costi-ricavi', 'costi/curve': 'g-costi-ricavi', 'costi/materiali': 'g-costi-righe', 'costi/cashflow': 'g-costi-cashflow', 'costi/contratto': 'g-costi-contratto',
+    risorse: 'g-risorse', 'risorse/profilo': 'g-risorse-profilo', 'risorse/assegnazioni': 'g-risorse-assegnazioni', 'risorse/anagrafica': 'g-struttura-risorse',
+    stampe: 'g-stampe-centro',
+    struttura: 'g-struttura', 'struttura/eps': 'g-portafoglio-eps', 'struttura/wbs': 'g-struttura-progetto', 'struttura/calendari': 'g-struttura-calendari', 'struttura/risorse': 'g-struttura-risorse', 'struttura/codici': 'g-struttura-codici',
+    'struttura/curve': 'g-struttura-curve', 'struttura/periodi': 'g-struttura-periodi', 'struttura/tavole': 'g-struttura-tavole', 'struttura/prezzi': 'g-struttura-prezzi',
+    scambio: 'g-scambio', 'scambio/export': 'g-scambio-formati', 'scambio/import': 'g-scambio-formati-importare', 'scambio/assistente': 'g-scambio-assistente',
+    amministrazione: 'g-impostazioni-utenti', 'amministrazione/utenti': 'g-impostazioni-utenti', 'amministrazione/calcolo': 'g-impostazioni-calcolo', 'amministrazione/dati': 'g-impostazioni-dati', 'amministrazione/catalogo': 'g-impostazioni-preferenze-guida',
+    impostazioni: 'g-impostazioni', 'impostazioni/aspetto': 'g-primi-passi-aspetto', 'impostazioni/interfaccia': 'g-impostazioni-preferenze', 'impostazioni/scorciatoie': 'g-impostazioni-scorciatoie', 'impostazioni/gesti': 'g-impostazioni-gesti',
+    'impostazioni/guida': 'g-impostazioni-preferenze-guida', 'impostazioni/lessico': 'g-impostazioni-lessico',
+    finestra: 'g-navigazione-indietro-finestra'
+  };
+  const page = (r) => (r && r.sub && PAGES[r.mod + '/' + r.sub]) || (r && PAGES[r.mod]) || 'g-primi-passi';
+
+  M.Info = { I, EVI, PAGES, page };
 })(window.M = window.M || {});

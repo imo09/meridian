@@ -9,6 +9,7 @@
     interfaccia: 'Disposizione di barre e pannelli. Quasi tutto si cambia anche trascinando; qui si ritrovano le scelte e si torna al predefinito.',
     scorciatoie: 'Clic su una combinazione per cambiarla. Le combinazioni riservate dal browser non si possono assegnare.',
     gesti: 'Cosa succede trascinando le barre del Gantt. Ogni gesto si può spegnere.',
+    guida: 'Le icone i e gli acronimi aprono un riquadro rapido; Approfondisci porta al paragrafo giusto della Guida.',
     lessico: 'Le parole usate da etichette, esportazioni e stampe del progetto aperto. Una voce personalizzata vale solo per questo progetto.'
   };
   /* gruppi nell'ordine di docs/v2/riferimenti/scorciatoie.md */
@@ -109,6 +110,18 @@
       box('Gesti del Gantt', GESTI.map(([k, t, d, opts]) => opt(t, d, '<select class="inp" data-c="gestPref" data-k="' + k + '" aria-label="' + esc(t) + '">' + opts.map(([v, l], i) => '<option value="' + v + '"' + ((g[k] || opts[0][0]) === v ? ' selected' : '') + '>' + esc(l + (i ? '' : ' (predefinito)')) + '</option>').join('') + '</select>')).join(''));
   }
 
+  /* ---------- Guida (preferenze in prefs.guide) ---------- */
+  function guida() {
+    const lv = S.pref('guide.level') || 'essenziale';
+    return '<div class="sgrid">' + box('',
+      opt('Modalità guida', 'Disattivata: nessuna icona i. Essenziale: solo le icone dei concetti chiave. Completa: tutte, con gli acronimi sottolineati a puntini e cliccabili', seg('guide.level', [['disattivata', 'Disattivata'], ['essenziale', 'Essenziale'], ['completa', 'Completa']], lv)) +
+      opt('Approfondisci apre la Guida', 'Vale anche per il pulsante ? e per F1. Il pannello si aggancia come gli altri', seg('guide.deepen', [['panel', 'In un pannello'], ['tab', 'In una nuova scheda']], S.pref('guide.deepen') === 'tab' ? 'tab' : 'panel')) +
+      opt('Nome esteso degli acronimi', 'Passandoci sopra compare il nome per esteso anche con la guida essenziale o disattivata', tog('guide.acronymHover', S.pref('guide.acronymHover') !== false, 'Nome esteso degli acronimi al passaggio del mouse')) +
+      opt('F1 sull\'elemento attivo', 'Apre l\'info rapida del campo o del pulsante in cui sei; spento, F1 apre la Guida sul paragrafo della pagina', tog('guide.f1', S.pref('guide.f1') !== false, 'F1 sull\'elemento attivo')) +
+      opt('Percorso guidato', 'Breve giro dei moduli sull\'interfaccia vera: in arrivo', '<button type="button" class="btn sm" disabled>Avvia un percorso guidato</button>')) +
+      box('Anteprima del riquadro rapido', '<div class="gpop gprev">' + UI.quick('CPI', { preview: true }) + '</div>') + '</div>';
+  }
+
   /* ---------- Lessico (del progetto aperto) ---------- */
   function lessico() {
     const p = S.P(); const lx = p.lexicon || { base: 'pm', custom: {} }; const custom = lx.custom || {};
@@ -137,7 +150,7 @@
       const nav = '<nav class="setnav" aria-label="Sezioni delle impostazioni"><p class="hint">Personali: valgono per te e vanno nel backup.</p>' +
         subs.map((k) => '<a href="#/impostazioni/' + k + '" class="' + (k === sec ? 'on' : '') + '"' + (k === sec ? ' aria-current="page"' : '') + '>' + UI.ic(ICONS[k] || 'cog', 16) + esc(M.Router.label('impostazioni', k)) + '</a>').join('') +
         (adm ? '<p class="sgl">Amministrazione</p>' + [['calcolo', 'clock'], ['utenti', 'users'], ['dati', 'exchange']].map(([k, ic]) => '<a href="#/amministrazione/' + k + '">' + UI.ic(ic, 16) + esc(M.Router.label('amministrazione', k)) + '<span class="ext">' + UI.ic('chevR', 12) + '</span></a>').join('') : '') + '</nav>';
-      const body = ({ aspetto, interfaccia, scorciatoie, gesti, lessico }[sec] || aspetto)();
+      const body = ({ aspetto, interfaccia, scorciatoie, gesti, guida, lessico }[sec] || aspetto)();
       return '<div class="head"><div><h1>Impostazioni</h1><p class="sub">' + esc(DESC[sec] || '') + '</p></div></div><div class="setw">' + nav + '<div class="setm"><h2 class="h3">' + esc(M.Router.label('impostazioni', sec)) + '</h2>' + body + '</div></div>';
     },
     after() {

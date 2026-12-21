@@ -251,6 +251,22 @@ button:disabled, .btn[disabled] { opacity: .5; cursor: not-allowed; }
 .pop dd { margin: 0; }
 .pop .more { display: inline-block; margin-top: 10px; font-weight: 600; }
 .pop-x { position: absolute; top: 6px; right: 6px; border: 0; background: none; width: 32px; height: 32px; cursor: pointer; color: var(--muted); }
+/* riquadro rapido della guida (icone i, termini, F1) e sua anteprima nelle Impostazioni */
+.gpop p { margin: 4px 0; }
+.gpop .f { display: inline-block; font: 13px var(--f-m); background: var(--head); border-radius: 6px; padding: 3px 8px; margin: 4px 0; }
+.gpop .now { border-radius: 6px; padding: 6px 9px; margin: 6px 0; font-weight: 400; }
+.gpop .now small { display: block; font-size: 12px; margin-top: 3px; }
+.gpop .ft { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.gpop .src { margin-left: auto; font-size: 12px; color: var(--muted); }
+.gprev { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.gprev .pt { display: block; font: 600 18px var(--f-d); margin: 0 0 6px; }
+/* termini del lessico: in Completa sottolineati a puntini e cliccabili, negli altri livelli nome esteso al passaggio del mouse */
+.term { display: inline; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+.term:hover, .term:focus-visible { color: var(--primary); }
+abbr.term-h { text-decoration: none; cursor: help; }
+/* pannello Guida: la guida incorporata occupa tutto il corpo del pannello */
+.pnlb[data-pbody="guide"] { padding: 0; overflow: hidden; display: flex; }
+.guidefr { flex: 1 1 auto; width: 100%; min-height: 100%; border: 0; background: var(--surface); }
 .menuit { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 10px; border: 0; background: none; border-radius: 6px; cursor: pointer; text-align: left; text-decoration: none; color: var(--fg); min-height: 40px; align-items: center; }
 .menuit:hover, .menuit.on { background: var(--on-bg); color: var(--on-fg); }
 .menuit small { color: var(--muted); }
