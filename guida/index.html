@@ -1702,7 +1702,73 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <div class="box warn"><span class="lab">Attenzione</span><p>Non modificare il file a mano. Se è stato modificato o è danneggiato, o viene da una versione diversa del formato, meridian non lo importa e nessun dato cambia.</p></div>
 
 <h3 id="g-scambio-assistente"><span class="n">10.4</span>Assistente IA</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>L'Assistente IA prepara, per un compito preciso, un prompt pronto e un estratto dei dati del programma aperto, da copiare nel tuo assistente. Se il compito produce dati, la risposta si riporta in meridian e si applica solo dopo un'anteprima riga per riga. meridian non si collega a nessun servizio e non chiede chiavi: i dati escono dal browser solo quando li copi tu.</p>
+<div class="tw"><table class="plain">
+<thead><tr><th>Prompt</th><th>Risposta</th><th>Cosa aggiungi tu</th></tr></thead>
+<tbody>
+<tr><td>Aggiornare l'avanzamento da appunti</td><td>dati</td><td>appunti, verbale o messaggi del cantiere</td></tr>
+<tr><td>Aggiornare l'avanzamento da una tabella</td><td>dati</td><td>la tabella esterna (Excel o CSV) con l'avanzamento</td></tr>
+<tr><td>Creare attività, WBS e legami da un documento</td><td>dati</td><td>capitolato, offerta o elenco dei lavori</td></tr>
+<tr><td>Ricavare l'elenco prezzi</td><td>dati</td><td>il documento con l'elenco prezzi o il computo</td></tr>
+<tr><td>Proporre issue e rischi</td><td>dati</td><td>una descrizione della situazione</td></tr>
+<tr><td>Controllare la qualità del programma</td><td>testo</td><td>niente: bastano i dati</td></tr>
+<tr><td>Scrivere la relazione mensile</td><td>testo</td><td>se vuoi, le note del periodo</td></tr>
+<tr><td>Spiegare un ritardo</td><td>testo</td><td>quale ritardo spiegare e i fatti noti</td></tr>
+</tbody></table></div>
+<p>Con il segno <strong>dati</strong> la risposta si reimporta; con il segno <strong>testo</strong> si legge e si usa dove serve (per esempio nella relazione del mese).</p>
+
+<h4 id="g-scambio-assistente-copiare">Preparare prompt e dati per l'assistente</h4>
+<p><strong>Prima di cominciare</strong>: apri dal selettore in alto il programma. Per un aggiornamento di fine mese fai prima i passi 1 e 2 del <a href="#g-avanzamento-ciclo">ciclo mensile</a> (copia datata e nuova <a href="#g-gl-dataDate"><span data-term="dataDate" data-min></span></a>).</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Scambio dati › Assistente IA</span>.</div></li>
+  <li><div>Nel riquadro in alto, se importi o nomi non devono uscire, spunta <strong>Togli gli importi</strong> e <strong>Togli i nomi delle persone</strong>. La scelta resta per le volte successive.</div></li>
+  <li><div>In <strong>1. Cosa vuoi fare</strong> premi la scheda del compito, per esempio <strong>Aggiornare l'avanzamento da appunti</strong>.</div></li>
+  <li><div>In <strong>2. Copia e passa all'assistente</strong> leggi <strong>Cosa aggiungere</strong>. Se serve, cambia le caselle delle sezioni dell'estratto (<strong>Programma</strong>, <strong><span data-term="wbs"></span></strong>, <strong>Avanzamento</strong>, <strong>Costi e ricavi</strong>, <strong>Risorse</strong>, <strong>Indici</strong>, <strong><span data-term="issue"></span> e rischi</strong>, <strong>Log del calcolo</strong>) e il menu <strong>Ambito</strong>: <strong>Tutto il progetto</strong>, <strong>Focus attivo</strong> o <strong>Attività selezionate</strong>.</div></li>
+  <li><div>Controlla nel riquadro sotto il testo che stai per copiare; la riga successiva ne dice la lunghezza in caratteri e parole.</div></li>
+  <li><div>Premi <strong>Copia tutto</strong>. In alternativa <strong>Copia solo il prompt</strong> e <strong>Copia solo i dati</strong> copiano una parte sola; <strong>Scarica i dati (.txt)</strong> salva l'estratto in un file da allegare.</div></li>
+  <li><div>Apri il tuo assistente, incolla il testo, aggiungi quello che indica <strong>Cosa aggiungere</strong> e invia.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il messaggio <strong>Copiato negli appunti: prompt e dati</strong> riporta il numero di caratteri. Nel programma non cambia nulla. Il testo contiene il compito, il contesto (codice del programma, <span data-term="dataDate" data-min></span>, lessico), le regole per l'assistente e, in fondo, l'estratto: una tabella per sezione, con date aaaa-mm-gg e numeri con il punto, perché sono dati da leggere a macchina. Nei prompt con il segno <strong>dati</strong> c'è anche la descrizione del formato della risposta, meridian-aggiornamento. Il file scaricato si chiama, per esempio, ED-A_2026-10-31_estratto_2026-12-21.txt.</p>
+<div class="box tip"><span class="lab">Buona pratica</span><p>Copia solo quello che serve al compito. Con <strong>Togli i nomi delle persone</strong> le risorse persona diventano sigle (R01, R02...); con <strong>Togli gli importi</strong> spariscono importi e prezzi e restano le quantità. Se la lunghezza diventa rossa il testo è troppo lungo: togli qualche sezione o restringi l'<strong>Ambito</strong> al <a href="#g-gl-focus">Focus</a> o alla selezione.</p></div>
+
+<h4 id="g-scambio-assistente-riportare">Riportare la risposta e applicarla con l'anteprima</h4>
+<p><strong>Prima di cominciare</strong>: serve la risposta a un prompt con il segno <strong>dati</strong> e un ruolo che può inserire l'avanzamento o scambiare dati. Ogni operazione chiede poi il permesso del dato che tocca: senza, viene rifiutata.</p>
+<ol class="steps">
+  <li><div>In <span class="path">Scambio dati › Assistente IA</span>, con lo stesso prompt scelto, incolla la risposta nel campo <strong>Incolla qui la risposta</strong> del riquadro <strong>3. Riporta la risposta</strong>, oppure premi <strong>Carica un file</strong>. Il testo che l'assistente scrive prima e dopo i dati non dà fastidio.</div></li>
+  <li><div>Premi <strong>Controlla</strong>.</div></li>
+  <li><div>Nella finestra <strong>Anteprima dell'aggiornamento</strong> leggi in alto il riquadro <strong>Dubbi dell'assistente</strong>: sono le cose che l'assistente non ha trovato o che vanno verificate.</div></li>
+  <li><div>Scorri la tabella, divisa per tipo di operazione: per ogni riga vedi <strong>Oggetto</strong>, <strong>Campo</strong>, <strong>Prima → Dopo</strong> ed <strong>Esito</strong> (<strong>ok</strong>, <strong>avviso</strong> o <strong>rifiutata</strong>, con il motivo).</div></li>
+  <li><div>Togli la spunta nella colonna <strong>Applica</strong> alle righe che non ti convincono. In basso i contatori si aggiornano, per esempio "3 da applicare, 1 avviso, 1 rifiutata".</div></li>
+  <li><div>Se l'avanzamento deve essere approvato come quello da campo, spunta <strong>Passa dall'approvazione</strong>.</div></li>
+  <li><div>Premi <strong>Applica</strong>.</div></li>
+  <li><div>Premi <kbd>F9</kbd> per ricalcolare le date.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: le righe spuntate entrano con una sola modifica, che nella <a href="#g-navigazione-cronologia">Cronologia</a> ha origine Assistente IA e nome "Aggiornamento da assistente (3 modifiche)". Il messaggio finale offre <strong>Annulla</strong>, che riporta il programma com'era, e <strong>Apri la Cronologia</strong>. Nel progetto dimostrativo, con una risposta che aggiorna A1015 Fornitura acciaio B450C, A1015 ha <span data-term="physPct" data-min></span> 60 invece di 40 e <span data-term="rd" data-min></span> 5 giorni invece di 8; la nota proposta si aggiunge alle note dell'attività. In ricalcolo manuale la barra in alto mostra <strong>Da ricalcolare</strong> fino a <kbd>F9</kbd>. Con <strong>Passa dall'approvazione</strong> l'avanzamento non cambia subito: diventa un inserimento con stato Inviato, da approvare (vedi <a href="#g-avanzamento-approvazioni">5.4</a>). Rischi e <span data-term="issue" data-min></span> nuovi entrano aperti e non accesi, con il primo codice libero (per esempio R-10).</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Una risposta non cancella mai nulla: il formato non ha operazioni di eliminazione. Una riga viene rifiutata, senza fermare le altre, se il codice dell'attività non esiste, se il legame c'è già o crea un ciclo, se una data reale è oltre la <span data-term="dataDate" data-min></span> o la fine reale è prima dell'inizio, se la percentuale non è tra 0 e 100, se il campo non si può modificare o se il tuo ruolo non lo permette. Se la risposta è per un altro programma o per un'altra <span data-term="dataDate" data-min></span>, l'anteprima lo dice in alto e puoi proseguire.</p></div>
+<div class="box note"><span class="lab">Nota</span><p>La stessa risposta, salvata in un file, si può anche trascinare nel riquadro <strong>Import guidato</strong> di <span class="path">Scambio dati › Importa</span>: meridian riconosce il formato e apre la stessa anteprima.</p></div>
+<div class="tw"><table class="plain">
+<thead><tr><th>Operazione nella risposta</th><th>Gruppo nell'anteprima</th><th>Cosa fa</th></tr></thead>
+<tbody>
+<tr><td><code>avanzamento</code></td><td>Avanzamento</td><td><span data-term="as" data-min></span>, <span data-term="af" data-min></span>, <span data-term="physPct" data-min></span>, <span data-term="rd" data-min></span> e una nota</td></tr>
+<tr><td><code>modifica</code></td><td>Modifiche</td><td>cambia un campo: nome, durata, date reali, percentuale, nodo <span data-term="wbs" data-min></span>, calendario, vincolo, predecessori</td></tr>
+<tr><td><code>attivita</code></td><td>Attività nuove</td><td>aggiunge un'attività con codice nuovo, nodo <span data-term="wbs" data-min></span>, durata e predecessori</td></tr>
+<tr><td><code>legame</code></td><td>Legami</td><td>aggiunge un <a href="#g-gl-rel">legame</a> FS, SS, FF o SF con il suo lag</td></tr>
+<tr><td><code>rischio</code>, <code>issue</code></td><td>Rischi, <span data-term="issue"></span></td><td>aggiunge una voce al registro, collegata a un'attività</td></tr>
+<tr><td><code>prezzo</code></td><td>Elenco prezzi</td><td>aggiunge o aggiorna una voce dell'elenco prezzi</td></tr>
+<tr><td><code>nota</code></td><td>Note</td><td>aggiunge una nota a un'attività</td></tr>
+</tbody></table></div>
+
+<h4 id="g-scambio-assistente-personale">Creare un prompt personale</h4>
+<p><strong>Prima di cominciare</strong>: parti dal prompt predefinito più vicino a quello che ti serve.</p>
+<ol class="steps">
+  <li><div>In <span class="path">Scambio dati › Assistente IA</span>, in <strong>1. Cosa vuoi fare</strong>, premi la scheda del prompt di partenza.</div></li>
+  <li><div>Premi <strong>Duplica e modifica</strong>.</div></li>
+  <li><div>Nella finestra <strong>Nuovo prompt personale</strong> cambia <strong>Nome</strong>, <strong>Risposta</strong> (<strong>dati da reimportare</strong> o <strong>testo da leggere</strong>), <strong>Descrizione</strong>, <strong>Cosa aggiungere</strong> e le <strong>Sezioni dell'estratto</strong>.</div></li>
+  <li><div>Modifica il testo del prompt. I pulsanti <strong>Segnaposto</strong> inseriscono dove sta il cursore <code>{{progetto}}</code>, <code>{{dataDate}}</code>, <code>{{lessico}}</code>, <code>{{formato}}</code> e <code>{{dati}}</code>, che meridian riempie al momento della copia.</div></li>
+  <li><div>Premi <strong>Salva</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il prompt compare tra le schede con il segno <strong>personale</strong> (per esempio "Scrivere la relazione mensile (mio)") e resta per il tuo utente. Su un prompt personale compaiono <strong>Modifica</strong>, <strong>Elimina</strong> e, per l'Amministratore, <strong>Condividi con tutti</strong>. <strong>Esporta i prompt</strong> salva i prompt personali e condivisi in un file .json; <strong>Importa i prompt</strong> li aggiunge ai tuoi.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Con <strong>Risposta</strong> su <strong>dati da reimportare</strong> il testo deve contenere <code>{{formato}}</code>: senza la descrizione del formato la risposta non si può controllare, e <strong>Salva</strong> lo rifiuta con un messaggio.</p></div>
 </div>
 </section>
 
