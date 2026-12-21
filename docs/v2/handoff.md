@@ -7,7 +7,7 @@ Aggiornato al 21/12/2026.
 ## 1. Stato
 
 1. **Documentazione**: completa e decisa. Backlog, 108 task in 10 fasi raggruppati in 24 blocchi, riferimenti, progetti di collaudo, mock e file del logo.
-2. **Codice dell'app**: fatte le fasi da 0 a 8 (blocchi da B01 a B21) e, della fase 9, T-85 ... T-88. Il prossimo è B22 (T-103, telefono e tablet), con le ipotesi già confermate.
+2. **Codice dell'app**: fatte le fasi da 0 a 8 (blocchi da B01 a B21) e, della fase 9, il blocco B22 (T-85 ... T-88 e T-103, telefono e tablet). Il prossimo è B23 (T-108, scambio dell'avanzamento tra telefono e computer, poi T-94, T-95, T-96).
 3. **Avanzamento**: si legge in `docs/v2/diario.md`, che nasce con T-01 e si aggiorna a ogni task.
 4. **Decisioni aperte**: la verifica dei marchi (P-03 del backlog), che non blocca lo sviluppo. Le ipotesi su telefono e tablet sono confermate (D-34, 21/12/2026) e hanno aggiunto il task T-108 e il blocco B24.
 5. **Revisione del 20/12/2026**: aggiunte le decisioni D-30 ... D-34 (barra di stato con i calcoli, Assistente IA, celle come un foglio, Programma compatto, telefono e tablet), otto task nuovi (T-98 ... T-105). Le schede dei task già eseguiti non cambiano: le correzioni al Programma e alla tabella sono nei task T-104 e T-98.
