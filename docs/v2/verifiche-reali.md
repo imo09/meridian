@@ -4,7 +4,7 @@ Prove a mano dove i controlli automatici non arrivano. Prima di cominciare: Ammi
 
 Ogni problema trovato diventa una voce nuova in [backlog.md](backlog.md) (codice dell'area e priorità) e, se blocca il rilascio, un task correttivo prima di T-89.
 
-Stato: **da eseguire**. Preparato il 21/12/2026, dopo il collaudo automatico di T-97.
+Stato: **da eseguire**. Le stesse prove, con le spiegazioni passo per passo, sono nella pagina [verifiche-reali.html](verifiche-reali.html) (sul sito: meridian.nautargo.com/docs/v2/verifiche-reali.html): si spunta l'esito di ogni prova, si scrivono le note e alla fine si copia, scarica o stampa il resoconto. Preparato il 21/12/2026, dopo il collaudo automatico di T-97.
 
 ## 1. Browser sui computer
 
