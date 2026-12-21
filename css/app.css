@@ -659,15 +659,19 @@ ul.checks li span { color: var(--fg); }
 .m2 { font-size: 12px; color: var(--muted); }
 .mr { flex: none; text-align: right; }
 .mn { font-variant-numeric: tabular-nums; font-size: 16px; }
-.mseg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.mseg button { min-height: 44px; border: 0; background: none; font-weight: 600; cursor: pointer; }
-.mseg button.on { background: var(--on-bg); color: var(--on-fg); }
-.mlist { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.mtools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.mlist { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
 .mlist > li { border-bottom: 1px solid var(--line-2); }
-.mrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 12px; border: 0; background: none; text-align: left; cursor: pointer; font-size: 14px; }
+.mlist > li:last-child { border-bottom: 0; }
+.mrow { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 56px; padding: 8px 16px 8px 8px; border: 0; background: none; color: var(--fg); text-align: left; cursor: pointer; font-size: 14px; }
 .mrow i { width: 6px; align-self: stretch; border-radius: 3px; flex: none; }
-.mdet { padding: 0 14px 12px 28px; font-size: 14px; }
-.mdet p { margin: 0 0 8px; }
+.mrow .mr { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.mdet { padding: 0 16px 16px 22px; font-size: 14px; display: flex; flex-direction: column; gap: 8px; }
+.mkv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; margin: 0; }
+.mkv dt { color: var(--muted); }
+.mkv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.mbig { min-height: 48px; width: 100%; justify-content: center; font-size: 16px; }
+.mempty { color: var(--muted); font-size: 14px; margin: 0; }
 .mnt { display: flex; gap: 8px; align-items: flex-start; background: var(--on-bg); border-radius: 8px; padding: 16px; margin: 0; font-size: 14px; color: var(--on-fg); }
 .mtb { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0); z-index: 20; }
 .mtb button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }

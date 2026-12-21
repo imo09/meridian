@@ -33,15 +33,37 @@
     return fine + ind + lists + stato;
   }
 
+  /* Programma in verticale: Focus, ricerca per codice o nome, righe con date, percentuale e segno del percorso critico */
+  const qOf = (a) => (a.code + ' ' + a.name).toLowerCase();
   function programma(ctx) {
-    const f = S.ui.mFilter || 'all'; const s = ctx.s;
-    const acts = ctx.p.activities.filter((a) => a.type !== 'wbs').filter((a) => f === 'crit' ? M.Focus.match(M.Focus.get('crit'), ctx, a) : f === 'act' ? M.Focus.match(M.Focus.get('active'), ctx, a) : true).sort((a, b) => { const da = VH.dates(ctx, a), db = VH.dates(ctx, b); return (da.start !== null ? da.start : da.finish) - (db.start !== null ? db.start : db.finish); });
-    return '<div class="mseg" role="group" aria-label="Filtro">' + [['all', 'Tutte'], ['crit', 'Critiche'], ['act', 'In corso']].map(([k, l]) => '<button type="button" class="' + (f === k ? 'on' : '') + '" aria-pressed="' + (f === k) + '" data-a="mFilter" data-k="' + k + '">' + l + '</button>').join('') + '</div><ul class="mlist">' + acts.map((a) => {
+    if (M.App.isLandscape()) return gantt(ctx);
+    const s = ctx.s, list = M.Focus.list(ctx.p);
+    const fid = list.some((f) => f.id === S.ui.mFocus) ? S.ui.mFocus : 'full';
+    const foc = M.Focus.get(fid, ctx.p);
+    const q = String(S.ui.mQ || '').trim().toLowerCase();
+    const acts = ctx.p.activities.filter((a) => a.type !== 'wbs').filter((a) => !foc || fid === 'full' || M.Focus.match(foc, ctx, a)).sort((a, b) => { const da = VH.dates(ctx, a), db = VH.dates(ctx, b); return (da.start !== null ? da.start : da.finish) - (db.start !== null ? db.start : db.finish); });
+    const tools = '<div class="mtools"><label class="mlab">Focus<select class="mps" data-c="mFocus">' + list.map((f) => '<option value="' + esc(f.id) + '"' + (f.id === fid ? ' selected' : '') + '>' + esc(f.name) + '</option>').join('') + '</select></label>' +
+      '<label class="mlab">Cerca<input class="mps" type="search" data-i="mSearch" value="' + esc(S.ui.mQ || '') + '" placeholder="Codice o nome" autocomplete="off"></label></div>';
+    const rows = acts.map((a) => {
       const r = s.acts[a.id] || {}; const d = VH.dates(ctx, a); const open = S.ui.mOpen === a.id;
-      const col = r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : a.af ? 'var(--g-actual)' : 'var(--g-remaining)';
-      return '<li><button type="button" class="mrow" data-a="mOpen" data-id="' + esc(a.id) + '" aria-expanded="' + open + '"><i style="background:' + col + '"></i><span class="mt"><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '<br><span class="small muted">' + (d.start !== null ? U.fd(d.start) + (d.sA ? ' A' : '') : '') + (d.start !== null && d.finish !== null ? ' - ' : '') + (d.finish !== null ? U.fd(d.finish) + (d.fA ? ' A' : '') : '') + '</span></span><span class="mr">' + (a.af ? '<span class="chip ok">Fatta</span>' : a.as ? '<span class="chip info">' + U.num(M.Costs.actPct(a, r, S.db), 0) + '%</span>' : r.tf !== null && r.tf !== undefined ? '<span class="chip ' + (r.tf < 0 ? 'bad' : r.crit ? 'bad' : 'neutral') + '">TF ' + r.tf + '</span>' : '') + '</span></button>' + (open ? '<div class="mdet"><p>' + esc(r.why || '') + '</p><dl class="kv"><dt>Durata</dt><dd>' + (a.od || 0) + ' g' + (a.as && !a.af ? ', rimanente ' + (a.rd || 0) + ' g' : '') + '</dd><dt>' + L('tf', 'esteso') + '</dt><dd>' + (r.tf === null || r.tf === undefined ? '-' : r.tf + ' g') + '</dd><dt>' + L('baseline') + '</dt><dd>' + U.fd(VH.blDates(ctx, a).finish) + '</dd><dt>Tavole</dt><dd>' + (VH.fieldsAll().drawings.get(ctx, a) || '-') + '</dd></dl></div>' : '') + '</li>';
-    }).join('') + '</ul>';
+      const col = r.crit ? VH.pathColor(r.path) : a.af ? 'var(--g-actual)' : 'var(--g-remaining)';
+      const pct = M.Costs.actPct(a, r, S.db);
+      const dates = (d.start !== null ? U.fd(d.start) + (d.sA ? ' A' : '') : '') + (d.start !== null && d.finish !== null && !M.CPM.isMile(a) ? ' - ' + U.fd(d.finish) + (d.fA ? ' A' : '') : '');
+      const sign = a.af ? UI.chip('Fatta', 'ok') : r.crit ? UI.chip(r.tf < 0 ? 'Critica, ' + r.tf + ' g' : 'Critica', 'bad') : '';
+      return '<li data-q="' + esc(qOf(a)) + '"' + (q && !qOf(a).includes(q) ? ' hidden' : '') + '><button type="button" class="mrow" data-a="mOpen" data-id="' + esc(a.id) + '" aria-expanded="' + open + '"><i style="background:' + col + '" aria-hidden="true"></i><span class="mt"><span class="m1">' + actName(a) + '</span><span class="m2">' + dates + '</span></span><span class="mr"><b class="mn">' + U.pct(pct) + '</b>' + sign + '</span></button>' + (open ? detail(ctx, a, r, d) : '') + '</li>';
+    }).join('');
+    const none = '<p class="mempty" data-none' + (acts.length && (!q || acts.some((a) => qOf(a).includes(q))) ? ' hidden' : '') + '>Nessuna attività: cambia il Focus o la ricerca.</p>';
+    return tools + '<ul class="mlist">' + rows + '</ul>' + none;
   }
+  /* dettagli in sola lettura, con Aggiorna che porta al modulo da campo */
+  function detail(ctx, a, r, d) {
+    const can = !a.af && !M.CPM.isMile(a) && a.type !== 'loe';
+    return '<div class="mdet"><dl class="mkv"><dt>Inizio</dt><dd>' + U.fd(d.start) + (d.sA ? ' (reale)' : '') + '</dd><dt>Fine</dt><dd>' + U.fd(d.finish) + (d.fA ? ' (reale)' : '') + '</dd>' +
+      '<dt>Durata</dt><dd>' + (a.od || 0) + ' g' + (a.as && !a.af ? ', rimanente ' + (a.rd || 0) + ' g' : '') + '</dd><dt>' + L('tf', 'esteso') + '</dt><dd>' + (r.tf === null || r.tf === undefined ? '-' : r.tf + ' g') + '</dd>' +
+      '<dt>Fine ' + low('baseline') + '</dt><dd>' + U.fd(VH.blDates(ctx, a).finish) + '</dd><dt>Tavole</dt><dd>' + esc(VH.fieldsAll().drawings.get(ctx, a) || '-') + '</dd></dl>' + (r.why ? '<p class="m2">' + esc(r.why) + '</p>' : '') +
+      (can ? '<button type="button" class="btn-p mbig" data-a="mUpdate" data-id="' + esc(a.id) + '">' + UI.ic('edit', 18) + 'Aggiorna</button>' : '') + '</div>';
+  }
+  function gantt(ctx) { return '<section class="mcd"><p>Gantt.</p></section>'; }
 
   function controllo(ctx) {
     const e = ctx.ev; M.VH.lastEV = e;
@@ -76,8 +98,16 @@
   };
   Object.assign(M.A, {
     mTab(el) { S.ui.mTab = el.getAttribute('data-k'); S.saveUi(); M.App.render(); window.scrollTo(0, 0); },
-    mFilter(el) { S.ui.mFilter = el.getAttribute('data-k'); S.saveUi(); M.App.render(); },
-    mOpen(el) { const id = el.getAttribute('data-id'); S.ui.mOpen = S.ui.mOpen === id ? null : id; S.saveUi(); M.App.render(); }
+    mOpen(el) { const id = el.getAttribute('data-id'); S.ui.mOpen = S.ui.mOpen === id ? null : id; S.saveUi(); M.App.render(true); },
+    mUpdate(el) { S.ui.mTab = 'avanzamento'; S.ui.mAct = el.getAttribute('data-id'); S.saveUi(); M.App.render(); window.scrollTo(0, 0); }
   });
+  M.C.mFocus = function (el) { S.ui.mFocus = el.value; S.ui.mOpen = null; S.saveUi(); M.App.render(); };
+  /* ricerca: filtra le righe già disegnate, senza ridisegnare (il campo tiene il focus) */
+  M.I.mSearch = function (el) {
+    S.ui.mQ = el.value; S.saveUi();
+    const q = String(el.value || '').trim().toLowerCase(); let n = 0;
+    document.querySelectorAll('.mlist > li[data-q]').forEach((li) => { const ok = !q || li.getAttribute('data-q').includes(q); li.hidden = !ok; if (ok) n++; });
+    const none = document.querySelector('.mempty[data-none]'); if (none) none.hidden = n > 0;
+  };
   M.C.mProject = function (el) { if (S.preview) { UI.toast('C\'è un\'anteprima aperta su computer: viene mostrata la versione confermata.', 'info'); } S.db.activeProject = el.value; S.save(); M.App.render(); };
 })(window.M = window.M || {});
