@@ -1264,19 +1264,146 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h2 class="ch"><span class="n">6</span>Controllo</h2>
 <div class="read">
 <h3 id="g-controllo-indici"><span class="n">6.1</span>Indici</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
-<h3 id="g-controllo-baseline"><span class="n">6.2</span>Baseline</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>In <span class="path">Controllo › Earned Value</span> meridian confronta il lavoro fatto e il costo speso alla <span data-term="dataDate" data-min></span> con quanto prevedeva il programma assegnato al ruolo <span data-term="blProject"></span> (vedi <a href="#g-controllo-baseline">6.2</a>). Le definizioni sono nel glossario: <a href="#g-gl-pv"><span data-term="pv"></span></a>, <a href="#g-gl-ev"><span data-term="ev"></span></a>, <a href="#g-gl-ac"><span data-term="ac"></span></a>, <a href="#g-gl-spi"><span data-term="spi"></span></a>, <a href="#g-gl-cpi"><span data-term="cpi"></span></a>, <a href="#g-gl-eac"><span data-term="eac"></span></a>, <a href="#g-gl-tcpi"><span data-term="tcpi"></span></a> e <a href="#g-gl-es"><span data-term="es" data-forma="esteso"></span></a>.</p>
+<h4 id="g-controllo-indici-leggere">Leggere gli indici alla <span data-term="dataDate" data-min></span></h4>
+<p><strong>Prima di cominciare</strong>: il programma è schedulato (<kbd>F9</kbd>) e ha una copia assegnata al ruolo <span data-term="blProject"></span>.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Controllo › Earned Value</span>.</div></li>
+  <li><div>Nel campo <span data-term="wbs"></span> lascia <strong>Tutto il progetto</strong>, oppure scegli una parte della <span data-term="wbs"></span> per leggere solo quella (le curve restano sull'intero progetto).</div></li>
+  <li><div>Leggi le dodici schede in alto: ognuna ha il valore, la formula e una frase che lo spiega. Nel progetto dimostrativo: <span data-term="pv" data-forma="esteso" data-min></span> 1.200,00 k€, <span data-term="ev" data-forma="esteso" data-min></span> 960,00 k€, <span data-term="ac" data-forma="esteso" data-min></span> 1.104,00 k€. Quindi <span data-term="spi"></span> 0,80 = 960,00 / 1.200,00 e <span data-term="cpi"></span> 0,87 = 960,00 / 1.104,00; la scheda <span data-term="eac" data-forma="esteso"></span> dà 5.520,00 k€ con il metodo <span data-term="bac"></span> / <span data-term="cpi"></span>.</div></li>
+  <li><div>Premi la <strong>i</strong> di una scheda per vedere formula, soglie dei colori e azione suggerita.</div></li>
+  <li><div>Nel riquadro <strong>Dove siamo</strong> guarda la casella segnata "siamo qui": incrocia <span data-term="spi"></span> e <span data-term="cpi"></span>. Nel dimostrativo è "ritardo, sopra budget".</div></li>
+  <li><div>Sotto, in <strong>Tempo e costo</strong>, leggi il ritardo espresso in giorni: <span data-term="sv"></span> in giorni -18 g lavorativi, <span data-term="spi"></span>(t) 0,82, fine prevista da <span data-term="es"></span> 13/01/28 contro la fine da CPM 14/10/27.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: niente cambia nei dati, gli indici sono solo calcolati. Il pallino colorato segue le soglie della voce i (verde, giallo, rosso). Le due schede in basso, <span data-term="contingency"></span> e <span data-term="eac" data-forma="esteso"></span> con rischi, sono separate: le voci accese di <span data-term="issue" data-min></span> e rischi non cambiano <span data-term="spi"></span> e <span data-term="cpi"></span> (vedi <a href="#g-controllo-issue">6.5</a>).</p>
+<figure><div class="fig"><img src="img/controllo-matrice-dove-siamo.png" alt="Riquadro Dove siamo con la matrice tempi e costi e la sezione Tempo e costo del progetto dimostrativo"></div><figcaption><b>Dove siamo.</b> La casella in evidenza incrocia i due indici; sotto, lo scostamento espresso in giorni.</figcaption></figure>
+<div class="box tip"><span class="lab">Buona pratica</span><p>La tecnica di calcolo della percentuale guadagnata e il metodo di stima del costo finale si scelgono in <span class="path">Amministrazione › Calcolo e regole</span>; in cima alla pagina le etichette <strong>Tecnica</strong> e <strong><span data-term="eac"></span></strong> mostrano quelli in uso.</p></div>
+
+<h3 id="g-controllo-baseline"><span class="n">6.2</span><span data-term="baseline"></span></h3>
+<p>Una copia di riferimento (<a href="#g-gl-baseline"><span data-term="baseline"></span></a>) si salva nel nodo BASE e si assegna a uno dei quattro ruoli: <span data-term="blProject"></span>, <span data-term="blPrimary"></span>, <span data-term="blSecondary"></span>, <span data-term="blTertiary"></span>. Il ruolo <span data-term="blProject"></span> dà il <span data-term="pv" data-forma="esteso" data-min></span>, gli indici e gli scostamenti; il ruolo <span data-term="blSecondary"></span> serve al confronto con il mese precedente in <span class="path">Programma › Schedulazione</span>.</p>
+<h4 id="g-controllo-baseline-salvare">Salvare una nuova copia di riferimento</h4>
+<p><strong>Prima di cominciare</strong>: il programma è schedulato e ha superato i <a href="#g-gl-quality">controlli di qualità</a>; serve il permesso sulle copie di riferimento.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Controllo › <span data-term="baseline"></span></span>.</div></li>
+  <li><div>Premi <strong>Salva nuova <span data-term="baseline" data-min></span></strong>.</div></li>
+  <li><div>Controlla il <strong>Nome</strong> proposto (es. ED-A_BL02) e scrivi il <strong>Motivo</strong> (es. <span data-term="variation" data-min></span> approvata).</div></li>
+  <li><div>Se è la nuova copia di confronto, spunta <strong>Assegnala al ruolo <span data-term="blPrimary" data-min></span></strong>.</div></li>
+  <li><div>Premi <strong>Salva</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: meridian copia il programma con la data di oggi nel nodo BASE del Portafoglio e conferma con "... ED-A_BL02 salvata nel nodo BASE". Il programma corrente non cambia. La nuova copia compare negli elenchi della tabella per ruolo.</p>
+<h4 id="g-controllo-baseline-assegnare">Assegnare una copia a un ruolo</h4>
+<p><strong>Prima di cominciare</strong>: la copia esiste nel nodo BASE o BKG dello stesso lavoro.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Controllo › <span data-term="baseline"></span></span>.</div></li>
+  <li><div>Nella tabella <strong><span data-term="baseline"></span> per ruolo</strong>, nella riga del ruolo, scegli la copia dall'elenco; <strong>non assegnata</strong> toglie l'assegnazione.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: le colonne <strong>Salvata</strong> e <strong>Fine</strong> mostrano la data della copia e la sua fine. Se cambi il ruolo <span data-term="blProject"></span> cambiano subito <span data-term="pv"></span>, indici, scostamenti e barre di riferimento nel Gantt.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>La copia del ruolo <span data-term="blProject"></span> è quella contrattuale: non sovrascriverla. Ogni <span data-term="variation" data-min></span> approvata diventa una copia nuova nel nodo BASE.</p></div>
+
 <h3 id="g-controllo-scostamenti"><span class="n">6.3</span>Scostamenti</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Gli scostamenti si leggono in tre punti: le attività in ritardo sulla copia di riferimento, il confronto tra due programmi qualsiasi (A contro B) e il confronto tra i periodi chiusi.</p>
+<h4 id="g-controllo-scostamenti-ritardi">Trovare le attività in ritardo</h4>
+<p><strong>Prima di cominciare</strong>: il ruolo <span data-term="blProject"></span> ha una copia assegnata.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Controllo › <span data-term="baseline"></span></span>.</div></li>
+  <li><div>Nel riquadro <strong>Scostamenti sulla fine</strong> leggi le otto attività con il ritardo maggiore: <strong>Fine BL</strong>, <strong>Fine</strong> (con "A" se è effettiva) e <strong>Var.</strong> in giorni lavorativi. Nel dimostrativo A1015 Fornitura acciaio B450C passa dal 21/09/26 all'11/11/26: -37 g.</div></li>
+  <li><div>Premi <strong>Apri nel Gantt</strong>, oppure fai clic destro su una riga e scegli dove aprirla.</div></li>
+</ol>
+<h4 id="g-controllo-scostamenti-ab">Confrontare due programmi (A contro B)</h4>
+<p><strong>Prima di cominciare</strong>: i due programmi appartengono allo stesso lavoro (corrente, copie BASE o BKG).</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Controllo › Earned Value</span> e scendi al riquadro <strong>Confronti</strong>.</div></li>
+  <li><div>Premi <strong>Programma contro programma</strong>.</div></li>
+  <li><div>In <strong>A</strong> scegli il programma di partenza (es. ED-A_2026-09-30, la copia del mese scorso), in <strong>B</strong> quello da confrontare (es. ED-A_2026-10-31, il corrente).</div></li>
+  <li><div>Se serve, limita il confronto con il campo <span data-term="wbs"></span> e spunta <strong>Anche le righe senza differenze</strong>.</div></li>
+  <li><div>Premi <strong>Excel</strong> per scaricare la tabella.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: in alto compaiono Fine A 06/10/27, Fine B 14/10/27 e Scostamento fine (A - B) -6 g; la tabella riporta per ogni attività inizio, fine, <span data-term="tf"></span>, budget e <span data-term="ev"></span> di A e di B. Le variazioni sono in giorni lavorativi come A - B: un numero negativo significa che B è più tardi. Nessun dato cambia.</p>
+<p>Con <strong>Periodo contro periodo</strong> lo stesso riquadro mostra, per ogni periodo storicizzato (<a href="#g-gl-periodStore"><span data-term="periodStore"></span></a>), i valori cumulati e quelli del solo periodo: nel dimostrativo <span data-term="spi"></span> del periodo vale 0,82 a settembre 2026 e 0,47 nel periodo corrente, non ancora storicizzato.</p>
+
 <h3 id="g-controllo-soglie"><span class="n">6.4</span>Soglie</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
-<h3 id="g-controllo-issue"><span class="n">6.5</span>Issue e rischi</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Una soglia sorveglia <span data-term="spi"></span>, <span data-term="cpi"></span>, <span data-term="tf"></span> o la variazione della fine su una parte della <span data-term="wbs"></span>; quando il valore esce dal limite, il controllo crea una voce nel registro di <a href="#g-controllo-issue"><span data-term="issue" data-min></span> e rischi</a>.</p>
+<h4 id="g-controllo-soglie-aggiungere">Aggiungere una soglia</h4>
+<p><strong>Prima di cominciare</strong>: la <span data-term="wbs"></span> è definita.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Controllo › Soglie</span>.</div></li>
+  <li><div>Premi <strong>+ Soglia</strong>: compare una riga con <span data-term="spi"></span>, la radice della <span data-term="wbs"></span>, condizione &lt; 0,90 e priorità Media.</div></li>
+  <li><div>In <strong>Parametro</strong> scegli <span data-term="spi"></span>, <span data-term="cpi"></span>, <span data-term="tf"></span> o <strong>Variazione fine</strong>; in <strong><span data-term="wbs"></span></strong> la parte da sorvegliare (es. ED-A.CIV).</div></li>
+  <li><div>In <strong>Condizione</strong> scegli &lt; o &gt; e scrivi il limite (es. 0,95 per un indice, giorni per <span data-term="tf"></span> e Variazione fine).</div></li>
+  <li><div>Scegli la <strong>Priorità</strong> e scrivi il <strong>Responsabile</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: ogni modifica si salva subito. Il cestino in fondo alla riga elimina la soglia.</p>
+<h4 id="g-controllo-soglie-monitorare">Controllare le soglie</h4>
+<p><strong>Prima di cominciare</strong>: il programma è schedulato alla nuova <span data-term="dataDate" data-min></span>.</p>
+<ol class="steps">
+  <li><div>In <span class="path">Controllo › Soglie</span> premi <strong>Monitora ora</strong> (o <strong>Monitora soglie</strong> in alto).</div></li>
+  <li><div>Leggi il messaggio, es. "4 soglie superate, 1 nuove voci in <span data-term="issue"></span>."</div></li>
+  <li><div>Apri <span class="path">Controllo › <span data-term="issue"></span> e rischi</span> per assegnare e gestire le nuove voci.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: per ogni soglia superata nasce una voce con titolo del tipo "<span data-term="cpi"></span> 0,83 sotto soglia 0,95 su CIV", la priorità e il responsabile della soglia e l'indicazione "da soglia". Se la voce è già aperta non si crea un doppione; se è stata chiusa, si ricrea solo con una nuova <span data-term="dataDate" data-min></span>.</p>
+
+<h3 id="g-controllo-issue"><span class="n">6.5</span><span data-term="issue"></span> e rischi</h3>
+<p>Il registro in <span class="path">Controllo › <span data-term="issue"></span> e rischi</span> raccoglie i problemi già presenti (<a href="#g-gl-issue"><span data-term="issue"></span></a>) e gli eventi incerti, minacce e <a href="#g-gl-opportunity">opportunità</a> (<a href="#g-gl-risk">rischi</a>). Una voce con impatti e con <strong>Acceso</strong> spuntato somma il suo <a href="#g-gl-expected"><span data-term="expected" data-min></span></a> alla voce <a href="#g-gl-contingency"><span data-term="contingency"></span></a>.</p>
+<h4 id="g-controllo-issue-creare">Registrare una voce nuova</h4>
+<p><strong>Prima di cominciare</strong>: serve il permesso sulle copie di riferimento o sui costi.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Controllo › <span data-term="issue"></span> e rischi</span>.</div></li>
+  <li><div>Per un problema premi <strong>Nuovo <span data-term="issue" data-min></span></strong>, scrivi la <strong>Descrizione del problema</strong> e premi <strong>Conferma</strong>.</div></li>
+  <li><div>Per un rischio premi <strong>Nuovo rischio</strong>, scrivi il <strong>Titolo</strong>, scegli <strong>Tipo</strong> (minaccia o opportunità), <strong>Probabilità (1-5)</strong>, <strong>Impatto (1-5)</strong> e <strong>Risposta</strong>, poi premi <strong>Aggiungi</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la voce entra nel registro con un codice nuovo (I-nnn o R-nn), stato Aperto e l'etichetta "Solo formalizzato" finché non ha impatti. Un rischio compare anche nella <strong>Matrice probabilità per impatto</strong>.</p>
+<h4 id="g-controllo-issue-quantificare">Quantificare e accendere un rischio</h4>
+<p><strong>Prima di cominciare</strong>: il rischio è nel registro (nell'esempio R-03 Ritardo fornitura acciaio).</p>
+<ol class="steps">
+  <li><div>Nel <strong>Registro</strong> premi la matita in fondo alla riga R-03, oppure fai clic destro sulla riga e scegli <strong>Modifica</strong>.</div></li>
+  <li><div>In <strong>Quantificazione</strong> spunta <strong>Acceso</strong>.</div></li>
+  <li><div>Scrivi <strong>Impatto sui tempi (giorni lavorativi)</strong> 15, scegli <strong>Attività interessata</strong> A1015 Fornitura acciaio B450C, scrivi <strong>Impatto economico (€)</strong> 30000 e <strong>Probabilità (%)</strong> 70.</div></li>
+  <li><div>Premi <strong>Salva</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il <span data-term="expected" data-min></span> di R-03 è 21.000,00 € (30.000,00 × 70,00%); la scheda <span data-term="contingency"></span> passa a 21,00 k€ e <span data-term="eac" data-forma="esteso"></span> con rischi a 5.541,00 k€. <span data-term="spi"></span> e <span data-term="cpi"></span> non cambiano. Per una voce di tipo <span data-term="issue" data-min></span> il valore atteso è l'impatto intero, perché il fatto è certo; per un'opportunità giorni ed euro sono risparmi e riducono la riserva. La casella della colonna <strong>Acceso</strong> accende e spegne la voce anche direttamente dalla tabella.</p>
+<h4 id="g-controllo-issue-chiudere">Chiudere, riaprire o eliminare una voce</h4>
+<p><strong>Prima di cominciare</strong>: trova la voce con i filtri in alto (<strong>Aperti</strong>, <strong>Chiusi</strong>, <strong>Tutti</strong>, <strong>Solo accesi</strong>, <strong>Tipo</strong>, ricerca nel testo) o con un clic su una casella della matrice.</p>
+<ol class="steps">
+  <li><div>Fai clic destro sulla riga: il menu offre <strong>Modifica</strong>, <strong>Accendi</strong> o <strong>Spegni</strong>, <strong>Chiudi</strong> o <strong>Riapri</strong>, <strong>Elimina</strong> e <strong>Apri in...</strong>.</div></li>
+  <li><div>Scegli <strong>Chiudi</strong>: la voce passa a Chiuso e sparisce dagli Aperti; la ritrovi con il filtro <strong>Chiusi</strong>, dove il menu offre <strong>Riapri</strong>.</div></li>
+  <li><div>Scegli <strong>Elimina</strong> per toglierla del tutto: il messaggio "Eliminato ..." ha il pulsante <strong>Annulla</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: una voce chiusa esce dalla riserva anche se è accesa. <strong>Esporta in Excel</strong> scarica il registro con i filtri attivi.</p>
+
 <h3 id="g-controllo-whatif"><span class="n">6.6</span>Anteprima what-if</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
-<h3 id="g-controllo-risultato"><span class="n">6.7</span>Risultato di commessa</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>L'anteprima dei tempi applica a una copia del programma confermato i giorni delle voci accese e mostra la nuova fine (<a href="#g-gl-whatif">what-if</a>). Non è l'anteprima delle modifiche con la banda gialla: il programma corrente non cambia.</p>
+<h4 id="g-controllo-whatif-vedere">Vedere l'effetto dei rischi sulla fine</h4>
+<p><strong>Prima di cominciare</strong>: almeno una voce è accesa con giorni e attività interessata (vedi <a href="#g-controllo-issue-quantificare">Quantificare e accendere un rischio</a>).</p>
+<ol class="steps">
+  <li><div>In <span class="path">Controllo › <span data-term="issue"></span> e rischi</span> (o in <span class="path">Controllo › <span data-term="result"></span></span>) premi <strong>Anteprima tempi con rischi accesi</strong>.</div></li>
+  <li><div>Leggi in alto <strong>Fine di oggi</strong>, <strong>Fine con rischi accesi</strong>, <strong>Scostamento</strong> e se il <span data-term="critPath" data-min></span> è cambiato. Con R-03 acceso nel dimostrativo: 14/10/27, 29/10/27, +11 g, cambiato.</div></li>
+  <li><div>Sotto, <strong>Elementi applicati</strong> dà l'effetto di ogni voce da sola e <strong>Attività spostate</strong> le attività con la nuova fine (11 nell'esempio).</div></li>
+  <li><div>Premi <strong>Esporta il confronto</strong> per avere l'Excel, oppure <strong>Chiudi</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nel calcolo un'attività non iniziata allunga la durata dei giorni della voce, una iniziata allunga la <span data-term="rd" data-min></span>; le opportunità tolgono giorni, senza scendere sotto 1.</p>
+<h4 id="g-controllo-whatif-studio">Creare un progetto di studio</h4>
+<p><strong>Prima di cominciare</strong>: la finestra <strong>Anteprima tempi con rischi accesi</strong> è aperta; serve il permesso di schedulare o sulle copie di riferimento.</p>
+<ol class="steps">
+  <li><div>In <strong>Altre assunzioni (per il progetto di studio)</strong> scrivi le ipotesi non legate alle voci (es. squadre e turni invariati).</div></li>
+  <li><div>Premi <strong>Crea progetto di studio</strong>.</div></li>
+  <li><div>Nel messaggio premi <strong>Apri</strong> per aprirlo nel Gantt.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nel nodo BKG nasce una copia con gli impatti già applicati, chiamata con il codice e la data di oggi (es. "ED-A_2026-10-31 - studio 20/12/26"), con una riga di assunzione per ogni voce più le altre assunzioni scritte. Aperta, mostra sotto la barra superiore la fascia "Progetto di studio (what-if)"; il programma corrente resta quello di prima.</p>
+
+<h3 id="g-controllo-risultato"><span class="n">6.7</span><span data-term="result"></span></h3>
+<p><span class="path">Controllo › <span data-term="result"></span></span> mette in un solo prospetto ricavi, costi, opportunità e rischi accesi (<a href="#g-gl-result"><span data-term="result" data-min></span></a>), con i tempi e i grafici della cascata e delle curve cumulate.</p>
+<h4 id="g-controllo-risultato-leggere">Leggere il risultato e la fine con rischi</h4>
+<p><strong>Prima di cominciare</strong>: il programma è schedulato e ha una copia nel ruolo <span data-term="blProject"></span>.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Controllo › <span data-term="result"></span></span>.</div></li>
+  <li><div>Nel <strong>Prospetto</strong> confronta <strong>Budget iniziale</strong> e <strong>Previsione attuale</strong>. Nel dimostrativo: <span data-term="revTotal"></span> da 5.300.000,00 a 5.332.000,00, Costi totali da 4.800.000,00 a 5.519.999,78, Risultato da 500.000,00 (9,43%) a -187.999,78 (-3,53%).</div></li>
+  <li><div>Con R-03 acceso la riga Rischi accesi vale -21.000,00 e il Risultato con opportunità e rischi scende a -208.999,78 (-3,92%).</div></li>
+  <li><div>Premi un numero per aprire l'elenco che lo genera: i ricavi portano a <span class="path">Costi e ricavi › Ricavi e SIL</span>, i costi alla Sintesi, rischi e opportunità al registro filtrato sulle voci accese.</div></li>
+  <li><div>Nel riquadro <strong>Tempi</strong> premi <strong>Calcola</strong>: la <strong>Fine con rischi accesi</strong> (29/10/27) si confronta con la <span data-term="mustFinish" data-min></span> (30/09/27): +21 g, di cui +11 g sulla fine prevista.</div></li>
+  <li><div>Premi <strong>Esporta in Excel</strong> per scaricare il prospetto.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: niente cambia nei dati. Il budget iniziale usa il valore contrattuale e il <span data-term="bac"></span> della copia di riferimento; la previsione usa i ricavi con le varianti approvate e la scheda <span data-term="eac" data-forma="esteso"></span>. Sotto, la cascata <strong>Dal ricavo al risultato</strong>, le cinque voci con il valore atteso più alto e le curve cumulate con la previsione con riserva; la casella in cima alle curve aggiunge <span data-term="prodPlan" data-min></span> e <span data-term="prod" data-min></span>.</p>
+<figure><div class="fig"><img src="img/controllo-prospetto-risultato.png" alt="Prospetto del risultato e riquadro Tempi con R-03 acceso nel progetto dimostrativo"></div><figcaption><b>Prospetto e tempi.</b> Con R-03 acceso il risultato scende di 21.000,00 e la fine slitta al 29/10/27.</figcaption></figure>
 </div>
 </section>
 
