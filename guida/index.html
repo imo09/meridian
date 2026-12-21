@@ -1516,11 +1516,67 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h2 class="ch"><span class="n">8</span>Risorse</h2>
 <div class="read">
 <h3 id="g-risorse-profilo"><span class="n">8.1</span>Profilo di utilizzo</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Le risorse sono comuni a tutto il database: il profilo somma, mese per mese, gli impegni di una risorsa su tutti i programmi correnti (CURR) e li confronta con la sua disponibilità massima. Come si crea una risorsa e dove si scrivono prezzo, Max/g e calendario è spiegato in <a href="#g-struttura-risorse">Risorse e ruoli</a>.</p>
+<h4 id="g-risorse-profilo-leggere">Leggere il profilo di una risorsa</h4>
+<p><strong>Prima di cominciare</strong>: almeno un programma corrente ha attività con risorse assegnate.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Risorse › Profilo di utilizzo</span>.</div></li>
+  <li><div>Nel riquadro <strong>RBS</strong> a sinistra scegli la risorsa (es. <strong>Squadra carpentieri</strong>). Le risorse sono divise per tipo; l'etichetta <strong>Sovrallocata</strong> accanto al nome segnala quelle che superano la disponibilità in almeno un mese.</div></li>
+  <li><div>Leggi il grafico: una colonna per mese, un colore per progetto, in rosso la parte <strong>Oltre la disponibilità</strong>; la linea tratteggiata è la <strong>Disponibilità massima</strong> (Max/g per i giorni lavorativi del calendario della risorsa, quindi cambia da un mese all'altro).</div></li>
+  <li><div>Leggi la tabella sotto il grafico: ore per progetto, <strong>Totale</strong>, <strong>Disponibile</strong> ed <strong>Eccesso</strong>. Nel dimostrativo, a Nov 26 la Squadra carpentieri ha 1.608 h su ED-A e 224 h su PK-B: 1.832 h contro 1.680 h disponibili, eccesso 152 h.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: niente cambia nei dati, il profilo è solo calcolato. Le etichette in alto riassumono il risultato (es. "3 mesi sovrallocati" oppure "nessuna sovrallocazione"). Una risorsa senza Max/g non ha linea di disponibilità e non risulta mai sovrallocata. Se un programma è in <a href="#g-programma-anteprima">anteprima</a>, il profilo usa le sue date non ancora confermate.</p>
+<figure><div class="fig"><img src="img/risorse-profilo-sovrallocazione.png" alt="Profilo di utilizzo della Squadra carpentieri: colonne mensili per ED-A e PK-B, eccesso in rosso da novembre a gennaio, linea tratteggiata della disponibilità massima"></div><figcaption><b>Profilo di utilizzo.</b> Da Nov 26 a Gen 27 la somma dei due progetti supera la linea della disponibilità.</figcaption></figure>
+
 <h3 id="g-risorse-assegnazioni"><span class="n">8.2</span>Assegnazioni</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Un'assegnazione lega una risorsa a un'attività con <span data-term="upd" data-min></span> e quantità <span data-term="budgeted" data-min></span>, <span data-term="actual" data-min></span>, <span data-term="remaining" data-min></span> e <span data-term="atCompletion" data-min></span>. Si crea e si modifica nel pannello Dettagli dell'attività; <span class="path">Risorse › Assegnazioni</span> le elenca per risorsa.</p>
+<h4 id="g-risorse-assegnazioni-assegnare">Assegnare una risorsa a un'attività</h4>
+<p><strong>Prima di cominciare</strong>: la risorsa esiste nell'anagrafica e hai il permesso di modificare il programma.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Programma › Gantt</span> e fai clic sull'attività (es. A1040 Impianti meccanici): si apre il pannello Dettagli.</div></li>
+  <li><div>Scegli la scheda <strong>Costi e ricavi</strong> e scendi a <strong>Risorse assegnate</strong>.</div></li>
+  <li><div>Premi <strong>Assegna risorsa</strong>: compare una riga con la prima risorsa dell'anagrafica e le sue <span data-term="upd" data-min></span> predefinite.</div></li>
+  <li><div>Nella colonna <strong>Risorsa</strong> scegli quella giusta (es. Elettricisti).</div></li>
+  <li><div>Scrivi le <strong><span data-term="upd"></span></strong> (es. 16) oppure la quantità <strong><span data-term="budgeted"></span></strong>, e premi <kbd>Tab</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: meridian ricalcola la grandezza che il <a href="#g-gl-durType"><span data-term="durType" data-min></span></a> dell'attività lascia libera, come ricorda la nota sotto la tabella. A1040 ha <span data-term="dtFDU" data-min></span> e dura 63 g: con 16 h/g la quantità <span data-term="budgeted" data-min></span> diventa 1.008 h e il <strong>Costo budget</strong> 35.280,00 € (35,00 € l'ora). Con <span data-term="dtFR" data-min></span> cambia invece la durata. L'assegnazione entra subito nel <a href="#g-risorse-profilo">profilo</a> della risorsa e nei costi dell'attività. Le quantità <span data-term="actual" data-min></span> e <span data-term="remaining" data-min></span> si aggiornano con l'<a href="#g-avanzamento-inserimento">avanzamento</a>; il cestino in fondo alla riga toglie l'assegnazione.</p>
+<h4 id="g-risorse-assegnazioni-elenco">Vedere tutte le assegnazioni di una risorsa</h4>
+<p><strong>Prima di cominciare</strong>: nessuna.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Risorse › Assegnazioni</span>.</div></li>
+  <li><div>Nel riquadro <strong>RBS</strong> scegli la risorsa.</div></li>
+  <li><div>Leggi la tabella: una riga per attività di ogni programma corrente, con <span data-term="upd" data-min></span>, quantità, <a href="#g-gl-curve">curva</a>, <a href="#g-gl-tf"><span data-term="tf" data-min></span></a> e l'etichetta "critica". Nel dimostrativo la Squadra carpentieri lavora su A1020, A1030 (ED-A) e B2040 (PK-B); per A1020 la quantità a completamento (3.200) supera quella a budget (2.560) ed è in rosso.</div></li>
+  <li><div>Per le attività del programma aperto premi il nome: l'attività si apre nel Gantt.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la pagina è di sola lettura; le modifiche si fanno nel pannello Dettagli, come nella procedura precedente.</p>
+
 <h3 id="g-risorse-sovrallocazioni"><span class="n">8.3</span>Sovrallocazioni</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Una risorsa è sovrallocata quando in un mese la richiesta di tutti i progetti supera la sua disponibilità. meridian la segnala nel profilo e propone come risolverla, sempre su una copia o in anteprima, mai direttamente sul programma.</p>
+<h4 id="g-risorse-sovrallocazioni-trovare">Trovare le attività che causano l'eccesso</h4>
+<p><strong>Prima di cominciare</strong>: la risorsa ha l'etichetta <strong>Sovrallocata</strong> nel riquadro RBS.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Risorse › Profilo di utilizzo</span> e scegli la risorsa.</div></li>
+  <li><div>Nella colonna <strong>Eccesso</strong> della tabella premi il numero del mese (es. 152 h a Nov 26).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: si apre il Gantt filtrato "Da Squadra carpentieri Nov 26" con le attività del programma aperto che usano la risorsa in quel mese (A1020 e A1030).</p>
+<h4 id="g-risorse-sovrallocazioni-simulare">Simulare una soluzione</h4>
+<p><strong>Prima di cominciare</strong>: la risorsa scelta nel profilo è sovrallocata.</p>
+<ol class="steps">
+  <li><div>Nel riquadro <strong>Come risolvere</strong>, sotto il profilo, leggi le proposte: "Spostare ... entro il suo float" per le attività non critiche con <span data-term="tf" data-min></span> positivo; "... in <span data-term="dtFR" data-min></span> con meno h al giorno: durata più lunga" per le altre attività non ancora iniziate.</div></li>
+  <li><div>Premi <strong>Simula</strong> accanto alla proposta (es. A1030 in ED-A).</div></li>
+  <li><div>Leggi il messaggio (es. "Anteprima: A1030 a 55 h/g (<span data-term="dtFR" data-min></span>), durata 172 g.") e la banda dell'anteprima in alto (es. "7 attività spostate, fine +41 g (14/12/27), percorso critico cambiato").</div></li>
+  <li><div>Controlla il profilo, che ora usa le date dell'anteprima, e premi <strong>Conferma tutto</strong> per tenere la modifica, oppure <strong>Annulla</strong> e poi <strong>Annulla anteprima</strong> per scartarla.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: finché non confermi, il programma confermato non cambia (vedi <a href="#g-programma-anteprima">Anteprima</a>). Nel dimostrativo la simulazione su A1030 toglie la sovrallocazione ma sposta la fine del programma di 41 giorni: è una scelta da valutare, non una correzione automatica.</p>
+<h4 id="g-risorse-sovrallocazioni-livellare">Livellare su una copia</h4>
+<p><strong>Prima di cominciare</strong>: la risorsa ha un Max/g; è aperto il programma da livellare.</p>
+<ol class="steps">
+  <li><div>In <span class="path">Risorse › Profilo di utilizzo</span> scegli la risorsa e premi <strong>Livella su copia BKG</strong> in alto (oppure <strong>Avvia</strong> nell'ultima riga di Come risolvere).</div></li>
+  <li><div>Leggi la finestra <strong>Livellamento di ... su copia</strong>: quante attività sono state spostate, l'effetto sulla fine del programma e lo spostamento in giorni di ciascuna.</div></li>
+  <li><div>Premi <strong>Salva la copia in BKG e confronta</strong>, oppure <strong>Scarta</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: meridian ritarda, solo entro il loro <span data-term="tf" data-min></span>, le attività non critiche del programma aperto che usano la risorsa nei giorni in eccesso. Il risultato si salva come copia nel nodo BKG (es. ED-A_2026-10-31_livellato_CARP) e si apre <span class="path">Controllo › Earned Value</span> con il confronto <a href="#g-controllo-scostamenti-ab">programma contro programma</a> già impostato: A è il corrente, B la copia. Il programma corrente non cambia.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Il livellamento non tocca le attività critiche né quelle senza margine. Nel dimostrativo le attività della Squadra carpentieri sono tutte critiche (<span data-term="tf" data-min></span> -10): la finestra risponde "Nessuna attività spostabile entro il float: servono durate più lunghe o più risorse". In questi casi usa <strong>Simula</strong> o rivedi le assegnazioni.</p></div>
 </div>
 </section>
 
