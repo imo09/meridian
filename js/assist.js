@@ -111,5 +111,25 @@
   /* caratteri e stima delle parole (caratteri / 6) */
   function size(testo) { const c = String(testo || '').length; return { chars: c, words: Math.round(c / 6), tooBig: c > 200000 }; }
 
-  M.Assist = Object.assign(M.Assist || {}, { SECTIONS, ORDER, extract, size, iso, num });
+  /* prompt con i segnaposto riempiti: { full (prompt e dati), prompt (dati a parte), dati } */
+  function fill(prompt, p, o) {
+    p = p || S.P(); o = o || {};
+    const dati = extract(p, { sections: o.sections || prompt.sections, scope: o.scope || prompt.scope || 'tutto', noCosts: !!o.noCosts, noNames: !!o.noNames });
+    const h = header(p);
+    const rep = (withData) => String(prompt.text || '').replace(/\{\{(\w+)\}\}/g, (m, k) => (k === 'progetto' ? h.project : k === 'dataDate' ? h.dataDate : k === 'lessico' ? h.lexicon : k === 'formato' ? M.Assist.FORMAT_HELP : k === 'dati' ? (withData ? dati : '(i dati sono allegati a parte, nel file meridian-estratto)') : m));
+    return { full: rep(true), prompt: rep(false), dati };
+  }
+  /* prompt disponibili: predefiniti, condivisi con tutti (db.assistPrompts), personali (preferenza assist.prompts) */
+  function prompts() {
+    const tag = (list, origin) => (list || []).map((x) => Object.assign({}, x, { origin }));
+    return tag(M.Assist.PROMPTS, 'predefinito').concat(tag(S.db.assistPrompts, 'condiviso'), tag(S.pref('assist.prompts'), 'personale'));
+  }
+  /* un prompt con risposta da reimportare deve contenere il blocco {{formato}} */
+  function validate(pr) {
+    if (!String(pr.name || '').trim()) return 'Il nome è obbligatorio.';
+    if (pr.reply === 'dati' && !/\{\{formato\}\}/.test(pr.text || '')) return 'Il testo deve contenere {{formato}}: è la descrizione del formato che meridian sa reimportare, senza la quale la risposta non si può controllare.';
+    return '';
+  }
+
+  M.Assist = Object.assign(M.Assist || {}, { SECTIONS, ORDER, extract, size, iso, num, fill, prompts, validate });
 })(window.M = window.M || {});
