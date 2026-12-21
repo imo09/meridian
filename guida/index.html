@@ -1097,13 +1097,166 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h2 class="ch"><span class="n">5</span>Avanzamento</h2>
 <div class="read">
 <h3 id="g-avanzamento-ciclo"><span class="n">5.1</span>Ciclo mensile</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>A ogni <a href="#g-gl-cutoff"><span data-term="cutoff" data-min></span></a> il programma si aggiorna con gli stessi sei passi, nello stesso ordine. La pagina <span class="path">Avanzamento › Ciclo del mese</span> li mostra in una barra in alto e tiene il segno del passo a cui sei arrivato.</p>
+<figure><div class="fig"><img src="img/ciclo-del-mese.png" alt="Pagina Ciclo del mese con la barra dei sei passi, il passo 3 Dati dal cantiere e i riquadri Controlli prima di F9, Periodi contabili e Fuori sequenza"></div><figcaption><b>Ciclo del mese.</b> I passi fatti hanno la spunta; sotto, i controlli da leggere prima di schedulare.</figcaption></figure>
+
+<h4 id="g-avanzamento-ciclo-aggiornare">Aggiornare il programma a fine mese</h4>
+<p><strong>Prima di cominciare</strong>: servono il ruolo Amministratore o Pianificatore e i dati del cantiere alla fine del periodo.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Avanzamento › Ciclo del mese</span>, oppure premi la <span data-term="dataDate" data-min></span> nella barra in alto.</div></li>
+  <li><div>Passo 1, <strong>Copia datata in BKG</strong>: premi <strong>Crea copia</strong> (il pulsante riporta il codice della copia, per esempio ED-A_2026-10-31). Se la copia c'è già, premi <strong>Già fatta, avanti</strong>.</div></li>
+  <li><div>Passo 2, <strong>Nuova <span data-term="dataDate" data-min></span></strong>: scrivi la data di fine del periodo da aggiornare (per esempio 30/11/26) e premi <strong>Imposta</strong>. Per tenere la data attuale premi <strong>Mantieni</strong>.</div></li>
+  <li><div>Passo 3, <strong>Dati dal cantiere</strong>: inserisci l'avanzamento (<a href="#g-avanzamento-inserimento">paragrafo 5.2</a>) e approva gli inserimenti da campo in attesa (<a href="#g-avanzamento-approvazioni">paragrafo 5.4</a>). Poi premi <strong>Dati completi, avanti</strong>.</div></li>
+  <li><div>Passo 4, <strong>Schedula F9</strong>: premi <strong>Schedula</strong> nella barra in alto o <kbd>F9</kbd>, leggi il log con <strong>Apri il log</strong> e premi <strong>Schedulato, avanti</strong>.</div></li>
+  <li><div>Passo 5, <strong><span data-term="periodStore"></span></strong>: premi <strong>Storicizza</strong> seguito dal nome del periodo (per esempio <strong>Storicizza ottobre 2026</strong>) e conferma con <strong>Storicizza</strong>. Per rimandare premi <strong>Salta</strong>.</div></li>
+  <li><div>Passo 6, <strong>Confronto <span data-term="baseline" data-min></span></strong>: premi <strong>Apri Controllo</strong> e confronta il programma aggiornato (<a href="#g-controllo-baseline">paragrafo 6.2</a>).</div></li>
+  <li><div>Al mese successivo premi <strong>Nuovo ciclo</strong>: la barra torna al passo 1.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il passo 1 salva nel nodo BKG (<a href="#g-portafoglio-eps">paragrafo 2.1</a>) una copia del programma con la <span data-term="dataDate" data-min></span> nel codice e la assegna nel ruolo <span data-term="blSecondary" data-min></span>, per confrontare ogni mese con il precedente. Il passo 2 sposta la <a href="#g-gl-dataDate"><span data-term="dataDate" data-min></span></a> e porta la data di <span data-term="cutoff" data-min></span> seguente alla fine del mese dopo. Il passo 5 salva per il periodo <span data-term="pv"></span>, <span data-term="ev"></span>, <span data-term="ac"></span>, il valore prodotto e le ore, poi azzera i parziali: nel progetto dimostrativo, per ottobre 2026, <span data-term="ev"></span> 960,00 k€, <span data-term="ac"></span> 1.104,00 k€ e <span data-term="pv"></span> 1.200,00 k€. Nel riquadro <span data-term="fperiods"></span> lo stato passa da Da storicizzare a Storicizzato.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Il passo <span data-term="periodStore"></span> non si annulla e si attiva solo dopo <kbd>F9</kbd>, quando la <span data-term="dataDate" data-min></span> coincide con la fine del periodo (riquadro <span data-term="fperiods"></span>, riga "Coincide con la <span data-term="dataDate" data-min></span>"). Un periodo già storicizzato non si può più dividere (<a href="#g-gl-periodStore">voce del glossario</a>).</p></div>
+<div class="box tip"><span class="lab">Buona pratica</span><p>Puoi saltare a un passo premendolo nella barra in alto, ma segui l'ordine: la copia in BKG va fatta prima di cambiare la <span data-term="dataDate" data-min></span>, altrimenti il confronto mese su mese perde il punto di partenza.</p></div>
+
+<h4 id="g-avanzamento-ciclo-controlli">Leggere i controlli prima di F9</h4>
+<p><strong>Prima di cominciare</strong>: apri <span class="path">Avanzamento › Ciclo del mese</span>.</p>
+<ol class="steps">
+  <li><div>Nel riquadro <strong>Controlli prima di F9</strong> leggi le sei righe: in verde con la spunta i controlli superati, in rosso con il triangolo quelli da sistemare.</div></li>
+  <li><div>Per una riga rossa sulle date reali correggi le attività indicate in <span class="path">Avanzamento › Inserimento e approvazioni</span>; per gli inserimenti da campo premi il numero in grassetto, che apre l'elenco di quelli in attesa.</div></li>
+  <li><div>Nel riquadro <strong>Fuori sequenza</strong> controlla le attività iniziate prima che il loro predecessore finisse e la <strong>Regola di calcolo</strong> in uso; per cambiarla premi <strong>Cambia nelle opzioni</strong> (<a href="#g-programma-schedulazione">paragrafo 4.13</a>).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: i controlli non cambiano i dati. Verificano che la copia in BKG esista, che nessuna <a href="#g-gl-as">data reale</a> sia oltre la <span data-term="dataDate" data-min></span>, che le date rimanenti siano dopo di essa, che le percentuali siano stimate in cantiere e non dal tempo trascorso, che il calcolo automatico delle ore effettive sia spento e che non ci siano inserimenti da campo in attesa.</p>
+
+<h4 id="g-avanzamento-ciclo-nota">Scrivere una nota di periodo</h4>
+<p><strong>Prima di cominciare</strong>: apri <span class="path">Avanzamento › Ciclo del mese</span>.</p>
+<ol class="steps">
+  <li><div>Nel riquadro <strong>Note di periodo</strong> scrivi il testo in <strong>Nuova nota di periodo</strong>, per esempio "Novembre: getto platea rinviato per pioggia".</div></li>
+  <li><div>Premi <strong>Aggiungi</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la nota compare in cima all'elenco con il tuo nome, la data e l'ora, ed è legata al periodo della <span data-term="dataDate" data-min></span>.</p>
+
 <h3 id="g-avanzamento-inserimento"><span class="n">5.2</span>Inserimento dell'avanzamento</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>In <span class="path">Avanzamento › Inserimento e approvazioni</span> si scrive lo stato delle attività alla <span data-term="dataDate" data-min></span>. La tabella elenca le attività in corso, quelle con inizio previsto entro 30 giorni dalla <span data-term="dataDate" data-min></span> e quelle con un inserimento da campo in attesa.</p>
+
+<h4 id="g-avanzamento-inserimento-attivita">Aggiornare un'attività</h4>
+<p><strong>Prima di cominciare</strong>: serve il ruolo Amministratore o Pianificatore; dal cantiere si usa il modulo da campo (<a href="#g-avanzamento-campo">paragrafo 5.3</a>).</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Avanzamento › Inserimento e approvazioni</span>.</div></li>
+  <li><div>Nella riga dell'attività spunta <strong><span data-term="started"></span></strong>: compare la data di <a href="#g-gl-as"><span data-term="as" data-min></span></a>, proposta all'inizio previsto o alla <span data-term="dataDate" data-min></span> se l'inizio previsto è dopo. Correggila se serve, per esempio 26/10/26.</div></li>
+  <li><div>Se l'attività è chiusa spunta <strong><span data-term="finished"></span></strong> e controlla la data di <span data-term="af" data-min></span>, proposta alla <span data-term="dataDate" data-min></span>.</div></li>
+  <li><div>Scrivi la percentuale nella colonna <strong><span data-term="physPct"></span></strong> (<a href="#g-gl-physPct">voce del glossario</a>), per esempio 10.</div></li>
+  <li><div>Scrivi i giorni nella colonna <strong><span data-term="rd"></span> (g)</strong> (<a href="#g-gl-rd">voce del glossario</a>), per esempio 40.</div></li>
+  <li><div>Leggi la colonna <strong>Verifica</strong>: Coerente in verde, oppure gli avvisi e gli errori da correggere.</div></li>
+  <li><div>Quando hai finito tutte le righe, premi <kbd>F9</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: i valori si salvano subito nell'attività; le date del programma cambiano con <kbd>F9</kbd>, oppure subito se è attiva l'anteprima (<a href="#g-programma-anteprima">paragrafo 4.14</a>). Il riquadro mostra in alto il numero di errori. Una data reale oltre la <span data-term="dataDate" data-min></span> è un errore; per la data di inizio compare anche un messaggio che chiede di correggerla prima di <kbd>F9</kbd>. Un'attività iniziata prima della fine del predecessore riceve l'avviso "Fuori sequenza".</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Rispetta l'ordine della pagina: spunta, data, percentuale, <span data-term="rd" data-min></span>, ore. La casella <span data-term="finished"></span> e la <span data-term="rd" data-min></span> si possono scrivere solo dopo aver spuntato <span data-term="started"></span>. Per le <span data-term="loe" data-forma="esteso" data-min></span> percentuale e <span data-term="rd" data-min></span> mostrano "da legami" e non si scrivono (<a href="#g-gl-loe">voce del glossario</a>).</p></div>
+<div class="box tip"><span class="lab">Buona pratica</span><p>Se il cantiere manda un foglio di calcolo, premi <strong>Importa foglio di cantiere</strong> in alto nella pagina e scegli <strong>Avanzamento</strong>: le righe si abbinano per ID attività (<a href="#g-scambio-excel">paragrafo 10.2</a>).</p></div>
+
+<h4 id="g-avanzamento-inserimento-step">Aggiornare l'avanzamento con gli step</h4>
+<p><strong>Prima di cominciare</strong>: l'attività ha degli step; nella colonna <span data-term="physPct"></span> la percentuale compare con la scritta "calc." (nel progetto dimostrativo A1020 Fondazioni, 70,00%).</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Programma › Gantt</span> e fai doppio clic sul nome dell'attività: si apre il pannello dei dettagli sulla scheda <strong>Stato</strong>.</div></li>
+  <li><div>Scorri fino alla sezione <strong>Step</strong>.</div></li>
+  <li><div>Nella colonna <strong>% completato</strong> scrivi l'avanzamento di ogni step, per esempio 100 su Casserature.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la <span data-term="physPct"></span> dell'attività diventa la media degli step pesata con la colonna <strong>Peso</strong>. Nell'esempio Casserature pesa 20 su 100 e passa da 50 a 100: l'attività passa da 70,00% a 80,00%. La casella <strong>La <span data-term="physPct" data-min></span> è calcolata dagli step</strong> decide se la percentuale viene dagli step; se la togli, la percentuale si scrive a mano.</p>
+
+<h4 id="g-avanzamento-inserimento-ore">Inserire le ore del periodo</h4>
+<p><strong>Prima di cominciare</strong>: l'attività ha almeno una risorsa di manodopera assegnata, altrimenti le colonne delle ore non si scrivono.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Avanzamento › Inserimento e approvazioni</span>.</div></li>
+  <li><div>Nella riga dell'attività scrivi le ore lavorate nel mese in <strong>Questo periodo (h)</strong>, oppure il totale da inizio lavori in <strong>Ore <span data-term="actual" data-min></span></strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: le due colonne si aggiornano a vicenda. Le ore <span data-term="actual" data-min></span> sono le ore dei periodi già storicizzati più quelle del periodo in corso: per A1020 Fondazioni ci sono 600,00 ore storicizzate, quindi 500,00 ore nel periodo danno 1.100,00 ore <span data-term="actual" data-min></span>. Le ore si dividono tra le risorse di manodopera dell'attività in proporzione a quelle già registrate.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Il calcolo automatico delle ore effettive ricava le ore dalla percentuale. Con i <a href="#g-gl-fperiods"><span data-term="fperiods" data-min></span></a> può produrre parziali negativi, per questo nel ciclo del mese il controllo lo vuole spento. Per ogni risorsa lo stato si legge in <span class="path">Risorse › Anagrafica (RBS)</span>, alla riga "Calcolo automatico delle ore effettive".</p></div>
+
+<h4 id="g-avanzamento-inserimento-finestra">Impostare la finestra di inserimento</h4>
+<p><strong>Prima di cominciare</strong>: serve il ruolo Amministratore.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Amministrazione › Calcolo e regole</span>.</div></li>
+  <li><div>Nel riquadro <strong>Finestre di inserimento da campo</strong> scrivi i giorni in <strong>N giorni prima</strong> e <strong>M giorni dopo</strong> (nel progetto dimostrativo 5 e 3).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: dal campo si inserisce da N giorni prima a M giorni dopo la data di <span data-term="cutoff" data-min></span> più vicina a oggi, scelta tra la <span data-term="dataDate" data-min></span> e la data di <span data-term="cutoff" data-min></span> seguente. Con data di <span data-term="cutoff" data-min></span> al 30/11/26, 5 giorni prima e 3 dopo, la finestra va dal 25/11/26 al 03/12/26. Gli inserimenti fuori finestra non si perdono: diventano proposte da approvare (<a href="#g-avanzamento-approvazioni">paragrafo 5.4</a>).</p>
+
 <h3 id="g-avanzamento-campo"><span class="n">5.3</span>Modulo da campo</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p><span class="path">Avanzamento › Modulo da campo</span> è la pagina per il tablet di cantiere: una scheda per ogni attività non finita, in corso o con inizio previsto entro 45 giorni. Chi ha il ruolo Capocantiere (campo) vede solo questa pagina quando apre Avanzamento.</p>
+
+<h4 id="g-avanzamento-campo-inviare">Inviare l'avanzamento dal cantiere</h4>
+<p><strong>Prima di cominciare</strong>: guarda in cima alla pagina lo stato della finestra: "Finestra aperta fino al..." oppure "Finestra chiusa", con le date (<a href="#g-avanzamento-inserimento-finestra">finestra di inserimento</a>).</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Avanzamento › Modulo da campo</span> e trova la scheda dell'attività, per esempio A1025 Rinterri e drenaggi.</div></li>
+  <li><div>Spunta <strong>Iniziata</strong> e scrivi la <strong>Data inizio reale</strong>, per esempio 28/10/26. Se l'attività è chiusa spunta anche <strong>Finita</strong> e scrivi la <strong>Data fine reale</strong>.</div></li>
+  <li><div>Scrivi <strong><span data-term="physPct"></span></strong> (per esempio 10) e <strong>Giorni rimanenti</strong> (per esempio 12).</div></li>
+  <li><div>Se serve, scrivi una <strong>Nota</strong> e scatta o scegli una <strong>Foto</strong>.</div></li>
+  <li><div>Per finire più tardi premi <strong>Salva bozza</strong>: la scheda mostra "bozza salvata". Per inviare premi <strong>Controlla e invia</strong>.</div></li>
+  <li><div>Nella finestra <strong>Controlla prima di inviare</strong> rileggi i valori e i controlli. Premi <strong>Correggi</strong> per tornare alla scheda, oppure <strong>Confermo e invio</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: l'inserimento arriva al pianificatore con lo stato Inviato e compare nel riquadro <strong>Inserimenti da campo</strong>; il programma non cambia finché non viene approvato. Se non spunti Iniziata la percentuale torna a 0; se spunti Finita la percentuale diventa 100 e i giorni rimanenti 0. La foto viene ridotta prima di essere salvata. Fuori finestra il messaggio dice "Inviato al pianificatore come proposta (fuori finestra)".</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Con un errore, per esempio Finita senza data di fine o una data oltre la <span data-term="dataDate" data-min></span>, il pulsante <strong>Confermo e invio</strong> resta spento: premi <strong>Correggi</strong>. Le date non possono superare la <span data-term="dataDate" data-min></span>.</p></div>
+
+<h4 id="g-avanzamento-campo-offline">Lavorare senza rete</h4>
+<p><strong>Prima di cominciare</strong>: meridian deve essere già aperto sul tablet; in cima alla pagina compare "Offline: gli inserimenti restano in coda".</p>
+<ol class="steps">
+  <li><div>Compila la scheda e premi <strong>Controlla e invia</strong>, poi <strong>Confermo e invio</strong>, come con la rete.</div></li>
+  <li><div>Quando la rete torna, lascia meridian aperto: la coda parte da sola.</div></li>
+  <li><div>Se la coda è ancora lì, apri <span class="path">Avanzamento › Inserimento e approvazioni</span> sullo stesso dispositivo: sotto il riquadro <strong>Inserimenti da campo</strong> compare "in coda offline su questo dispositivo". Premi <strong>Sincronizza</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: senza rete l'inserimento resta in coda sul dispositivo, con il messaggio "Sei offline: inserimento messo in coda". Alla sincronizzazione arriva al pianificatore e la finestra si controlla con l'ora in cui è stato fatto, non con l'ora dell'invio. Se premi <strong>Sincronizza</strong> ancora senza rete, la coda resta dov'è.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>La coda vive solo in quel dispositivo e in quel browser: non cancellare i dati del browser prima di aver sincronizzato (<a href="#g-primi-passi-dati">paragrafo 1.2</a>).</p></div>
+<div class="box"><span class="lab">Sul telefono</span><p>Sul telefono meridian è in sola lettura, con le schede Sintesi, Programma e Controllo. Per inserire l'avanzamento usa il tablet o il computer.</p></div>
+
 <h3 id="g-avanzamento-approvazioni"><span class="n">5.4</span>Approvazioni</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Gli inserimenti da campo entrano nel programma solo dopo l'approvazione. Hanno quattro stati: Bozza, Inviato, Approvato, Respinto. Le modifiche che il campo non può fare da solo (durate, legami, nuove attività) arrivano come proposte di modifica.</p>
+
+<h4 id="g-avanzamento-approvazioni-approvare">Approvare gli inserimenti da campo</h4>
+<p><strong>Prima di cominciare</strong>: serve il ruolo Amministratore o Pianificatore.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Avanzamento › Inserimento e approvazioni</span> e scorri fino al riquadro <strong>Inserimenti da campo</strong>.</div></li>
+  <li><div>Per ogni riga leggi chi l'ha inviata e quando, i valori, la nota, le foto e la colonna <strong>Controlli</strong>. La scritta "fuori finestra: proposta" indica un inserimento fatto fuori dalla finestra.</div></li>
+  <li><div>Premi <strong>Approva</strong> sulla riga, oppure <strong>Approva in blocco i coerenti</strong> per approvare insieme tutti gli inserimenti senza errori.</div></li>
+  <li><div>Premi <kbd>F9</kbd> per ricalcolare il programma.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: i valori approvati passano nell'attività (<span data-term="as" data-min></span>, <span data-term="af" data-min></span>, percentuale, <span data-term="rd" data-min></span>) e la nota del cantiere si aggiunge alle note dell'attività. Lo stato diventa Approvato e il programma risulta da ricalcolare. Gli avvisi, come "Fuori sequenza", non bloccano l'approvazione; gli errori sì. Se l'attività ha gli step che calcolano la percentuale, la percentuale inviata dal campo non si applica.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Con un errore, per esempio una data oltre la <span data-term="dataDate" data-min></span>, il pulsante <strong>Approva</strong> è spento e suggerisce "Correggi gli errori prima di approvare": respingi l'inserimento con il motivo e chiedi al cantiere di rifarlo.</p></div>
+
+<h4 id="g-avanzamento-approvazioni-respingere">Respingere un inserimento</h4>
+<p><strong>Prima di cominciare</strong>: apri <span class="path">Avanzamento › Inserimento e approvazioni</span>.</p>
+<ol class="steps">
+  <li><div>Nel riquadro <strong>Inserimenti da campo</strong> premi <strong>Respingi</strong> sulla riga.</div></li>
+  <li><div>Scrivi il <strong>Motivo (obbligatorio)</strong>, per esempio "Inizio oltre la <span data-term="dataDate" data-min></span>: reinserire a fine novembre".</div></li>
+  <li><div>Premi <strong>Conferma</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: lo stato diventa Respinto e il motivo compare sotto lo stato; il programma non cambia.</p>
+
+<h4 id="g-avanzamento-approvazioni-campanella">Approvare dalla campanella</h4>
+<p><strong>Prima di cominciare</strong>: la campanella nella barra in alto mostra un numero quando ci sono elementi in attesa.</p>
+<ol class="steps">
+  <li><div>Premi la campanella: si apre <strong>Notifiche e approvazioni</strong>, con gli inserimenti da campo e le proposte di modifica.</div></li>
+  <li><div>Premi <strong>Approva</strong> o <strong>Respingi</strong> sull'elemento, oppure <strong>Apri</strong> per andare a <span class="path">Avanzamento › Inserimento e approvazioni</span>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: l'effetto è lo stesso della pagina; il messaggio di conferma offre <strong>Annulla</strong> per tornare indietro.</p>
+<div class="box tip"><span class="lab">Buona pratica</span><p>La campanella non mostra la colonna Controlli: per gli inserimenti con avvisi o errori approva dalla pagina, dove li vedi.</p></div>
+
+<h4 id="g-avanzamento-approvazioni-proporre">Proporre una modifica dal campo</h4>
+<p><strong>Prima di cominciare</strong>: apri <span class="path">Avanzamento › Modulo da campo</span>.</p>
+<ol class="steps">
+  <li><div>Nella scheda dell'attività premi <strong>Proponi modifica</strong>.</div></li>
+  <li><div>Scegli il <strong>Tipo</strong>: Durata, Legame, Nuova attività o Altro.</div></li>
+  <li><div>Per il tipo Durata scrivi i giorni in <strong>Nuova durata (se tipo Durata)</strong>.</div></li>
+  <li><div>Spiega la proposta in <strong>Descrizione</strong>, per esempio "Seconda gru disponibile da novembre".</div></li>
+  <li><div>Premi <strong>Invia proposta</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la proposta arriva al pianificatore con lo stato Inviata, nel riquadro <strong>Proposte di modifica dal campo</strong> e nella campanella. Il programma non cambia.</p>
+
+<h4 id="g-avanzamento-approvazioni-proposte">Approvare o respingere una proposta</h4>
+<p><strong>Prima di cominciare</strong>: serve il ruolo Amministratore o Pianificatore.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Avanzamento › Inserimento e approvazioni</span> e scorri fino a <strong>Proposte di modifica dal campo</strong>.</div></li>
+  <li><div>Leggi il tipo, la proposta e chi l'ha inviata.</div></li>
+  <li><div>Premi <strong>Approva</strong> o <strong>Respingi</strong>.</div></li>
+  <li><div>Dopo un'approvazione premi <kbd>F9</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: lo stato diventa Approvata o Respinta. Una proposta di tipo Durata approvata cambia la <span data-term="od" data-min></span> dell'attività: nel progetto dimostrativo la proposta su A1025 Rinterri e drenaggi la porta a 12 giorni.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Per i tipi Legame, Nuova attività e Altro l'approvazione registra solo la decisione: la modifica va fatta a mano nel programma (<a href="#g-programma-legami">paragrafo 4.6</a>).</p></div>
 </div>
 </section>
 
