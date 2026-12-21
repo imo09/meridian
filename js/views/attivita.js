@@ -45,8 +45,10 @@
       const kids = new Map(); (p.wbs || []).forEach((w) => { const k = w.parent || '__'; if (!kids.has(k)) kids.set(k, []); kids.get(k).push(w); });
       const byW = U.groupBy(acts, (a) => a.wbsId);
       const count = (wid) => (byW.get(wid) || []).length + (kids.get(wid) || []).reduce((s, c) => s + count(c.id), 0);
+      /* senza filtri si vedono anche i nodi ancora vuoti, con la loro riga rapida (piano nuovo) */
+      const all = acts.length === p.activities.length;
       const walk = (w, lvl) => {
-        if (!count(w.id)) return;
+        if (!count(w.id) && !all) return;
         const col = !!S.ui.collapsed['w:' + w.id];
         const members = [];
         const collect = (wid) => { (byW.get(wid) || []).forEach((a) => members.push(a)); (kids.get(wid) || []).forEach((c) => collect(c.id)); };

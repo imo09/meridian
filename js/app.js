@@ -631,6 +631,8 @@
     if (st0 && st0.scroll) App.restoreScroll(st0.scroll);
     App.hideSplash();
     if (M.Learn && !App.isSolo()) M.Learn.resume();
+    /* primo avvio: finestra di benvenuto (alla chiusura learn.offered diventa vero) */
+    if (M.Learn && M.Learn.welcome && !App.isSolo() && !App.isPhone() && !S.pref('learn.offered') && !M.Learn.active()) M.Learn.welcome();
     if (App.isSolo() && M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'hello' }); } catch (e) { /* */ } }
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   });

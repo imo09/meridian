@@ -3,7 +3,8 @@
   'use strict';
   const U = M.U, S = M.Store, esc = U.esc;
 
-  /* percorsi definiti: { id, title, steps: [{ id, title, concept, route, target, action, check, hint, term, guide }] } */
+  /* percorsi definiti: { id, title, begin, end, steps: [{ id, title, concept, route, target, action, check, hint, term, guide }] }
+     begin: chiamata all'avvio dal primo passo; end: chiamata alla fine del percorso (riepilogo) */
   const paths = {};
   /* stato del passo mostrato: elementi del velo, attesa della route, "Fatto" in corso */
   let st = null, raf = 0;
@@ -24,7 +25,7 @@
 
   function define(def) {
     if (!def || !def.id || !Array.isArray(def.steps) || !def.steps.length) throw new Error('Percorso non valido: servono id e almeno un passo');
-    paths[def.id] = { id: def.id, title: def.title || def.id, steps: def.steps.map((s, i) => Object.assign({ id: 'p' + (i + 1) }, s)) };
+    paths[def.id] = { id: def.id, title: def.title || def.id, begin: def.begin, end: def.end, steps: def.steps.map((s, i) => Object.assign({ id: 'p' + (i + 1) }, s)) };
     /* un percorso interrotto da un riavvio riprende appena il suo passo è di nuovo definito */
     const c = cur();
     if (c && c.path === def.id && S.db && !st) show();
@@ -37,6 +38,7 @@
     if (!p) { if (M.UI) M.UI.toast('Percorso guidato non disponibile.', 'warn'); return false; }
     const c = cur();
     const expert = c && c.expert !== undefined ? c.expert : !!S.pref('expert');
+    if (!step && typeof p.begin === 'function') { try { p.begin(); } catch (e) { console.error(e); } }
     S.setPref('learn.current', { path: id, step: Math.max(0, Math.min(p.steps.length - 1, step || 0)), expert }, { render: false });
     if (S.pref('expert')) S.setPref('expert', false, { render: false });
     if (M.App) M.App.render(true);
@@ -63,6 +65,7 @@
     S.setPref('learn.done', done, { render: false });
     close();
     if (M.UI) M.UI.toast('Percorso "' + p.title + '" completato.', 'ok');
+    if (typeof p.end === 'function') { try { p.end(); } catch (e) { console.error(e); } }
   }
   /* esce senza segnare il percorso come fatto */
   function exit() { if (cur()) close(); }

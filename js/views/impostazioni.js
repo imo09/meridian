@@ -118,7 +118,7 @@
       opt('Approfondisci apre la Guida', 'Vale anche per il pulsante ? e per F1. Il pannello si aggancia come gli altri', seg('guide.deepen', [['panel', 'In un pannello'], ['tab', 'In una nuova scheda']], S.pref('guide.deepen') === 'tab' ? 'tab' : 'panel')) +
       opt('Nome esteso degli acronimi', 'Passandoci sopra compare il nome per esteso anche con la guida essenziale o disattivata', tog('guide.acronymHover', S.pref('guide.acronymHover') !== false, 'Nome esteso degli acronimi al passaggio del mouse')) +
       opt('F1 sull\'elemento attivo', 'Apre l\'info rapida del campo o del pulsante in cui sei; spento, F1 apre la Guida sul paragrafo della pagina', tog('guide.f1', S.pref('guide.f1') !== false, 'F1 sull\'elemento attivo')) +
-      opt('Percorso guidato', 'Breve giro dei moduli sull\'interfaccia vera: in arrivo', '<button type="button" class="btn sm" disabled>Avvia un percorso guidato</button>')) +
+      opt('Percorso guidato', 'Il tuo primo piano: un piano vero da zero in otto passi, circa 15 minuti, sull\'interfaccia vera', '<button type="button" class="btn sm" data-a="learnStart" data-id="primo-piano"' + (M.Learn && M.Learn.paths['primo-piano'] ? '' : ' disabled') + '>Avvia un percorso guidato</button>')) +
       box('Anteprima del riquadro rapido', '<div class="gpop gprev">' + UI.quick('CPI', { preview: true }) + '</div>') + '</div>';
   }
 

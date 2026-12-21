@@ -363,7 +363,23 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <p><strong>Cosa succede</strong>: la parola personalizzata sostituisce quella del lessico in tutta l'app, ma solo per il lavoro aperto. Per le altre opzioni vedi <a href="#g-impostazioni-lessico">11.4 Lessico</a>.</p>
 
 <h3 id="g-primi-passi-percorso"><span class="n">1.4</span>Percorso guidato</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Un percorso guidato insegna meridian sull'interfaccia vera: un velo scuro lascia in luce un solo elemento e una scheda accanto spiega il concetto, dice cosa fare e passa al passo successivo quando l'azione è fatta. Il percorso <strong>Il tuo primo piano</strong> costruisce un piano vero da zero in otto passi, in circa 15 minuti.</p>
+
+<h4 id="g-primi-passi-percorso-primo-piano">Seguire il percorso Il tuo primo piano</h4>
+<p><strong>Prima di cominciare</strong>: serve il permesso di creare progetti e di modificare il programma. Durante il percorso l'interfaccia passa al livello <strong>Base</strong>.</p>
+<ol class="steps">
+  <li><div>Al primo avvio, nella finestra <strong>Benvenuto in meridian</strong>, premi <strong>Crea il tuo primo piano</strong>. In seguito il percorso parte da <span class="path">Impostazioni › Guida</span>, riga <strong>Percorso guidato</strong>, con <strong>Avvia un percorso guidato</strong>.</div></li>
+  <li><div>Passo 1: nel <span class="path">Portafoglio</span> premi <strong>Nuovo progetto</strong>, scrivi codice, nome e data di inizio, lascia il calendario <strong>5x8 Italia 2026-27</strong> e premi <strong>Crea progetto</strong>.</div></li>
+  <li><div>Passo 2: in <span class="path">Struttura › <span data-term="project"></span> e <span data-term="wbs"></span></span> controlla il campo <strong>Calendario</strong> e premi <strong>Avanti</strong> nella scheda.</div></li>
+  <li><div>Passo 3: nel riquadro <a href="#g-gl-wbs"><span data-term="wbs"></span></a> premi <strong>+ Nodo</strong> e scrivi il nome al posto di <strong>Nuovo nodo</strong>. Prima di ogni voce nuova premi il codice della radice, così le voci restano allo stesso livello. Scrivine da 3 a 5.</div></li>
+  <li><div>Passo 4: in <span class="path">Programma › Gantt</span>, in fondo ai gruppi, fai clic sulle righe <strong>+ Nuova attività</strong>: scrivi il nome, premi <kbd>Tab</kbd>, scrivi la durata e premi <kbd>Invio</kbd>. Servono almeno 5 attività.</div></li>
+  <li><div>Passo 5: nella colonna <strong>Dur.</strong> fai clic sulla cella, scrivi i giorni e premi <kbd>Invio</kbd>, finché ogni attività ha una <a href="#g-gl-od"><span data-term="od" data-min></span></a> maggiore di zero.</div></li>
+  <li><div>Passo 6: premi <kbd>F9</kbd> per vedere le barre delle attività nuove (chiudi il pannello <strong>Dettagli</strong> se le copre), poi trascina la barra di un'attività sulla barra di quella che segue, fino ad almeno 4 legami <a href="#g-gl-relFS"><span data-term="relFS"></span></a>.</div></li>
+  <li><div>Passo 7: premi <kbd>F9</kbd> e guarda nel Gantt le barre del <a href="#g-gl-critPath"><span data-term="critPath" data-min></span></a>.</div></li>
+  <li><div>Passo 8: in <span class="path">Controllo › <span data-term="baseline"></span></span> premi <strong>Salva nuova <span data-term="baseline" data-min></span></strong> e poi <strong>Salva</strong>; nella tabella dei ruoli, accanto a <strong><span data-term="blProject"></span></strong>, scegli la copia appena salvata.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: dopo l'ultimo passo la finestra <strong>Il tuo primo piano è pronto</strong> riepiloga voci, attività, legami, fine prevista e copia salvata, e propone il percorso successivo, <strong>Aggiornamento mensile</strong>. Le modifiche fatte durante il percorso restano salvate e nella Cronologia hanno l'origine <strong>Apprendimento</strong> (i legami trascinati restano <strong>Gesto nel Gantt</strong>); l'interfaccia torna al livello di prima.</p>
+<div class="box tip"><span class="lab">Buona pratica</span><p>Nella scheda <strong>Approfondisci</strong> apre la voce del glossario nel pannello Guida, <strong>Indietro</strong> torna al passo prima, <strong>Salta</strong> passa oltre ed <strong>Esci</strong> chiude il percorso. Se chiudi meridian a metà, al riavvio il percorso riprende dal passo in cui eri.</p></div>
 </div>
 </section>
 
