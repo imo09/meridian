@@ -1,4 +1,4 @@
-/* meridian - ricerca unica (Ctrl+F): attività, progetti, tavole, risorse, Focus, pagine e comandi */
+/* meridian - ricerca unica (Ctrl+F): attività, progetti, tavole, risorse, Focus, pagine, glossario e comandi */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, esc = U.esc;
@@ -15,6 +15,20 @@
   }
   function pick(list, q, texts) {
     return list.map((x) => ({ x, r: rank(q, texts(x)) })).filter((o) => o.r >= 0).sort((a, b) => a.r - b.r).slice(0, MAX).map((o) => o.x);
+  }
+
+  /* voci del glossario della guida: ogni termine del lessico più i concetti senza termine (ancora g-gl-<chiave>) */
+  const CONCETTI = { cpm: 'Metodo del percorso critico', rel: 'Legami e lag', driver: 'Driver e "perché è qui"', secondCstr: 'Margine sul secondo vincolo', levers: 'Leve', quality: 'Controlli di qualità', whatif: 'What-if' };
+  function glossario() {
+    const voci = Object.keys(M.Lex.TERMS).map((k) => ({ k, t: M.L(k), e: M.L(k, 'esteso') }));
+    return voci.concat(Object.keys(CONCETTI).map((k) => ({ k, t: CONCETTI[k], e: '' })));
+  }
+  /* apre la voce: nel pannello Guida quando c'è, altrimenti in una nuova scheda */
+  function apriVoce(k) {
+    const ancora = 'g-gl-' + k;
+    if (M.Guide && M.Guide.open) return M.Guide.open(ancora);
+    const base = ((S.P() || {}).lexicon || {}).base === 'cos' ? 'cos' : 'pm';
+    window.open('guida/index.html?lessico=' + base + '#' + ancora, '_blank', 'noopener');
   }
 
   /* risultati in gruppi: [titolo, [{ label, sub, keys, run }]] */
@@ -36,6 +50,7 @@
       if (!subs.length) pages.push({ mod, sub: '', t: M.Router.label(mod) });
       subs.forEach((s) => pages.push({ mod, sub: s, t: M.Router.label(mod) + ' › ' + M.Router.label(mod, s), s: M.Router.label(mod, s) }));
     });
+    groups.push(['Glossario', pick(glossario(), q, (v) => [v.t, v.e]).map((v) => ({ label: esc(v.t), sub: v.e && v.e !== v.t ? v.e : '', run: () => apriVoce(v.k) }))]);
     groups.push(['Pagine', pick(pages, q, (x) => [x.t, x.s || '']).map((x) => ({ label: esc(x.t), run: () => App.go(x.mod, x.sub) }))]);
     const cmds = M.Commands.list().filter((c) => { try { return c.when(); } catch (e) { return false; } });
     groups.push(['Comandi', pick(cmds, q, (c) => [c.label].concat(c.keys ? (M.Keys.bindings()[c.keys] || []).map((k) => M.Keys.labelOf(k)) : [])).map((c) => ({ label: esc(c.label), keys: c.keys ? M.Keys.label(c.keys) : '', run: () => c.run({}) }))]);

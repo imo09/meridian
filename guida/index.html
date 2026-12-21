@@ -2103,7 +2103,480 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <section class="chapter" id="g-glossario">
 <h2 class="ch"><span class="n">13</span>Glossario</h2>
 <div class="read">
-<p class="arrivo">Contenuto in arrivo.</p>
+<p class="lettere"><a href="#g-gl-A">A</a> <a href="#g-gl-B">B</a> <a href="#g-gl-C">C</a> <a href="#g-gl-D">D</a> <a href="#g-gl-E">E</a> <a href="#g-gl-F">F</a> <a href="#g-gl-I">I</a> <a href="#g-gl-L">L</a> <a href="#g-gl-M">M</a> <a href="#g-gl-O">O</a> <a href="#g-gl-P">P</a> <a href="#g-gl-Q">Q</a> <a href="#g-gl-R">R</a> <a href="#g-gl-S">S</a> <a href="#g-gl-T">T</a> <a href="#g-gl-U">U</a> <a href="#g-gl-V">V</a> <a href="#g-gl-W">W</a></p>
+<h4 id="g-gl-A" class="lettera">A</h4>
+<h3 id="g-gl-budgeted"><span data-term="budgeted" data-base="pm"></span><span class="gl-alt"> - <span data-term="budgeted" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Colonna delle assegnazioni: unità e costo previsti per una risorsa su un'attività. Vedi anche <a href="#g-gl-actual"><span data-term="actual"></span></a>, <a href="#g-gl-remaining"><span data-term="remaining"></span></a>, <a href="#g-gl-atCompletion"><span data-term="atCompletion"></span></a>.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-risorse-assegnazioni">Risorse › Assegnazioni</a>.</p>
+<h3 id="g-gl-atCompletion"><span data-term="atCompletion" data-base="pm"></span><span class="gl-alt"> - <span data-term="atCompletion" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Colonna delle assegnazioni: valore finale previsto, cioè effettive più rimanenti.</p>
+<div class="formula"><span>A completamento = Effettive + Rimanenti</span></div>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-risorse-assegnazioni">Risorse › Assegnazioni</a>.</p>
+<h3 id="g-gl-ac"><span data-term="ac" data-base="pm"></span><span class="gl-alt"> - <span data-term="ac" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="ac" data-base="pm" data-forma="esteso"></span></em>. Quanto si è speso davvero fino alla <span data-term="dataDate" data-min></span>: ore effettive per tariffe, più il consuntivo delle righe di costo.</p>
+<div class="formula"><span>AC = ore effettive x tariffe + consuntivo delle righe di costo</span></div>
+<p><strong>Esempio</strong>: 1.104,00 k€ al 31/10/26.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-indici">Controllo › Earned Value</a>.</p>
+<h3 id="g-gl-respAccept"><span data-term="respAccept" data-base="pm"></span><span class="gl-alt"> - <span data-term="respAccept" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Risposta a una minaccia o a un'opportunità (vedi <a href="#g-gl-risk"><span data-term="risk"></span></a>): non si interviene in anticipo e se ne tiene conto con il suo <a href="#g-gl-expected"><span data-term="expected" data-min></span></a>.</p>
+<p><strong>Esempio</strong>: R-05 Maltempo invernale sui getti: additivi antigelo già previsti nel prezzo.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-issue">Controllo › <span data-term="issue" data-min></span> e rischi</a>.</p>
+<h3 id="g-gl-activity"><span data-term="activity" data-base="pm"></span><span class="gl-alt"> - <span data-term="activity" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Unità di lavoro del programma, con codice, durata, legami, risorse e costi. Il tipo decide come si calcolano le date: <a href="#g-gl-typeTask"><span data-term="typeTask"></span></a>, <a href="#g-gl-typeRsrc"><span data-term="typeRsrc"></span></a>, <a href="#g-gl-typeStart"><span data-term="typeStart"></span></a>, <a href="#g-gl-typeFinish"><span data-term="typeFinish"></span></a>, <a href="#g-gl-loe"><span data-term="loe"></span></a>, <a href="#g-gl-summary"><span data-term="summary"></span></a>.</p>
+<p><strong>Esempio</strong>: Edificio A ha 19 attività, da M0000 Inizio lavori a M1999 Fine lavori.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h4 id="g-gl-B" class="lettera">B</h4>
+<h3 id="g-gl-bac"><span data-term="bac" data-base="pm"></span><span class="gl-alt"> - <span data-term="bac" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="bac" data-base="pm" data-forma="esteso"></span></em>. Somma dei budget di tutte le attività: quanto costa il lavoro come pianificato. Cambia solo con varianti approvate.</p>
+<div class="formula"><span>BAC = somma dei budget delle attività</span></div>
+<p><strong>Esempio</strong>: 4.800,00 k€ per Edificio A.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-indici">Controllo › Earned Value</a>.</p>
+<h3 id="g-gl-baseline"><span data-term="baseline" data-base="pm"></span><span class="gl-alt"> - <span data-term="baseline" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Copia approvata del programma, conservata nel nodo BASE e usata come riferimento: barre di confronto nel Gantt, scostamenti di date, <span data-term="pv" data-min></span>. Ogni lavoro ha quattro ruoli: <a href="#g-gl-blProject"><span data-term="blProject"></span></a>, <a href="#g-gl-blPrimary"><span data-term="blPrimary"></span></a>, <a href="#g-gl-blSecondary"><span data-term="blSecondary"></span></a>, <a href="#g-gl-blTertiary"><span data-term="blTertiary"></span></a>.</p>
+<p><strong>Esempio</strong>: ED-A_BL01, programma contrattuale di Edificio A.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-baseline">Controllo › <span data-term="baseline" data-min></span></a>.</p>
+<h4 id="g-gl-C" class="lettera">C</h4>
+<h3 id="g-gl-cbs"><span data-term="cbs" data-base="pm"></span><span class="gl-alt"> - <span data-term="cbs" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Voci di costo a cui si assegnano righe di costo e risorse, per aggregare i costi e confrontarli con la contabilità aziendale.</p>
+<p><strong>Esempio</strong>: la riga dell'acciaio B450C di A1015 è sul conto CBS-03.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-struttura-curve">Struttura › Curve e conti</a>.</p>
+<h3 id="g-gl-respShare"><span data-term="respShare" data-base="pm"></span><span class="gl-alt"> - <span data-term="respShare" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Risposta a un'<a href="#g-gl-opportunity"><span data-term="opportunity" data-min></span></a>: la si coglie insieme a terzi che possono sfruttarla meglio, dividendone il beneficio.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-issue">Controllo › <span data-term="issue" data-min></span> e rischi</a>.</p>
+<h3 id="g-gl-contract"><span data-term="contract" data-base="pm"></span><span class="gl-alt"> - <span data-term="contract" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Accordo con il committente che fissa il valore contrattuale iniziale e la data di fine. Gli importi approvati di ogni <a href="#g-gl-variation"><span data-term="variation" data-min></span></a> lo aggiornano.</p>
+<p><strong>Esempio</strong>: valore contrattuale iniziale di Edificio A: 5.300,00 k€.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-costi-contratto">Costi e ricavi › Contratto e varianti</a>.</p>
+<h3 id="g-gl-quality">Controlli di qualità</h3>
+<p>I 14 controlli sulla qualità del programma (logica mancante, lead, lag, tipi di legame, vincoli rigidi, float elevato e negativo, durate elevate, date non valide, risorse e costi, attività mancate, Critical Path Test, CPLI, BEI), ognuno con soglia ed esito. Le soglie si cambiano in Amministrazione.</p>
+<p><strong>Esempio</strong>: Edificio A ne supera 6 su 14; i legami con <span data-term="lag" data-min></span> sono il 16,00%, oltre la soglia del 5,00%.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-qualita">Programma › Schedulazione, Controlli di qualità del programma</a>.</p>
+<h3 id="g-gl-cpi"><span data-term="cpi" data-base="pm"></span><span class="gl-alt"> - <span data-term="cpi" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="cpi" data-base="pm" data-forma="esteso"></span></em>. Rapporto tra il valore del lavoro fatto e il costo sostenuto: quanto lavoro si produce per ogni euro speso. Sotto 1 si spende più di quanto si produce.</p>
+<div class="formula"><span>CPI = EV / AC</span></div>
+<p><strong>Esempio</strong>: 0,87 = 960,00 / 1.104,00: per ogni euro speso si producono 0,87 € di lavoro.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-indici">Controllo › Earned Value</a>.</p>
+<h3 id="g-gl-crit"><span data-term="crit" data-base="pm"></span><span class="gl-alt"> - <span data-term="crit" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Detto di un'attività che non può slittare senza spostare la fine. Con il criterio predefinito è critica se sta sul <a href="#g-gl-longest"><span data-term="longest" data-min></span></a>; con l'altro criterio, se il suo <a href="#g-gl-tf"><span data-term="tf" data-min></span></a> è sotto la soglia.</p>
+<p><strong>Esempio</strong>: in Edificio A le attività critiche sono 7, tra cui A1020 Fondazioni e A1030 Strutture in elevazione.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-schedulazione">Programma › Schedulazione</a>.</p>
+<h3 id="g-gl-curve"><span data-term="curve" data-base="pm"></span><span class="gl-alt"> - <span data-term="curve" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Profilo percentuale che distribuisce nel tempo ore, costi e quantità di un'attività o di una riga: uniforme, a S, anticipata, posticipata o personalizzata. Influisce su istogrammi, curve di costo e <span data-term="pv" data-min></span>.</p>
+<p><strong>Esempio</strong>: la libreria delle curve contiene "Getti con picco centrale".</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-struttura-curve">Struttura › Curve e conti</a>.</p>
+<h3 id="g-gl-curveRemaining"><span data-term="curveRemaining" data-base="pm"></span><span class="gl-alt"> - <span data-term="curveRemaining" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Curva che distribuisce la parte rimanente di un'attività in corso. Se non ne è stata disegnata una alla <span data-term="dataDate" data-min></span>, meridian usa il tratto non ancora trascorso della <a href="#g-gl-curveTotal"><span data-term="curveTotal" data-min></span></a>.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-struttura-curve">Struttura › Curve e conti</a>.</p>
+<h3 id="g-gl-curveTotal"><span data-term="curveTotal" data-base="pm"></span><span class="gl-alt"> - <span data-term="curveTotal" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Curva che distribuisce tutta la quantità di un'attività non ancora iniziata, dall'inizio alla fine. È la curva di riferimento della riga. Vedi <a href="#g-gl-curve"><span data-term="curve"></span></a>.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-struttura-curve">Struttura › Curve e conti</a>.</p>
+<h3 id="g-gl-cutoff"><span data-term="cutoff" data-base="pm"></span><span class="gl-alt"> - <span data-term="cutoff" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Data in cui si chiude un periodo di aggiornamento: si raccolgono i dati del cantiere fino a quel giorno, si sposta la <span data-term="dataDate" data-min></span>, si schedula e si storicizza il periodo.</p>
+<p><strong>Esempio</strong>: Edificio A è aggiornato al 31/10/26; la prossima chiusura è prevista il 30/11/26.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-avanzamento-ciclo">Avanzamento › Ciclo del mese</a>.</p>
+<h3 id="g-gl-cv"><span data-term="cv" data-base="pm"></span><span class="gl-alt"> - <span data-term="cv" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="cv" data-base="pm" data-forma="esteso"></span></em>. Differenza tra il valore del lavoro fatto e il costo sostenuto per farlo. Negativa: si è speso più del valore prodotto.</p>
+<div class="formula"><span>CV = EV - AC</span></div>
+<p><strong>Esempio</strong>: -144,00 k€ = 960,00 - 1.104,00.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-indici">Controllo › Earned Value</a>.</p>
+<h4 id="g-gl-D" class="lettera">D</h4>
+<h3 id="g-gl-dataDate"><span data-term="dataDate" data-base="pm"></span><span class="gl-alt"> - <span data-term="dataDate" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Data a cui è aggiornato il programma: prima c'è il consuntivo, dopo il lavoro rimanente. In meridian chiude la giornata indicata, quindi il rimanente riparte dal giorno lavorativo successivo.</p>
+<p><strong>Esempio</strong>: Edificio A è aggiornato al 31/10/26 e il rimanente di A1020 Fondazioni riparte il 02/11/26.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-schedulazione">Programma › Schedulazione</a>; <a href="#g-avanzamento-ciclo">Avanzamento › Ciclo del mese</a>.</p>
+<h3 id="g-gl-blProject"><span data-term="blProject" data-base="pm"></span><span class="gl-alt"> - <span data-term="blProject" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Ruolo della copia di riferimento contrattuale (vedi <a href="#g-gl-baseline"><span data-term="baseline"></span></a>): da questa vengono <span data-term="pv" data-min></span>, scostamenti e barre di confronto.</p>
+<p><strong>Esempio</strong>: in Edificio A è ED-A_BL01.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-baseline">Controllo › <span data-term="baseline" data-min></span></a>.</p>
+<h3 id="g-gl-driver">Driver e "perché è qui"</h3>
+<p>Il driver è ciò che determina la data di un'attività: un legame, un vincolo, una data reale, la <span data-term="dataDate" data-min></span>, il calendario, una risorsa, l'inizio del lavoro. Il riquadro "Perché è qui" lo spiega in una frase.</p>
+<p><strong>Esempio</strong>: A1030 Strutture in elevazione: "Inizia il 18/11/26 perché A1020 finisce il 17/11/26, FS+0."</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-durPct"><span data-term="durPct" data-base="pm"></span><span class="gl-alt"> - <span data-term="durPct" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Tipo di percentuale di completamento calcolata dal tempo: quanta parte della <a href="#g-gl-od"><span data-term="od" data-min></span></a> è già consumata. Misura il tempo passato, non il lavoro fatto.</p>
+<div class="formula"><span>% durata = (Durata originale - Durata rimanente) / Durata originale</span></div>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-avanzamento-inserimento">Avanzamento › Inserimento e approvazioni</a>.</p>
+<h3 id="g-gl-atc"><span data-term="atc" data-base="pm"></span><span class="gl-alt"> - <span data-term="atc" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Durata totale prevista a fine attività: quella già trascorsa più quella rimanente. Se supera la <a href="#g-gl-od"><span data-term="od" data-min></span></a>, l'attività sta durando più del previsto e meridian la mostra in rosso.</p>
+<div class="formula"><span>Durata a completamento = Durata effettiva + Durata rimanente</span></div>
+<p><strong>Esempio</strong>: A1020 Fondazioni: 42 = 30 + 12, contro 40 giorni previsti.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-dtFDQ"><span data-term="dtFDQ" data-base="pm"></span><span class="gl-alt"> - <span data-term="dtFDQ" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Valore del <a href="#g-gl-durType"><span data-term="durType" data-min></span></a>: durata e quantità totale restano fisse; se cambi la durata cambiano le unità al giorno.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-dtFDU"><span data-term="dtFDU" data-base="pm"></span><span class="gl-alt"> - <span data-term="dtFDU" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Valore del <a href="#g-gl-durType"><span data-term="durType" data-min></span></a>: durata e unità al giorno restano fisse; se cambi la durata cambia la quantità totale. È il valore più comune.</p>
+<p><strong>Esempio</strong>: tutte le attività di Edificio A.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-ad"><span data-term="ad" data-base="pm"></span><span class="gl-alt"> - <span data-term="ad" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Giorni lavorativi trascorsi dall'<a href="#g-gl-as"><span data-term="as" data-min></span></a> alla <a href="#g-gl-af"><span data-term="af" data-min></span></a> o, se l'attività è ancora in corso, alla <span data-term="dataDate" data-min></span>.</p>
+<p><strong>Esempio</strong>: A1020 Fondazioni, iniziata il 21/09/26: 30 giorni al 31/10/26.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-od"><span data-term="od" data-base="pm"></span><span class="gl-alt"> - <span data-term="od" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Durata prevista prima dell'inizio, in giorni lavorativi del calendario dell'attività. Dopo l'inizio resta come riferimento; per il calcolo conta la <a href="#g-gl-rd"><span data-term="rd" data-min></span></a>.</p>
+<p><strong>Esempio</strong>: A1020 Fondazioni: 40 giorni.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-rd"><span data-term="rd" data-base="pm"></span><span class="gl-alt"> - <span data-term="rd" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Giorni lavorativi che mancano alla fine di un'attività in corso, stimati alla <span data-term="dataDate" data-min></span>. Si aggiorna a ogni ciclo con i dati del cantiere.</p>
+<p><strong>Esempio</strong>: A1020 Fondazioni: 12 giorni al 31/10/26.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>; <a href="#g-avanzamento-inserimento">Avanzamento › Inserimento e approvazioni</a>.</p>
+<h4 id="g-gl-E" class="lettera">E</h4>
+<h3 id="g-gl-eac"><span data-term="eac" data-base="pm"></span><span class="gl-alt"> - <span data-term="eac" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="eac" data-base="pm" data-forma="esteso"></span></em>. Previsione del costo finale. Il metodo predefinito ipotizza che l'efficienza dei costi resti quella di oggi; in Amministrazione › Calcolo e regole si sceglie un altro metodo.</p>
+<div class="formula"><span>EAC = BAC / CPI</span></div>
+<p><strong>Esempio</strong>: 5.520,00 k€ = 4.800,00 / (960,00 / 1.104,00).</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-indici">Controllo › Earned Value</a>.</p>
+<h3 id="g-gl-actual"><span data-term="actual" data-base="pm"></span><span class="gl-alt"> - <span data-term="actual" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Colonna delle assegnazioni: unità e costo già consumati fino alla <span data-term="dataDate" data-min></span>. Si aggiornano a ogni ciclo.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-risorse-assegnazioni">Risorse › Assegnazioni</a>.</p>
+<h3 id="g-gl-eps"><span data-term="eps" data-base="pm"></span><span class="gl-alt"> - <span data-term="eps" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="eps" data-base="pm" data-forma="esteso"></span></em>. Albero che ordina i lavori. Ogni lavoro ha tre nodi: BASE per le copie di riferimento approvate, CURR per il programma corrente, BKG per copie datate e simulazioni.</p>
+<p><strong>Esempio</strong>: per Edificio A ci sono ED-A_2026-10-31 in CURR, ED-A_BL01 in BASE, ED-A_2026-09-30 ed ED-A_scenario+10% in BKG.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-portafoglio-eps">Portafoglio</a>.</p>
+<h3 id="g-gl-es"><span data-term="es" data-base="pm"></span><span class="gl-alt"> - <span data-term="es" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="es" data-base="pm" data-forma="esteso"></span></em>. Momento in cui la copia di riferimento (<a href="#g-gl-baseline"><span data-term="baseline"></span></a>) prevedeva di raggiungere il valore oggi prodotto. Misura il ritardo in giorni e dà una previsione di fine; non tende a 1 a fine lavori come <a href="#g-gl-spi"><span data-term="spi" data-min></span></a>.</p>
+<div class="formula"><span>SV(t) = ES - AT; SPI(t) = ES / AT (AT: giorni trascorsi alla data date)</span></div>
+<p><strong>Esempio</strong>: il valore di 960,00 k€ era previsto per il 06/10/26: ES 81 giorni contro 99 trascorsi al 31/10/26, quindi -18 giorni lavorativi e SPI(t) 0,82; fine prevista 13/01/28.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-indici">Controllo › Earned Value</a>.</p>
+<h3 id="g-gl-etc"><span data-term="etc" data-base="pm"></span><span class="gl-alt"> - <span data-term="etc" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="etc" data-base="pm" data-forma="esteso"></span></em>. Costo che serve ancora per finire il lavoro.</p>
+<div class="formula"><span>ETC = EAC - AC</span></div>
+<p><strong>Esempio</strong>: 4.416,00 k€ = 5.520,00 - 1.104,00.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-indici">Controllo › Earned Value</a>.</p>
+<h3 id="g-gl-ev"><span data-term="ev" data-base="pm"></span><span class="gl-alt"> - <span data-term="ev" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="ev" data-base="pm" data-forma="esteso"></span></em>. Valore a prezzi di budget del lavoro fatto: il budget di ogni attività per la sua percentuale di completamento.</p>
+<div class="formula"><span>EV = budget x % di completamento</span></div>
+<p><strong>Esempio</strong>: 960,00 k€ al 31/10/26, il 20,00% di 4.800,00 k€.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-indici">Controllo › Earned Value</a>.</p>
+<h3 id="g-gl-respAvoid"><span data-term="respAvoid" data-base="pm"></span><span class="gl-alt"> - <span data-term="respAvoid" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Risposta a una minaccia (vedi <a href="#g-gl-risk"><span data-term="risk"></span></a>): si cambia il piano per eliminarla, ad esempio con un altro metodo o un altro fornitore.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-issue">Controllo › <span data-term="issue" data-min></span> e rischi</a>.</p>
+<h4 id="g-gl-F" class="lettera">F</h4>
+<h3 id="g-gl-ff"><span data-term="ff" data-base="pm"></span><span class="gl-alt"> - <span data-term="ff" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="ff" data-base="pm" data-forma="esteso"></span></em>. Giorni di cui un'attività può slittare senza ritardare nessun successore. Non entra nel calcolo del percorso critico.</p>
+<p><strong>Esempio</strong>: A1035 Copertura e impermeabilizzazione ha <span data-term="ff" data-min></span> 6: può slittare di 6 giorni senza spostare A1060.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-schedulazione">Programma › Schedulazione</a>.</p>
+<h3 id="g-gl-relFF"><span data-term="relFF" data-base="pm"></span><span class="gl-alt"> - <span data-term="relFF" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Legame fine-fine: il successore finisce dopo la fine del predecessore, più l'eventuale <a href="#g-gl-lag"><span data-term="lag" data-min></span></a>. Vedi <a href="#g-gl-rel">Legami e lag</a>.</p>
+<p><strong>Esempio</strong>: A1062 Facciate e serramenti e A1060 Finiture interne, FF+0: le finiture non finiscono prima delle facciate.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-legami">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-af"><span data-term="af" data-base="pm"></span><span class="gl-alt"> - <span data-term="af" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Data in cui l'attività è finita davvero. Deve stare entro la <span data-term="dataDate" data-min></span>; da lì l'attività risulta <a href="#g-gl-finished"><span data-term="finished" data-min></span></a> e la durata rimanente vale zero.</p>
+<p><strong>Esempio</strong>: A1010 Scavi e sbancamenti: 18/09/26.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-avanzamento-inserimento">Avanzamento › Inserimento e approvazioni</a>.</p>
+<h3 id="g-gl-cstrFO"><span data-term="cstrFO" data-base="pm"></span><span class="gl-alt"> - <span data-term="cstrFO" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><a href="#g-gl-cstr"><span data-term="cstr"></span></a> che fissa la fine alla data indicata, sia come data al più presto sia come data al più tardi, senza forzare la logica.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-cstrFNLT"><span data-term="cstrFNLT" data-base="pm"></span><span class="gl-alt"> - <span data-term="cstrFNLT" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><a href="#g-gl-cstr"><span data-term="cstr"></span></a> sulle date al più tardi: l'attività deve finire entro la data indicata. Se la rete non ci sta, il valore di <a href="#g-gl-tf"><span data-term="tf" data-min></span></a> diventa negativo.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-cstrFNET"><span data-term="cstrFNET" data-base="pm"></span><span class="gl-alt"> - <span data-term="cstrFNET" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><a href="#g-gl-cstr"><span data-term="cstr"></span></a> sulle date al più presto: l'attività non finisce prima della data indicata.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-mustFinish"><span data-term="mustFinish" data-base="pm"></span><span class="gl-alt"> - <span data-term="mustFinish" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Data del lavoro da cui parte il calcolo all'indietro delle date al più tardi. Se la rete non ci sta, il valore di <a href="#g-gl-tf"><span data-term="tf" data-min></span></a> diventa negativo; non impedisce alle attività di finire dopo.</p>
+<p><strong>Esempio</strong>: 30/09/27 per Edificio A, contro una fine calcolata del 14/10/27.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-struttura-progetto">Struttura › <span data-term="project" data-min></span> e <span data-term="wbs" data-min></span></a>.</p>
+<h3 id="g-gl-cstrMFO"><span data-term="cstrMFO" data-base="pm"></span><span class="gl-alt"> - <span data-term="cstrMFO" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><a href="#g-gl-cstr"><span data-term="cstr"></span></a> obbligatorio: la fine resta alla data indicata anche contro i legami. Da usare il meno possibile.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-finished"><span data-term="finished" data-base="pm"></span><span class="gl-alt"> - <span data-term="finished" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Casella dello stato di un'attività già iniziata: spuntata, chiede la <a href="#g-gl-af"><span data-term="af" data-min></span></a> e porta la durata rimanente a zero.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-avanzamento-inserimento">Avanzamento › Inserimento e approvazioni</a>.</p>
+<h3 id="g-gl-physPct"><span data-term="physPct" data-base="pm"></span><span class="gl-alt"> - <span data-term="physPct" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Tipo di percentuale di completamento inserita da chi aggiorna o calcolata come media pesata degli step dell'attività. Misura il lavoro fatto ed è la base più affidabile per <span data-term="ev" data-min></span>.</p>
+<p><strong>Esempio</strong>: A1020 Fondazioni: 70,00%.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-avanzamento-inserimento">Avanzamento › Inserimento e approvazioni</a>.</p>
+<h3 id="g-gl-focus"><span data-term="focus" data-base="pm"></span><span class="gl-alt"> - <span data-term="focus" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Vista salvata del Gantt: filtro, raggruppamento, ordinamento, colonne, scala del tempo e opzioni delle barre. Si passa da un <span data-term="focus" data-min></span> all'altro con un clic.</p>
+<p><strong>Esempio</strong>: i <span data-term="focus" data-min></span> predefiniti comprendono Programma completo, Percorso critico, Look-ahead 2 settimane, In corso e Prossimi 60 giorni.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-focus">Programma › Gantt</a>.</p>
+<h3 id="g-gl-relFS"><span data-term="relFS" data-base="pm"></span><span class="gl-alt"> - <span data-term="relFS" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Legame fine-inizio: il successore inizia dopo la fine del predecessore, più l'eventuale <a href="#g-gl-lag"><span data-term="lag" data-min></span></a>. È il legame più comune. Vedi <a href="#g-gl-rel">Legami e lag</a>.</p>
+<p><strong>Esempio</strong>: A1020 Fondazioni e A1030 Strutture in elevazione, FS+0: A1020 finisce il 17/11/26 e A1030 inizia il 18/11/26.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-legami">Programma › Gantt, pannello dettagli</a>.</p>
+<h4 id="g-gl-I" class="lettera">I</h4>
+<h3 id="g-gl-cstrALAP"><span data-term="cstrALAP" data-base="pm"></span><span class="gl-alt"> - <span data-term="cstrALAP" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><a href="#g-gl-cstr"><span data-term="cstr"></span></a> che sposta un'attività non iniziata il più avanti possibile entro il suo <a href="#g-gl-ff"><span data-term="ff" data-min></span></a>, senza ritardare i successori.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-started"><span data-term="started" data-base="pm"></span><span class="gl-alt"> - <span data-term="started" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Casella dello stato di un'attività: spuntata, chiede l'<a href="#g-gl-as"><span data-term="as" data-min></span></a>. Prima la spunta, poi la data.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-avanzamento-inserimento">Avanzamento › Inserimento e approvazioni</a>.</p>
+<h3 id="g-gl-as"><span data-term="as" data-base="pm"></span><span class="gl-alt"> - <span data-term="as" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Data in cui l'attività è cominciata davvero. Deve stare entro la <span data-term="dataDate" data-min></span>; da lì l'attività risulta <a href="#g-gl-started"><span data-term="started" data-min></span></a>.</p>
+<p><strong>Esempio</strong>: A1020 Fondazioni: 21/09/26.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-avanzamento-inserimento">Avanzamento › Inserimento e approvazioni</a>.</p>
+<h3 id="g-gl-cstrSO"><span data-term="cstrSO" data-base="pm"></span><span class="gl-alt"> - <span data-term="cstrSO" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><a href="#g-gl-cstr"><span data-term="cstr"></span></a> che fissa l'inizio alla data indicata, sia come data al più presto sia come data al più tardi, senza forzare la logica.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-cstrSNLT"><span data-term="cstrSNLT" data-base="pm"></span><span class="gl-alt"> - <span data-term="cstrSNLT" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><a href="#g-gl-cstr"><span data-term="cstr"></span></a> sulle date al più tardi: l'attività deve cominciare entro la data indicata. Se la rete non ci sta, il valore di <a href="#g-gl-tf"><span data-term="tf" data-min></span></a> diventa negativo.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-cstrSNET"><span data-term="cstrSNET" data-base="pm"></span><span class="gl-alt"> - <span data-term="cstrSNET" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><a href="#g-gl-cstr"><span data-term="cstr"></span></a> sulle date al più presto: l'attività non comincia prima della data indicata.</p>
+<p><strong>Esempio</strong>: A1040 Impianti meccanici, 03/03/27.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-cstrMSO"><span data-term="cstrMSO" data-base="pm"></span><span class="gl-alt"> - <span data-term="cstrMSO" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><a href="#g-gl-cstr"><span data-term="cstr"></span></a> obbligatorio: l'inizio resta alla data indicata anche contro i legami. Da usare il meno possibile.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-plannedStart"><span data-term="plannedStart" data-base="pm"></span><span class="gl-alt"> - <span data-term="plannedStart" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Data da cui parte il calcolo in avanti delle date al più presto.</p>
+<p><strong>Esempio</strong>: 01/06/26 per Edificio A.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-struttura-progetto">Struttura › <span data-term="project" data-min></span> e <span data-term="wbs" data-min></span></a>.</p>
+<h3 id="g-gl-issue"><span data-term="issue" data-base="pm"></span><span class="gl-alt"> - <span data-term="issue" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Problema già presente, quindi certo, da assegnare a un responsabile e chiudere. Si crea a mano o da una soglia superata; con un impatto in giorni o euro entra nella stima con rischi quando è acceso.</p>
+<p><strong>Esempio</strong>: I-014 "SPI 0,80 sotto soglia 0,90 su ED-A.CIV", creato da una soglia.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-issue">Controllo › <span data-term="issue" data-min></span> e rischi</a>.</p>
+<h4 id="g-gl-L" class="lettera">L</h4>
+<h3 id="g-gl-lag"><span data-term="lag" data-base="pm"></span><span class="gl-alt"> - <span data-term="lag" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Giorni lavorativi di attesa aggiunti a un legame, contati sul calendario scelto nei parametri di schedulazione (di solito quello del predecessore). Meglio evitare i valori negativi.</p>
+<p><strong>Esempio</strong>: A1030 Strutture in elevazione e A1035 Copertura sono legate SS+100: A1035 inizia il 14/04/27, 100 giorni lavorativi dopo l'inizio di A1030 il 18/11/26.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-legami">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-rel">Legami e lag</h3>
+<p>Relazioni logiche tra due attività: <a href="#g-gl-relFS"><span data-term="relFS"></span></a>, <a href="#g-gl-relSS"><span data-term="relSS"></span></a>, <a href="#g-gl-relFF"><span data-term="relFF"></span></a>, <a href="#g-gl-relSF"><span data-term="relSF"></span></a>, ognuna con un eventuale <a href="#g-gl-lag"><span data-term="lag" data-min></span></a>. Nel campo testo si scrivono ad esempio "A1020 FS+2".</p>
+<p><strong>Esempio</strong>: Edificio A ha 25 legami; il 16,00% ha un <span data-term="lag" data-min></span>.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-legami">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-typeTask"><span data-term="typeTask" data-base="pm"></span><span class="gl-alt"> - <span data-term="typeTask" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Tipo di attività le cui date seguono il calendario dell'attività. È il tipo di quasi tutte le lavorazioni. Vedi <a href="#g-gl-activity"><span data-term="activity"></span></a>.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-typeRsrc"><span data-term="typeRsrc" data-base="pm"></span><span class="gl-alt"> - <span data-term="typeRsrc" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Tipo di attività le cui date seguono il calendario delle risorse assegnate. Vedi <a href="#g-gl-activity"><span data-term="activity"></span></a>.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-levers">Leve</h3>
+<p>Tabella della <a href="#g-gl-trace"><span data-term="trace"></span></a> che, lungo la catena all'indietro, dice per ogni attività chi la spinge, il <a href="#g-gl-secondCstr">margine sul secondo vincolo</a> e quanto si recupera agendo sul predecessore <a href="#g-gl-driving"><span data-term="driving" data-min></span></a>.</p>
+<p><strong>Esempio</strong>: "Accorciando o anticipando A1020 recuperi al massimo 4 g su A1030, poi spinge A1015 FS+0."</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-traccia">Programma › Gantt, <span data-term="trace" data-min></span></a>.</p>
+<h3 id="g-gl-loe"><span data-term="loe" data-base="pm"></span><span class="gl-alt"> - <span data-term="loe" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Tipo di attività che non ha una durata inserita: la prende dai legami, dall'inizio di chi la apre alla fine di chi la chiude. Non è mai critica. Serve per direzione lavori, sicurezza, noli a tempo.</p>
+<p><strong>Esempio</strong>: A1900 Direzione lavori (LOE) dura 332 giorni, calcolati dai legami con M0000 e M1999.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-retained"><span data-term="retained" data-base="pm"></span><span class="gl-alt"> - <span data-term="retained" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Opzione per le attività fuori sequenza, cioè iniziate prima della fine del predecessore: il rimanente rispetta comunque i legami. È la scelta prudente e quella predefinita. L'alternativa è <a href="#g-gl-override"><span data-term="override"></span></a>.</p>
+<p><strong>Esempio</strong>: è l'opzione impostata nei dati dimostrativi.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-schedulazione">Programma › Schedulazione</a>.</p>
+<h4 id="g-gl-M" class="lettera">M</h4>
+<h3 id="g-gl-margin"><span data-term="margin" data-base="pm"></span><span class="gl-alt"> - <span data-term="margin" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Differenza tra ricavi e costi. meridian lo mostra sul budget e sulla previsione del costo finale (<span data-term="eac" data-min></span>), in euro e in percentuale dei ricavi.</p>
+<div class="formula"><span>Margine = Ricavi totali - costi</span></div>
+<p><strong>Esempio</strong>: sul budget 532,00 k€ (9,98%) = 5.332,00 - 4.800,00; atteso su <span data-term="eac" data-min></span> -188,00 k€ (-3,53%).</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-costi-contratto">Costi e ricavi › Contratto e varianti</a>.</p>
+<h3 id="g-gl-secondCstr">Margine sul secondo vincolo</h3>
+<p>Giorni che separano la data imposta dal driver da quella che imporrebbe il secondo candidato (un altro legame, un vincolo, la <span data-term="dataDate" data-min></span>). È il massimo che si recupera agendo solo sul driver.</p>
+<p><strong>Esempio</strong>: A1030 Strutture in elevazione: 4 giorni su A1015 FS+0.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>; <a href="#g-programma-traccia">Programma › Gantt, <span data-term="trace" data-min></span></a>.</p>
+<h3 id="g-gl-cpm">Metodo del percorso critico</h3>
+<p>Calcolo delle date di un programma: passaggio in avanti per le date al più presto, all'indietro per quelle al più tardi, poi float, percorsi critici e log. In meridian parte con <kbd>F9</kbd>.</p>
+<p><strong>Esempio</strong>: Edificio A ha 19 attività e 25 legami; la fine calcolata è il 14/10/27, con 2 percorsi critici.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-schedulazione">Programma › Schedulazione</a>.</p>
+<h3 id="g-gl-respEnhance"><span data-term="respEnhance" data-base="pm"></span><span class="gl-alt"> - <span data-term="respEnhance" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Risposta a un'<a href="#g-gl-opportunity"><span data-term="opportunity" data-min></span></a>: si aumentano la probabilità o il beneficio.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-issue">Controllo › <span data-term="issue" data-min></span> e rischi</a>.</p>
+<h3 id="g-gl-milestone"><span data-term="milestone" data-base="pm"></span><span class="gl-alt"> - <span data-term="milestone" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Attività senza durata che segna un evento: inizio o fine di una fase, una consegna, una data contrattuale. Può essere di inizio (<a href="#g-gl-typeStart"><span data-term="typeStart"></span></a>) o di fine (<a href="#g-gl-typeFinish"><span data-term="typeFinish"></span></a>).</p>
+<p><strong>Esempio</strong>: M0000 Inizio lavori e M1999 Fine lavori in Edificio A.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-typeFinish"><span data-term="typeFinish" data-base="pm"></span><span class="gl-alt"> - <span data-term="typeFinish" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Attività senza durata che segna una fine. Vedi <a href="#g-gl-milestone"><span data-term="milestone"></span></a>.</p>
+<p><strong>Esempio</strong>: M1999 Fine lavori.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-typeStart"><span data-term="typeStart" data-base="pm"></span><span class="gl-alt"> - <span data-term="typeStart" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Attività senza durata che segna un inizio. Vedi <a href="#g-gl-milestone"><span data-term="milestone"></span></a>.</p>
+<p><strong>Esempio</strong>: M0000 Inizio lavori.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-respMitigate"><span data-term="respMitigate" data-base="pm"></span><span class="gl-alt"> - <span data-term="respMitigate" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Risposta a una minaccia (vedi <a href="#g-gl-risk"><span data-term="risk"></span></a>): si riduce la probabilità o l'impatto.</p>
+<p><strong>Esempio</strong>: R-03 Ritardo fornitura acciaio: secondo fornitore qualificato in attesa di ordine.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-issue">Controllo › <span data-term="issue" data-min></span> e rischi</a>.</p>
+<h4 id="g-gl-O" class="lettera">O</h4>
+<h3 id="g-gl-obs"><span data-term="obs" data-base="pm"></span><span class="gl-alt"> - <span data-term="obs" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="obs" data-base="pm" data-forma="esteso"></span></em>. Gerarchia dei responsabili. In meridian regola anche i permessi: un utente vede i lavori del proprio ramo.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-struttura">Struttura › EPS e OBS</a>.</p>
+<h3 id="g-gl-opportunity"><span data-term="opportunity" data-base="pm"></span><span class="gl-alt"> - <span data-term="opportunity" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Rischio positivo: evento incerto che, se accade, fa risparmiare tempo o denaro. Il suo <a href="#g-gl-expected"><span data-term="expected" data-min></span></a> si sottrae.</p>
+<p><strong>Esempio</strong>: R-07 Solai prefabbricati, probabilità 50,00%, risposta "<a href="#g-gl-respExploit"><span data-term="respExploit"></span></a>".</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-issue">Controllo › <span data-term="issue" data-min></span> e rischi</a>.</p>
+<h4 id="g-gl-P" class="lettera">P</h4>
+<h3 id="g-gl-critPath"><span data-term="critPath" data-base="pm"></span><span class="gl-alt"> - <span data-term="critPath" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Catena di attività critiche che arriva alla fine: ogni giorno perso su di essa sposta la fine. meridian separa le catene indipendenti, le numera e dà a ognuna un colore, uguale nel Gantt e nel reticolo.</p>
+<p><strong>Esempio</strong>: Edificio A ha due percorsi: P1 A1020, A1030, A1060, A1070, M1999 e P2 A1085, A1090, M1999, entrambi con float -10.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-schedulazione">Programma › Schedulazione</a>.</p>
+<h3 id="g-gl-longest"><span data-term="longest" data-base="pm"></span><span class="gl-alt"> - <span data-term="longest" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Criterio di criticità predefinito: la catena che si ripercorre all'indietro dalla fine seguendo a ogni passo il legame <a href="#g-gl-driving"><span data-term="driving" data-min></span></a>. Resta corretto anche con vincoli e calendari diversi, dove il criterio basato su <a href="#g-gl-tf"><span data-term="tf" data-min></span></a> può sbagliare.</p>
+<p><strong>Esempio</strong>: è il criterio impostato nei dati dimostrativi.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-schedulazione">Programma › Schedulazione</a>.</p>
+<h3 id="g-gl-fperiods"><span data-term="fperiods" data-base="pm"></span><span class="gl-alt"> - <span data-term="fperiods" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Periodi, di solito mensili, in cui si salvano i valori con <a href="#g-gl-periodStore"><span data-term="periodStore"></span></a>. Danno le curve e gli indici per periodo e il cash flow.</p>
+<p><strong>Esempio</strong>: il calendario dei periodi ha 24 mesi; in Edificio A sono storicizzati quelli da giugno a settembre 2026.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-struttura-periodi">Struttura › Periodi finanziari</a>.</p>
+<h3 id="g-gl-unitPrice"><span data-term="unitPrice" data-base="pm"></span><span class="gl-alt"> - <span data-term="unitPrice" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Prezzo di un'unità di risorsa (ora, giorno, tonnellata): moltiplicato per le unità dà il costo delle assegnazioni. È anche il tipo di tariffa del lavoro.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-struttura-risorse">Struttura › Risorse e ruoli</a>.</p>
+<h3 id="g-gl-blPrimary"><span data-term="blPrimary" data-base="pm"></span><span class="gl-alt"> - <span data-term="blPrimary" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Ruolo per il confronto principale (vedi <a href="#g-gl-baseline"><span data-term="baseline"></span></a>). Quando salvi una nuova copia di riferimento puoi assegnarla subito a questo ruolo.</p>
+<p><strong>Esempio</strong>: in Edificio A è ED-A_BL01, come per il ruolo <a href="#g-gl-blProject"><span data-term="blProject"></span></a>.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-baseline">Controllo › <span data-term="baseline" data-min></span></a>.</p>
+<h3 id="g-gl-override"><span data-term="override" data-base="pm"></span><span class="gl-alt"> - <span data-term="override" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Opzione per le attività fuori sequenza: il rimanente ignora il legame con il predecessore non ancora finito e prosegue subito. L'alternativa è <a href="#g-gl-retained"><span data-term="retained"></span></a>.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-schedulazione">Programma › Schedulazione</a>.</p>
+<h3 id="g-gl-project"><span data-term="project" data-base="pm"></span><span class="gl-alt"> - <span data-term="project" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Lavoro da pianificare e controllare: attività, legami, risorse e costi, con <span data-term="dataDate" data-min></span> e lessico propri. Ogni copia (corrente, di riferimento, datata, di studio) è un elemento separato nell'<a href="#g-gl-eps"><span data-term="eps" data-min></span></a>.</p>
+<p><strong>Esempio</strong>: il lavoro dimostrativo Edificio A ha come programma corrente ED-A_2026-10-31.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-portafoglio-progetti">Portafoglio</a>.</p>
+<h3 id="g-gl-pv"><span data-term="pv" data-base="pm"></span><span class="gl-alt"> - <span data-term="pv" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="pv" data-base="pm" data-forma="esteso"></span></em>. Budget della copia di riferimento (<a href="#g-gl-baseline"><span data-term="baseline"></span></a>) distribuito sulle sue date fino alla <span data-term="dataDate" data-min></span>: quanto lavoro avrebbe dovuto essere fatto a quel giorno.</p>
+<div class="formula"><span>PV = budget della baseline distribuito fino alla data date</span></div>
+<p><strong>Esempio</strong>: 1.200,00 k€ al 31/10/26.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-indici">Controllo › Earned Value</a>.</p>
+<h4 id="g-gl-Q" class="lettera">Q</h4>
+<h3 id="g-gl-dtFQ"><span data-term="dtFQ" data-base="pm"></span><span class="gl-alt"> - <span data-term="dtFQ" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Valore del <a href="#g-gl-durType"><span data-term="durType" data-min></span></a>: la quantità totale resta fissa; se cambi le unità al giorno cambia la durata. Utile quando la quantità di lavoro è nota.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h4 id="g-gl-R" class="lettera">R</h4>
+<h3 id="g-gl-summary"><span data-term="summary" data-base="pm"></span><span class="gl-alt"> - <span data-term="summary" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Tipo di attività che copre il proprio nodo della <a href="#g-gl-wbs"><span data-term="wbs" data-min></span></a> dalla prima all'ultima data delle attività che contiene. Non è mai critica.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-revenue"><span data-term="revenue" data-base="pm"></span><span class="gl-alt"> - <span data-term="revenue" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Importi dovuti dal committente. Si calcolano dalle righe di ricavo sull'elenco prezzi; se mancano, meridian li stima dal valore contrattuale.</p>
+<p><strong>Esempio</strong>: Edificio A non ha righe di ricavo: i ricavi sono stimati.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-costi-ricavi">Costi e ricavi › Ricavi e SIL</a>.</p>
+<h3 id="g-gl-revTotal"><span data-term="revTotal" data-base="pm"></span><span class="gl-alt"> - <span data-term="revTotal" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Valore contrattuale aggiornato: contratto iniziale più le varianti e gli extra approvati.</p>
+<div class="formula"><span>Ricavi totali = valore contrattuale iniziale + varianti approvate</span></div>
+<p><strong>Esempio</strong>: 5.332,00 k€ = 5.300,00 + 32,00 (extra EX-01 Bonifica sottoservizi lato nord).</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-costi-ricavi">Costi e ricavi › Ricavi e SIL</a>; <a href="#g-costi-contratto">Costi e ricavi › Contratto e varianti</a>.</p>
+<h3 id="g-gl-remaining"><span data-term="remaining" data-base="pm"></span><span class="gl-alt"> - <span data-term="remaining" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Colonna delle assegnazioni: unità e costo che restano da consumare per finire.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-risorse-assegnazioni">Risorse › Assegnazioni</a>.</p>
+<h3 id="g-gl-risk"><span data-term="risk" data-base="pm"></span><span class="gl-alt"> - <span data-term="risk" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Evento incerto che, se accade, cambia tempi o costi: minaccia o <a href="#g-gl-opportunity"><span data-term="opportunity" data-min></span></a>. Si valuta con probabilità e impatto (da 1 a 5), si quantifica in giorni ed euro e riceve una risposta.</p>
+<p><strong>Esempio</strong>: R-03 Ritardo fornitura acciaio, minaccia con probabilità 70,00% e risposta "<a href="#g-gl-respMitigate"><span data-term="respMitigate"></span></a>".</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-issue">Controllo › <span data-term="issue" data-min></span> e rischi</a>.</p>
+<h3 id="g-gl-contingency"><span data-term="contingency" data-base="pm"></span><span class="gl-alt"> - <span data-term="contingency" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Somma dei valori attesi di rischi e <span data-term="issue" data-min></span> accesi e aperti: la parte di costo da mettere da parte. Entra nella stima con rischi come nella formula.</p>
+<div class="formula"><span>EAC con rischi = EAC + somma dei valori attesi accesi</span></div>
+<p><strong>Esempio</strong>: in Edificio A nessun elemento è acceso: 0,00 k€, e la stima con rischi resta 5.520,00 k€.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-issue">Controllo › <span data-term="issue" data-min></span> e rischi</a>; <a href="#g-controllo-risultato">Controllo › <span data-term="result" data-min></span></a>.</p>
+<h3 id="g-gl-result"><span data-term="result" data-base="pm"></span><span class="gl-alt"> - <span data-term="result" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Ricavi totali meno costo finale previsto, da solo e con i valori attesi di opportunità, rischi e <span data-term="issue" data-min></span> accesi. È la sintesi economica del lavoro.</p>
+<div class="formula"><span>Risultato = Ricavi totali - EAC</span></div>
+<p><strong>Esempio</strong>: -188,00 k€ = 5.332,00 - 5.520,00 (-3,53% dei ricavi); al budget iniziale era 500,00 k€ (9,43%).</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-risultato">Controllo › <span data-term="result" data-min></span></a>.</p>
+<h3 id="g-gl-dtFR"><span data-term="dtFR" data-base="pm"></span><span class="gl-alt"> - <span data-term="dtFR" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Valore del <a href="#g-gl-durType"><span data-term="durType" data-min></span></a>: le unità al giorno restano fisse; se cambi la quantità cambia la durata.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h4 id="g-gl-S" class="lettera">S</h4>
+<h3 id="g-gl-blSecondary"><span data-term="blSecondary" data-base="pm"></span><span class="gl-alt"> - <span data-term="blSecondary" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Ruolo per un confronto intermedio (vedi <a href="#g-gl-baseline"><span data-term="baseline"></span></a>). Il ciclo del mese vi assegna la copia datata fatta alla chiusura del periodo.</p>
+<p><strong>Esempio</strong>: in Edificio A è ED-A_2026-09-30.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-baseline">Controllo › <span data-term="baseline" data-min></span></a>; <a href="#g-avanzamento-ciclo">Avanzamento › Ciclo del mese</a>.</p>
+<h3 id="g-gl-relSF"><span data-term="relSF" data-base="pm"></span><span class="gl-alt"> - <span data-term="relSF" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Legame inizio-fine: il successore finisce dopo l'inizio del predecessore, più l'eventuale <a href="#g-gl-lag"><span data-term="lag" data-min></span></a>. Si usa di rado. Vedi <a href="#g-gl-rel">Legami e lag</a>.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-legami">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-respExploit"><span data-term="respExploit" data-base="pm"></span><span class="gl-alt"> - <span data-term="respExploit" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Risposta a un'<a href="#g-gl-opportunity"><span data-term="opportunity" data-min></span></a>: si agisce perché accada di sicuro.</p>
+<p><strong>Esempio</strong>: R-07 Solai prefabbricati: possibile riduzione di 8 giorni su A1030.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-issue">Controllo › <span data-term="issue" data-min></span> e rischi</a>.</p>
+<h3 id="g-gl-susp"><span data-term="susp" data-base="pm"></span><span class="gl-alt"> - <span data-term="susp" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Interruzione di un'attività già iniziata, con le date "Sospesa dal" e "Riprende il": il rimanente riparte dalla ripresa.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-spi"><span data-term="spi" data-base="pm"></span><span class="gl-alt"> - <span data-term="spi" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="spi" data-base="pm" data-forma="esteso"></span></em>. Rapporto tra lavoro fatto e lavoro previsto alla <span data-term="dataDate" data-min></span>. Sotto 1 si è in ritardo; sotto 0,90 serve un piano di recupero sulle critiche. Verso la fine lavori tende a 1: guarda anche <a href="#g-gl-es"><span data-term="es"></span></a>.</p>
+<div class="formula"><span>SPI = EV / PV</span></div>
+<p><strong>Esempio</strong>: 0,80 = 960,00 / 1.200,00: si produce l'80,00% del lavoro previsto.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-indici">Controllo › Earned Value</a>.</p>
+<h3 id="g-gl-driving"><span data-term="driving" data-base="pm"></span><span class="gl-alt"> - <span data-term="driving" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Detto del legame, e del predecessore, che determina la data di un'attività: è quello con margine zero. Vedi anche <a href="#g-gl-driver">Driver e "perché è qui"</a>.</p>
+<p><strong>Esempio</strong>: A1020 Fondazioni è il predecessore <span data-term="driving" data-min></span> di A1030 Strutture in elevazione.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>; <a href="#g-programma-traccia">Programma › Gantt, <span data-term="trace" data-min></span></a>.</p>
+<h3 id="g-gl-relSS"><span data-term="relSS" data-base="pm"></span><span class="gl-alt"> - <span data-term="relSS" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Legame inizio-inizio: il successore inizia dopo l'inizio del predecessore, più l'eventuale <a href="#g-gl-lag"><span data-term="lag" data-min></span></a>. Serve per lavorazioni sovrapposte. Vedi <a href="#g-gl-rel">Legami e lag</a>.</p>
+<p><strong>Esempio</strong>: A1030 e A1050 Impianti elettrici, SS+80: A1050 inizia il 16/03/27.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-legami">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-sal"><span data-term="sal" data-base="pm"></span><span class="gl-alt"> - <span data-term="sal" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Documento periodico che certifica il lavoro eseguito ai prezzi del contratto ed è la base per la fatturazione al committente. In meridian la base è la tabella <a href="#g-gl-prod"><span data-term="prod"></span></a> per periodo.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-costi-ricavi">Costi e ricavi › Ricavi e SIL</a>.</p>
+<h3 id="g-gl-periodStore"><span data-term="periodStore" data-base="pm"></span><span class="gl-alt"> - <span data-term="periodStore" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Comando che salva i valori del periodo (<span data-term="ev" data-min></span>, <span data-term="ac" data-min></span>, <span data-term="pv" data-min></span>, ore) nei <a href="#g-gl-fperiods"><span data-term="fperiods" data-min></span></a> e prepara il periodo successivo. Un periodo storicizzato non si divide più.</p>
+<p><strong>Esempio</strong>: in Edificio A sono storicizzati i mesi da giugno a settembre 2026.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-avanzamento-ciclo">Avanzamento › Ciclo del mese</a>.</p>
+<h3 id="g-gl-subcrit"><span data-term="subcrit" data-base="pm"></span><span class="gl-alt"> - <span data-term="subcrit" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Detto di un'attività non critica che può slittare di pochi giorni prima di spostare la fine: sotto la soglia scelta. Sono le prossime candidate a diventare critiche.</p>
+<p><strong>Esempio</strong>: A1035 Copertura e impermeabilizzazione può slittare di 6 giorni: con la soglia di 10 giorni è sub-critica.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-schedulazione">Programma › Schedulazione</a>.</p>
+<h3 id="g-gl-sv"><span data-term="sv" data-base="pm"></span><span class="gl-alt"> - <span data-term="sv" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="sv" data-base="pm" data-forma="esteso"></span></em>. Differenza tra il valore del lavoro fatto e quello del lavoro previsto, in euro. Negativa: si è indietro rispetto al piano.</p>
+<div class="formula"><span>SV = EV - PV</span></div>
+<p><strong>Esempio</strong>: -240,00 k€ = 960,00 - 1.200,00.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-indici">Controllo › Earned Value</a>.</p>
+<h4 id="g-gl-T" class="lettera">T</h4>
+<h3 id="g-gl-tcpi"><span data-term="tcpi" data-base="pm"></span><span class="gl-alt"> - <span data-term="tcpi" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="tcpi" data-base="pm" data-forma="esteso"></span></em>. Efficienza dei costi necessaria d'ora in poi per chiudere nel budget. Sopra 1,10 il budget non è più realistico.</p>
+<div class="formula"><span>TCPI = (BAC - EV) / (BAC - AC)</span></div>
+<p><strong>Esempio</strong>: 1,04 = 3.840,00 / 3.696,00, contro un'efficienza attuale di 0,87.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-indici">Controllo › Earned Value</a>.</p>
+<h3 id="g-gl-blTertiary"><span data-term="blTertiary" data-base="pm"></span><span class="gl-alt"> - <span data-term="blTertiary" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Ruolo libero per un terzo confronto (vedi <a href="#g-gl-baseline"><span data-term="baseline"></span></a>).</p>
+<p><strong>Esempio</strong>: in Edificio A non è assegnato.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-baseline">Controllo › <span data-term="baseline" data-min></span></a>.</p>
+<h3 id="g-gl-tf"><span data-term="tf" data-base="pm"></span><span class="gl-alt"> - <span data-term="tf" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="tf" data-base="pm" data-forma="esteso"></span></em>. Giorni di cui un'attività può slittare senza spostare la fine. È negativo quando la rete non rispetta la <a href="#g-gl-mustFinish"><span data-term="mustFinish" data-min></span></a>.</p>
+<div class="formula"><span>TF = fine al più tardi - fine al più presto</span></div>
+<p><strong>Esempio</strong>: la fine calcolata di Edificio A è il 14/10/27, la fine obbligatoria il 30/09/27: le attività del percorso critico hanno <span data-term="tf" data-min></span> -10.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-schedulazione">Programma › Schedulazione</a>.</p>
+<h3 id="g-gl-durType"><span data-term="durType" data-base="pm"></span><span class="gl-alt"> - <span data-term="durType" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Regola che decide quale tra durata, quantità e unità al giorno resta fissa quando cambi una delle altre. Quattro valori: <a href="#g-gl-dtFDU"><span data-term="dtFDU"></span></a>, <a href="#g-gl-dtFDQ"><span data-term="dtFDQ"></span></a>, <a href="#g-gl-dtFR"><span data-term="dtFR"></span></a>, <a href="#g-gl-dtFQ"><span data-term="dtFQ"></span></a>.</p>
+<p><strong>Esempio</strong>: tutte le attività di Edificio A hanno "<a href="#g-gl-dtFDU"><span data-term="dtFDU"></span></a>".</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h3 id="g-gl-trace"><span data-term="trace" data-base="pm"></span><span class="gl-alt"> - <span data-term="trace" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Modalità del Gantt che, scelta un'attività, illumina la catena all'indietro (cosa la spinge) e quella in avanti (cosa spinge), con un livello da -N a +N. Il resto si attenua o si nasconde; le modifiche fatte qui vanno sempre in anteprima.</p>
+<p><strong>Esempio</strong>: su A1030 Strutture in elevazione la catena all'indietro passa da A1020 Fondazioni; in avanti A1030 spinge 4 successori.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-traccia">Programma › Gantt, <span data-term="trace" data-min></span></a>.</p>
+<h3 id="g-gl-respTransfer"><span data-term="respTransfer" data-base="pm"></span><span class="gl-alt"> - <span data-term="respTransfer" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Risposta a una minaccia (vedi <a href="#g-gl-risk"><span data-term="risk"></span></a>): si passa l'impatto a terzi, ad esempio con un'assicurazione o un subappalto.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-issue">Controllo › <span data-term="issue" data-min></span> e rischi</a>.</p>
+<h4 id="g-gl-U" class="lettera">U</h4>
+<h3 id="g-gl-unitsPct"><span data-term="unitsPct" data-base="pm"></span><span class="gl-alt"> - <span data-term="unitsPct" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Tipo di percentuale di completamento calcolata dalle ore: unità effettive sulle unità a completamento delle assegnazioni.</p>
+<div class="formula"><span>% unità = Effettive / A completamento</span></div>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-avanzamento-inserimento">Avanzamento › Inserimento e approvazioni</a>.</p>
+<h3 id="g-gl-upd"><span data-term="upd" data-base="pm"></span><span class="gl-alt"> - <span data-term="upd" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Ritmo di una risorsa su un'attività: quante unità (ore, metri, tonnellate) consuma in un giorno lavorativo. Con il <a href="#g-gl-durType"><span data-term="durType" data-min></span></a> decide come cambiano quantità e durata.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-risorse-assegnazioni">Risorse › Assegnazioni</a>.</p>
+<h4 id="g-gl-V" class="lettera">V</h4>
+<h3 id="g-gl-vac"><span data-term="vac" data-base="pm"></span><span class="gl-alt"> - <span data-term="vac" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="vac" data-base="pm" data-forma="esteso"></span></em>. Differenza tra il budget e la previsione del costo finale. Negativa: a fine lavori si sforerà il budget.</p>
+<div class="formula"><span>VAC = BAC - EAC</span></div>
+<p><strong>Esempio</strong>: -720,00 k€ = 4.800,00 - 5.520,00.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-indici">Controllo › Earned Value</a>.</p>
+<h3 id="g-gl-expected"><span data-term="expected" data-base="pm"></span><span class="gl-alt"> - <span data-term="expected" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Peso economico di un elemento del registro: impatto in euro per probabilità. Per gli elementi di tipo <span data-term="issue" data-min></span>, già certi, è l'impatto intero; per un'opportunità è un risparmio e ha segno negativo.</p>
+<div class="formula"><span>Valore atteso = impatto x probabilità / 100</span></div>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-issue">Controllo › <span data-term="issue" data-min></span> e rischi</a>.</p>
+<h3 id="g-gl-prodPlan"><span data-term="prodPlan" data-base="pm"></span><span class="gl-alt"> - <span data-term="prodPlan" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Ricavi distribuiti sulle date della copia di riferimento fino alla <span data-term="dataDate" data-min></span>: quanto si sarebbe dovuto produrre a prezzi di contratto. Confrontato con <a href="#g-gl-prod"><span data-term="prod"></span></a> dà lo scostamento della produzione.</p>
+<p><strong>Esempio</strong>: 1.333,00 k€ al 31/10/26, contro 1.066,40 k€ prodotti: scostamento -266,60 k€.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-costi-ricavi">Costi e ricavi › Ricavi e SIL</a>.</p>
+<h3 id="g-gl-prod"><span data-term="prod" data-base="pm"></span><span class="gl-alt"> - <span data-term="prod" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Valore a prezzi di contratto del lavoro eseguito: quantità eseguite delle righe di ricavo per i loro prezzi. Senza righe di ricavo si stima dai ricavi totali, come nella formula.</p>
+<div class="formula"><span>Valore prodotto a ricavo = Ricavi totali x EV / BAC (senza righe di ricavo)</span></div>
+<p><strong>Esempio</strong>: 1.066,40 k€ = 5.332,00 x 960,00 / 4.800,00, il 20,00% dei ricavi.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-costi-ricavi">Costi e ricavi › Ricavi e SIL</a>.</p>
+<h3 id="g-gl-variation"><span data-term="variation" data-base="pm"></span><span class="gl-alt"> - <span data-term="variation" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Modifica del contratto, chiesta dal committente o proposta dall'impresa, con importo e stato (proposta, approvata, respinta). Solo quelle approvate aggiornano il valore contrattuale (<a href="#g-gl-revTotal"><span data-term="revTotal"></span></a>).</p>
+<p><strong>Esempio</strong>: EX-01 Bonifica sottoservizi lato nord, approvata, +32,00 k€; V-01 Solai prefabbricati, proposta, -45,00 k€.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-costi-contratto">Costi e ricavi › Contratto e varianti</a>.</p>
+<h3 id="g-gl-cstr"><span data-term="cstr" data-base="pm"></span><span class="gl-alt"> - <span data-term="cstr" data-base="cos" data-forma="esteso"></span></span></h3>
+<p>Data imposta a un'attività indipendentemente dai legami. Alcuni vincoli agiscono sulle date al più presto, altri su quelle al più tardi, gli obbligatori anche contro la logica. Ogni vincolo toglie flessibilità: si usa per eventi esterni reali.</p>
+<p><strong>Esempio</strong>: A1040 Impianti meccanici ha "<a href="#g-gl-cstrSNET"><span data-term="cstrSNET"></span></a>" 03/03/27 (consegna macchine); A1085 Allaccio rete elettrica "<a href="#g-gl-cstrSNET"><span data-term="cstrSNET"></span></a>" 06/08/27.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
+<h4 id="g-gl-W" class="lettera">W</h4>
+<h3 id="g-gl-wbs"><span data-term="wbs" data-base="pm"></span><span class="gl-alt"> - <span data-term="wbs" data-base="cos" data-forma="esteso"></span></span></h3>
+<p><em><span data-term="wbs" data-base="pm" data-forma="esteso"></span></em>. Scomposizione gerarchica del lavoro in nodi. Un nodo non ha durata propria: prende le date dalle attività che contiene e somma i loro valori.</p>
+<p><strong>Esempio</strong>: in Edificio A il nodo ED-A.CIV Opere civili contiene ED-A.CIV.SCA Scavi, ED-A.CIV.FON Fondazioni ed ED-A.CIV.STR Strutture.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-struttura-wbs">Struttura › <span data-term="project" data-min></span> e <span data-term="wbs" data-min></span></a>.</p>
+<h3 id="g-gl-whatif">What-if</h3>
+<p>Simulazione su una copia per vedere l'effetto di un'ipotesi senza toccare il programma corrente. In meridian: l'anteprima delle modifiche e l'anteprima dei tempi con rischi e <span data-term="issue" data-min></span> accesi, da cui il pulsante "Crea progetto di studio" ne fa una copia da studiare.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-controllo-whatif">Controllo › <span data-term="result" data-min></span>, Anteprima tempi con rischi accesi</a>.</p>
 </div>
 </section>
 <footer class="foot read">
