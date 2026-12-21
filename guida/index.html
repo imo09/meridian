@@ -702,35 +702,392 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h2 class="ch"><span class="n">4</span>Programma</h2>
 <div class="read">
 <h3 id="g-programma-gantt"><span class="n">4.1</span>Gantt</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Il Gantt affianca la tabella delle attività al diagramma a barre sul tempo. Si apre da <span class="path">Programma › Gantt</span>; in cima c'è la barra degli strumenti con <strong>+ Attività</strong>, <strong>Incolla da Excel</strong>, <strong>Traccia</strong>, <strong>Visualizza</strong> e il menu con i tre puntini <strong>Altri comandi</strong>.</p>
+<figure><div class="fig"><img src="img/programma-gantt-barre-data-date.png" alt="Gantt del lavoro ED-A: a sinistra la tabella con ID, nome, durata, inizio e fine raggruppata per gruppi di lavoro; a destra le barre, tagliate dalla linea verticale tratteggiata DD 31/10/26."></div><figcaption><b>Barre e <span data-term="dataDate" data-min></span>.</b> A1020 ha la parte eseguita prima della linea tratteggiata e il rimanente, critico, dopo; la barra sottile sotto ciascuna riporta le date di <span data-term="baseline" data-min></span>.</figcaption></figure>
+<p>Come si leggono le barre: la parte già eseguita e la parte rimanente hanno colori diversi; le attività sul <a href="#g-gl-critPath"><span data-term="critPath" data-min></span></a> prendono il colore del loro percorso (P1, P2...), un'attività <a href="#g-gl-subcrit"><span data-term="subcrit" data-min></span></a> ha un colore proprio; la barra sottile sotto ogni attività, se accesa, riporta le date di <a href="#g-gl-baseline"><span data-term="baseline" data-min></span></a>; le righe di gruppo hanno una barra scura con le estremità piegate. La linea verticale tratteggiata con l'etichetta DD è la <a href="#g-gl-dataDate"><span data-term="dataDate" data-min></span></a>. Fermando il mouse su una barra per un attimo compare una scheda con date, durate, scorrimento, "perché è qui" e confronto con il riferimento.</p>
+
+<h4 id="g-programma-gantt-scala">Cambiare la scala del tempo</h4>
+<p><strong>Prima di cominciare</strong>: apri <span class="path">Programma › Gantt</span>.</p>
+<ol class="steps">
+  <li><div>Premi <strong>Visualizza</strong> nella barra degli strumenti. Se la finestra è stretta, il pulsante si trova nel menu con i tre puntini <strong>Altri comandi</strong>.</div></li>
+  <li><div>In <strong>Scala del tempo</strong> scegli <strong>Giorni</strong>, <strong>Settimane</strong>, <strong>Mesi</strong>, <strong>Trimestri</strong> o <strong>Anni</strong>.</div></li>
+  <li><div>Per riportare in vista la <span data-term="dataDate" data-min></span>, con il puntatore sul Gantt premi <kbd>d</kbd>: la linea si porta a circa un terzo della larghezza.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: cambia solo la vista, non i dati. La scala fa parte del <a href="#g-programma-focus">Focus</a> attivo, che mostra il pallino delle modifiche non salvate. Con <kbd>Ctrl</kbd> e la rotella del mouse sul Gantt si passa al livello precedente o successivo tenendo ferma la data sotto il puntatore; <kbd>Maiusc+F</kbd> adatta la scala all'attività selezionata.</p>
+
+<h4 id="g-programma-gantt-mostra">Mostrare <span data-term="baseline" data-min></span>, legami e legenda</h4>
+<p><strong>Prima di cominciare</strong>: le barre di confronto compaiono solo se al lavoro è assegnato un riferimento in <span class="path">Controllo › <span data-term="baseline"></span></span>.</p>
+<ol class="steps">
+  <li><div>Premi <strong>Visualizza</strong> e spunta o togli le voci <strong><span data-term="baseline"></span></strong>, <strong>Legami</strong>, <strong>Linea di avanzamento</strong> e <strong>Giorni non lavorativi</strong>.</div></li>
+  <li><div>Per il significato dei colori premi i tre puntini <strong>Altri comandi</strong> e scegli <strong>Legenda</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il Gantt si ridisegna subito. La legenda elenca con i loro colori consuntivo, rimanente, ogni percorso critico, <span data-term="subcrit" data-min></span>, <span data-term="baseline" data-min></span>, <span data-term="loe" data-forma="esteso" data-min></span> e <span data-term="dataDate" data-min></span>. Etichette delle barre, altezza delle righe e griglia si scelgono con il clic destro sul Gantt (vedi <a href="#g-programma-menu">Menu contestuali</a>).</p>
+
 <h3 id="g-programma-focus"><span class="n">4.2</span>Focus</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Un <a href="#g-gl-focus">Focus</a> è una vista salvata del Programma: filtro, raggruppamento, ordinamento, colonne, scala del tempo e opzioni del Gantt. Sotto la barra degli strumenti la riga <strong>Focus</strong> mostra il Focus attivo; per non togliere spazio al Gantt è chiusa, e la freccia a destra la apre con tutti i Focus. La riga sotto, <strong>Percorsi critici</strong>, si apre e si chiude allo stesso modo. Lo stato aperto o chiuso delle due righe resta per il tuo utente.</p>
+
+<h4 id="g-programma-focus-cambiare">Cambiare Focus</h4>
+<p><strong>Prima di cominciare</strong>: apri <span class="path">Programma › Gantt</span>.</p>
+<ol class="steps">
+  <li><div>Nella riga <strong>Focus</strong> premi il pulsante del Focus attivo (all'inizio <strong>Programma completo</strong>).</div></li>
+  <li><div>Nell'elenco scegli un altro Focus, per esempio <strong>Percorso critico</strong> o <strong>Look-ahead 2 settimane</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: tabella e Gantt mostrano solo le righe e le colonne del Focus scelto; i dati non cambiano. I primi nove Focus dell'elenco si aprono anche con <kbd>Alt+1</kbd> ... <kbd>Alt+9</kbd>, pure a riga chiusa. Il contatore <strong>+N</strong> accanto dice quanti altri Focus ci sono.</p>
+
+<h4 id="g-programma-focus-salvare">Salvare le modifiche in un Focus</h4>
+<p><strong>Prima di cominciare</strong>: cambia qualcosa nella vista, per esempio la scala del tempo o le colonne.</p>
+<ol class="steps">
+  <li><div>Controlla che accanto al nome del Focus ci sia il pallino delle modifiche e che nella barra degli strumenti siano comparsi <strong>Salva</strong> e <strong>Ripristina</strong>.</div></li>
+  <li><div>Premi <strong>Salva</strong>. Se il Focus è predefinito si apre la finestra <strong>Salva focus</strong>: scrivi il <strong>Nome</strong>, scegli il <strong>Colore</strong> e l'<strong>Ambito</strong> (<strong>Personale</strong>, <strong>Di progetto</strong> o <strong>Globale</strong>) e premi <strong>Salva</strong>.</div></li>
+  <li><div>Per buttare via le modifiche premi invece <strong>Ripristina</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: un Focus tuo si aggiorna; da un predefinito nasce un Focus nuovo, che diventa quello attivo e si aggiunge all'elenco. I predefiniti restano sempre come sono. Con la riga aperta, <strong>+ Salva focus</strong> salva la vista corrente come Focus nuovo e i Focus si riordinano trascinandoli.</p>
+<div class="box tip"><span class="lab">Buona pratica</span><p>Usa l'ambito <strong>Personale</strong> per le viste di lavoro e <strong>Di progetto</strong> per quelle che tutto il gruppo deve vedere uguali, come la vista per le riunioni di avanzamento.</p></div>
+
 <h3 id="g-programma-tabella"><span class="n">4.3</span>Tabella</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>La tabella del Programma funziona come un foglio di calcolo: si scrive nelle celle, si inseriscono attività da tastiera e si lavora su più righe insieme. Le celle che non si possono modificare hanno un fondo appena diverso.</p>
+
+<h4 id="g-programma-tabella-cella">Modificare una cella</h4>
+<p><strong>Prima di cominciare</strong>: serve il permesso di modificare il programma.</p>
+<ol class="steps">
+  <li><div>Fai clic sulla cella, per esempio la <strong>Dur.</strong> di A1025 Rinterri e drenaggi.</div></li>
+  <li><div>Scrivi il valore nuovo (sostituisce il contenuto), oppure premi <kbd>F2</kbd> o fai doppio clic per modificarlo.</div></li>
+  <li><div>Conferma con <kbd>Invio</kbd> (scende alla riga sotto), <kbd>Maiusc+Invio</kbd> (sale) o <kbd>Tab</kbd> e <kbd>Maiusc+Tab</kbd> (destra e sinistra). <kbd>Esc</kbd> annulla la cella.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il valore cambia e lascia una riga nella Cronologia delle immissioni; <kbd>Ctrl+Z</kbd> lo annulla. Un valore non valido, come una fine reale prima dell'inizio, lascia la cella aperta in rosso con il motivo. Su una cella in sola lettura, come <span data-term="tf"></span>, <kbd>F2</kbd> mostra un messaggio che spiega da dove viene il valore.</p>
+
+<h4 id="g-programma-tabella-rapida">Inserire attività dalla riga rapida</h4>
+<p><strong>Prima di cominciare</strong>: il raggruppamento deve essere per <span data-term="wbs"></span>.</p>
+<ol class="steps">
+  <li><div>In fondo al gruppo, per esempio FON Fondazioni, fai clic sulla riga <strong>+ Nuova attività in FON Fondazioni</strong>.</div></li>
+  <li><div>Scrivi il nome, premi <kbd>Tab</kbd>, scrivi la durata in giorni e premi <kbd>Invio</kbd>.</div></li>
+  <li><div>Il cursore resta sulla riga rapida: scrivi la prossima attività o premi <kbd>Esc</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: l'attività nasce nella <span data-term="wbs"></span> del gruppo con un codice nuovo e, se in <strong>Visualizza</strong> è spuntata <strong>Lega le nuove attività alla precedente</strong> (scelta predefinita), è legata <span data-term="relFS"></span> all'ultima attività del gruppo. In alternativa <strong>+ Attività</strong> nella barra degli strumenti, o <kbd>Ins</kbd>, crea un'attività sotto quella selezionata, legata <span data-term="relFS"></span>, da completare nel pannello dettagli.</p>
+
+<h4 id="g-programma-tabella-righe">Lavorare su più righe</h4>
+<p><strong>Prima di cominciare</strong>: le righe si scelgono dalla colonna <strong>ID</strong>.</p>
+<ol class="steps">
+  <li><div>Fai clic sull'ID della prima attività, poi <kbd>Ctrl</kbd>+clic sugli ID delle altre (o <kbd>Maiusc</kbd>+clic per un intervallo; <kbd>Ctrl+A</kbd> sceglie tutte le righe visibili).</div></li>
+  <li><div>Nella barra della selezione che compare in basso (es. <strong>3 selezionate</strong>) scegli un comando: <strong>Collega in sequenza</strong> (<kbd>Ctrl+F2</kbd>), <strong>Scollega</strong> (<kbd>Ctrl+Maiusc+F2</kbd>), <strong>Imposta <span data-term="wbs"></span></strong>, <strong>Imposta calendario</strong>, <strong>Imposta codice</strong>, <strong>Imposta vincolo</strong>, <strong>Esporta selezione</strong> o <strong>Elimina</strong> (<kbd>Canc</kbd>).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: ogni comando è una sola modifica, che si annulla in un colpo. <strong>Collega in sequenza</strong> crea legami <span data-term="relFS"></span> con <span data-term="lag" data-min></span> zero nell'ordine in cui hai scelto le righe, salta quelli che esistono già e rifiuta quelli che chiuderebbero un ciclo (es. A1040, A1050, A1065: "2 legami creati."). L'eliminazione avviene senza conferma e il messaggio ha <strong>Annulla</strong>. Con più righe scelte, <kbd>Ctrl+D</kbd> copia in tutte il valore della cella attiva.</p>
+
 <h3 id="g-programma-layout"><span class="n">4.4</span>Layout, filtri e raggruppamenti</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Colonne, ordinamento, filtri e raggruppamento della tabella appartengono al <a href="#g-gl-focus">Focus</a> attivo: ogni scelta lo segna come modificato, finché non premi <strong>Salva</strong> o <strong>Ripristina</strong> (vedi <a href="#g-programma-focus-salvare">Salvare le modifiche in un Focus</a>).</p>
+
+<h4 id="g-programma-layout-colonne">Scegliere e sistemare le colonne</h4>
+<p><strong>Prima di cominciare</strong>: apri <span class="path">Programma › Gantt</span>.</p>
+<ol class="steps">
+  <li><div>Premi <strong>Visualizza</strong>: nel menu la voce <strong>Colonne...</strong> apre la finestra delle colonne.</div></li>
+  <li><div>Nella finestra <strong>Colonne della vista</strong> spunta i campi da mostrare (per esempio <strong>Predecessori</strong>) e togli gli altri, poi premi <strong>Applica</strong>. <strong>Salva come nuovo layout</strong> crea invece un Focus nuovo con quelle colonne.</div></li>
+  <li><div>Per spostare una colonna trascina la sua intestazione tra le altre; per allargarla trascina il bordo destro dell'intestazione.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: ogni campo, anche i codici e i campi personalizzati, può diventare una colonna. Con il clic destro sull'intestazione ci sono anche <strong>Adatta la larghezza</strong> e <strong>Nascondi la colonna</strong> (ID e nome restano sempre).</p>
+
+<h4 id="g-programma-layout-filtrare">Ordinare e filtrare le righe</h4>
+<p><strong>Prima di cominciare</strong>: nessun requisito.</p>
+<ol class="steps">
+  <li><div>Per ordinare fai clic sull'intestazione della colonna (es. <strong>Fine</strong>).</div></li>
+  <li><div>Per filtrare per valore fai clic destro sull'intestazione (es. <strong>%</strong>), scegli <strong>Filtra per valore...</strong>, togli la spunta ai valori da nascondere e premi <strong>Applica</strong>. <strong>Togli il filtro</strong> lo cancella.</div></li>
+  <li><div>Per filtrare con un testo scrivilo nella ricerca della barra superiore (es. <code>impianti</code>) e scegli <strong>Filtra le righe con "impianti"</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: restano solo le righe che soddisfano il filtro (con <code>impianti</code>: A1040, A1050 e A1065) e la barra di stato scrive "3 di 19 righe". <strong>Ripristina</strong> toglie il filtro.</p>
+
+<h4 id="g-programma-layout-condizioni">Filtrare con condizioni e raggruppare</h4>
+<p><strong>Prima di cominciare</strong>: apri la riga <strong>Focus</strong> con la freccia a destra.</p>
+<ol class="steps">
+  <li><div>Premi i tre puntini accanto al nome del Focus e scegli <strong>Modifica</strong> (per un predefinito <strong>Modifica una copia</strong>).</div></li>
+  <li><div>In <strong>Condizioni</strong> scegli <strong>Tutte (E)</strong> o <strong>Almeno una (O)</strong> e premi <strong>Condizione</strong> per aggiungere campo, operatore e valore; in alternativa scegli un <strong>Filtro rapido</strong> (es. <strong>Critiche</strong>, <strong>In corso</strong>, <strong>Prossimi 60 giorni</strong>).</div></li>
+  <li><div>In <strong>Raggruppa per</strong> scegli <strong><span data-term="wbs"></span></strong>, <strong>Nessuno</strong>, <strong>Percorso critico</strong>, <strong>Tipo di driver</strong>, <strong>Stato</strong> o un codice; in <strong>Ordina per</strong> il campo e il verso.</div></li>
+  <li><div>Premi <strong>Salva e applica</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il Focus si salva con le sue regole e si applica subito. Per un cambio al volo, senza editor, il raggruppamento si sceglie anche in <strong>Visualizza</strong>, riga <strong>Raggruppa</strong>. Trascinando una o più righe su un'intestazione di gruppo si cambia la loro <span data-term="wbs"></span> o il valore del codice del raggruppamento.</p>
+
 <h3 id="g-programma-attivita"><span class="n">4.5</span>Attività: tipo, durata e vincoli</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Le proprietà di un'attività stanno nel pannello <strong>Dettagli</strong>, con le schede <strong>Stato</strong>, <strong>Generale</strong>, <strong>Legami</strong>, <strong>Costi e ricavi</strong> e <strong>Note e tavole</strong> (con il pannello agganciato in basso Stato, Legami e Costi stanno affiancati). Il pannello si apre con il doppio clic sulla riga o sulla barra, con <kbd>Ctrl+J</kbd> o con <kbd>Maiusc+F2</kbd>.</p>
+
+<h4 id="g-programma-attivita-tipo">Scegliere il tipo di attività e di durata</h4>
+<p><strong>Prima di cominciare</strong>: tipo di durata e tipo di percentuale si vedono solo con il <strong>Livello</strong> <strong>Esperto</strong>, in <span class="path">Impostazioni › Interfaccia</span>.</p>
+<ol class="steps">
+  <li><div>Seleziona l'attività e apri la scheda <strong>Generale</strong> del pannello.</div></li>
+  <li><div>In <strong>Tipo attività</strong> scegli <strong><span data-term="typeTask"></span></strong>, <strong><span data-term="typeRsrc"></span></strong>, <strong><span data-term="typeStart"></span></strong>, <strong><span data-term="typeFinish"></span></strong>, <strong><span data-term="loe" data-forma="esteso"></span></strong> o <strong><span data-term="summary"></span></strong>.</div></li>
+  <li><div>In <strong><span data-term="durType"></span></strong> scegli una delle quattro regole (es. <strong><span data-term="dtFDU"></span></strong>) e in <strong>Tipo % completamento</strong> come si misura l'avanzamento: <strong><span data-term="physPct"></span></strong>, <strong><span data-term="durPct"></span></strong>, <strong><span data-term="unitsPct"></span></strong> o <strong>Quantità (righe di costo)</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il tipo cambia come l'attività si calcola alla prossima schedulazione (una <a href="#g-gl-milestone"><span data-term="milestone" data-min></span></a> ha durata zero, un'<a href="#g-gl-loe"><span data-term="loe" data-forma="esteso" data-min></span></a> prende la durata dai legami). Il <a href="#g-gl-durType"><span data-term="durType" data-min></span></a> dice quale grandezza resta ferma quando cambi durata, quantità o ritmo delle risorse. Nella stessa scheda ci sono codice, nome, <span data-term="wbs"></span>, calendario, responsabile e, in <strong>Codici e campi personalizzati</strong>, i valori dei codici.</p>
+
+<h4 id="g-programma-attivita-vincolo">Mettere un vincolo e aggiornare durata e percentuale</h4>
+<p><strong>Prima di cominciare</strong>: seleziona l'attività e apri la scheda <strong>Stato</strong>.</p>
+<ol class="steps">
+  <li><div>Nel riquadro <strong>Durata (giorni)</strong> scrivi la <strong><span data-term="od"></span></strong>; per un'attività iniziata anche la <strong><span data-term="rd"></span></strong>.</div></li>
+  <li><div>Nel riquadro <strong>Stato</strong> spunta <strong><span data-term="started"></span></strong> o <strong><span data-term="finished"></span></strong> con la data, e scrivi la percentuale (se non è calcolata da step o quantità).</div></li>
+  <li><div>Nel riquadro <strong><span data-term="cstr"></span> e float</strong> scegli il <strong><span data-term="cstr"></span> primario</strong> (es. <strong><span data-term="cstrSNET"></span></strong>) e scrivi la data nel campo che compare.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: le date cambiano alla prossima schedulazione (<kbd>F9</kbd>). Il riquadro <strong>Perché è qui</strong> spiega da cosa dipende l'inizio (per A1040, con il <a href="#g-gl-cstr"><span data-term="cstr" data-min></span></a> del 03/03/27: "Inizia il 03/03/27 per il vincolo..."); lo stesso riquadro mostra <span data-term="tf" data-forma="esteso" data-min></span>, <span data-term="ff" data-forma="esteso" data-min></span> e il percorso critico dell'attività. Vedi anche <a href="#g-gl-driver">driver e "perché è qui"</a>.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Prima la spunta, poi la data. Le date reali devono stare entro la <span data-term="dataDate" data-min></span>, le date rimanenti dopo. I vincoli forti (<strong><span data-term="cstrMSO"></span></strong>, <strong><span data-term="cstrMFO"></span></strong>) possono rompere la logica dei legami: usali solo per date imposte dal contratto.</p></div>
+
+<h4 id="g-programma-attivita-sospendere">Sospendere un'attività o dividerla</h4>
+<p><strong>Prima di cominciare</strong>: l'attività deve essere iniziata e non finita (es. A1020 Fondazioni).</p>
+<ol class="steps">
+  <li><div>Nella scheda <strong>Stato</strong>, riquadro <strong><span data-term="susp"></span></strong>, scrivi <strong>Sospesa dal</strong> e <strong>Riprende il</strong>.</div></li>
+  <li><div>Se preferisci due attività distinte, premi <strong>Dividi attività</strong>, leggi nella finestra cosa succede con i numeri dell'attività, lascia o togli la spunta <strong>Sposta i successori</strong> e premi <strong>Dividi</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: con la <a href="#g-gl-susp">sospensione</a> l'attività resta una sola riga, il rimanente non riparte prima della data di ripresa e il Gantt mostra l'interruzione; <strong>Togli sospensione</strong> la cancella. Con <strong>Dividi</strong> l'attività si chiude alla <span data-term="dataDate" data-min></span> con il consuntivo di oggi e nasce A1020-2 "Fondazioni (ripresa)" con durata e costi rimanenti, legata <span data-term="relFS"></span> all'originale; la nuova attività non ha <span data-term="baseline" data-min></span>, quindi gli scostamenti si leggono sulla <span data-term="wbs"></span>.</p>
+<p>Per annotare il motivo, per esempio di una sospensione, apri la scheda <strong>Note e tavole</strong>, scrivi in <strong>Nuova nota</strong> e premi <strong>Aggiungi nota</strong>.</p>
+
 <h3 id="g-programma-legami"><span class="n">4.6</span>Legami</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>I <a href="#g-gl-rel">legami</a> dicono in che ordine si fanno le attività: tipo (<span data-term="relFS" data-forma="esteso"></span>, <span data-term="relSS" data-forma="esteso"></span>, <span data-term="relFF" data-forma="esteso"></span>, <span data-term="relSF" data-forma="esteso"></span>) e <a href="#g-gl-lag"><span data-term="lag" data-min></span></a> in giorni. Si creano dal pannello, dalla colonna <strong>Predecessori</strong>, dalla selezione di più righe (<a href="#g-programma-tabella-righe">Collega in sequenza</a>) o trascinando le barre.</p>
+
+<h4 id="g-programma-legami-pannello">Aggiungere e modificare un legame dal pannello</h4>
+<p><strong>Prima di cominciare</strong>: seleziona l'attività che segue (es. A1040 Impianti meccanici).</p>
+<ol class="steps">
+  <li><div>Apri la scheda <strong>Legami</strong> del pannello dettagli.</div></li>
+  <li><div>Nel campo sotto <strong>Predecessori</strong> scrivi codice, tipo e lag, per esempio <code>A1010 FS+2</code>, e premi <strong>Aggiungi</strong>. Senza tipo vale FS; più legami si separano con <code>;</code>. Sotto <strong>Successori</strong> il campo funziona allo stesso modo.</div></li>
+  <li><div>Per cambiare un legame scegli un altro valore in <strong>Tipo</strong> o scrivi un nuovo <strong><span data-term="lag"></span></strong> nella sua riga; per toglierlo premi il cestino.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il legame entra nel programma e conta dalla prossima schedulazione. Le colonne <strong>Margine</strong> e <strong><span data-term="driving"></span></strong> dicono quanto spazio lascia il legame e se è quello che fissa la data dell'attività (<a href="#g-gl-driving"><span data-term="driving" data-min></span></a>). Un codice inesistente o un'attività legata a se stessa vengono rifiutati con il motivo; il legame tolto si recupera con <strong>Annulla</strong> nel messaggio.</p>
+
+<h4 id="g-programma-legami-tabella">Scrivere i predecessori nella tabella</h4>
+<p><strong>Prima di cominciare</strong>: mostra la colonna <strong>Predecessori</strong> (vedi <a href="#g-programma-layout-colonne">Scegliere e sistemare le colonne</a>).</p>
+<ol class="steps">
+  <li><div>Fai doppio clic sulla cella <strong>Predecessori</strong> dell'attività (es. A1065).</div></li>
+  <li><div>Scrivi l'elenco completo, per esempio <code>A1040 FS; A1050 FS</code>, e premi <kbd>Invio</kbd>. Mentre scrivi compaiono i codici suggeriti.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: i legami entranti dell'attività diventano esattamente quelli scritti: quelli non più presenti si tolgono, quelli uguali restano. La cella mostra il lag esplicito (<code>A1040 FS+0; A1050 FS+0</code>).</p>
+
+<h4 id="g-programma-legami-trascinare">Legare trascinando una barra</h4>
+<p><strong>Prima di cominciare</strong>: le due barre devono essere visibili nel Gantt.</p>
+<ol class="steps">
+  <li><div>Premi sulla barra del predecessore (es. A1025) e trascinala sopra la barra del successore (es. A1035).</div></li>
+  <li><div>Leggi il suggerimento: "Lega FS: A1025 → A1035" con l'effetto sulla fine del lavoro. Per scegliere un altro tipo tieni premuto <kbd>Alt</kbd> al rilascio.</div></li>
+  <li><div>Rilascia.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nasce il legame <span data-term="relFS"></span> con lag zero, con una sola riga in Cronologia. Cosa fa il trascinamento su un'altra barra si sceglie in <span class="path">Impostazioni › Gesti</span> (vedi <a href="#g-programma-gesti">Gesti</a>).</p>
+
 <h3 id="g-programma-celle"><span class="n">4.7</span>Intervalli di celle, copia e incolla</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Nella tabella del Programma (e nelle altre tabelle dell'app) si seleziona un intervallo di celle come in un foglio di calcolo, lo si copia verso Excel e si incolla da Excel sulle celle modificabili.</p>
+
+<h4 id="g-programma-celle-selezionare">Selezionare e copiare un intervallo</h4>
+<p><strong>Prima di cominciare</strong>: apri <span class="path">Programma › Gantt</span>.</p>
+<ol class="steps">
+  <li><div>Fai clic sulla prima cella (es. <strong>Dur.</strong> di A1020) e trascina fino all'ultima, oppure <kbd>Maiusc</kbd>+clic sull'ultima (es. <strong>Dur.</strong> di A1030). <kbd>Maiusc</kbd> con le frecce allarga la selezione, <kbd>Ctrl</kbd>+clic aggiunge o toglie una cella, <kbd>Ctrl+Spazio</kbd> prende la colonna, <kbd>Maiusc+Spazio</kbd> la riga, <kbd>Esc</kbd> torna alla sola cella attiva.</div></li>
+  <li><div>Premi <kbd>Ctrl+C</kbd>. Per avere anche i nomi delle colonne fai clic destro sull'intervallo e scegli <strong>Copia con intestazioni</strong>.</div></li>
+  <li><div>Incolla in Excel.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: negli appunti va un testo con le colonne separate da tabulazioni e una riga per attività (qui <code>40</code>, <code>15</code>, <code>131</code>), e meridian conferma con "Copiate 3 righe". I valori hanno un formato che Excel riconosce: numeri con la virgola e due decimali senza punto delle migliaia (<code>1234,50</code>), giorni e conteggi interi, percentuali come numero (<code>45,00</code>), date <code>gg/mm/aaaa</code>.</p>
+<div class="box note"><span class="lab">Nota</span><p><kbd>Ctrl</kbd>+clic e <kbd>Maiusc</kbd>+clic sulla colonna <strong>ID</strong> scelgono righe intere (vedi <a href="#g-programma-tabella-righe">Lavorare su più righe</a>); sulle altre colonne scelgono celle.</p></div>
+
+<h4 id="g-programma-celle-incollare">Incollare valori da Excel</h4>
+<p><strong>Prima di cominciare</strong>: copia in Excel una colonna di valori, per esempio due durate.</p>
+<ol class="steps">
+  <li><div>Fai clic sulla prima cella da riempire (es. <strong>Dur.</strong> di A1030).</div></li>
+  <li><div>Premi <kbd>Ctrl+V</kbd>.</div></li>
+  <li><div>Se il messaggio dice che alcune celle sono state saltate, premi <strong>Dettagli</strong> per vedere attività, colonna e motivo.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: i valori riempiono le celle a partire da quella attiva, verso destra e verso il basso; un solo valore incollato su più celle selezionate le riempie tutte. Ogni valore passa dagli stessi controlli della modifica a mano e si accettano numeri con virgola o punto e date <code>gg/mm/aa</code> o <code>gg/mm/aaaa</code>. Tutto l'incolla è una sola modifica: il messaggio "Incollate 2 celle." ha <strong>Annulla</strong>. Le celle in sola lettura e i valori rifiutati non fermano l'incolla (es. "Incollate 0 celle, 2 saltate.").</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>L'incolla sulle celle cambia attività esistenti. Per creare attività nuove da un elenco di Excel usa <strong>Incolla da Excel</strong> nella barra degli strumenti, oppure incolla con la cella attiva nella riga rapida.</p></div>
+<p>Con un intervallo selezionato, <kbd>Canc</kbd> svuota solo le celle che possono restare vuote (date reali, vincolo, codici, campi personalizzati) e <kbd>Ctrl+D</kbd> copia il valore della prima riga in quelle sotto.</p>
+
 <h3 id="g-programma-barra-stato"><span class="n">4.8</span>Barra di stato e calcoli sulla selezione</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>La barra di stato è la riga sottile fissa in fondo allo schermo, presente in ogni pagina. A sinistra mostra il codice del lavoro aperto, il numero di righe (con un filtro "3 di 19 righe"), nel Programma il Focus attivo e la modalità di ricalcolo. A destra fa i calcoli sulle celle selezionate.</p>
+
+<h4 id="g-programma-barra-stato-leggere">Leggere somma, media e giorni</h4>
+<p><strong>Prima di cominciare</strong>: seleziona almeno due celle con un valore (vedi <a href="#g-programma-celle-selezionare">Selezionare e copiare un intervallo</a>).</p>
+<ol class="steps">
+  <li><div>Seleziona le <strong>Dur.</strong> di A1020, A1025 e A1030.</div></li>
+  <li><div>Leggi a destra della barra: <strong>Conteggio 3</strong>, <strong>Somma 186 g</strong>, <strong>Media 62,00</strong>, <strong>Min 15 g</strong>, <strong>Max 131 g</strong>.</div></li>
+  <li><div>Seleziona invece le celle <strong>Inizio</strong> delle stesse attività: la barra mostra <strong>Prima 21/09/26</strong>, <strong>Ultima 18/11/26</strong>, <strong>Giorni di calendario 58</strong> e <strong>Giorni lavorativi 42</strong>, contati con il calendario del lavoro.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nulla cambia nei dati. Le percentuali mostrano tutto tranne la somma; una data e un numero danno <strong>Data + N g lav.</strong> e <strong>Data - N g lav.</strong>; valori di tipo diverso (es. euro e giorni) danno solo il conteggio con la nota "unità diverse". Le celle di testo o vuote non contano.</p>
+
+<h4 id="g-programma-barra-stato-copiare">Copiare un risultato e scegliere le voci</h4>
+<p><strong>Prima di cominciare</strong>: la barra mostra i calcoli di una selezione.</p>
+<ol class="steps">
+  <li><div>Fai clic su una voce, per esempio <strong>Somma 186 g</strong>.</div></li>
+  <li><div>Incolla dove serve: con <kbd>Ctrl+V</kbd> in una cella modificabile o in Excel.</div></li>
+  <li><div>Per mostrare altre voci premi i tre puntini a destra della barra (<strong>Voci della barra di stato</strong>, anche con il clic destro) e spunta <strong>Mediana</strong>, <strong>Differenza</strong>, <strong>Prodotto</strong>, <strong>Rapporto</strong> o <strong>Variazione %</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il messaggio "Copiato Somma 186 g" conferma la copia e negli appunti va <code>186</code>, nello stesso formato della copia delle celle. La voce copiata resta evidenziata come risultato corrente: <kbd>Ctrl+Maiusc+C</kbd> la copia di nuovo (senza scelta, la Somma o, per le date, i Giorni lavorativi). Differenza, Rapporto e Variazione % usano l'ordine in cui hai selezionato le celle. Le stesse voci si scelgono in <span class="path">Impostazioni › Interfaccia</span>, riquadro <strong>Barra di stato</strong>.</p>
+
+<h4 id="g-programma-barra-stato-calcolo">Calcolare con il campo di calcolo</h4>
+<p><strong>Prima di cominciare</strong>: seleziona le celle nell'ordine che vuoi, per esempio la <strong>Dur.</strong> di A1020 e poi, con <kbd>Ctrl</kbd>+clic, quella di A1025.</p>
+<ol class="steps">
+  <li><div>Premi <strong>fx</strong> nella barra di stato, oppure <kbd>=</kbd> quando non stai scrivendo in un campo. Le celle ricevono le lettere A, B, C... nell'ordine di selezione; un clic su un'altra cella la aggiunge con la lettera successiva.</div></li>
+  <li><div>Scrivi l'espressione, per esempio <code>A-B*2</code>: il risultato (<strong>10,00</strong>) compare accanto mentre scrivi.</div></li>
+  <li><div>Premi <kbd>Invio</kbd> per copiare il risultato, <kbd>Esc</kbd> per chiudere il campo.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nulla cambia nei dati finché non incolli il risultato. Il campo accetta <code>+ - * /</code>, parentesi, numeri con la virgola e <code>%</code> dopo un numero; con le date <code>B - A</code> dà i giorni di calendario e <code>A + 10</code> una data, e una data scritta a mano si scrive <code>gg/mm/aaaa</code>. Funzioni: <code>SOMMA()</code>, <code>MEDIA()</code>, <code>MIN()</code>, <code>MAX()</code>, <code>CONTA()</code> (senza argomenti usano tutte le celle selezionate), <code>GIORNI(A;B)</code>, <code>GIORNILAV(A;B)</code>, <code>DATALAV(A;n)</code>, <code>ARROTONDA(x;n)</code>, <code>ASS(x)</code>. Gli errori si leggono accanto al campo (es. "divisione per zero"); la freccia in su richiama le ultime cinque espressioni.</p>
 <h3 id="g-programma-gesti"><span class="n">4.9</span>Gesti</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Nel Gantt molte modifiche si fanno trascinando le barre, con il mouse, la penna o il dito. Mentre trascini, un riquadro accanto al puntatore dice cosa succederà e di quanti giorni si sposta la fine; la modifica si registra solo al rilascio e <kbd>Esc</kbd> annulla il gesto in corso.</p>
+<ul>
+  <li><strong>Lega</strong>: trascina una barra sulla barra di un'altra attività, in un'altra riga. Crea un legame <span data-term="relFS"></span>; con <kbd>Alt</kbd> premuto al rilascio scegli il tipo (vedi <a href="#g-programma-legami">Legami</a>).</li>
+  <li><strong>Sposta</strong>: trascina lungo la sua riga la barra di un'attività non iniziata. Crea un <a href="#g-gl-cstr">vincolo</a> "Inizio non prima del" alla nuova data.</li>
+  <li><strong>Allunga o accorcia</strong>: trascina il bordo destro della barra. Cambia la <span data-term="od" data-min></span>, o la <span data-term="rd" data-min></span> se l'attività è iniziata.</li>
+  <li><strong>Sospendi e riprendi</strong>: trascina la parte rimanente di un'attività iniziata. Il rimanente riprende dalla data di rilascio.</li>
+  <li><strong>Crea</strong>: trascina su una riga senza barre. Nasce un'attività con quella durata, nel nodo <span data-term="wbs"></span> della riga e con un vincolo "Inizio non prima del" al primo giorno; si apre il pannello sul nome.</li>
+  <li><strong>Sposta la vista</strong>: tieni premuta la barra spaziatrice, o il tasto centrale del mouse, e trascina.</li>
+</ul>
+<p>Spostare le barre e cambiare le durate richiede una schedulazione già fatta: se manca, il riquadro chiede di lanciare <kbd>F9</kbd>. Riassuntivi e <span data-term="loe" data-forma="esteso" data-min></span> non si trascinano, perché prendono le date dalle altre attività.</p>
+
+<h4 id="g-programma-gesti-legare">Legare due attività trascinando</h4>
+<p><strong>Prima di cominciare</strong>: le barre delle due attività sono visibili nel Gantt.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Programma › Gantt</span>.</div></li>
+  <li><div>Premi sulla barra dell'attività che viene prima (es. A1050 Impianti elettrici) e, senza rilasciare, porta il puntatore sulla barra dell'attività che segue (es. A1065 Prove e messa in servizio impianti).</div></li>
+  <li><div>Leggi il riquadro: "Lega FS: A1050 → A1065" e sotto l'effetto sulla fine, "fine progetto ±0 g".</div></li>
+  <li><div>Rilascia. Per un legame di altro tipo tieni premuto <kbd>Alt</kbd> mentre rilasci e scegli il tipo nel menu.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il legame si aggiunge al programma. In ricalcolo manuale le date restano quelle dell'ultima schedulazione e in alto compare <strong>Da ricalcolare</strong> finché non lanci <kbd>F9</kbd> (vedi <a href="#g-programma-schedulazione">Schedulazione</a>); in <a href="#g-programma-anteprima">anteprima</a> il programma si ricalcola subito.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Se il legame esiste già, se l'arrivo è un riassuntivo o se il legame chiude un ciclo, il riquadro lo dice e il rilascio non crea nulla.</p></div>
+
+<h4 id="g-programma-gesti-impostare">Scegliere cosa fa ogni gesto</h4>
+<p><strong>Prima di cominciare</strong>: le scelte valgono solo per te.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Impostazioni › Gesti</span> (la ruota dentata in alto a destra).</div></li>
+  <li><div>Per ogni voce (<strong>Su un'altra barra</strong>, <strong>Sulla stessa riga</strong>, <strong>Attività iniziata, parte rimanente</strong>, <strong>Bordo destro</strong>, <strong>Riga vuota</strong>, <strong>Parte consuntivata</strong>, <strong>Alt durante il gesto</strong>, <strong>Aggancio</strong>) scegli il comportamento nell'elenco, oppure <strong>Disattivato</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il Gantt usa subito le nuove scelte. Per esempio con "Sposta con lag sul legame spingente" lo spostamento cambia il <span data-term="lag" data-min></span> del legame che comanda l'attività invece di creare un vincolo; con "Imposta la percentuale" il trascinamento dentro la parte eseguita cambia la percentuale (<span data-term="physPct"></span>). Il dettaglio di ogni voce è in <a href="#g-impostazioni-gesti">Impostazioni, Gesti</a>.</p>
+
 <h3 id="g-programma-menu"><span class="n">4.10</span>Menu contestuali</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Ogni oggetto del Programma ha un menu con i comandi che lo riguardano. Si apre con il clic destro, con <kbd>Maiusc+F10</kbd> sull'elemento selezionato o tenendo il dito fermo mezzo secondo sul tablet. Le voci che il tuo ruolo non permette restano grigie, con il motivo; a destra di ogni voce c'è la sua scorciatoia.</p>
+<ul>
+  <li><strong>Barra o riga di un'attività</strong>: Informazioni attività, Lega a..., Scollega, Aggiungi predecessore, Aggiungi successore, Inserisci attività sotto, Vincolo..., Sospensione e ripresa... e Dividi attività (solo per le attività iniziate), Assegna risorsa, Aggiorna avanzamento, Traccia da qui, Mostra solo la catena, Apri in..., Copia ID, Duplica, Elimina, Stile di questa barra....</li>
+  <li><strong>Legame</strong>: Tipo, Lag..., Vai al predecessore, Vai al successore, Elimina legame.</li>
+  <li><strong>Area vuota del Gantt</strong>: Scala del tempo, Adatta al programma, Adatta alla selezione, Vai alla <span data-term="dataDate" data-min></span>, le voci Mostra (<span data-term="baseline" data-min></span>, legami, linea di avanzamento, giorni non lavorativi), Etichette delle barre, Altezza delle righe, Griglia, Stile delle barre..., Salva come Focus..., Esporta immagine.</li>
+  <li><strong>Intestazione del tempo</strong>: Unità della fascia superiore e inferiore, Formato delle date, Evidenzia la <span data-term="dataDate" data-min></span>, Evidenzia oggi.</li>
+  <li><strong>Intestazione di una colonna</strong>: Ordina crescente, Ordina decrescente, Filtra per valore..., Raggruppa per questa colonna, Adatta la larghezza, Nascondi la colonna, Colonne....</li>
+  <li><strong>Riga di gruppo</strong>: Comprimi o Espandi, Comprimi tutto, Espandi tutto, Nuova attività in questo gruppo.</li>
+  <li><strong>Più righe selezionate</strong>: Collega in sequenza, Scollega, Imposta <span data-term="wbs"></span>..., Imposta calendario..., Imposta codice..., Imposta vincolo..., Esporta selezione, Elimina.</li>
+  <li><strong>Reticolo</strong>: sul nodo le voci della barra più Centra la catena; sul legame le stesse del Gantt; sul fondo Disposizione, Mostra solo il <span data-term="critPath" data-min></span>, Profondità della catena..., Campi nel nodo, Stile dei nodi, Adatta alla finestra, Mostra minimappa, Esporta immagine.</li>
+</ul>
+<p>I menu di un intervallo di celle e della barra di stato sono descritti in <a href="#g-programma-celle">Intervalli di celle</a> e in <a href="#g-programma-barra-stato">Barra di stato</a>.</p>
+
+<h4 id="g-programma-menu-lega">Legare due attività con Lega a...</h4>
+<p><strong>Prima di cominciare</strong>: apri <span class="path">Programma › Gantt</span> o <span class="path">Programma › Reticolo</span>.</p>
+<ol class="steps">
+  <li><div>Fai clic destro sulla barra o sulla riga dell'attività che viene prima (es. A1050).</div></li>
+  <li><div>Scegli <strong>Lega a...</strong>: il puntatore diventa un mirino e un avviso dice "Lega A1050 a...: clic sulla barra di arrivo, Esc annulla."</div></li>
+  <li><div>Fai clic sulla barra, sulla riga o sul nodo dell'attività che segue (es. A1065).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nasce un legame <span data-term="relFS"></span>, con gli stessi controlli del gesto. Per cambiarne il tipo o il <span data-term="lag" data-min></span> fai clic destro sul legame e usa <strong>Tipo</strong> o <strong>Lag...</strong>.</p>
+
+<h4 id="g-programma-menu-tastiera">Aprire un menu dalla tastiera</h4>
+<p><strong>Prima di cominciare</strong>: seleziona la riga dell'attività nella tabella.</p>
+<ol class="steps">
+  <li><div>Premi <kbd>Maiusc+F10</kbd>.</div></li>
+  <li><div>Scorri le voci con le frecce su e giù; la freccia a destra apre un sottomenu, quella a sinistra lo chiude.</div></li>
+  <li><div>Premi <kbd>Invio</kbd> per eseguire la voce, <kbd>Esc</kbd> per chiudere il menu.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la voce scelta agisce come dal clic destro.</p>
+
 <h3 id="g-programma-reticolo"><span class="n">4.11</span>Reticolo</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p><span class="path">Programma › Reticolo</span> mostra le attività come riquadri legati da frecce, da sinistra a destra secondo la logica. Ogni nodo riporta codice, <span data-term="tf" data-min></span>, nome, durata, chi lo spinge (per esempio Legame o Vincolo) e le date, con A per quelle reali. I nodi critici hanno il colore del loro <a href="#g-gl-critPath">percorso</a>, come nel Gantt; i legami che spingono il successore (<span data-term="driving" data-min></span>) sono a linea continua, gli altri tratteggiati.</p>
+<figure><div class="fig"><img src="img/programma-reticolo-percorso-critico.png" alt="Reticolo del progetto dimostrativo con i due percorsi critici: A1020, A1030, A1060, A1070, M1999 e A1085, A1090"></div><figcaption><b>Reticolo.</b> Mostra Percorso critico: in rosso il percorso 1, in viola il percorso 2, entrambi con <span data-term="tf" data-min></span> -10.</figcaption></figure>
+<p>Nella barra sopra il disegno: <strong>Mostra</strong> sceglie le attività (Percorso critico, Critiche e sub-critiche, Catena della selezione, Tutte); <strong>Raggruppa per WBS</strong> divide il disegno in corsie, che si chiudono con il pulsante a sinistra del nome; <strong>-</strong>, <strong>Adatta</strong> e <strong>+</strong> regolano lo zoom; <strong>Immagine</strong> scarica il disegno in PNG. Con la rotella si ingrandisce, trascinando il fondo ci si sposta, un clic sulla minimappa in basso a destra porta a quel punto.</p>
+
+<h4 id="g-programma-reticolo-catena">Vedere la catena di un'attività</h4>
+<p><strong>Prima di cominciare</strong>: il programma è schedulato (in alto non compare Da ricalcolare).</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Programma › Reticolo</span>.</div></li>
+  <li><div>Fai clic sul nodo dell'attività (es. A1030 Strutture in elevazione); un'attività selezionata nel Gantt resta selezionata anche qui.</div></li>
+  <li><div>In <strong>Mostra</strong> scegli <strong>Catena della selezione</strong>.</div></li>
+  <li><div>Nel campo <strong>entro ... livelli</strong> scrivi quanti legami seguire prima e dopo l'attività (predefinito 3).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il reticolo mostra solo l'attività con i predecessori e i successori entro quei livelli. È solo una vista: i dati non cambiano. Per seguire la catena anche nel Gantt usa la <a href="#g-programma-traccia">Traccia</a>.</p>
+
 <h3 id="g-programma-traccia"><span class="n">4.12</span>Traccia e Leve</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>La <a href="#g-gl-trace"><span data-term="trace"></span></a> illumina la catena di un'attività: all'indietro ciò che la spinge, in avanti ciò che lei spinge. Nella tabella compare la colonna <strong>Liv.</strong>, da -N a +N; il resto del programma si attenua. Le <a href="#g-gl-levers">Leve</a> dicono, lungo la catena all'indietro, quanti giorni si possono recuperare prima che diventi spingente un altro legame (<a href="#g-gl-secondCstr">margine sul secondo vincolo</a>).</p>
+<figure><div class="fig"><img src="img/programma-traccia-catena.png" alt="Barra Traccia su A1070 Collaudi e consegna con 3 attività all'indietro e 1 in avanti, colonna Liv. nella tabella"></div><figcaption><b>Traccia.</b> A1070 al livello 0, A1060 a -1, A1030 a -2; le attività fuori dalla catena sono attenuate.</figcaption></figure>
+
+<h4 id="g-programma-traccia-seguire">Seguire la catena di un'attività</h4>
+<p><strong>Prima di cominciare</strong>: il programma è schedulato.</p>
+<ol class="steps">
+  <li><div>In <span class="path">Programma › Gantt</span> seleziona l'attività (es. A1070 Collaudi e consegna).</div></li>
+  <li><div>Premi <strong>Traccia</strong> nella barra dei comandi, oppure il tasto <kbd>T</kbd>, oppure <strong>Traccia da qui</strong> nel menu contestuale.</div></li>
+  <li><div>Leggi la barra Traccia: per A1070 "3 all'indietro" e "1 in avanti".</div></li>
+  <li><div>Regola la vista: <strong>Profondità</strong> (quanti livelli), <strong>Quasi spingenti fino a ... g</strong> (aggiunge i legami con margine fino a quei giorni), <strong>Verso</strong> (solo la catena che porta a una <span data-term="milestone" data-min></span>), <strong>Nascondi il resto</strong>, <strong>Ordina per livello</strong>.</div></li>
+  <li><div>Per avere la catena in Excel premi <strong>Esporta catena</strong>, scegli Indietro, Avanti o Entrambe e premi <strong>Esporta</strong>.</div></li>
+  <li><div>Premi di nuovo <strong>Traccia</strong> per uscire.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: cambia solo la vista. Se attivi la Traccia senza selezione, parte dall'ultima attività del percorso critico 1.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Con la Traccia attiva ogni modifica al programma va in <a href="#g-programma-anteprima">anteprima</a>, anche in ricalcolo manuale: per renderla definitiva devi confermarla.</p></div>
+
+<h4 id="g-programma-traccia-leve">Trovare dove intervenire con le Leve</h4>
+<p><strong>Prima di cominciare</strong>: la Traccia è attiva su un'attività e il livello è Esperto (<span class="path">Impostazioni › Interfaccia</span>, voce Livello).</p>
+<ol class="steps">
+  <li><div>Nella barra Traccia premi <strong>Leve</strong>.</div></li>
+  <li><div>Leggi la tabella: per ogni attività della catena all'indietro, <strong>Driver</strong>, <strong>Spinta da</strong>, <strong>Margine</strong>, <strong>Poi spinge</strong> e la <strong>Leva</strong> in parole.</div></li>
+  <li><div>Scegli dove agire. Con la Traccia su A1070, la riga di A1060 dice: accorciando o anticipando A1030 recuperi al massimo 6 g su A1060, poi spinge A1035 FS+0.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nulla nei dati, è un aiuto alla decisione. La modifica la fai poi sulla durata o sui legami dell'attività scelta.</p>
+
 <h3 id="g-programma-schedulazione"><span class="n">4.13</span>Schedulazione</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>meridian calcola le date con il <a href="#g-gl-cpm">metodo del percorso critico</a>. In ricalcolo manuale, il modo predefinito, le date cambiano solo quando lanci la schedulazione: dopo ogni modifica che tocca le date in alto compare <strong>Da ricalcolare</strong>. In alternativa c'è il ricalcolo in <a href="#g-programma-anteprima">anteprima</a>.</p>
+
+<h4 id="g-programma-schedulazione-f9">Schedulare il programma</h4>
+<p><strong>Prima di cominciare</strong>: in alto compare Da ricalcolare.</p>
+<ol class="steps">
+  <li><div>Premi <strong>Schedula</strong> nella barra in alto, oppure <kbd>F9</kbd> da qualunque pagina.</div></li>
+  <li><div>Se in <span class="path">Amministrazione › Calcolo e regole</span> è attiva la nota obbligatoria, scrivi cosa cambia in questa versione e premi <strong>Schedula</strong>.</div></li>
+  <li><div>Leggi l'avviso: fine calcolata, giorni di differenza, errori, avvisi e numero di percorsi critici.</div></li>
+  <li><div>Per i dettagli premi la freccia accanto a Schedula (o il pulsante Da ricalcolare): si apre il pannello <strong>Schedulazione</strong> con risultato, log e parametri, senza lasciare il Gantt.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: si ricalcolano date, <span data-term="tf" data-min></span> e <a href="#g-gl-critPath">percorsi critici</a>; Da ricalcolare sparisce e nasce una nuova versione, con autore, data e nota, nello <strong>Storico versioni</strong> in fondo a <span class="path">Programma › Schedulazione</span> (lì <strong>Confronta con la corrente</strong> mostra cosa è cambiato, <strong>Ripristina come copia</strong> riapre una versione nel nodo BKG). Se un legame circolare rende impossibile il calcolo, la schedulazione non riesce e si apre la pagina con il log.</p>
+
+<h4 id="g-programma-schedulazione-parametri">Cambiare la <span data-term="dataDate" data-min></span> e i parametri</h4>
+<p><strong>Prima di cominciare</strong>: per l'aggiornamento mensile la <span data-term="dataDate" data-min></span> si porta avanti anche dal <a href="#g-avanzamento-ciclo">ciclo mensile</a>.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Programma › Schedulazione</span>.</div></li>
+  <li><div>Nel riquadro <strong>Parametri</strong> cambia quello che serve: <span data-term="dataDate"></span>, <span data-term="mustFinish"></span>, <strong>Attività critiche</strong> (<span data-term="longest"></span>, oppure <span data-term="tf" data-forma="esteso"></span> minore o uguale a una soglia), <strong>Soglia sub-critico (g)</strong>; con il livello Esperto anche <strong>Attività fuori sequenza</strong> e <strong>Calendario per i lag</strong>.</div></li>
+  <li><div>Lancia <kbd>F9</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: le parti rimanenti delle attività partono dalla nuova <span data-term="dataDate" data-min></span>; un'opzione cambiata vale dalla prossima schedulazione. Nel riquadro <strong>Risultato e log</strong> leggi la fine calcolata e il confronto: nel progetto dimostrativo fine 14/10/27, -10 g sulla fine prevista in <span data-term="baseline" data-min></span> (30/09/27), con due percorsi critici, A1020 → A1030 → A1060 → A1070 → M1999 e A1085 → A1090 → M1999. Un clic su un'attività del percorso la apre nel Gantt.</p>
+
 <h3 id="g-programma-anteprima"><span class="n">4.14</span>Anteprima</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>In anteprima ogni modifica si ricalcola subito su una copia privata del programma, confrontata con l'ultimo schedule confermato. Gli altri utenti continuano a vedere la versione confermata finché non confermi; la conferma è tutto o niente.</p>
+
+<h4 id="g-programma-anteprima-lavorare">Provare una modifica e confermarla</h4>
+<p><strong>Prima di cominciare</strong>: il tuo ruolo permette di schedulare.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Programma › Schedulazione</span> e nel riquadro Parametri premi <strong>Apri un'anteprima</strong>. Per lavorare sempre così, in <strong>Ricalcolo</strong> scegli "Anteprima: ricalcolo immediato da confermare": la prima modifica apre l'anteprima da sola.</div></li>
+  <li><div>Modifica il programma, per esempio porta la <span data-term="od" data-min></span> di A1030 da 131 a 121 nel pannello Dettagli.</div></li>
+  <li><div>Leggi la fascia sotto la barra in alto: "Anteprima non confermata - 4 attività spostate, fine invariata (14/10/27), percorso critico cambiato." Il pulsante Schedula diventa <strong>Conferma</strong>.</div></li>
+  <li><div>Premi <strong>Vedi cosa cambia</strong>: fine del progetto, attività spostate, percorsi critici e, per ogni attività, spostamento dell'inizio e della fine e cambio di criticità.</div></li>
+  <li><div>Premi <strong>Conferma tutto</strong> (o <kbd>F9</kbd>), scrivi la <strong>Nota della versione</strong> e premi di nuovo <strong>Conferma tutto</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: le modifiche diventano il programma confermato e nasce una nuova versione. Nell'esempio A1030 finisce 10 g prima, ma la fine resta il 14/10/27 perché ora la comanda il percorso A1085 → A1090 → M1999.</p>
+
+<h4 id="g-programma-anteprima-annullare">Annullare l'anteprima</h4>
+<p><strong>Prima di cominciare</strong>: c'è un'anteprima aperta.</p>
+<ol class="steps">
+  <li><div>Nella fascia dell'anteprima premi <strong>Annulla</strong>.</div></li>
+  <li><div>Conferma con <strong>Annulla anteprima</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: tutte le modifiche fatte in anteprima si scartano e torni allo schedule confermato.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Con un'anteprima aperta non puoi cambiare progetto né utente: prima conferma o annulla. Se nel frattempo un altro utente ha confermato una versione dello stesso progetto, alla conferma scegli tra <strong>(a) Sovrascrivi</strong> e <strong>(b) Annulla e ricarica</strong>.</p></div>
+
 <h3 id="g-programma-qualita"><span class="n">4.15</span>Controlli di qualità</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Il programma si controlla in due modi (vedi <a href="#g-gl-quality">controlli di qualità</a>): il log, scritto a ogni schedulazione, e i 14 controlli del riquadro <strong>Controlli di qualità del programma</strong> in <span class="path">Programma › Schedulazione</span>.</p>
+
+<h4 id="g-programma-qualita-log">Correggere gli avvisi del log</h4>
+<p><strong>Prima di cominciare</strong>: il programma è schedulato.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Programma › Schedulazione</span> e guarda il riquadro <strong>Risultato e log</strong> (lo stesso log è nel pannello Schedulazione).</div></li>
+  <li><div>Leggi le righe: <strong>Errore</strong> per un legame circolare, che blocca il calcolo; <strong>Avviso</strong> per attività senza predecessore o successore, <a href="#g-gl-cstr">vincoli</a>, attività fuori sequenza, date reali oltre la <span data-term="dataDate" data-min></span>, fine oltre la <span data-term="mustFinish" data-min></span>; <strong>Risultato</strong> per il riepilogo.</div></li>
+  <li><div>Premi il pulsante della riga: <strong>Apri</strong> o <strong>Aggiungi legame</strong> portano all'attività nel Gantt, <strong>Vedi scostamenti</strong> porta al Controllo. Nel progetto dimostrativo "A1050 Impianti elettrici: nessun successore (open end)" ha Aggiungi legame.</div></li>
+  <li><div>Correggi l'attività e lancia <kbd>F9</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: alla nuova schedulazione il log si riscrive e l'avviso corretto sparisce.</p>
+
+<h4 id="g-programma-qualita-controlli">Verificare la qualità del programma</h4>
+<p><strong>Prima di cominciare</strong>: il programma è schedulato.</p>
+<ol class="steps">
+  <li><div>In <span class="path">Programma › Schedulazione</span> scorri al riquadro <strong>Controlli di qualità del programma</strong>: in alto il conteggio, es. "Modello DCMA a 14 punti - 6 su 14 superati".</div></li>
+  <li><div>Per ogni riga leggi <strong>Controllo</strong>, <strong>Cosa verifica</strong>, <strong>Soglia</strong>, <strong>Valore</strong> ed <strong>Esito</strong> (Superato o Non superato).</div></li>
+  <li><div>Sui controlli non superati premi <strong>Vedi</strong> (es. Vedi 9 su Float negativo) e fai clic sul codice di un'attività per aprirla nel Gantt.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: i controlli si ricalcolano ogni volta che la pagina si ridisegna, sulle attività non concluse. Le soglie si cambiano in <span class="path">Amministrazione › Calcolo e regole</span> (vedi <a href="#g-impostazioni-calcolo">Calcolo e regole</a>) e valgono subito.</p>
+<p>Le attività iniziate prima della fine del predecessore compaiono nel log come fuori sequenza. Come calcolarne il rimanente si sceglie in <span class="path">Programma › Schedulazione</span>, riquadro Parametri, voce <strong>Attività fuori sequenza</strong> (livello Esperto): <span data-term="retained"></span>, <span data-term="override"></span> o Date reali; poi si lancia <kbd>F9</kbd>.</p>
 </div>
 </section>
 
