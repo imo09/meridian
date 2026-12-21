@@ -65,12 +65,18 @@
       return z;
     },
 
+    /* tablet: il pannello Dettagli è un foglio che sale dal basso, qualunque sia l'aggancio scelto (la preferenza non cambia) */
+    sheet() { return !!(M.App && M.App.isTablet && M.App.isTablet()); },
     /* HTML delle zone di aggancio: { right, bottom, float } */
     render(route) {
       const z = Panels.visible(route);
+      let sh = '';
+      if (Panels.sheet()) {
+        ['right', 'bottom', 'float'].forEach((k) => { if (z[k].includes('detail')) { z[k] = z[k].filter((x) => x !== 'detail'); sh = sheetHtml('detail'); } });
+      }
       if (over && !z.right.concat(z.bottom).includes(over)) over = null;
       const away = z.window.map((id) => '<div class="pwinph" data-panel="' + id + '"><span>' + UI().ic(reg[id].icon, 15) + '<b>' + esc(reg[id].title) + '</b></span><small>In una finestra separata</small><button type="button" class="btn sm" data-a="panelBack" data-id="' + id + '">Riporta qui</button></div>').join('');
-      return { right: zone('right', z.right) + away, bottom: zone('bottom', z.bottom), float: z.float.map(floatWin).join('') };
+      return { right: zone('right', z.right) + away, bottom: zone('bottom', z.bottom), float: z.float.map(floatWin).join('') + sh };
     },
     /* eventi dopo il disegno: after() di ogni pannello mostrato */
     after() {
@@ -157,6 +163,12 @@
     const ps = st.pos || { x: Math.max(0, W - 420), y: 24, w: 380, h: Math.min(460, H - 140) };
     return '<section class="pnl pfloat' + (st.collapsed ? ' min' : '') + '" data-panel="' + id + '" data-dock="float" style="left:' + ps.x + 'px;top:' + ps.y + 'px;width:' + ps.w + 'px;' + (st.collapsed ? '' : 'height:' + ps.h + 'px') + '">' + head(id, st) + body(id) + '<div class="pcorner" data-pcorner="' + id + '" title="Trascina per ridimensionare"></div></section>';
   }
+  /* foglio del tablet: maniglia in cima (trascina giù per chiudere), titolo e Chiudi; 60% dell'altezza */
+  function sheetHtml(id) {
+    const p = reg[id];
+    return '<section class="pnl psheet" data-panel="' + id + '" data-dock="sheet" role="dialog" aria-label="' + esc(p.title) + '"><div class="pshg" data-psheet="' + id + '" title="Trascina giù per chiudere"><i></i></div>' +
+      '<header class="pnlh"><span class="pnlt">' + UI().ic(p.icon, 15) + '<b>' + esc(p.title) + '</b></span><span class="dockb">' + (p.canClose ? btn('panelClose', 'x', 'Chiudi' + kb(id), ' data-id="' + id + '"') : '') + '</span></header>' + body(id) + '</section>';
+  }
   function clampSize(z, v) {
     const max = Math.round((z === 'bottom' ? window.innerHeight : window.innerWidth) / 2);
     return Math.max(240, Math.min(max, Number(v) || 320));
@@ -203,6 +215,26 @@
     const el = document.querySelector('.pover'); if (el) el.remove();
     const tb = document.querySelector('.ptab.on'); if (tb) tb.classList.remove('on');
   });
+
+  /* foglio del tablet: si chiude trascinando giù la maniglia (oltre 80 px) o con Esc */
+  let sg = null;
+  document.addEventListener('pointerdown', (ev) => {
+    const h = ev.target.closest && ev.target.closest('[data-psheet]'); if (!h) return;
+    const el = h.closest('.psheet');
+    sg = { id: h.getAttribute('data-psheet'), el, y: ev.clientY, dy: 0 };
+    el.classList.add('drag');
+    ev.preventDefault();
+  });
+  document.addEventListener('pointermove', (ev) => { if (!sg) return; sg.dy = Math.max(0, ev.clientY - sg.y); sg.el.style.transform = 'translateY(' + sg.dy + 'px)'; });
+  const sgEnd = () => {
+    if (!sg) return;
+    const d = sg; sg = null;
+    d.el.classList.remove('drag');
+    if (d.dy > 80) Panels.close(d.id); else d.el.style.transform = '';
+  };
+  document.addEventListener('pointerup', sgEnd);
+  document.addEventListener('pointercancel', sgEnd);
+  if (M.Keys) M.Keys.register({ id: 'sheetClose', hidden: true, group: 'Navigazione', label: 'Chiudi il foglio dei dettagli', keys: ['Escape'], inField: false, when: () => !!document.querySelector('.psheet') && !(M.UI && M.UI.modalOpen && M.UI.modalOpen()), run: () => { const el = document.querySelector('.psheet'); if (el) Panels.close(el.getAttribute('data-panel')); } });
 
   /* ---------- gesti: dimensione delle zone, spostamento e dimensione delle finestre nella pagina ---------- */
   let g = null;

@@ -673,6 +673,8 @@
     await S.init();
     M.Palettes.apply(S.pref('palette'));
     lastPhone = App.isPhone(); lastLand = App.isLandscape();
+    /* tablet: righe Focus e Percorsi critici chiuse all'apertura */
+    if (App.isTablet()) { S.setPref('programma.focusOpen', false, { render: false }); S.setPref('programma.critOpen', false, { render: false }); }
     if (!location.hash) history.replaceState(null, '', '#/' + (S.ui.route || 'portafoglio'));
     const st0 = App.isSolo() ? null : App.navEnter();
     if (st0) { App._lastHash = location.hash; S.ui.sel = st0.sel; S.saveUi(); }

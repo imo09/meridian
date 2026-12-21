@@ -181,6 +181,11 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .dock-b .pover { bottom: calc(100% + 4px); left: 8px; right: 8px; height: var(--psize, 280px); }
 .pfloat { position: absolute; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 18px 40px rgba(0, 0, 0, .28); overflow: hidden; }
 .pfloat.min { height: auto; }
+.psheet { position: fixed; left: 0; right: 0; bottom: var(--sbh, 0px); height: 60vh; z-index: 60; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 32px rgba(15, 42, 64, .22); overflow: hidden; transition: transform .2s; }
+.psheet.drag { transition: none; }
+.pshg { flex: none; height: 24px; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; }
+.pshg i { width: 48px; height: 5px; border-radius: 3px; background: var(--line); }
+.psheet .pnlh { border-top: 0; }
 .pfloat.min .pnlb, .pfloat.min .pcorner { display: none; }
 .pfloat .pnlh { background: var(--head); cursor: move; }
 .pnlh { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-bottom: 1px solid var(--line-2); min-height: 42px; }
@@ -701,8 +706,8 @@ ul.checks li span { color: var(--fg); }
 
 .mjob { display: flex; flex-direction: column; gap: 8px; }
 .mjob[hidden], .mbig[hidden] { display: none; }
-.mbar { height: 8px; border-radius: 4px; background: var(--line-2); overflow: hidden; }
-.mbar i { display: block; height: 100%; width: 0; background: var(--primary); transition: width .2s; }
+.mprog { height: 8px; border-radius: 4px; background: var(--line-2); overflow: hidden; }
+.mprog i { display: block; height: 100%; width: 0; background: var(--primary); transition: width .2s; }
 
 /* telefono ruotato: Gantt semplificato */
 .ph.land { height: 100vh; height: 100dvh; min-height: 0; }
@@ -729,6 +734,14 @@ ul.checks li span { color: var(--fg); }
 .mgr { stroke: var(--line-2); }
 .mgt { font: 600 12px var(--f-b); fill: var(--muted); }
 .mgdd { stroke: var(--dd); stroke-width: 2; stroke-dasharray: 4 3; }
+
+/* tablet: bersagli di almeno 40 x 40 px; i pulsanti dentro il testo allargano solo l'area di tocco (come l'icona i), senza cambiare l'impaginazione */
+body.tablet :is(button, select, a.btn, a.btn-p, a.btn-d):not(.lnk, .ii, .term, .thb, .rwarn, .klink, .prjb, .fold, .pchip, .lz, .fmorec, .tg, .sbb) { min-height: 40px; min-width: 40px; }
+body.tablet :is(.term, .thb, .rwarn, .klink, .prjb, .fold, .pchip, .lz, .fmorec, .tg, .sbb) { position: relative; }
+body.tablet :is(.term, .thb, .rwarn, .klink, .prjb, .fold, .pchip, .lz, .fmorec, .tg, .sbb)::after { content: ''; position: absolute; inset: -14px -16px; }
+body.tablet :is(.menuit, .ctxi) { min-height: 40px; align-items: center; }
+body.tablet .inp { min-height: 40px; }
+body.tablet .sbar { height: 40px; }
 
 /* responsive */
 @media (max-width: 1180px) {

@@ -150,7 +150,7 @@
     const pk = M.PrintPkg && M.PrintPkg.get('pkg-mensile');
     if (!pk) return '';
     return '<section class="mcd mfh"><h2 class="mh">Report mensile in PDF</h2><p class="m2">Pacchetto "' + esc(pk.name) + '": ' + pk.items.length + ' elementi, un solo file.</p>' +
-      '<div class="mjob" id="m-job" hidden><div class="mbar"><i id="m-bar"></i></div><p class="m2" id="m-msg" aria-live="polite">Preparazione</p><button type="button" class="btn mbig" data-a="mReportStop">Annulla</button></div>' +
+      '<div class="mjob" id="m-job" hidden><div class="mprog"><i id="m-bar"></i></div><p class="m2" id="m-msg" aria-live="polite">Preparazione</p><button type="button" class="btn mbig" data-a="mReportStop">Annulla</button></div>' +
       '<button type="button" class="btn mbig" data-a="mReport" id="m-rep">' + UI.ic('print', 18) + 'Crea il report mensile</button></section>';
   }
   /* scheda Altro: cambio di progetto, Controllo in sola lettura */

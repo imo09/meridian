@@ -150,7 +150,8 @@
   }
 
   /* altezza delle righe di tabella e Gantt */
-  const rowHeight = (GO) => (GO.rowH === 'ampia' ? 34 : GO.rowH === 'compatta' || (S.pref('density') === 'compatta' && GO.rowH !== 'normale') ? 22 : 28);
+  /* sul tablet righe da 40 px, adatte al dito */
+  const rowHeight = (GO) => (M.App.isTablet() ? 40 : GO.rowH === 'ampia' ? 34 : GO.rowH === 'compatta' || (S.pref('density') === 'compatta' && GO.rowH !== 'normale') ? 22 : 28);
   /* finestra di righe da disegnare: quelle visibili più 20 sopra e 20 sotto */
   const VMARGIN = 20;
   function winFor(top, h, n) { const f = Math.floor(top / ROWH), l = Math.ceil((top + h) / ROWH); return { from: Math.max(0, f - VMARGIN), to: Math.min(n, l + VMARGIN) }; }
