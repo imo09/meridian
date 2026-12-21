@@ -76,5 +76,42 @@
     return { project, added, skipped };
   }
 
-  M.Transfer = { exportProject, importProject, checksum, sharedOf };
+  /* file per il telefono: il progetto esportato e la finestra di inserimento */
+  async function exportForPhone(p) {
+    const S = M.Store;
+    const dati = await exportProject(p);
+    dati.purpose = 'telefono';
+    dati.window = U.clone(S.S().window || { before: 5, after: 3 });
+    return dati;
+  }
+  /* sul telefono: stesso id = sostituisce tenendo bozze e inserimenti non ancora sul computer; altrimenti aggiunge */
+  async function receiveProject(dati) {
+    const S = M.Store;
+    if (!dati || dati.format !== FORMAT) throw new Error('il file non è un progetto meridian');
+    if (dati.schema !== SCHEMA) throw new Error('versione del file non supportata (schema ' + (dati.schema === undefined ? 'mancante' : dati.schema) + ', atteso ' + SCHEMA + ')');
+    if (!dati.project || !dati.shared) throw new Error('file incompleto');
+    if (await checksum({ project: dati.project, shared: dati.shared }) !== dati.checksum) throw new Error('file modificato o danneggiato');
+    KINDS.forEach((k) => {
+      S.db[k] = S.db[k] || [];
+      (dati.shared[k] || []).forEach((x) => { const i = S.db[k].findIndex((y) => y.id === x.id); if (i < 0) S.db[k].push(U.clone(x)); else S.db[k][i] = U.clone(x); });
+    });
+    if (M.Cal && M.Cal.invalidate) M.Cal.invalidate();
+    if (dati.window) S.S().window = U.clone(dati.window);
+    const p = U.clone(dati.project);
+    const i = S.db.projects.findIndex((x) => x.id === p.id);
+    /* gli inserimenti che arrivano dal computer sono già là: non si mandano di nuovo (onPc) */
+    p.progress = (p.progress || []).map((e) => Object.assign(e, { onPc: true }));
+    if (i >= 0) {
+      const old = S.db.projects[i], ids = new Set(p.progress.map((e) => e.id));
+      (old.progress || []).filter((e) => !ids.has(e.id)).forEach((e) => p.progress.push(e));
+    }
+    if (!S.db.eps.some((e) => e.id === p.epsId)) p.epsId = S.epsNodeFor(p.work, p.status) || (S.db.eps.find((e) => e.kind === p.status) || S.db.eps[0] || {}).id;
+    S.schedule(p);
+    if (i >= 0) S.db.projects[i] = p; else S.db.projects.push(p);
+    S.db.activeProject = p.id;
+    S.save();
+    return { project: p, replaced: i >= 0 };
+  }
+
+  M.Transfer = { exportProject, importProject, checksum, sharedOf, exportForPhone, receiveProject };
 })(window.M = window.M || {});

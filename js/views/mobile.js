@@ -153,10 +153,26 @@
       '<div class="mjob" id="m-job" hidden><div class="mprog"><i id="m-bar"></i></div><p class="m2" id="m-msg" aria-live="polite">Preparazione</p><button type="button" class="btn mbig" data-a="mReportStop">Annulla</button></div>' +
       '<button type="button" class="btn mbig" data-a="mReport" id="m-rep">' + UI.ic('print', 18) + 'Crea il report mensile</button></section>';
   }
+  /* inserimenti da mandare al computer: stato Inviato non ancora mandati, anche quelli in coda; con all anche quelli già mandati */
+  function toSend(p, all) {
+    const own = (p.progress || []).filter((e) => e.status === 'Inviato' && !e.onPc && (all || !e.sentAt));
+    const queue = S.outbox().filter((x) => x.projectId === p.id && x.entry && (all || !x.entry.sentAt)).map((x) => x.entry);
+    return own.concat(queue.filter((e) => !own.some((y) => y.id === e.id)));
+  }
+  /* scambio con il computer senza server: un file in arrivo (progetto) e uno in partenza (avanzamento) */
+  function scambio(ctx) {
+    const p = ctx.p, n = toSend(p).length, sent = toSend(p, true).length;
+    return '<section class="mcd mfh"><h2 class="mh">Scambio con il computer ' + UI.i('fieldFile') + '</h2>' +
+      '<p class="m2">Il progetto arriva dal computer con un file; l\'avanzamento torna al computer con un altro file.</p>' +
+      '<input type="file" id="m-recv" accept=".json,application/json" hidden data-c="mReceive">' +
+      '<div class="mgrid"><button type="button" class="btn mbig" data-a="mReceivePick">' + UI.ic('down', 18) + 'Ricevi progetto</button>' +
+      '<button type="button" class="btn-p mbig" data-a="mSend"' + (n ? '' : ' disabled') + '>' + UI.ic('up', 18) + 'Invia avanzamento</button></div>' +
+      '<p class="m2">' + (n ? n + (n === 1 ? ' inserimento da mandare' : ' inserimenti da mandare') : 'Nessun inserimento nuovo da mandare') + (sent > n ? '. <button type="button" class="lnk" data-a="mSend" data-all="1">Manda di nuovo tutti (' + sent + ')</button>' : '') + '</p></section>';
+  }
   /* scheda Altro: cambio di progetto, Controllo in sola lettura */
   function altro(ctx) {
     const projs = S.projects((p) => p.status === 'CURR');
-    return '<section class="mcd"><label class="mlab">Progetto<select class="mps" data-c="mProject">' + projs.map((p) => '<option value="' + p.id + '"' + (p.id === S.db.activeProject ? ' selected' : '') + '>' + esc(p.code + ' - ' + (p.workName || p.name || '')) + '</option>').join('') + '</select></label></section>' + controllo(ctx) + assistente() + report();
+    return '<section class="mcd"><label class="mlab">Progetto<select class="mps" data-c="mProject">' + projs.map((p) => '<option value="' + p.id + '"' + (p.id === S.db.activeProject ? ' selected' : '') + '>' + esc(p.code + ' - ' + (p.workName || p.name || '')) + '</option>').join('') + '</select></label></section>' + scambio(ctx) + controllo(ctx) + assistente() + report();
   }
   function avanzamento(ctx) { return M.Views.avanzamento.phoneField(ctx); }
 
@@ -227,9 +243,58 @@
       } finally { mJob = null; if (box) box.hidden = true; if (btn) btn.hidden = false; }
     },
     mReportStop() { if (mJob) mJob.signal.cancelled = true; },
+    mReceivePick() { const f = document.getElementById('m-recv'); if (f) f.click(); },
+    /* Invia avanzamento: file meridian-campo con le foto già ridotte; si condivide o, se manca la condivisione, si scarica */
+    async mSend(el) {
+      const p = S.confirmed(), all = !!(el && el.getAttribute('data-all'));
+      const list = toSend(p, all);
+      if (!list.length) { UI.toast('Nessun inserimento da mandare.', 'info'); return; }
+      const photo = async (ph) => {
+        if (!ph.photoId || !M.Storage) return ph;
+        const b = await M.Storage.getAsset(ph.photoId).catch(() => null); if (!b) return { date: ph.date };
+        const src = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(null); fr.readAsDataURL(b); });
+        return src ? { src, date: ph.date } : { date: ph.date };
+      };
+      const entries = [];
+      for (const e of list) {
+        const x = U.clone(e); delete x.sentAt; delete x.onPc;
+        x.byName = (S.db.users.find((u) => u.id === e.by) || {}).name || e.by;
+        x.actCode = (p.activities.find((a) => a.id === e.actId) || {}).code || '';
+        x.photos = await Promise.all((e.photos || []).map(photo));
+        entries.push(x);
+      }
+      const at = U.nowStamp();
+      const dati = { format: 'meridian-campo', version: 1, project: { id: p.id, code: p.code }, by: S.user().name, at, entries };
+      const name = U.slug(p.code) + '_avanzamento_' + U.isoOf(U.todayDn()) + '.json';
+      const blob = new Blob([JSON.stringify(dati)], { type: 'application/json' });
+      let file = null; try { file = new File([blob], name, { type: 'application/json' }); } catch (e) { file = null; }
+      if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'Avanzamento ' + p.code }); } catch (e) { if (e && e.name === 'AbortError') { UI.toast('Invio annullato: gli inserimenti restano da mandare.', 'info'); return; } U.download(name, blob); }
+      } else U.download(name, blob);
+      /* segna come mandati: nel progetto e nella coda */
+      const ids = new Set(list.map((e) => e.id));
+      (p.progress || []).forEach((e) => { if (ids.has(e.id)) e.sentAt = at; });
+      const ob = S.outbox(); ob.forEach((x) => { if (x.entry && ids.has(x.entry.id)) x.entry.sentAt = at; }); S.setOutbox(ob);
+      S.save();
+      UI.toast(list.length + (list.length === 1 ? ' inserimento mandato' : ' inserimenti mandati') + ' nel file ' + name + '.', 'ok');
+      M.App.render(true);
+    },
     mFieldOpen(el) { S.ui.mAct = el.getAttribute('data-id') || null; S.saveUi(); M.App.render(); window.scrollTo(0, 0); },
     mUpdate(el) { S.ui.mTab = 'avanzamento'; S.ui.mAct = el.getAttribute('data-id'); S.saveUi(); M.App.render(); window.scrollTo(0, 0); }
   });
+  /* Ricevi progetto: sostituisce il progetto con lo stesso id (bozze e coda restano) o lo aggiunge e lo apre */
+  M.C.mReceive = async function (el) {
+    const f = el.files && el.files[0]; if (!f) return;
+    try {
+      let dati; try { dati = JSON.parse(await U.readFile(f, true)); } catch (e) { throw new Error('il file non contiene dati leggibili'); }
+      const r = await M.Transfer.receiveProject(dati);
+      const p = r.project, n = p.activities.filter((a) => a.type !== 'wbs').length;
+      S.ui.mAct = null; S.ui.mOpen = null; S.saveUi();
+      UI.toast(p.code + ' ricevuto: ' + low('dataDate') + ' ' + U.fd(p.dataDate) + ', ' + n + ' attività.', 'ok');
+      M.App.render();
+    } catch (e) { UI.toast('Progetto non ricevuto: ' + e.message, 'bad'); }
+    el.value = '';
+  };
   M.C.mAssist = function (el) { S.ui.assist = Object.assign({}, S.ui.assist, { promptId: el.value }); S.saveUi(); };
   M.C.mFocus = function (el) { S.ui.mFocus = el.value; S.ui.mOpen = null; S.saveUi(); M.App.render(); };
   /* ricerca: filtra le righe già disegnate, senza ridisegnare (il campo tiene il focus) */

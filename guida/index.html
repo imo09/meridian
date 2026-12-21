@@ -1247,7 +1247,19 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 </ol>
 <p><strong>Cosa succede</strong>: senza rete l'inserimento resta in coda sul dispositivo, con il messaggio "Sei offline: inserimento messo in coda". Alla sincronizzazione arriva al pianificatore e la finestra si controlla con l'ora in cui è stato fatto, non con l'ora dell'invio. Se premi <strong>Sincronizza</strong> ancora senza rete, la coda resta dov'è.</p>
 <div class="box warn"><span class="lab">Attenzione</span><p>La coda vive solo in quel dispositivo e in quel browser: non cancellare i dati del browser prima di aver sincronizzato (<a href="#g-primi-passi-dati">paragrafo 1.2</a>).</p></div>
-<div class="box"><span class="lab">Sul telefono</span><p>Sul telefono meridian è in sola lettura, con le schede Sintesi, Programma e Controllo. Per inserire l'avanzamento usa il tablet o il computer.</p></div>
+<div class="box"><span class="lab">Sul telefono</span><p>Sul telefono la scheda <strong>Avanzamento</strong> ha lo stesso modulo, con un'attività per volta: <strong>Salva bozza</strong> e <strong>Invia</strong> (<a href="#g-primi-passi-aprire-telefono">paragrafo 1.1</a>).</p></div>
+
+<h4 id="g-avanzamento-telefono">Dal telefono al computer</h4>
+<p><strong>Prima di cominciare</strong>: serve quando telefono e computer non usano lo stesso browser. Non c'è un server: il progetto va al telefono con un file e l'avanzamento torna al computer con un altro file, mandati come preferisci (posta, messaggi, cartella condivisa).</p>
+<ol class="steps">
+  <li><div>Sul computer apri <span class="path">Avanzamento › Modulo da campo</span> e premi <strong>Prepara per il telefono</strong>: si scarica il file <span class="mono">ED-A_2026-10-31_campo_2026-11-02.json</span> con il progetto e la finestra di inserimento. Mandalo al telefono.</div></li>
+  <li><div>Sul telefono apri <strong>Altro</strong>, premi <strong>Ricevi progetto</strong> e scegli il file: il messaggio dice per esempio "ED-A_2026-10-31 ricevuto: data date 31/10/26, 19 attività". Se il progetto c'era già viene sostituito, e bozze e coda restano.</div></li>
+  <li><div>Aggiorna le attività dalla scheda <strong>Avanzamento</strong>, per esempio A1030 con inizio 28/10/26, 15% e 120 giorni rimanenti, e premi <strong>Invia</strong>. Poi in <strong>Altro</strong> premi <strong>Invia avanzamento</strong>: il telefono offre di condividere il file <span class="mono">ED-A_2026-10-31_avanzamento_2026-11-02.json</span>, oppure lo scarica. Mandalo al computer.</div></li>
+  <li><div>Sul computer apri <span class="path">Scambio dati</span> e trascina il file nel riquadro <strong>Import guidato</strong>, oppure sceglilo. Nell'anteprima leggi per ogni riga Attività, Prima, Dopo ed Esito, poi premi <strong>Importa</strong>.</div></li>
+  <li><div>Approva gli inserimenti in <span class="path">Avanzamento › Inserimento e approvazioni</span> o dalla campanella, poi premi <kbd>F9</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: gli inserimenti validi arrivano con lo stato Inviato, compaiono nella campanella e si approvano come gli altri; l'importazione si legge nella Cronologia. Il programma cambia solo con l'approvazione. Il telefono segna gli inserimenti mandati: il prossimo <strong>Invia avanzamento</strong> contiene solo quelli nuovi, e <strong>Manda di nuovo tutti</strong> li rimanda tutti.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Nell'anteprima le righe con un problema sono in grigio, con il motivo: progetto diverso, attività mancante, già importato, oppure un errore dei controlli, come una data oltre la <span data-term="dataDate" data-min></span>. Queste righe non si importano, le altre sì. Fuori finestra l'inserimento si importa come proposta.</p></div>
 
 <h3 id="g-avanzamento-approvazioni"><span class="n">5.4</span>Approvazioni</h3>
 <p>Gli inserimenti da campo entrano nel programma solo dopo l'approvazione. Hanno quattro stati: Bozza, Inviato, Approvato, Respinto. Le modifiche che il campo non può fare da solo (durate, legami, nuove attività) arrivano come proposte di modifica.</p>
