@@ -33,7 +33,7 @@ Valori attesi:
 |---|---|
 | Fine del progetto | 19/02/27 (giorno 50), scostamento sulla baseline 0 g |
 | Scorrimento totale di E | 12 g (finisce il giorno 33, D parte il giorno 46) |
-| Scorrimento totale di A, B, C, D | 0 g |
+| Scorrimento totale di B, C, D | 0 g (A è finita: nessuno scorrimento, nella colonna compare "-") |
 | BAC | 111.000,00 € |
 | PV alla data date | 48.000,00 € (A 10.000,00 + B 20.000,00 + F 8.000,00 + E 10.000,00) |
 | EV | 38.000,00 € |
