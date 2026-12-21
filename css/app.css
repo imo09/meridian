@@ -260,6 +260,21 @@ button:disabled, .btn[disabled] { opacity: .5; cursor: not-allowed; }
 .gpop .src { margin-left: auto; font-size: 12px; color: var(--muted); }
 .gprev { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
 .gprev .pt { display: block; font: 600 18px var(--f-d); margin: 0 0 6px; }
+/* percorsi guidati (T-82): velo con un foro attorno all'elemento, anello e scheda del passo; il velo non ferma i clic */
+.learn .lveil { position: fixed; left: 0; top: 0; z-index: 75; pointer-events: none; }
+.learn .lveil path { fill: var(--top); fill-opacity: .5; }
+.learn .lring { position: fixed; z-index: 76; pointer-events: none; border: 3px solid var(--accent); border-radius: 8px; }
+.learn.inmodal .lveil { display: none; }
+.learn.inmodal .lring { z-index: 85; }
+.learn .lcard { position: fixed; z-index: 86; left: 12px; top: 12px; width: 340px; max-width: calc(100vw - 24px); background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(15, 42, 64, .22); padding: 12px 14px; font-size: 14px; }
+.learn .lcard .h3 { margin: 4px 0 6px; }
+.learn .lcard p { margin: 6px 0; }
+.learn .lact { background: var(--on-bg); color: var(--on-fg); border-radius: 6px; padding: 6px 9px; }
+.learn .lact b { display: block; font: 600 12px var(--f-c); text-transform: uppercase; letter-spacing: .08em; }
+.learn .lhint { background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: 6px 9px; }
+.learn .ldone { background: var(--ok-bg); color: var(--ok); border-radius: 6px; padding: 6px 9px; font-weight: 700; }
+.learn.done .lring { border-color: var(--ok); }
+.learn .lft { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 /* termini del lessico: in Completa sottolineati a puntini e cliccabili, negli altri livelli nome esteso al passaggio del mouse */
 .term { display: inline; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
 .term:hover, .term:focus-visible { color: var(--primary); }

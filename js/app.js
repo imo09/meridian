@@ -549,6 +549,8 @@
     App.render();
     if (st.scroll) { App.restoreScroll(st.scroll); requestAnimationFrame(() => App.restoreScroll(st.scroll)); }
   });
+  /* percorso guidato: dopo il cambio di pagina (e il suo disegno) si controlla se il passo è fatto */
+  window.addEventListener('hashchange', () => { if (M.Learn && S.db && !App.isSolo()) M.Learn.check(); });
   /* lo stato si aggiorna mentre si lavora: scorrimento, clic, prima di lasciare la pagina */
   document.addEventListener('scroll', U.debounce(() => App.saveState(), 150), true);
   document.addEventListener('pointerdown', (ev) => { if (ev.target.closest && ev.target.closest('a[href^="#"]')) App.saveState(); }, true);
@@ -592,6 +594,8 @@
     if (why === 'remote') { if (!UI.modalOpen()) App.render(true); if (S.conflict) UI.toast('Un altro utente ha confermato una nuova versione di questo progetto.', 'warn'); return; }
     App.render(true);
   });
+  /* percorso guidato: dopo modifiche, preferenze, schedulazione e cambio di progetto si controlla se il passo è fatto */
+  S.on((why) => { if (M.Learn && /^(change|prefs|sched|project|preview-end)$/.test(why)) M.Learn.check(); });
 
   /* finestra separata: selezione, anteprima e chiusura passano dal canale delle schede; i dati dal salvataggio (db-saved) */
   if (M.Storage && M.Storage.channel) {
@@ -626,6 +630,7 @@
     App.render();
     if (st0 && st0.scroll) App.restoreScroll(st0.scroll);
     App.hideSplash();
+    if (M.Learn && !App.isSolo()) M.Learn.resume();
     if (App.isSolo() && M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'hello' }); } catch (e) { /* */ } }
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   });
