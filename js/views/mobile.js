@@ -128,7 +128,7 @@
     const projs = S.projects((p) => p.status === 'CURR');
     return '<section class="mcd"><label class="mlab">Progetto<select class="mps" data-c="mProject">' + projs.map((p) => '<option value="' + p.id + '"' + (p.id === S.db.activeProject ? ' selected' : '') + '>' + esc(p.code + ' - ' + (p.workName || p.name || '')) + '</option>').join('') + '</select></label></section>' + controllo(ctx);
   }
-  function avanzamento() { return '<section class="mcd"><p>Aggiornamento da campo.</p></section>'; }
+  function avanzamento(ctx) { return M.Views.avanzamento.phoneField(ctx); }
 
   const TABS = [['sintesi', 'Sintesi', 'grid'], ['programma', 'Programma', 'bars'], ['avanzamento', 'Avanzamento', 'edit'], ['altro', 'Altro', 'more']];
   M.Views.mobile = {
@@ -146,6 +146,9 @@
   };
   /* dopo il disegno: Gantt posizionato sulla data date; due dita per cambiare scala */
   M.Views.mobile.after = function () {
+    /* modulo da campo: cursore e campo numerico della percentuale vanno insieme */
+    const fm = document.querySelector('.mform');
+    if (fm) { const rg = fm.querySelector('[name="pctr"]'), nu = fm.querySelector('[name="pct"]'); rg.addEventListener('input', () => { nu.value = rg.value; }); nu.addEventListener('input', () => { rg.value = U.clamp(Number(nu.value) || 0, 0, 100); }); }
     const gw = document.querySelector('.mgw'); if (!gw) return;
     gw.scrollLeft = Math.max(0, Number(gw.getAttribute('data-dd')) + 168 - gw.clientWidth / 3);
     let pinch = null;
@@ -170,6 +173,7 @@
   Object.assign(M.A, {
     mTab(el) { S.ui.mTab = el.getAttribute('data-k'); S.saveUi(); M.App.render(); window.scrollTo(0, 0); },
     mOpen(el) { const id = el.getAttribute('data-id'); S.ui.mOpen = S.ui.mOpen === id ? null : id; S.saveUi(); M.App.render(true); },
+    mFieldOpen(el) { S.ui.mAct = el.getAttribute('data-id') || null; S.saveUi(); M.App.render(); window.scrollTo(0, 0); },
     mUpdate(el) { S.ui.mTab = 'avanzamento'; S.ui.mAct = el.getAttribute('data-id'); S.saveUi(); M.App.render(); window.scrollTo(0, 0); }
   });
   M.C.mFocus = function (el) { S.ui.mFocus = el.value; S.ui.mOpen = null; S.saveUi(); M.App.render(); };
