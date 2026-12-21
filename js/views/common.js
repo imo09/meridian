@@ -178,6 +178,14 @@
   };
   /* etichetta di un campo con il lessico del progetto (forma breve se short) */
   VH.label = function (k, short) { const f = VH.fieldsAll()[k]; if (!f) return k; return short ? f.short || f.label : f.label; };
+  /* acronimi del lessico (forma breve in sigla in una delle basi): nelle viste si disegnano con UI.term */
+  VH.acr = (k) => M.Lex.BASES.some((b) => /^[A-Z]{2,5}$/.test(M.Lex.label(k, b[0])));
+  /* come M.Lex.fill, per testo HTML: gli acronimi in forma breve passano da UI.term, gli altri termini sono testo */
+  VH.fillT = (t) => String(t).replace(/\{(~?)(\w+)(?:\|(\w+))?\}/g, (m, lo, k, f) => { let v = L(k, f); if (lo) v = M.Lex.low(v); return VH.acr(k) && !f ? M.UI.term(k, v) : U.esc(v); });
+  /* indicatore di UI.kpi con l'etichetta in HTML (acronimi con UI.term) */
+  VH.kpiT = (labelHtml, val, sub, cls, info) => M.UI.kpi('', val, sub, cls, info).replace('<p class="ey">', '<p class="ey">' + labelHtml);
+  /* acronimo dentro un pulsante (intestazioni ordinabili): UI.term senza pulsante annidato */
+  VH.termIn = (k, t) => M.UI.term(k, t).replace(/^<button type="button"/, '<span').replace(/ aria-label="[^"]*"/, '').replace(/<\/button>$/, '</span>');
   VH.fmtField = function (f, c, a) { const v = f.get(c, a); let s = f.fmt ? f.fmt(v) : v === null || v === undefined ? '' : String(v); if (f.suffix && s) s += f.suffix(c, a); return s; };
   VH.cellValueForExcel = function (f, c, a) {
     const v = f.get(c, a);

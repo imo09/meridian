@@ -18,7 +18,7 @@
     return '<div class="pane"><div class="grid3">' +
       '<label class="fld">ID attività<input class="inp mono" value="' + esc(a.code) + '" data-c="af" data-k="code"' + dis() + '></label>' +
       '<label class="fld span2">Nome<input class="inp" value="' + esc(a.name) + '" data-c="af" data-k="name"' + dis() + '></label>' +
-      '<label class="fld">' + L('wbs') + ' ' + UI.i('wbs') + '<select class="inp" data-c="af" data-k="wbsId"' + dis() + '>' + opt(wbsOpts, a.wbsId) + '</select></label>' +
+      '<label class="fld">' + UI.term('wbs') + ' ' + UI.i('wbs') + '<select class="inp" data-c="af" data-k="wbsId"' + dis() + '>' + opt(wbsOpts, a.wbsId) + '</select></label>' +
       '<label class="fld">Tipo attività ' + UI.i('actType') + '<select class="inp" data-c="af" data-k="type"' + dis() + '>' + opt(Object.entries(CPM.TYPES), a.type) + '</select></label>' +
       '<label class="fld">Calendario ' + UI.i('calendar') + '<select class="inp" data-c="af" data-k="calId"' + dis() + '>' + opt([['', 'Del progetto (' + ((S.cal(ctx.p.calId) || {}).name || '') + ')']].concat(S.db.calendars.map((c) => [c.id, c.name])), a.calId || '') + '</select></label>' +
       '<label class="fld">Responsabile (OBS)<select class="inp" data-c="af" data-k="obs"' + dis() + '>' + opt([['', '-']].concat(S.db.obs.map((o) => [o.id, o.name])), a.obs || '') + '</select></label>' +

@@ -45,7 +45,7 @@ Le immagini (loghi delle stampe, foto da campo) non stanno nel database: stanno 
   guide: { level: 'completa', deepen: 'panel', acronymHover: true, f1: true },
   focusPersonal: [],
   focusOrder: [],                  // ordine dei Focus nella barra
-  learn: { offered: false, done: [], current: null },
+  learn: { offered: false, done: [], current: null },   // percorsi guidati (T-82 ... T-84): voci nella tabella sotto
   quickLink: true,                // riga rapida: lega alla precedente
   programma: { focusOpen: false, critOpen: false },   // righe Focus e Percorsi critici: chiuse la prima volta (T-40)
   statusBar: { items: ['conteggio','somma','media','min','max'], calc: true, recent: [] },   // barra di stato (T-99)
@@ -53,6 +53,17 @@ Le immagini (loghi delle stampe, foto da campo) non stanno nel database: stanno 
   recent: { projects: [], searches: [], lastChoices: {} }
 }
 ```
+
+Voci di `prefs.learn` (percorsi guidati, `js/learn.js` e `js/learn-paths.js`); le ultime tre nascono solo quando servono:
+
+| Voce | Tipo | Significato |
+|---|---|---|
+| `learn.offered` | booleano | la finestra di benvenuto è già stata mostrata e chiusa: al primo avvio vale falso e la finestra si apre |
+| `learn.done` | array di id | percorsi finiti fino all'ultimo passo (es. `['primo-piano']`): in Impostazioni › Guida risultano "Finito" |
+| `learn.current` | oggetto o `null` | percorso in corso: `{ path: id del percorso, step: indice del passo da 0, expert: modalità Esperto prima dell'avvio, rimessa alla chiusura }`; `null` se nessun percorso è aperto. Dopo un riavvio il percorso riprende da qui |
+| `learn.paused` | oggetto | percorsi lasciati a metà con Esci o sostituiti dall'avvio di un altro: `{ id del percorso: indice del passo }`; Riprendi riparte da quel passo, la fine o un nuovo avvio tolgono la voce |
+| `learn.plan` | oggetto | percorso "Il tuo primo piano": `{ before: [id dei progetti esistenti all'avvio], id: id del progetto creato al primo passo, null fino ad allora }`; serve a riconoscere il piano nuovo e a lavorare su quello |
+| `learn.month` | oggetto | percorso "Aggiornamento mensile": `{ mode: 'aperto' o 'copia', src: id del programma di partenza, id: id del programma su cui si lavora, before: [id dei progetti prima dell'avvio], dd: data date all'avvio, v: versione all'avvio, acts: { id attività: 'inizio reale|fine reale|percentuale' all'avvio }, hist: ['idPeriodo@storedAt' dei periodi già storicizzati nel programma], per: [id dei periodi già storicizzati nel database], read: [indici letti con l'info rapida], pdf: nome del report scaricato, tidy: vero quando i periodi segnati dalla copia di esercizio sono già stati rimessi a posto }` |
 
 ## 4. Immissione della cronologia (`project.log[]`)
 
