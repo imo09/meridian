@@ -1,0 +1,109 @@
+# meridian 2.0 - copertura del backlog
+
+Ogni voce della sezione 2 di [backlog.md](backlog.md) con i controlli che la verificano. Un controllo si scrive come `percorso#testo`: il file (dalla radice del repository) e il testo che vi si trova, cioè il nome del test in `tools/test/casi/`, il controllo di uno scenario in `tools/scenari/`, la misura o la regola di uno strumento in `tools/`, oppure la voce della prova a mano di T-90 nella scheda. `node tools/copertura.js` controlla che ogni codice abbia almeno un controllo e che ogni controllo citato esista.
+
+Aggiornato al 21/12/2026.
+
+| Codice | Controlli |
+|---|---|
+| BAS-01 | `tools/verifica.js#errori.length + ' errori'`; `tools/regole.js#violazioni`; `tools/test/run.js#superati` |
+| BAS-02 | `tools/test/casi/02-migrazione.js#migrazione dallo schema 1`; `tools/test/casi/30-trasversali.js#il backup della 1.0 si ripristina e si migra` |
+| BAS-03 | `tools/test/casi/03-archivio.js#salvataggio e lettura del database` |
+| BAS-04 | `tools/test/casi/04-preferenze.js#preferenze distinte per utente`; `docs/v2/istruzioni/10-qualita-rilascio.md#due persone sullo stesso computer con utenti diversi` |
+| BAS-05 | `tools/regole.js#R.colori`; `tools/contrasti.js#palette` |
+| BAS-06 | `tools/test/casi/05-tasti.js#azione trovata dalla combinazione`; `tools/test/casi/30-trasversali.js#ogni scorciatoia si esegue almeno una volta` |
+| BAS-07 | `tools/test/casi/06-indirizzi.js#lettura di un indirizzo completo`; `tools/scenari/02-giornata.js#Ctrl+F trova` |
+| BAS-08 | `tools/prestazioni.js#Selezione di un`; `tools/prestazioni.js#Cambio di Focus` |
+| BAS-09 | `tools/test/casi/07-registro.js#modifica della durata registrata`; `tools/scenari/02-giornata.js#una immissione per la modifica della cella` |
+| BAS-10 | `tools/test/casi/08-trasferimento.js#esporta e reimporta il progetto attivo`; `tools/test/casi/30-trasversali.js#file di progetto e PDF con i dati reimportati` |
+| BAS-11 | `tools/test/casi/32-protezione.js#senza backup e con una modifica` |
+| IDE-01 | `tools/regole.js#R.minuscole` |
+| IDE-02 | `tools/regole.js#R.software` |
+| IDE-03 | `tools/icone.js#`; `docs/v2/istruzioni/10-qualita-rilascio.md#splash, logo` |
+| IDE-04 | `tools/palette.js#PALETTE`; `tools/test/casi/30-trasversali.js#le cinque palette e i due lessici non cambiano nessun numero` |
+| IDE-05 | `tools/contrasti.js#palette` |
+| IDE-06 | `docs/v2/istruzioni/10-qualita-rilascio.md#uso senza connessione dell'app installata, compresi PDF e caratteri` |
+| IDE-07 | `docs/v2/istruzioni/10-qualita-rilascio.md#splash, logo` |
+| NAV-01 | `tools/test/casi/30-trasversali.js#ogni pagina e sottopagina si apre senza errori`; `tools/verifica.js#pagine` |
+| NAV-02 | `tools/test/casi/30-trasversali.js#ogni pagina e sottopagina si apre senza errori` |
+| NAV-03 | `tools/test/casi/30-trasversali.js#ogni scorciatoia si esegue almeno una volta` |
+| NAV-04 | `tools/verifica.js#pagine`; `docs/v2/istruzioni/10-qualita-rilascio.md#avvio, palette, pannelli, finestra separata, stampe` |
+| NAV-05 | `tools/scenari/02-giornata.js#anteprima confermata con F9` |
+| NAV-06 | `tools/scenari/03-mese.js#approvato dalla campanella e applicato` |
+| PAN-01 | `tools/test/casi/09-pannelli.js#registrazione e aggancio di un pannello` |
+| PAN-02 | `tools/test/casi/09-pannelli.js#apertura, disegno e chiusura`; `tools/scenari/04-software.js#curva della risorsa modificata a mano dai cursori` |
+| PAN-03 | `docs/v2/istruzioni/10-qualita-rilascio.md#avvio, palette, pannelli, finestra separata, stampe` |
+| PAN-04 | `tools/scenari/02-giornata.js#Cronologia con le ultime azioni` |
+| IMP-01 | `tools/test/casi/30-trasversali.js#ogni pagina e sottopagina si apre senza errori` |
+| IMP-02 | `tools/scenari/01-villetta.js#percorso guidato`; `tools/scenari.js#expert` |
+| CRO-01 | `tools/scenari/02-giornata.js#Indietro torna al Gantt`; `tools/scenari/02-giornata.js#Avanti torna a Costi e ricavi` |
+| CRO-02 | `tools/test/casi/10-annulla.js#tre modifiche e tre Annulla`; `tools/test/casi/30-trasversali.js#20 modifiche diverse e 20 Annulla` |
+| CRO-03 | `tools/scenari/02-giornata.js#Cronologia con le ultime azioni`; `tools/test/casi/30-trasversali.js#la Cronologia ha 40 immissioni` |
+| CRO-04 | `tools/scenari/02-giornata.js#anteprima confermata con F9`; `tools/scenari/03-mese.js#copia datata` |
+| RIC-01 | `tools/scenari/02-giornata.js#Ctrl+F trova`; `tools/prestazioni.js#Ricerca` |
+| RIC-02 | `tools/test/casi/30-trasversali.js#ogni scorciatoia si esegue almeno una volta` |
+| FOC-01 | `tools/test/casi/11-focus.js#il Focus Percorso critico restituisce le attività critiche` |
+| FOC-02 | `tools/scenari/02-giornata.js#Focus Impianti`; `tools/test/casi/11-focus.js#bozza, Focus attivo e conversione dei layout` |
+| FOC-03 | `tools/verifica.js#1280x720`; `tools/scenari/02-giornata.js#riga Focus chiusa all` |
+| MEN-01 | `tools/test/casi/30-trasversali.js#ogni voce di menu contestuale si esegue senza errori`; `tools/scenari/02-giornata.js#sospensione con ripresa` |
+| MEN-02 | `tools/scenari/02-giornata.js#porta la voce` |
+| LES-01 | `tools/test/casi/12-lessico.js#ogni termine ha le due forme nei due lessici` |
+| LES-02 | `tools/scenari/01-villetta.js#lessico costruzioni nelle etichette`; `tools/scenari/04-software.js#lessico project management nelle etichette` |
+| GAN-01 | `tools/scenari/01-villetta.js#legami creati trascinando le barre`; `docs/v2/istruzioni/10-qualita-rilascio.md#gesti con il dito` |
+| GAN-02 | `tools/scenari/01-villetta.js#legami creati trascinando le barre` |
+| GAN-03 | `tools/scenari/02-giornata.js#gesto sposta` |
+| GAN-04 | `docs/v2/istruzioni/10-qualita-rilascio.md#gesti con il dito`; `tools/test/casi/30-trasversali.js#ogni voce di menu contestuale si esegue senza errori` |
+| GAN-05 | `tools/test/casi/13-sospensione.js#sospensione: il rimanente non riparte prima della ripresa`; `tools/test/casi/13-sospensione.js#Dividi` |
+| GAN-06 | `tools/test/casi/04-preferenze.js#chiavi mancanti completate con i predefiniti` |
+| GAN-07 | `tools/test/casi/30-trasversali.js#ogni voce di menu contestuale si esegue senza errori` |
+| GAN-08 | `tools/test/casi/30-trasversali.js#ogni scorciatoia si esegue almeno una volta` |
+| TAB-01 | `tools/test/casi/14-celle.js#durata da cella`; `tools/test/casi/14-celle.js#Predecessori scritti come testo creano il legame` |
+| TAB-02 | `tools/scenari/01-villetta.js#riga rapida`; `tools/scenari/02-giornata.js#Ctrl+F2 collega` |
+| TAB-03 | `tools/test/casi/30-trasversali.js#ogni voce di menu contestuale si esegue senza errori`; `tools/verifica.js#1280x720` |
+| TAB-04 | `tools/test/casi/28-intervallo.js#sei durate copiate`; `tools/scenari/02-giornata.js#intervallo copiato con i numeri nel formato atteso` |
+| TAB-05 | `tools/test/casi/29-barra-stato.js#tre durate selezionate`; `tools/scenari/02-giornata.js#Somma nella barra di stato` |
+| VEL-01 | `tools/prestazioni.js#Scorrimento del Gantt` |
+| VEL-02 | `docs/v2/verifica-immediatezza.md#` |
+| VEL-03 | `tools/prestazioni.js#F9 (S.f9)` |
+| CUR-01 | `tools/test/casi/25-curve.js#ogni preset` |
+| CUR-02 | `tools/scenari/04-software.js#curva della risorsa modificata a mano dai cursori` |
+| CUR-03 | `tools/test/casi/25-curve.js#cambiare curva non cambia il totale`; `tools/scenari/05-convegno.js#acconto del 30%` |
+| RIV-01 | `tools/test/casi/15-prezzi.js#incollare tre righe crea tre voci`; `tools/scenari/01-villetta.js#elenco prezzi di 15 voci` |
+| RIV-02 | `tools/test/casi/16-ricavi.js#riga da 100 unità`; `tools/scenari/05-convegno.js#produzione dalle iscrizioni` |
+| RIV-03 | `tools/test/casi/16-ricavi.js#con righe di ricavo`; `tools/test/casi/26-riferimento.js#Ricavi totali` |
+| RIV-04 | `tools/test/casi/30-trasversali.js#cash flow`; `tools/scenari/05-convegno.js#catering tutto nel periodo` |
+| RIS-01 | `tools/test/casi/17-issue.js#un rischio si chiude, sparisce dagli aperti e si riapre` |
+| RIS-02 | `tools/test/casi/18-rischi.js#la finestra di modifica salva acceso, impatti e probabilità`; `tools/test/casi/26-riferimento.js#Risultato con opportunità e rischi` |
+| RIS-03 | `tools/scenari/04-software.js#what-if: il programma corrente non cambia`; `tools/scenari/04-software.js#progetto di studio creato` |
+| RIS-04 | `tools/test/casi/17-issue.js#eliminare I-014`; `tools/test/casi/30-trasversali.js#ogni pagina e sottopagina si apre senza errori` |
+| RIS-05 | `tools/scenari/05-convegno.js#rapporto con risultato di commessa ed Earned Value` |
+| STA-01 | `tools/test/casi/22-pdf-dati.js#un PDF di una pagina` |
+| STA-02 | `tools/test/casi/19-modelli.js#i campi automatici si sostituiscono con i valori` |
+| STA-03 | `tools/test/casi/30-trasversali.js#ogni pacchetto di stampa produce un PDF con almeno una pagina` |
+| STA-04 | `tools/test/casi/20-impaginazione.js#una riga di gruppo non resta sola`; `tools/scenari/03-mese.js#numero di pagine atteso` |
+| STA-05 | `tools/scenari/05-convegno.js#PDF del rapporto con almeno due pagine` |
+| STA-06 | `tools/test/casi/21-pacchetti.js#restore riporta un predefinito`; `tools/scenari/03-mese.js#PDF del report mensile` |
+| STA-07 | `tools/test/casi/22-pdf-dati.js#si rilegge e si reimporta`; `tools/scenari/03-mese.js#progetto reimportato con la stessa fine e gli stessi totali` |
+| STA-08 | `docs/v2/istruzioni/10-qualita-rilascio.md#Excel su computer` |
+| ASS-01 | `tools/test/casi/31-assistente.js#con noCosts nessun importo del progetto compare` |
+| ASS-02 | `tools/test/casi/30-trasversali.js#ogni pagina e sottopagina si apre senza errori`; `docs/v2/istruzioni/10-qualita-rilascio.md#Assistente IA: un giro vero` |
+| ASS-03 | `tools/test/casi/31-assistente.js#avanzamento su A1020 con una sola immissione di origine assistente`; `tools/scenari/03-mese.js#tre attività aggiornate dal file dell` |
+| GUI-01 | `tools/test/casi/23-ancore.js#ancore della guida` |
+| GUI-02 | `tools/test/casi/23-ancore.js#un paragrafo per ogni modulo e sottopagina` |
+| GUI-03 | `tools/test/casi/23-ancore.js#una voce del glossario per ogni chiave del lessico` |
+| GUI-04 | `tools/scenari/03-mese.js#info rapida di` |
+| GUI-05 | `tools/test/casi/23-ancore.js#ancore della guida` |
+| APP-01 | `tools/scenari/01-villetta.js#percorso guidato` |
+| APP-02 | `tools/scenari/01-villetta.js#benvenuto del primo avvio`; `tools/scenari/01-villetta.js#percorso guidato` |
+| APP-03 | `tools/scenari/03-mese.js#periodo di settembre storicizzato`; `tools/scenari/03-mese.js#info rapida di` |
+| QUA-01 | `tools/contrasti.js#palette`; `docs/v2/istruzioni/10-qualita-rilascio.md#Safari su iPad` |
+| QUA-02 | `tools/test/casi/24-motore.js#motore: catena FS`; `tools/test/casi/26-riferimento.js#riferimento: ` |
+| QUA-03 | `docs/v2/istruzioni/10-qualita-rilascio.md#M.VERSION` |
+| QUA-04 | `docs/v2/istruzioni/10-qualita-rilascio.md#T-90 Verifiche su dispositivi e programmi reali` |
+| QUA-05 | `tools/test/casi/26-riferimento.js#Fine del progetto 19/02/27` |
+| QUA-06 | `tools/test/casi/27-collaudo.js#due costruzioni danno lo stesso JSON` |
+| QUA-07 | `tools/scenari.js#scenari` |
+| QUA-08 | `tools/copertura.js#codici del backlog`; `tools/collaudo.js#copertura`; `tools/test/casi/30-trasversali.js#trasversali` |
+| QUA-09 | `docs/v2/istruzioni/10-qualita-rilascio.md#Avviso di nuova versione` |
+| MOB-01 | `tools/verifica.js#telefono`; `docs/v2/istruzioni/10-qualita-rilascio.md#telefono e tablet: i punti di T-103` |
+| MOB-02 | `tools/test/casi/33-scambio-campo.js#una seconda importazione dello stesso file non crea doppioni`; `docs/v2/istruzioni/10-qualita-rilascio.md#lo scambio con il computer di T-108` |

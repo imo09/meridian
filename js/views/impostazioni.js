@@ -58,7 +58,7 @@
       opt('Sottopagine a fisarmonica', 'Una sezione aperta alla volta nella barra laterale', tog('sidebar.accordion', S.pref('sidebar.accordion') !== false, 'Sottopagine a fisarmonica')) +
       opt('Livello', 'Base nasconde i campi avanzati: tipo di durata, tipo di percentuale, curve, Leve, colonne e parametri avanzati', seg('expert', [['false', 'Base'], ['true', 'Esperto']], String(!!S.pref('expert')))) +
       opt('Promemoria del backup', 'Nella campanella, se il backup è più vecchio e ci sono modifiche', seg('backup.every', [['7', '7 giorni'], ['14', '14 giorni'], ['30', '30 giorni'], ['0', 'Mai']], String(S.pref('backup.every') === undefined ? 14 : S.pref('backup.every')))) +
-      opt('Vista telefono', 'Prova l\'app come sul telefono, in sola lettura', '<button type="button" class="btn sm" data-a="phonePreview">' + UI.ic('phone', 15) + 'Vista telefono</button>')) +
+      opt('Vista telefono', 'Prova l\'app come sul telefono: consultazione, aggiornamento da campo e approvazioni', '<button type="button" class="btn sm" data-a="phonePreview">' + UI.ic('phone', 15) + 'Vista telefono</button>')) +
       box('Barra di stato', '<p class="help">Riga fissa in fondo alla pagina: con più celle selezionate mostra i calcoli; un clic su una voce la copia. Voci da mostrare per i numeri:</p>' +
         '<div class="ckcol">' + [['conteggio', 'Conteggio'], ['somma', 'Somma'], ['media', 'Media'], ['min', 'Min'], ['max', 'Max'], ['mediana', 'Mediana'], ['diff', 'Differenza (il primo meno gli altri)'], ['prod', 'Prodotto'], ['rapp', 'Rapporto (primo diviso secondo)'], ['var', 'Variazione % (dal primo al secondo)']].map(([k, l]) => '<label class="ck"><input type="checkbox" data-c="sbItemPref" data-k="' + k + '"' + ((S.pref('statusBar.items') || ['conteggio', 'somma', 'media', 'min', 'max']).includes(k) ? ' checked' : '') + '> ' + esc(l) + '</label>').join('') + '</div>' +
         opt('Campo di calcolo', 'Espressioni tra le celle selezionate (A, B, C) e tra date, con ' + esc(M.Keys.label('calc') || '=') + ' o il pulsante fx', tog('statusBar.calc', S.pref('statusBar.calc') !== false, 'Mostra il campo di calcolo'))) +
@@ -75,7 +75,7 @@
     return names.map((g) => [g, all.filter((a) => a.group === g)]).filter(([, l]) => l.length);
   }
   function keyTables(list, edit) {
-    return list.map(([g, acts]) => box(g, '<table class="kt">' + acts.map((a) => {
+    return list.map(([g, acts]) => box(g, '<table class="kt"><thead class="sr"><tr><th scope="col">Comando</th><th scope="col">Combinazione</th></tr></thead><tbody>' + acts.map((a) => {
       let k = keyHtml(a.id);
       if (edit) {
         if (rec && rec.id === a.id) k = '<span class="krec" role="status">Premi la combinazione... <small>Esc annulla</small></span>';
@@ -85,7 +85,7 @@
       if (edit && rec && rec.id === a.id && rec.other) msg = '<tr><td colspan="2"><p class="kwarn">' + esc(M.Keys.labelOf(rec.combo)) + ' è già usata da "' + esc((M.Keys.get(rec.other) || {}).label || rec.other) + '". <button type="button" class="btn sm" data-a="keyForce">Sostituisci</button> <button type="button" class="btn sm" data-a="keyCancel">Annulla</button></p></td></tr>';
       else if (edit && rec && rec.id === a.id && rec.msg) msg = '<tr><td colspan="2"><p class="kwarn">' + esc(rec.msg) + '</p></td></tr>';
       return '<tr><td>' + esc(a.label) + '</td><td class="k">' + k + '</td></tr>' + msg;
-    }).join('') + '</table>', 'kbox')).join('');
+    }).join('') + '</tbody></table>', 'kbox')).join('');
   }
   function scorciatoie() {
     const list = groups(S.ui.keyQ);

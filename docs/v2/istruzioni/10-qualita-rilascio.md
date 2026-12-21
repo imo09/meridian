@@ -1,6 +1,6 @@
-# 10 - Fase 9, qualità, collaudo e rilascio (T-85 ... T-97, T-103)
+# 10 - Fase 9, qualità, collaudo e rilascio (T-85 ... T-97, T-103, T-108)
 
-Ordine: T-85, T-86, T-87, T-88, T-103, T-94, T-95, T-96, T-97, T-90, T-89. Il collaudo di T-97 è obbligatorio: senza esito tutto positivo non si fa il rilascio.
+Ordine: T-85, T-86, T-87, T-88, T-103, T-108, T-94, T-95, T-96, T-97, T-90, T-89. Il collaudo di T-97 è obbligatorio: senza esito tutto positivo non si fa il rilascio.
 
 Immediatezza e velocità misurate, accessibilità, test del motore, rilascio della 2.0 e verifiche su dispositivi reali.
 
@@ -84,26 +84,53 @@ Immediatezza e velocità misurate, accessibilità, test del motore, rilascio del
 ## T-103 Telefono e tablet: revisione dell'uso
 
 - **Backlog**: MOB-01.
-- **Stato**: **ipotesi da confermare**. Prima di cominciare questo task ci si ferma e si chiede conferma dei punti del passo 1 a chi segue il progetto (regola di `CLAUDE.md`); la scheda si aggiorna con le risposte e solo dopo si esegue.
-- **Obiettivo**: l'app si usa bene sul telefono per consultare, aggiornare l'avanzamento e approvare; sul tablet con tutte le funzioni e bersagli adatti al dito.
-- **Prima leggi**: `js/views/mobile.js`; in `css/app.css` le regole `@media`; in `js/views/avanzamento.js` il modulo da campo; `js/ctx.js`, `js/gestures.js`, `js/cellsel.js`, `js/statusbar.js`, `js/views/assistente.js`.
-- **File**: modifica `js/views/mobile.js`, `js/app.js`, `css/app.css`, `tools/verifica.js`; altri file solo se confermati.
-- **Passi**:
-  1. **Ipotesi da confermare** (una risposta per riga):
-     - a. Telefono (larghezza sotto 700 px): resta un'interfaccia dedicata, non l'app intera rimpicciolita. Quattro schede in basso: Sintesi, Programma, Avanzamento, Altro.
-     - b. Programma su telefono: elenco di attività come oggi, più la scelta del Focus (elenco a discesa, gli stessi Focus del computer) e la ricerca; ruotando il telefono in orizzontale compare un Gantt semplificato in sola lettura (barre, data date, percorso critico), con scorrimento e zoom a due dita.
-     - c. Avanzamento su telefono: il modulo da campo diventa utilizzabile anche qui (inizio, fine, percentuale, nota, foto), con invio in approvazione; funziona senza connessione e invia al ritorno, come sul tablet.
-     - d. Approvazioni su telefono: chi ha il permesso approva o respinge dalla campanella.
-     - e. Su telefono restano fuori: modifica di struttura, legami, costi, stampe composte, gesti del Gantt, selezione di intervalli e barra di stato (la barra di stato compare da 700 px in su).
-     - f. Altro su telefono: Controllo in sola lettura, Assistente IA limitato a "Copia prompt e dati" e "Condividi" (il foglio di condivisione del telefono), stampa rapida del report mensile in PDF.
-     - g. Tablet (da 700 a 1.180 px): app completa; barra laterale a icone; pannello dettagli come foglio che sale dal basso; bersagli di almeno 40 px; tocco prolungato per i menu contestuali (T-41); la barra degli strumenti del Programma usa solo icone; le due righe Focus e Percorsi critici restano chiuse.
-     - h. Tablet, tabella: tocco = cella attiva, doppio tocco = modifica, trascinamento dalla maniglia della cella attiva = intervallo (lo scorrimento resta al dito); barra di stato presente con i calcoli.
-     - i. Gesti con il dito sul Gantt del tablet: partono solo dopo un tocco prolungato sulla barra (300 ms), per non confondersi con lo scorrimento.
-  2. Realizza i punti confermati, uno per commit.
-  3. In `tools/verifica.js` aggiungi le immagini a 390 x 844 (telefono), 844 x 390 (telefono in orizzontale) e 820 x 1.180 (tablet) per ogni pagina disponibile su quel formato, con il controllo "nessun elemento esce in larghezza dalla finestra" e "nessun pulsante più piccolo di 40 x 40 px sotto i 1.180 px".
-- **Non fare**: non cominciare senza le conferme del passo 1.
-- **Verifica**: controlli del passo 3 senza errori; immagini guardate una per una; giro "aggiorna un'attività dal telefono e approvala dal computer".
+- **Stato**: ipotesi confermate il 21/12/2026 con le scelte consigliate: soglia del telefono a 700 px, Gantt in orizzontale sul telefono, gesti sul tablet con tocco prolungato e movimento, scambio dei dati tra telefono e computer con un file (task T-108, subito dopo).
+- **Obiettivo**: l'app si usa bene sul telefono per consultare, aggiornare l'avanzamento e approvare; sul tablet con tutte le funzioni e bersagli adatti al dito. Dati leggibili a colpo d'occhio e interfaccia ordinata.
+- **Prima leggi**: `js/views/mobile.js`; in `css/app.css` le regole `@media`; in `js/views/avanzamento.js` il modulo da campo e la coda senza connessione (`S.outbox`); `js/app.js` (`isPhone`, `topBell`, `bellDo`); `js/ctx.js`, `js/gestures.js`, `js/cellsel.js`, `js/statusbar.js`, `js/panels.js`, `js/views/assistente.js`; nella guida il paragrafo `g-primi-passi-aprire-telefono`.
+- **File**: modifica `js/views/mobile.js`, `js/app.js`, `css/app.css`, `js/panels.js`, `js/gestures.js`, `js/ctx.js`, `js/cellsel.js`, `js/views/avanzamento.js`, `js/views/attivita.js`, `guida/index.html`, `tools/verifica.js`.
+- **Criteri di leggibilità e ordine** (valgono per ogni schermata di questo task):
+  - un dato principale per riquadro: etichetta piccola sopra, valore grande, unità o confronto sotto (es. "Fine prevista", "14/10/27", "+12 g sulla baseline");
+  - numeri con `U.num` e `U.pct`, date con `U.fd`, allineati a destra nelle colonne; testi allineati a sinistra;
+  - il colore ha sempre un significato (ritardo, critico, approvato) ed è sempre accompagnato da testo o segno (+, -, "critica"): mai solo colore;
+  - sul telefono testo di almeno 14 px (12 px solo per note secondarie), righe di elenco alte almeno 48 px, una sola azione principale (pulsante pieno) per schermata, in basso a portata di pollice;
+  - spaziature regolari a multipli di 8 px, al massimo due livelli di titolo per schermata, nessun elemento che esce in larghezza;
+  - testi lunghi chiusi con i puntini e completi al tocco o nel suggerimento; elenchi vuoti con una frase che dice cosa fare.
+- **Passi** (un commit per punto):
+  1. **Soglie**: `App.isPhone()` sotto 700 px (`max-width: 699px`); tablet da 700 a 1.180 px con la classe `tablet` sul `body` (anche quando `S.ui.forcePhone` è spento). Aggiorna le regole `@media` di `css/app.css` che usano 640 px.
+  2. **Telefono, schede**: quattro schede fisse in basso, con icona ed etichetta: Sintesi, Programma, Avanzamento, Altro. La scheda attiva è evidenziata (`aria-current`) e resta ricordata in `S.ui.mTab`. In alto: codice del progetto, data date e campanella.
+  3. **Sintesi**: fine prevista con lo scostamento sulla baseline; SPI e CPI con il giudizio scritto ("in ritardo", "in linea"); attività in corso e prossime critiche; stato del programma (ultima schedulazione, avvisi). Seguono i criteri di leggibilità.
+  4. **Programma, verticale**: in cima la scelta del Focus (elenco a discesa con gli stessi Focus del computer, `M.Focus.list`) e la ricerca per codice o nome. Ogni riga mostra codice, nome, inizio e fine, percentuale e il segno del percorso critico. Il tocco apre i dettagli in sola lettura, con il pulsante "Aggiorna" che porta al modulo da campo di quell'attività.
+  5. **Programma, orizzontale** (telefono ruotato, altezza sotto 500 px): Gantt semplificato in sola lettura, con colonna fissa codice e nome, barre di consuntivo e rimanente, data date, percorso critico colorato e legenda di una riga. Scorrimento con il dito; zoom a due dita che passa tra le scale del Gantt (settimana, mese, trimestre). Nessun gesto di modifica.
+  6. **Avanzamento sul telefono**: il modulo da campo di `js/views/avanzamento.js` adattato. Elenco delle attività aperte nella finestra di inserimento (in corso e prossime). Per ognuna: inizio, fine, percentuale (cursore e campo numerico), durata rimanente, nota, foto dalla fotocamera (`capture="environment"`). Bozza e Invia; senza connessione l'inserimento va nella coda esistente ed è inviato al ritorno, con il contatore "n in coda".
+  7. **Approvazioni sul telefono**: chi ha il permesso apre la campanella e approva o respinge con i comandi esistenti (`bellDo`); ogni voce mostra attività, valori prima e dopo, autore e data.
+  8. **Altro sul telefono**: cambio di progetto; Controllo in sola lettura (indici EV con il giudizio, soglie superate, issue aperti); Assistente IA limitato a "Copia prompt e dati" e "Condividi" (`navigator.share`; se manca, solo Copia); "Report mensile in PDF" con il pacchetto predefinito e la barra di avanzamento. T-108 aggiunge qui "Ricevi progetto" e "Invia avanzamento".
+  9. **Fuori dal telefono**: modifica di struttura, legami e costi, stampe composte, gesti del Gantt, intervalli di celle e barra di stato (che compare da 700 px in su).
+  10. **Tablet**: app completa; barra laterale a icone sotto 1.180 px senza cambiare la preferenza dell'utente; pannello Dettagli come foglio che sale dal basso (60% dell'altezza, maniglia in cima, si chiude trascinando giù o con Esc); bersagli di almeno 40 x 40 px (pulsanti, celle, voci di menu); tocco prolungato per i menu contestuali (T-41); barra degli strumenti del Programma a sole icone; righe Focus e Percorsi critici chiuse all'apertura.
+  11. **Tablet, tabella**: tocco = cella attiva; doppio tocco = modifica (`touch-action: manipulation` sulla tabella, così il browser non ingrandisce); trascinamento dalla maniglia della cella attiva = intervallo; lo scorrimento resta al dito; barra di stato presente con i calcoli.
+  12. **Tablet, gesti sul Gantt**: tieni premuto 300 ms e poi muovi = gesto (sagoma evidenziata e, se disponibile, vibrazione breve); fermo 500 ms = menu contestuale; movimento prima dei 300 ms = scorrimento. Con mouse e penna non cambia nulla.
+  13. **Guida**: riscrivi il paragrafo `g-primi-passi-aprire-telefono` (non più sola lettura: le quattro schede, l'aggiornamento da campo, le approvazioni).
+  14. **Verifiche automatiche**: in `tools/verifica.js` aggiungi le immagini a 390 x 844 (telefono), 844 x 390 (telefono in orizzontale) e 820 x 1.180 (tablet) per ogni pagina disponibile su quel formato, con i controlli "nessun elemento esce in larghezza dalla finestra", "nessun pulsante più piccolo di 40 x 40 px sotto i 1.180 px" e "nessun testo sotto i 12 px sul telefono".
+- **Non fare**: nessuna modifica di struttura, legami e costi dal telefono; nessun servizio di rete; lo scambio tra dispositivi è di T-108.
+- **Verifica**: controlli del passo 14 senza errori; immagini guardate una per una con i criteri di leggibilità; giro sul telefono "aggiorna A1030 senza connessione, invio al ritorno della rete, approvazione dalla campanella"; sul tablet modifica di una cella con doppio tocco e un gesto di durata sul Gantt.
 - **Commit**: `Rivede l'uso su telefono e tablet` (più quelli per punto).
+
+## T-108 Scambio dell'avanzamento tra telefono e computer
+
+- **Backlog**: MOB-02.
+- **Obiettivo**: senza server, il progetto arriva sul telefono e gli inserimenti da campo tornano al computer con un file, con anteprima prima dell'importazione e approvazione come gli altri inserimenti.
+- **Prima leggi**: `js/transfer.js` (esportazione e importazione del singolo progetto); in `js/views/scambio.js` `importFile` e il riconoscimento di `meridian-aggiornamento`; in `js/views/avanzamento.js` `progress`, `outbox`, `validate`, `windowInfo` e le approvazioni; `js/views/mobile.js` (scheda Altro di T-103).
+- **File**: modifica `js/views/mobile.js`, `js/views/scambio.js`, `js/views/avanzamento.js`, `js/transfer.js`, `js/views/impostazioni.js`, `guida/index.html`, `js/info.js`; crea `tools/test/casi/33-scambio-campo.js`.
+- **Passi**:
+  1. **Dal computer al telefono**: in Avanzamento › Modulo da campo il pulsante "Prepara per il telefono" scarica `<codice>_campo_<aaaa-mm-gg>.json`: il progetto esportato con `M.Transfer` e la finestra di inserimento. Si manda come si preferisce (posta, messaggi, cartella condivisa).
+  2. **Sul telefono, Altro › Ricevi progetto**: si sceglie il file. Se il progetto c'è già (stesso id) si sostituisce tenendo bozze e coda; altrimenti si aggiunge e si apre. Messaggio con codice, data date e numero di attività (es. "ED-A_2026-10-31 ricevuto: data date 31/10/26, n attività").
+  3. **Sul telefono, Altro › Invia avanzamento**: raccoglie gli inserimenti con stato Inviato non ancora mandati (anche quelli in coda) in un file `{ format: 'meridian-campo', version: 1, project: { id, code }, by, at, entries }`, con le foto già ridotte. Lo condivide con `navigator.share({ files })`; se manca, lo scarica. Gli inserimenti mandati si segnano con `sentAt`; il prossimo invio contiene solo i nuovi, con la scelta "Manda di nuovo tutti".
+  4. **Sul computer, Scambio dati › Importa** (anche trascinando il file) riconosce `meridian-campo` e apre l'anteprima: tabella Attività, Prima, Dopo, Esito; date gg/mm/aa, percentuali con `U.pct`; righe con problemi evidenziate e con il motivo scritto (progetto diverso, attività mancante, già importato, fuori finestra, controlli di `validate`).
+  5. **Importa**: aggiunge gli inserimenti validi a `p.progress` con stato Inviato e origine `campo-file`, senza doppioni (stesso id), e li registra nel registro delle immissioni. Compaiono in Avanzamento › Inserimento e approvazioni e nella campanella, e si approvano come gli altri.
+  6. **Guida**: paragrafo "Dal telefono al computer" nel capitolo Avanzamento (ancora `g-avanzamento-telefono`), con i tre passaggi e un esempio; voce nel catalogo delle icone i in `js/info.js`.
+  7. **Impostazioni › Interfaccia**: nella riga "Vista telefono" di `js/views/impostazioni.js` togli "in sola lettura" (resto di prima di T-103); la descrizione dice che si prova l'app come sul telefono: consultazione, aggiornamento da campo e approvazioni.
+- **Non fare**: nessun servizio di rete, nessuna sincronizzazione automatica, nessuna modifica al progetto sul computer prima dell'approvazione.
+- **Verifica**: `tools/test/casi/33-scambio-campo.js` (file del telefono con due inserimenti, uno con foto, importato sul computer: due righe Inviato; una seconda importazione non crea doppioni; un'attività inesistente è segnalata senza fermare le altre); giro nel browser automatico con due contesti separati, telefono 390 x 844 e computer: Prepara per il telefono, Ricevi progetto, aggiornamento di A1030, Invia avanzamento, Importa sul computer, Approva, F9 con A1030 aggiornata.
+- **Commit**: `Scambia l'avanzamento tra telefono e computer con un file`.
 
 ## T-94 Progetto di riferimento con valori calcolati a mano
 
@@ -200,7 +227,7 @@ Immediatezza e velocità misurate, accessibilità, test del motore, rilascio del
   1. Carica i progetti di collaudo (Amministrazione › Dati, T-95) e usali per le prove. Prova e annota esito, data, dispositivo e note per:
      - browser Chrome ed Edge su Windows, Safari su Mac, Firefox: avvio, palette, pannelli, finestra separata, stampe;
      - Safari su iPad: tocco prolungato per i menu, gesti con il dito, modulo da campo, app installata;
-     - telefono e tablet: i punti confermati di T-103, splash, logo;
+     - telefono e tablet: i punti di T-103 e lo scambio con il computer di T-108, splash, logo;
      - Assistente IA: un giro vero con un assistente a scelta per i prompt `agg-appunti`, `crea-programma` e `relazione`: la risposta si reimporta senza correzioni a mano, i dubbi sono sensati, i numeri della relazione coincidono con quelli dell'app;
      - Excel su computer: apertura di tutte le esportazioni, numeri sommabili, date riconosciute, elenco prezzi reimportato; intervalli di celle e risultati della barra di stato copiati in Excel e da Excel incollati nella tabella;
      - file XER, PMXML e MSPDI esportati e aperti nei programmi che usano quei formati; file degli stessi formati importati in meridian;

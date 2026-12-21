@@ -66,11 +66,13 @@
       const d = scheduleDates(p, a);
       const st = M.CPM.statusOf(a);
       const r = S.acts && S.acts[a.id];
+      /* ore per giorno del calendario dell'attività: l'import le riconverte in giorni con lo stesso calendario */
+      const hpd = (cals.find((c) => c.id === (a.calId || p.calId)) || {}).hoursDay || HPD;
       return {
         task_id: id('t:' + a.id), proj_id: PID, wbs_id: id('wbs:' + a.wbsId), clndr_id: id('cal:' + (a.calId || p.calId)), phys_complete_pct: a.af ? 100 : U.round2(Number(a.pct) || 0), complete_pct_type: CP[a.pctType] || 'CP_Phys', task_type: TT[a.type] || 'TT_Task', duration_type: DT[a.durType] || 'DT_FixedDUR2',
         status_code: st === 'done' ? 'TK_Complete' : st === 'active' ? 'TK_Active' : 'TK_NotStart', task_code: a.code, task_name: a.name,
-        total_float_hr_cnt: r && r.tf !== null && r.tf !== undefined ? r.tf * HPD : '', free_float_hr_cnt: r && r.ff !== null && r.ff !== undefined ? r.ff * HPD : '',
-        remain_drtn_hr_cnt: st === 'done' ? 0 : ((st === 'active' ? a.rd : a.od) || 0) * HPD, target_drtn_hr_cnt: (a.od || (r && r.odCalc) || 0) * HPD,
+        total_float_hr_cnt: r && r.tf !== null && r.tf !== undefined ? r.tf * hpd : '', free_float_hr_cnt: r && r.ff !== null && r.ff !== undefined ? r.ff * hpd : '',
+        remain_drtn_hr_cnt: st === 'done' ? 0 : ((st === 'active' ? a.rd : a.od) || 0) * hpd, target_drtn_hr_cnt: (a.od || (r && r.odCalc) || 0) * hpd,
         cstr_type: a.cstr && a.cstr.t ? CS[a.cstr.t] : '', cstr_date: a.cstr && a.cstr.d ? xerDate(U.dnOf(a.cstr.d), a.cstr.t && a.cstr.t[0] === 'F') : '',
         act_start_date: a.as ? xerDate(U.dnOf(a.as)) : '', act_end_date: a.af ? xerDate(U.dnOf(a.af), true) : '',
         early_start_date: xerDate(d.rs !== undefined && d.rs !== null ? d.rs : d.es), early_end_date: xerDate(d.ef, true), late_start_date: xerDate(d.ls), late_end_date: xerDate(d.lf, true),
@@ -230,11 +232,11 @@
   const dur = (days) => 'PT' + Math.round((days || 0) * 8) + 'H0M0S';
   function toMspXml(p, db) {
     const S = p.sched || {};
-    const out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', '<Project xmlns="http://schemas.microsoft.com/project">', '<Name>' + xe(p.code) + '</Name><Title>' + xe(p.name) + '</Title><ScheduleFromStart>1</ScheduleFromStart><StartDate>' + isoT(U.dnOf(p.plannedStart)) + '</StartDate>' + (S.finishDay ? '<FinishDate>' + isoT(S.finishDay, true) + '</FinishDate>' : '') + '<StatusDate>' + isoT(U.dnOf(p.dataDate), true) + '</StatusDate><MinutesPerDay>480</MinutesPerDay><MinutesPerWeek>2400</MinutesPerWeek><DaysPerMonth>20</DaysPerMonth><CalendarUID>1</CalendarUID><DurationFormat>7</DurationFormat>'];
+    const out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', '<Project xmlns="http://schemas.microsoft.com/project">', '<Name>' + xe(p.code) + '</Name><Title>' + xe(p.name) + '</Title><ScheduleFromStart>1</ScheduleFromStart><StartDate>' + isoT(U.dnOf(p.plannedStart)) + '</StartDate>' + (S.finishDay ? '<FinishDate>' + isoT(S.finishDay, true) + '</FinishDate>' : '') + '<StatusDate>' + isoT(U.dnOf(p.dataDate), true) + '</StatusDate><MinutesPerDay>480</MinutesPerDay><MinutesPerWeek>2400</MinutesPerWeek><DaysPerMonth>20</DaysPerMonth><CalendarUID>' + (Math.max(0, db.calendars.findIndex((c) => c.id === p.calId)) + 1) + '</CalendarUID><DurationFormat>7</DurationFormat>'];
     out.push('<Calendars>');
     db.calendars.forEach((c, i) => {
       out.push('<Calendar><UID>' + (i + 1) + '</UID><Name>' + xe(c.name) + '</Name><IsBaseCalendar>1</IsBaseCalendar><WeekDays>');
-      for (let d = 1; d <= 7; d++) { const h = (c.week || [])[(d + 5) % 7] || 0; out.push('<WeekDay><DayType>' + d + '</DayType><DayWorking>' + (h ? 1 : 0) + '</DayWorking>' + (h ? '<WorkingTimes><WorkingTime><FromTime>08:00:00</FromTime><ToTime>12:00:00</ToTime></WorkingTime><WorkingTime><FromTime>13:00:00</FromTime><ToTime>' + String(13 + Math.max(0, Math.min(11, h - 4))).padStart(2, '0') + ':00:00</ToTime></WorkingTime></WorkingTimes>' : '') + '</WeekDay>'); }
+      for (let d = 1; d <= 7; d++) { const h = (c.week || [])[(d + 5) % 7] || 0; out.push('<WeekDay><DayType>' + d + '</DayType><DayWorking>' + (h ? 1 : 0) + '</DayWorking>' + (h > 15 ? '<WorkingTimes><WorkingTime><FromTime>00:00:00</FromTime><ToTime>' + String(Math.min(24, h)).padStart(2, '0') + ':00:00</ToTime></WorkingTime></WorkingTimes>' : (h ? '<WorkingTimes><WorkingTime><FromTime>08:00:00</FromTime><ToTime>12:00:00</ToTime></WorkingTime><WorkingTime><FromTime>13:00:00</FromTime><ToTime>' + String(13 + Math.max(0, Math.min(11, h - 4))).padStart(2, '0') + ':00:00</ToTime></WorkingTime></WorkingTimes>' : '')) + '</WeekDay>'); }
       out.push('</WeekDays><Exceptions>');
       const from = U.dnYmd(2025, 0, 1), to = U.dnYmd(2030, 11, 31);
       for (let d = from; d <= to; d++) if (((c.week || [])[U.weekday(d)] || 0) > 0 && !Cal.isWork(c, d)) out.push('<Exception><EnteredByOccurrences>0</EnteredByOccurrences><TimePeriod><FromDate>' + U.isoOf(d) + 'T00:00:00</FromDate><ToDate>' + U.isoOf(d) + 'T23:59:00</ToDate></TimePeriod><Occurrences>1</Occurrences><Type>1</Type><DayWorking>0</DayWorking></Exception>');
@@ -252,11 +254,15 @@
         uid++; uidOf.set(a.id, uid);
         const d = scheduleDates(p, a);
         const od = a.type === 'loe' ? ((S.acts && S.acts[a.id] && S.acts[a.id].odCalc) || 0) : a.od || 0;
-        const rem = a.af ? 0 : a.as ? a.rd || 0 : od;
+        let rem = a.af ? 0 : a.as ? a.rd || 0 : od;
+        /* LOE: attività normale che parte alle date calcolate; se è già cominciata alla data date si scrive come iniziata, con il rimanente fino alla fine calcolata */
+        let asDn = a.as ? U.dnOf(a.as) : null;
+        const sr = S.acts && S.acts[a.id], DD = U.dnOf(p.dataDate);
+        if (a.type === 'loe' && sr && !a.as && sr.es <= DD && sr.ef > DD + 1) { const cal = db.calendars.find((c) => c.id === (a.calId || p.calId)) || M.CPM.DEFAULT_CAL; asDn = sr.es; rem = Cal.between(cal, DD + 1, sr.ef); }
         const milestone = M.CPM.isMile(a);
         const start = a.as ? U.dnOf(a.as) : d.es, finish = a.af ? U.dnOf(a.af) : d.ef;
         const preds = (p.rels || []).filter((r) => r.succ === a.id).map((r) => '<PredecessorLink><PredecessorUID>' + '{{' + r.pred + '}}' + '</PredecessorUID><Type>' + { FF: 0, FS: 1, SF: 2, SS: 3 }[r.type] + '</Type><LinkLag>' + (r.lag || 0) * 4800 + '</LinkLag><LagFormat>7</LagFormat></PredecessorLink>').join('');
-        out.push('<Task><UID>' + uid + '</UID><ID>' + uid + '</ID><Name>' + xe(a.name) + '</Name><Text1>' + xe(a.code) + '</Text1><OutlineLevel>' + (lvl + 1) + '</OutlineLevel><Summary>0</Summary><Milestone>' + (milestone ? 1 : 0) + '</Milestone><Type>1</Type>' + (start !== undefined && start !== null ? '<Start>' + isoT(start) + '</Start>' : '') + (finish !== undefined && finish !== null ? '<Finish>' + isoT(milestone && a.type === 'start' ? start : finish, !(milestone && a.type === 'start')) + '</Finish>' : '') + '<Duration>' + dur(milestone ? 0 : od) + '</Duration><RemainingDuration>' + dur(milestone ? 0 : rem) + '</RemainingDuration><PercentComplete>' + Math.round(a.af ? 100 : M.Costs.actPct(a, S.acts && S.acts[a.id], db)) + '</PercentComplete>' + (a.as ? '<ActualStart>' + isoT(U.dnOf(a.as)) + '</ActualStart>' : '') + (a.af ? '<ActualFinish>' + isoT(U.dnOf(a.af), true) + '</ActualFinish>' : '') + '<ConstraintType>' + (a.cstr && a.cstr.t ? CT[a.cstr.t] : 0) + '</ConstraintType>' + (a.cstr && a.cstr.d ? '<ConstraintDate>' + isoT(U.dnOf(a.cstr.d)) + '</ConstraintDate>' : '') + '<CalendarUID>' + (Math.max(0, db.calendars.findIndex((c) => c.id === (a.calId || p.calId))) + 1) + '</CalendarUID>' + preds + '</Task>');
+        out.push('<Task><UID>' + uid + '</UID><ID>' + uid + '</ID><Name>' + xe(a.name) + '</Name><Text1>' + xe(a.code) + '</Text1><OutlineLevel>' + (lvl + 1) + '</OutlineLevel><Summary>0</Summary><Milestone>' + (milestone ? 1 : 0) + '</Milestone><Type>1</Type>' + (start !== undefined && start !== null ? '<Start>' + isoT(start) + '</Start>' : '') + (finish !== undefined && finish !== null ? '<Finish>' + isoT(milestone && a.type === 'start' ? start : finish, !(milestone && a.type === 'start')) + '</Finish>' : '') + '<Duration>' + dur(milestone ? 0 : od) + '</Duration><RemainingDuration>' + dur(milestone ? 0 : rem) + '</RemainingDuration><PercentComplete>' + Math.round(a.af ? 100 : M.Costs.actPct(a, S.acts && S.acts[a.id], db)) + '</PercentComplete>' + (asDn !== null ? '<ActualStart>' + isoT(asDn) + '</ActualStart>' : '') + (a.af ? '<ActualFinish>' + isoT(U.dnOf(a.af), true) + '</ActualFinish>' : '') + '<ConstraintType>' + (a.cstr && a.cstr.t ? CT[a.cstr.t] : 0) + '</ConstraintType>' + (a.cstr && a.cstr.d ? '<ConstraintDate>' + isoT(U.dnOf(a.cstr.d)) + '</ConstraintDate>' : '') + '<CalendarUID>' + (Math.max(0, db.calendars.findIndex((c) => c.id === (a.calId || p.calId))) + 1) + '</CalendarUID>' + preds + '</Task>');
       });
       (kids.get(w.id) || []).forEach((c) => walk(c, lvl + 1));
     };
@@ -275,6 +281,16 @@
     const wbs = [{ id: 'W0', code: projName.slice(0, 12), name: projName, parent: null }];
     const stack = [{ lvl: 0, id: 'W0' }];
     const acts = [], rels = [], uidMap = {}, report = [];
+    /* calendari: giorni lavorativi con le ore e giorni non lavorativi (eccezioni) */
+    const hrs = (t) => { const m = /^(\d+):(\d+)/.exec(t || ''); return m ? +m[1] + +m[2] / 60 : 0; };
+    const calendars = Array.from(doc.getElementsByTagName('Calendar')).map((c) => {
+      const week = [0, 0, 0, 0, 0, 0, 0];
+      Array.from(c.getElementsByTagName('WeekDay')).forEach((w) => { const t = Number(g(w, 'DayType')); if (!t) return; let h = 0; Array.from(w.getElementsByTagName('WorkingTime')).forEach((x) => { h += hrs(g(x, 'ToTime')) - hrs(g(x, 'FromTime')); }); week[(t + 5) % 7] = g(w, 'DayWorking') === '1' ? Math.round(h) || 8 : 0; });
+      const holidays = [];
+      Array.from(c.getElementsByTagName('Exception')).forEach((e) => { if (g(e, 'DayWorking') === '1') return; const f = g(e, 'FromDate').slice(0, 10), t = g(e, 'ToDate').slice(0, 10); if (f) holidays.push(!t || t === f ? f : f + '..' + t); });
+      return { id: U.uid('cal'), xid: g(c, 'UID'), name: g(c, 'Name') || 'Calendario', type: 'global', week, hoursDay: Math.max.apply(null, week) || 8, recurring: [], holidays, workdays: [] };
+    });
+    const calOf = (uid) => (calendars.find((c) => c.xid === uid) || {}).id;
     const durDays = (s) => { const m = /PT(\d+(?:\.\d+)?)H(\d+)M/.exec(s || ''); return m ? Math.round((+m[1] + +m[2] / 60) / 8) : 0; };
     const CTR = { 1: 'ALAP', 2: 'MSO', 3: 'MFO', 4: 'SNET', 5: 'SNLT', 6: 'FNET', 7: 'FNLT' };
     tasks.forEach((t) => {
@@ -288,6 +304,7 @@
       const as = (g(t, 'ActualStart') || '').slice(0, 10), af = (g(t, 'ActualFinish') || '').slice(0, 10);
       if (as) a.as = as; if (af) a.af = af; if (as && !af) a.rd = durDays(g(t, 'RemainingDuration'));
       const ct = CTR[g(t, 'ConstraintType')]; if (ct) a.cstr = { t: ct, d: (g(t, 'ConstraintDate') || '').slice(0, 10) };
+      const cal = calOf(g(t, 'CalendarUID')); if (cal) a.calId = cal;
       uidMap[uid] = a.id; acts.push(a);
       Array.from(t.getElementsByTagName('PredecessorLink')).forEach((l) => rels.push({ pu: g(l, 'PredecessorUID'), succ: a.id, type: ({ 0: 'FF', 1: 'FS', 2: 'SF', 3: 'SS' })[g(l, 'Type')] || 'FS', lag: Math.round((Number(g(l, 'LinkLag')) || 0) / 4800) }));
     });
@@ -296,7 +313,8 @@
     acts.forEach((a) => { if (a.type === 'finish' && !R.some((r) => r.succ === a.id)) a.type = 'start'; });
     const start = (g(doc.documentElement, 'StartDate') || '').slice(0, 10) || U.isoOf(U.todayDn());
     const status = (g(doc.documentElement, 'StatusDate') || '').slice(0, 10);
-    return { project: { code: projName.slice(0, 20), name: projName, plannedStart: start, mustFinish: '', dataDate: status || U.isoOf(U.dnOf(start) - 1), wbs, activities: acts, rels: R }, calendars: [], resources: [], codeTypes: [], report, counts: { attività: acts.length, legami: R.length, wbs: wbs.length } };
+    const pcal = Array.from(doc.documentElement.children).find((x) => x.tagName === 'CalendarUID');
+    return { project: { code: projName.slice(0, 20), name: projName, plannedStart: start, mustFinish: '', dataDate: status || U.isoOf(U.dnOf(start) - 1), wbs, activities: acts, rels: R, calXid: pcal ? pcal.textContent : '' }, calendars, resources: [], codeTypes: [], report, counts: { attività: acts.length, legami: R.length, wbs: wbs.length, calendari: calendars.length } };
   }
 
   M.Exchange = { toXer, parseXer, xerToProject, toP6Xml, toMspXml, parseMsp };

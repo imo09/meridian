@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>meridian 2.0 - verifiche su dispositivi e programmi reali</title>
+<style>
+  :root { --bg: #f6f3ee; --card: #ffffff; --fg: #1d2433; --muted: #6b7280; --line: #e5e0d8; --acc: #e8661c; --ok: #1f7a4d; --okbg: #e3f3ea; --warn: #8a5a00; --warnbg: #fdf0d5; --bad: #b42318; --badbg: #fde4e1; --na: #4b5563; --nabg: #eceff3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 5; background: #1d2433; color: #fff; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 700; }
+  header .sp { flex: 1; }
+  .bar { height: 8px; width: 160px; background: #3a4356; border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--acc); width: 0; }
+  .cnt { font-size: 13px; color: #cfd5e0; }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; font-size: 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); padding: 8px 12px; min-height: 40px; cursor: pointer; }
+  header button { background: #2c3446; color: #fff; border-color: #3a4356; }
+  header button.pri { background: var(--acc); border-color: var(--acc); }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+  .intro, .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  .intro p { margin: 6px 0; }
+  .intro label { display: block; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  input[type="text"], textarea { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; color: var(--fg); }
+  textarea { min-height: 64px; resize: vertical; }
+  h2 { font-size: 18px; margin: 22px 0 10px; }
+  .card h3 { font-size: 15px; margin: 0 0 4px; }
+  .card .id { font: 12px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+  .card .how { color: var(--muted); font-size: 14px; margin: 4px 0 10px; }
+  .card.ok { border-left: 5px solid var(--ok); }
+  .card.note { border-left: 5px solid var(--warn); }
+  .card.ko { border-left: 5px solid var(--bad); }
+  .card.na { border-left: 5px solid var(--na); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .seg button { font-size: 13px; padding: 6px 10px; }
+  .seg button[aria-pressed="true"][data-v="ok"] { background: var(--okbg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+  .seg button[aria-pressed="true"][data-v="note"] { background: var(--warnbg); border-color: var(--warn); color: var(--warn); font-weight: 700; }
+  .seg button[aria-pressed="true"][data-v="ko"] { background: var(--badbg); border-color: var(--bad); color: var(--bad); font-weight: 700; }
+  .seg button[aria-pressed="true"][data-v="na"] { background: var(--nabg); border-color: var(--na); color: var(--na); font-weight: 700; }
+  .row2 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .small { font-size: 12px; color: var(--muted); }
+  .filtro { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+  .filtro button[aria-pressed="true"] { border-color: var(--acc); color: var(--acc); font-weight: 700; }
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1d2433; color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.on { opacity: 1; }
+  #stampa { display: none; }
+  @media (min-width: 700px) { .row2 { grid-template-columns: 220px 1fr; } }
+  @media (max-width: 699px) { header { padding: 8px 12px; } header h1 { font-size: 14px; } header button { font-size: 13px; padding: 6px 9px; min-height: 36px; } .bar { width: 110px; } }
+  @media print {
+    header, main, #toast { display: none !important; }
+    #stampa { display: block; font: 11pt/1.35 system-ui, sans-serif; color: #000; }
+    #stampa h1 { font-size: 15pt; margin: 0 0 4pt; }
+    #stampa h2 { font-size: 12pt; margin: 12pt 0 4pt; }
+    #stampa table { width: 100%; border-collapse: collapse; }
+    #stampa th, #stampa td { border: 1px solid #999; padding: 3pt 5pt; text-align: left; vertical-align: top; font-size: 9.5pt; }
+    #stampa th { background: #eee; }
+    #stampa tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>meridian 2.0 - verifiche reali</h1>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <span class="cnt" id="cnt"></span>
+  <span class="sp"></span>
+  <div class="acts">
+    <button type="button" class="pri" id="b-copia">Copia il resoconto</button>
+    <button type="button" id="b-scarica">Scarica il resoconto</button>
+    <button type="button" id="b-stampa">Stampa o PDF</button>
+  </div>
+</header>
+<main>
+  <section class="intro">
+    <p><b>Come si usa.</b> Per ogni prova scegli l'esito, scrivi dispositivo o programma (con la versione, se la sai) e le note. Le scelte restano salvate in questo browser anche se chiudi la pagina.</p>
+    <p><b>Prima di cominciare.</b> Apri meridian, in Impostazioni › Interfaccia scegli il livello Esperto, poi in Amministrazione › Dati e backup premi <b>Carica i progetti di collaudo</b>. Per le prove usa Polo scolastico, Piattaforma gestionale web e Convegno nazionale.</p>
+    <p><b>Alla fine.</b> Premi <b>Copia il resoconto</b> e incolla il testo nella chat, oppure <b>Scarica il resoconto</b> (file .md da allegare) o <b>Stampa o PDF</b>. Per un problema descrivi cosa hai fatto, cosa ti aspettavi e cosa è successo; gli screenshot si allegano a parte, con il codice della prova nel nome (es. B03.png).</p>
+    <p class="small">Per passare da un dispositivo all'altro: <button type="button" id="b-esporta">Salva lo stato in un file</button> <button type="button" id="b-importa">Riprendi da un file</button> <input type="file" id="f-importa" accept=".json" hidden> <button type="button" id="b-azzera">Azzera tutto</button></p>
+    <label for="chi">Chi esegue le prove</label><input type="text" id="chi" placeholder="Nome">
+    <div class="filtro" role="group" aria-label="Mostra"><button type="button" data-f="tutte" aria-pressed="true">Tutte</button><button type="button" data-f="dafare" aria-pressed="false">Da fare</button><button type="button" data-f="problemi" aria-pressed="false">Con problemi o note</button></div>
+  </section>
+  <div id="lista"></div>
+</main>
+<div id="stampa"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+  /* prove della scheda T-90: [codice, gruppo, titolo, dispositivo suggerito, come si fa] */
+  var GRUPPI = { A: 'Browser sui computer', B: 'Tablet', C: 'Telefono e scambio con il computer', D: 'Assistente IA', E: 'Excel', F: 'Formati di scambio', G: 'PDF e stampa', H: 'Uso senza connessione e dati' };
+  var PROVE = [
+    ['A01', 'A', 'Avvio, splash e logo', 'Windows, Chrome', 'Apri meridian: la splash compare senza lampi di colori sbagliati, poi il logo e il nome nella barra superiore.'],
+    ['A02', 'A', 'Cinque palette', 'Windows, Chrome', 'Impostazioni › Aspetto: prova le cinque palette; colori leggibili, favicon e colore del browser seguono la palette.'],
+    ['A03', 'A', 'Pannelli e finestra separata', 'Windows, Chrome', 'Nel Gantt apri Dettagli, Cronologia e Guida; agganciali a destra e in basso, fissali con la puntina; apri un pannello in finestra separata e controlla che segua la selezione.'],
+    ['A04', 'A', 'Stampa del Report mensile in PDF', 'Windows, Chrome', 'Stampe › pacchetto Report mensile di avanzamento › Scarica: il PDF si apre, con indice e pagine leggibili.'],
+    ['A05', 'A', 'Avvio, palette, pannelli, finestra separata, stampe', 'Windows, Edge', 'Le stesse prove da A01 a A04 su Edge.'],
+    ['A06', 'A', 'Avvio, palette, pannelli, finestra separata, stampe', 'Mac, Safari', 'Le stesse prove da A01 a A04 su Safari.'],
+    ['A07', 'A', 'Avvio, palette, pannelli, finestra separata, stampe', 'Firefox', 'Le stesse prove da A01 a A04 su Firefox.'],
+    ['A08', 'A', 'Lavoro di tutti i giorni sul Polo scolastico', 'computer a scelta', 'Ctrl+F per cercare un\'attività, modifica di una durata nella cella, selezione di più durate con la Somma nella barra di stato, F9, Ctrl+Z e Ctrl+Y: tutto risponde subito.'],
+    ['B01', 'B', 'Tocco prolungato per i menu contestuali', 'iPad, Safari', 'Tieni il dito fermo su una riga o una barra del Gantt: dopo mezzo secondo si apre il menu contestuale.'],
+    ['B02', 'B', 'Gesti con il dito nel Gantt', 'iPad, Safari', 'Tieni premuto e poi muovi una barra (sposta), trascina il bordo destro (durata), muovi subito il dito (scorrimento senza modifiche).'],
+    ['B03', 'B', 'Tabella e foglio dei Dettagli', 'iPad, Safari', 'Tocco su una cella = cella attiva, doppio tocco = modifica; il pannello Dettagli compare come foglio dal basso e si chiude trascinandolo giù.'],
+    ['B04', 'B', 'Modulo da campo con foto', 'iPad, Safari', 'Avanzamento › Modulo da campo: compila una scheda, aggiungi una foto dalla fotocamera, Controlla e invia.'],
+    ['B05', 'B', 'App installata', 'iPad, Safari', 'Condividi › Aggiungi a schermata Home; apri l\'app dall\'icona: si apre a tutto schermo con logo e splash.'],
+    ['C01', 'C', 'Quattro schede del telefono', 'telefono', 'Sintesi, Programma, Avanzamento, Altro: testi leggibili, niente esce dallo schermo, pulsanti comodi da toccare.'],
+    ['C02', 'C', 'Programma: Focus, ricerca e Gantt in orizzontale', 'telefono', 'Scegli un Focus, cerca A1030 (sul progetto dimostrativo), apri i dettagli; ruota il telefono: Gantt semplificato, scala con due dita.'],
+    ['C03', 'C', 'Aggiornamento da campo senza rete', 'telefono', 'In modalità aereo aggiorna un\'attività e premi Invia: "1 in coda"; riattiva la rete: la coda si svuota.'],
+    ['C04', 'C', 'Approvazione dalla campanella', 'telefono', 'Campanella in alto: approva un inserimento da campo; l\'attività risulta aggiornata.'],
+    ['C05', 'C', 'Report mensile in PDF dal telefono', 'telefono', 'Altro › Crea il report mensile: il PDF si scarica e si apre.'],
+    ['C06', 'C', 'Dal computer al telefono', 'computer e telefono', 'Sul computer Avanzamento › Modulo da campo › Prepara per il telefono; manda il file al telefono; sul telefono Altro › Ricevi progetto: messaggio con codice, data date e numero di attività.'],
+    ['C07', 'C', 'Dal telefono al computer', 'telefono e computer', 'Sul telefono aggiorna un\'attività, poi Altro › Invia avanzamento (condividi o scarica il file); sul computer Scambio dati › Importa: anteprima con Prima, Dopo, Esito; Importa, Approva, F9.'],
+    ['C08', 'C', 'Splash e logo', 'telefono e tablet', 'All\'avvio splash e logo corretti, anche con l\'app installata.'],
+    ['D01', 'D', 'Aggiornare l\'avanzamento da appunti', 'assistente a scelta', 'Scambio dati › Assistente IA › prompt "Aggiornare l\'avanzamento da appunti": copia prompt e dati, aggiungi due righe di appunti, riporta la risposta. Si reimporta senza correzioni a mano? I dubbi sono sensati? Incolla anche la risposta nelle note o allegala.'],
+    ['D02', 'D', 'Creare un programma', 'assistente a scelta', 'Prompt per creare un programma da una descrizione: la risposta si importa e il programma ha attività e legami sensati.'],
+    ['D03', 'D', 'Relazione', 'assistente a scelta', 'Prompt della relazione: i numeri della relazione (fine, SPI, CPI, costi) coincidono con quelli dell\'app.'],
+    ['E01', 'E', 'Esportazioni aperte in Excel', 'Excel', 'Apri tutte le esportazioni Excel (vista attività, modello completo, prezzi, costi, stampe con xlsx): numeri sommabili, date riconosciute come date.'],
+    ['E02', 'E', 'Elenco prezzi esportato e reimportato', 'Excel', 'Esporta l\'elenco prezzi, cambia un prezzo in Excel, reincollalo: la voce si aggiorna.'],
+    ['E03', 'E', 'Da meridian a Excel', 'Excel', 'Copia un intervallo di celle e un risultato della barra di stato e incollali in Excel: numeri e date corretti.'],
+    ['E04', 'E', 'Da Excel a meridian', 'Excel', 'Copia celle da Excel e incollale nella tabella del Gantt: i valori entrano nelle celle giuste.'],
+    ['F01', 'F', 'XER esportato e aperto', 'programma che legge XER', 'Scambio dati › XER: il file si apre nel programma, con date, legami e durate come in meridian.'],
+    ['F02', 'F', 'PMXML esportato e aperto', 'programma che legge PMXML', 'Scambio dati › PMXML: il file si apre nel programma.'],
+    ['F03', 'F', 'MSPDI esportato e aperto', 'programma che legge MSPDI', 'Scambio dati › MSPDI (XML): il file si apre nel programma, con calendari e attività.'],
+    ['F04', 'F', 'XER e MSPDI di altri programmi importati', 'meridian', 'Importa in meridian un file XER e uno MSPDI creati da altri programmi: il progetto si apre e si schedula.'],
+    ['G01', 'G', 'Report mensile stampato in A4', 'stampante', 'Stampa su carta il Report mensile: margini, testi e tabelle leggibili.'],
+    ['G02', 'G', 'Gantt stampato in A3', 'stampante', 'Stampe › Gantt in A3 orizzontale su carta.'],
+    ['G03', 'G', 'PDF con i dati reimportato su un altro computer', 'due computer', 'Stampa con "Includi i dati del progetto", porta il PDF su un altro computer, Scambio dati › Importa: stessa fine e stessi totali.'],
+    ['H01', 'H', 'Uso senza connessione dell\'app installata', 'computer', 'Installa l\'app (Installa nel browser), chiudi la rete, riaprila: funziona, compresi PDF e caratteri.'],
+    ['H02', 'H', 'Versione portable', 'computer', 'Estrai lo zip in una cartella e apri index.html senza connessione: si apre e funziona.'],
+    ['H03', 'H', 'Database reale della 1.0', 'computer', 'Amministrazione › Ripristina un backup JSON della 1.0: si apre migrato; fine del progetto, SPI, CPI e costi uguali a prima (scrivi i valori prima e dopo nelle note).'],
+    ['H04', 'H', 'Due utenti sullo stesso computer', 'computer', 'Cambia utente: palette, disposizione dei pannelli e preferenze restano separate per ognuno.']
+  ];
+  var ESITI = [['ok', 'Superata'], ['note', 'Superata con note'], ['ko', 'Non superata'], ['na', 'Non eseguibile']];
+  var KEY = 'meridian.verifiche-reali.v1';
+  var st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+  st.prove = st.prove || {};
+  var filtro = 'tutte';
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var salva = function () { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* */ } conta(); };
+  var toast = function (t) { var el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 2200); };
+  var di = function (c) { return st.prove[c] || (st.prove[c] = { esito: '', disp: '', note: '' }); };
+  var oggi = function () { var d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); };
+
+  function disegna() {
+    var h = '', g0 = '';
+    PROVE.forEach(function (p) {
+      var d = di(p[0]);
+      if (filtro === 'dafare' && d.esito) return;
+      if (filtro === 'problemi' && !(d.esito === 'ko' || d.esito === 'note' || (d.note && d.esito !== 'ok'))) return;
+      if (p[1] !== g0) { g0 = p[1]; h += '<h2>' + esc(p[1] + ' - ' + GRUPPI[p[1]]) + '</h2>'; }
+      h += '<section class="card ' + (d.esito || '') + '" data-c="' + p[0] + '"><span class="id">' + p[0] + '</span><h3>' + esc(p[2]) + '</h3><p class="how">' + esc(p[4]) + '</p>' +
+        '<div class="seg" role="group" aria-label="Esito di ' + p[0] + '">' + ESITI.map(function (e) { return '<button type="button" data-v="' + e[0] + '" aria-pressed="' + (d.esito === e[0]) + '">' + e[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="row2"><input type="text" data-k="disp" value="' + esc(d.disp) + '" placeholder="' + esc(p[3]) + '" aria-label="Dispositivo o programma di ' + p[0] + '"><textarea data-k="note" placeholder="Note: cosa hai fatto, cosa ti aspettavi, cosa è successo" aria-label="Note di ' + p[0] + '">' + esc(d.note) + '</textarea></div>' +
+        (d.data ? '<p class="small">Esito del ' + esc(d.data) + '</p>' : '') + '</section>';
+    });
+    $('#lista').innerHTML = h || '<p class="intro">Nessuna prova in questo elenco.</p>';
+    conta();
+  }
+  function conta() {
+    var fatte = PROVE.filter(function (p) { return di(p[0]).esito; }).length;
+    $('#cnt').textContent = fatte + ' di ' + PROVE.length + ' prove';
+    $('#bar').style.width = Math.round((fatte / PROVE.length) * 100) + '%';
+  }
+  /* resoconto in Markdown, da incollare nella chat o allegare */
+  function resoconto() {
+    var nome = function (v) { var e = ESITI.filter(function (x) { return x[0] === v; })[0]; return e ? e[1] : 'da fare'; };
+    var n = { ok: 0, note: 0, ko: 0, na: 0, '': 0 };
+    PROVE.forEach(function (p) { n[di(p[0]).esito || '']++; });
+    var r = ['# meridian 2.0 - esito delle verifiche reali (T-90)', '', 'Eseguite da: ' + (st.chi || '-') + ' - resoconto del ' + oggi(), '',
+      'Superate ' + n.ok + ', con note ' + n.note + ', non superate ' + n.ko + ', non eseguibili ' + n.na + ', da fare ' + n[''] + ' (su ' + PROVE.length + ').', ''];
+    Object.keys(GRUPPI).forEach(function (g) {
+      r.push('## ' + g + ' - ' + GRUPPI[g], '', '| Codice | Prova | Esito | Data | Dispositivo o programma | Note |', '|---|---|---|---|---|---|');
+      PROVE.filter(function (p) { return p[1] === g; }).forEach(function (p) { var d = di(p[0]); r.push('| ' + p[0] + ' | ' + p[2] + ' | ' + nome(d.esito) + ' | ' + (d.data || '') + ' | ' + String(d.disp || '').replace(/\|/g, '/') + ' | ' + String(d.note || '').replace(/\|/g, '/').replace(/\s*\n\s*/g, ' / ') + ' |'); });
+      r.push('');
+    });
+    return r.join('\n');
+  }
+  function stampa() {
+    var md = resoconto().split('\n'), h = '', inT = false;
+    md.forEach(function (l) {
+      if (/^\|---/.test(l)) return;
+      if (/^\|/.test(l)) { var c = l.slice(1, -1).split(' | '); if (!inT) { h += '<table><tr>' + c.map(function (x) { return '<th>' + esc(x.trim()) + '</th>'; }).join('') + '</tr>'; inT = true; } else h += '<tr>' + c.map(function (x) { return '<td>' + esc(x.trim()) + '</td>'; }).join('') + '</tr>'; return; }
+      if (inT) { h += '</table>'; inT = false; }
+      if (/^# /.test(l)) h += '<h1>' + esc(l.slice(2)) + '</h1>'; else if (/^## /.test(l)) h += '<h2>' + esc(l.slice(3)) + '</h2>'; else if (l.trim()) h += '<p>' + esc(l) + '</p>';
+    });
+    if (inT) h += '</table>';
+    $('#stampa').innerHTML = h;
+    window.print();
+  }
+  function scarica(nome, testo, tipo) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([testo], { type: tipo })); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+  $('#lista').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.seg button'); if (!b) return;
+    var c = b.closest('.card').getAttribute('data-c'), d = di(c), v = b.getAttribute('data-v');
+    d.esito = d.esito === v ? '' : v; d.data = d.esito ? oggi() : '';
+    salva(); disegna();
+  });
+  $('#lista').addEventListener('input', function (ev) {
+    var el = ev.target, k = el.getAttribute('data-k'); if (!k) return;
+    di(el.closest('.card').getAttribute('data-c'))[k] = el.value; salva();
+  });
+  $('#chi').value = st.chi || '';
+  $('#chi').addEventListener('input', function () { st.chi = this.value; salva(); });
+  document.querySelectorAll('.filtro button').forEach(function (b) { b.addEventListener('click', function () { filtro = b.getAttribute('data-f'); document.querySelectorAll('.filtro button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); disegna(); }); });
+  $('#b-copia').addEventListener('click', function () {
+    var t = resoconto();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast('Resoconto copiato: incollalo nella chat.'); }, function () { scarica('verifiche-reali-esito.md', t, 'text/markdown'); toast('Copia non permessa: resoconto scaricato.'); });
+    else { scarica('verifiche-reali-esito.md', t, 'text/markdown'); toast('Resoconto scaricato.'); }
+  });
+  $('#b-scarica').addEventListener('click', function () { scarica('verifiche-reali-esito.md', resoconto(), 'text/markdown'); toast('Resoconto scaricato.'); });
+  $('#b-stampa').addEventListener('click', stampa);
+  $('#b-esporta').addEventListener('click', function () { scarica('verifiche-reali-stato.json', JSON.stringify(st), 'application/json'); toast('Stato salvato in un file: aprilo da "Riprendi da un file" sull\'altro dispositivo.'); });
+  $('#b-importa').addEventListener('click', function () { $('#f-importa').click(); });
+  $('#f-importa').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var x = JSON.parse(r.result); if (!x || !x.prove) throw new Error('file non valido');
+        /* unione: per ogni prova vale quella con un esito; le note si sommano se diverse */
+        Object.keys(x.prove).forEach(function (c) { var a = di(c), b = x.prove[c]; if (!a.esito && b.esito) { a.esito = b.esito; a.data = b.data; } if (b.disp && !a.disp) a.disp = b.disp; if (b.note && a.note !== b.note) a.note = a.note ? a.note + ' / ' + b.note : b.note; });
+        if (x.chi && !st.chi) st.chi = x.chi;
+        salva(); $('#chi').value = st.chi || ''; disegna(); toast('Stato ripreso dal file e unito a quello di questo dispositivo.');
+      } catch (e) { toast('File non letto: ' + e.message); }
+    };
+    r.readAsText(f); this.value = '';
+  });
+  $('#b-azzera').addEventListener('click', function () { if (confirm('Azzerare tutti gli esiti e le note di questo dispositivo?')) { st = { prove: {} }; salva(); $('#chi').value = ''; disegna(); } });
+  disegna();
+})();
+</script>
+</body>
+</html>

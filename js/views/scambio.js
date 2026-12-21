@@ -232,6 +232,7 @@
         if (/"format"\s*:\s*"meridian-aggiornamento"/.test(raw) && M.Views.assistente) { M.Views.assistente.review(raw); return; }
         let dati = null;
         try { dati = JSON.parse(raw); } catch (e) { throw new Error('il file non contiene dati leggibili'); }
+        if (dati && dati.format === 'meridian-campo') { fieldPreview(dati, file.name); return; }
         if (!dati || dati.format !== 'meridian-progetto') throw new Error('il file .json non è un progetto meridian');
         return await transferImport(dati);
       }
@@ -247,6 +248,24 @@
       if (/"format"\s*:\s*"meridian-aggiornamento"/.test(text) && M.Views.assistente) { M.Views.assistente.review(text); return; }
       return Paste.open(text, 'activities');
     } catch (e) { console.error(e); UI.toast('Import non riuscito: ' + e.message, 'bad'); }
+  }
+  /* avanzamento dal telefono (meridian-campo): anteprima riga per riga, poi Importa aggiunge gli inserimenti da approvare */
+  function fieldPreview(dati, name) {
+    if (!S.can('exchange') && !S.can('approve')) { UI.toast('Il tuo ruolo non permette di importare.', 'warn'); return; }
+    const AV = M.Views.avanzamento;
+    const chk = AV.fieldFileCheck(dati);
+    const rows = chk.rows.map((r) => {
+      const bad = r.issues.filter((x) => x.lvl === 'bad'), warn = r.issues.filter((x) => x.lvl !== 'bad');
+      const why = (xs) => xs.map((x) => '<div class="small">' + esc(x.t) + '</div>').join('');
+      const esito = bad.length ? UI.chip('Non importato', 'bad') + why(bad) : UI.chip(warn.length ? 'Da importare, con avviso' : 'Da importare', warn.length ? 'warn' : 'ok') + why(warn);
+      return '<tr class="' + (bad.length ? 'ko' : '') + '"><td><span class="mono">' + esc(r.code) + '</span> ' + esc(r.name) + (r.e.note ? '<br><span class="small muted">' + esc(r.e.note) + '</span>' : '') + ((r.e.photos || []).length ? '<br><span class="small muted">' + r.e.photos.length + (r.e.photos.length === 1 ? ' foto' : ' foto') + '</span>' : '') + '</td><td class="small">' + esc(r.before || '-') + '</td><td class="small"><b>' + esc(r.after) + '</b></td><td style="white-space:normal;min-width:280px">' + esito + '</td></tr>';
+    }).join('');
+    const pj = dati.project || {};
+    M.Views.scambio._field = { dati, name };
+    UI.modal({ title: 'Avanzamento dal telefono: ' + (pj.code || ''), info: 'fieldFile', xwide: true,
+      body: '<p>File <b class="mono">' + esc(name || '') + '</b>, mandato da ' + esc(dati.by || '-') + ' il ' + U.fts(dati.at) + ': ' + chk.rows.length + (chk.rows.length === 1 ? ' inserimento' : ' inserimenti') + '. Gli inserimenti importati arrivano come Inviato e si approvano come gli altri: il programma non cambia prima dell\'approvazione.</p>' +
+        UI.table(['Attività', 'Prima', 'Dopo', 'Esito'], [rows], { cls: 'compact as-rev', empty: 'Nessun inserimento nel file' }),
+      foot: '<span class="small muted">' + chk.valid + ' da importare, ' + (chk.rows.length - chk.valid) + ' esclusi</span><span class="sp"></span><button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="fieldImport"' + (chk.valid ? '' : ' disabled') + '>Importa</button>' });
   }
   /* progetto meridian (.json): importa come copia e mostra cosa è stato aggiunto e cosa saltato */
   async function transferImport(dati) {
@@ -283,11 +302,16 @@
         UI.card('Progetto meridian', '<ul class="actions"><li><span><b>Progetto meridian (.json)</b>: il progetto con i calendari, le risorse, i codici, le curve e i conti di costo che usa; si reimporta come copia</span><button type="button" class="btn sm" data-a="exportJson">JSON</button></li></ul>', { style: 'flex:1 1 320px' }) +
         UI.card('Formati di scambio', '<ul class="actions"><li><span><b>XER</b>: progetto, calendari, WBS, attività, legami, risorse, assegnazioni, spese, codici</span><button type="button" class="btn sm" data-a="exportXer">XER</button></li><li><span><b>PMXML (XML)</b>, versione semplificata: progetto, WBS, attività, legami e calendari</span><button type="button" class="btn sm" data-a="exportP6xml">XML</button></li><li><span><b>MSPDI (XML)</b>: progetto, attività, legami e calendari. I file .mpp non sono supportati.</span><button type="button" class="btn sm" data-a="exportMsp">XML</button></li></ul><p class="help">Ogni export segnala cosa non è rappresentabile. Nessuna promessa di round trip perfetto con XER.</p>', { info: 'export', style: 'flex:1 1 420px' }) +
         UI.card('PDF e immagini', '<ul class="actions"><li><span><b>PDF della vista</b>: apre il Centro stampe con il Gantt o il reticolo della vista corrente</span><button type="button" class="btn sm" data-a="printView">PDF</button></li><li><span><b>Immagine del Gantt</b> (PNG)</span><button type="button" class="btn sm" data-a="ganttPng">PNG</button></li><li><span><b>Immagine del reticolo</b>: dal Reticolo, pulsante Immagine</span><a class="btn sm" href="#/programma/reticolo">Apri</a></li></ul>', { style: 'flex:1 1 320px' }) + '</div>';
-      const imp = UI.card('Import guidato', '<div class="drop" id="drop"><p>' + UI.ic('up', 28) + '</p><p><b>Trascina qui un file</b> oppure scegli</p><input type="file" id="imp-file" accept=".xer,.xml,.xlsx,.csv,.txt,.json,.pdf" aria-label="Scegli il file da importare"' + (can ? '' : ' disabled') + '><p class="help">XER, MSPDI (XML), Excel (.xlsx), CSV, progetto meridian (.json), PDF di meridian con i dati del progetto e risposte dell\'Assistente IA (meridian-aggiornamento, con anteprima). Mappatura delle colonne, anteprima, errori per cella, simulazione a vuoto, unione per ID attività o nuovo progetto, report finale di ciò che non è stato importato.</p></div><div class="acts"><button type="button" class="btn" data-a="pasteOpen"' + (can ? '' : ' disabled') + '>' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') + '</div>', { info: 'import' }) +
+      const imp = UI.card('Import guidato', '<div class="drop" id="drop"><p>' + UI.ic('up', 28) + '</p><p><b>Trascina qui un file</b> oppure scegli</p><input type="file" id="imp-file" accept=".xer,.xml,.xlsx,.csv,.txt,.json,.pdf" aria-label="Scegli il file da importare"' + (can ? '' : ' disabled') + '><p class="help">XER, MSPDI (XML), Excel (.xlsx), CSV, progetto meridian (.json), PDF di meridian con i dati del progetto e risposte dell\'Assistente IA (meridian-aggiornamento, con anteprima), avanzamento dal telefono (meridian-campo, con anteprima). Mappatura delle colonne, anteprima, errori per cella, simulazione a vuoto, unione per ID attività o nuovo progetto, report finale di ciò che non è stato importato.</p></div><div class="acts"><button type="button" class="btn" data-a="pasteOpen"' + (can ? '' : ' disabled') + '>' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') + '</div>', { info: 'import' }) +
         UI.card('Ritorno da Excel', '<p>Esporta una vista o il modello, modifica i campi in Excel e reimporta: meridian abbina le righe per ID attività e aggiorna solo i campi presenti. I campi calcolati (date Early e Late, float) vengono ignorati.</p><p class="help">Per eliminare attività usa meridian: l\'import aggiorna o aggiunge, non cancella.</p>');
-      return '<div class="head"><div><p class="ey">' + esc(p.code) + '</p><h1>Scambio dati</h1><p class="sub">Import, export e copia-incolla con Excel, CSV e i formati XER, PMXML e MSPDI.</p></div></div>' + (t === 'export' ? exp : imp);
+      /* l'ultimo export usato è in evidenza (S.pref('recent.lastChoices').export) */
+      const last = M.App.recall('export');
+      const expL = last ? exp.replace('class="btn sm" data-a="' + last + '"', 'class="btn-p sm" data-a="' + last + '" title="Ultimo export usato"') : exp;
+      return '<div class="head"><div><p class="ey">' + esc(p.code) + '</p><h1>Scambio dati</h1><p class="sub">Import, export e copia-incolla con Excel, CSV e i formati XER, PMXML e MSPDI.</p></div></div>' + (t === 'export' ? '<div data-exp="1">' + expL + '</div>' : imp);
     },
     after() {
+      const ex = document.querySelector('[data-exp]');
+      if (ex) ex.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (b) M.App.remember('export', b.getAttribute('data-a')); }, true);
       const f = document.getElementById('imp-file'); if (f) f.addEventListener('change', () => { if (f.files[0]) importFile(f.files[0]); });
       const d = document.getElementById('drop'); if (d) { d.addEventListener('dragover', (e) => { e.preventDefault(); d.classList.add('over'); }); d.addEventListener('dragleave', () => d.classList.remove('over')); d.addEventListener('drop', (e) => { e.preventDefault(); d.classList.remove('over'); if (e.dataTransfer.files[0]) importFile(e.dataTransfer.files[0]); }); }
     },
@@ -302,6 +326,12 @@
     exportTemplate() { fullTemplate(); },
     exportCsv() { const ctx = VH.ctx(); const f = VH.fieldsAll(); const ks = ['code', 'name', 'wbs', 'od', 'rd', 'start', 'finish', 'as', 'af', 'pct', 'tf', 'preds']; const rows = [ks.map((k) => f[k].label)].concat(ctx.p.activities.map((a) => ks.map((k) => VH.cellValueForExcel(f[k], ctx, a)))); U.download(U.slug(ctx.p.code) + '_attivita.csv', M.Zip.toCsv(rows), 'text/csv'); },
     transferOpen(el) { UI.closeModal(); M.A.openProject(el); },
+    fieldImport() {
+      const f = M.Views.scambio._field; if (!f) return;
+      const r = M.Views.avanzamento.fieldFileImport(f.dati, f.name);
+      M.Views.scambio._field = null; UI.closeModal();
+      UI.toast(r.added + (r.added === 1 ? ' inserimento da campo importato' : ' inserimenti da campo importati') + ': si approvano in Avanzamento › Inserimento e approvazioni o dalla campanella.', r.added ? 'ok' : 'info');
+    },
     async exportJson() {
       const p = S.P();
       try { const dati = await M.Transfer.exportProject(p); U.download(U.slug(p.code) + '.meridian.json', new Blob([JSON.stringify(dati)], { type: 'application/json' })); UI.toast('Progetto esportato con i dati comuni che usa.', 'ok'); }
@@ -325,7 +355,9 @@
       res.resources.forEach((r) => { const ex = S.db.resources.find((x) => !x.group && (x.code === r.code || x.name === r.name)); if (ex) resMap[r.id] = ex.id; else { S.db.resources.push({ id: r.id, code: r.code, name: r.name, type: r.type, parent: r.type === 'Labor' ? 'g_lab' : r.type === 'Nonlabor' ? 'g_nl' : 'g_mat', unit: r.unit, price: r.price, defUpd: r.defUpd, maxUpd: r.maxUpd, calId: 'cal5' }); resMap[r.id] = r.id; } });
       res.codeTypes.forEach((t) => { const ex = S.db.codeTypes.find((x) => x.id === t.id); if (!ex) S.db.codeTypes.push(t); else t.values.forEach((v) => { if (!ex.values.some((y) => y.code === v.code)) ex.values.push(v); }); });
       res.project.activities.forEach((a) => { if (a.calId) a.calId = calMap[a.calId] || a.calId; (a.assign || []).forEach((x) => { x.resId = resMap[x.resId] || x.resId; }); });
-      const pcal = res.project.calXid ? (res.calendars.find((c) => c.xid === res.project.calXid) || {}).id : null;
+      /* calendario del progetto: anche lui passa dalla mappa dei calendari già presenti */
+      const pcal0 = res.project.calXid ? (res.calendars.find((c) => c.xid === res.project.calXid) || {}).id : null;
+      const pcal = pcal0 ? calMap[pcal0] || pcal0 : null;
       if (mode === 'merge') {
         let rep = { ok: 0, created: 0, errors: [], skipped: [] };
         S.mutate((w) => {

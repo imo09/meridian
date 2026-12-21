@@ -99,7 +99,7 @@
       const a = ctx.byId.get(e.actId); if (!a) return '';
       const v = Object.assign(curVals(a), e.values, { finished: !!e.values.af, started: e.values.started !== undefined ? e.values.started : !!e.values.as });
       const iss = validate(p, a, v, DD);
-      const u = S.db.users.find((x) => x.id === e.by) || { name: e.by };
+      const u = S.db.users.find((x) => x.id === e.by) || { name: e.byName || e.by };
       const w = windowInfo(p, e.at);
       return '<tr data-ctx="act" data-id="' + esc(a.id) + '"><td><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '</td><td>' + esc(u.name) + '<br><span class="small muted">' + U.fts(e.at) + '</span></td><td class="small">' + (v.as ? 'inizio ' + U.fd(v.as) + '<br>' : '') + (v.af ? 'fine ' + U.fd(v.af) + '<br>' : '') + '% ' + U.num(v.pct) + ', rim. ' + (v.rd || 0) + ' g</td><td class="small">' + esc(e.note || '') + (e.photos && e.photos.length ? '<div class="thumbs">' + e.photos.map((ph) => '<img ' + (ph.photoId ? 'data-asset="' + esc(ph.photoId) + '"' : 'src="' + ph.src + '"') + ' alt="Foto del ' + U.fd(ph.date) + '" title="Foto del ' + U.fd(ph.date) + '">').join('') + '</div>' : '') + '</td><td>' + (w.open ? '' : UI.chip('fuori finestra: proposta', 'warn') + ' ') + (iss.length ? iss.map((x) => UI.chip(x.t, x.lvl)).join(' ') : UI.chip('Coerente', 'ok')) + '</td><td>' + UI.chip(e.status, e.status === 'Approvato' ? 'ok' : e.status === 'Respinto' ? 'bad' : e.status === 'Bozza' ? 'neutral' : 'info') + (e.reason ? '<br><span class="small">' + esc(e.reason) + '</span>' : '') + '</td><td>' + (e.status === 'Inviato' && can ? '<button type="button" class="btn sm" data-a="peApprove" data-id="' + e.id + '"' + (iss.some((x) => x.lvl === 'bad') ? ' disabled title="Correggi gli errori prima di approvare"' : '') + '>Approva</button><button type="button" class="btn sm" data-a="peReject" data-id="' + e.id + '">Respingi</button>' : '') + '</td></tr>';
     });
@@ -108,13 +108,18 @@
       UI.card('Proposte di modifica dal campo', UI.table(['Tipo', 'Proposta', 'Da', 'Stato', ''], props, { empty: 'Nessuna proposta' }), { info: 'proposals' });
   }
 
+  /* attività aperte all'inserimento da campo: in corso e prossime (entro 45 giorni dalla data date) */
+  function fieldList(ctx) {
+    const DD = U.dnOf(ctx.p.dataDate);
+    return ctx.p.activities.filter((a) => !a.af && a.type !== 'wbs' && a.type !== 'loe' && !M.CPM.isMile(a)).filter((a) => { const r = ctx.s.acts[a.id]; return a.as || (r && r.es <= DD + 45); });
+  }
   /* modulo da tablet per l'inserimento da campo */
   function fieldForm(ctx) {
     const p = ctx.p, DD = U.dnOf(p.dataDate);
     const w = windowInfo(p);
-    const list = p.activities.filter((a) => !a.af && a.type !== 'wbs' && a.type !== 'loe' && !M.CPM.isMile(a)).filter((a) => { const r = ctx.s.acts[a.id]; return a.as || (r && r.es <= DD + 45); });
+    const list = fieldList(ctx);
     const drafts = (p.progress || []).filter((x) => x.status === 'Bozza' && x.by === S.user().id);
-    return '<div class="fieldhead">' + (w.open ? UI.chip('Finestra aperta fino al ' + U.fd(w.to), 'ok') : UI.chip('Finestra chiusa (' + U.fd(w.from) + ' - ' + U.fd(w.to) + '): gli inserimenti diventano proposte da approvare', 'warn')) + UI.i('window') + (navigator.onLine ? '' : UI.chip('Offline: gli inserimenti restano in coda', 'warn')) + '<span class="muted small">' + L('cutoff') + ' ' + U.fd(w.cut) + ' - inserimenti come ' + esc(S.user().name) + '</span></div><div class="fcards">' + list.map((a) => {
+    return '<div class="fieldhead">' + (w.open ? UI.chip('Finestra aperta fino al ' + U.fd(w.to), 'ok') : UI.chip('Finestra chiusa (' + U.fd(w.from) + ' - ' + U.fd(w.to) + '): gli inserimenti diventano proposte da approvare', 'warn')) + UI.i('window') + (navigator.onLine ? '' : UI.chip('Offline: gli inserimenti restano in coda', 'warn')) + '<span class="muted small">' + L('cutoff') + ' ' + U.fd(w.cut) + ' - inserimenti come ' + esc(S.user().name) + '</span><span class="sp"></span><button type="button" class="btn sm" data-a="phonePrepare" title="Scarica il progetto e la finestra di inserimento in un file da aprire sul telefono">' + UI.ic('phone', 15) + 'Prepara per il telefono</button>' + UI.i('fieldFile') + '</div><div class="fcards">' + list.map((a) => {
       const d = drafts.find((x) => x.actId === a.id); const v = Object.assign(curVals(a), d ? d.values : {});
       return '<form class="fcard" data-id="' + esc(a.id) + '" onsubmit="return false"><h3><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '</h3><p class="small muted">' + (a.as ? 'In corso dal ' + U.fd(a.as) : 'Prevista dal ' + U.fd((ctx.s.acts[a.id] || {}).es)) + (d ? ' - bozza salvata' : '') + '</p>' +
         '<label class="tgl"><input type="checkbox" name="started"' + (v.started ? ' checked' : '') + '> Iniziata</label><label class="fld">Data inizio reale<input class="inp" type="date" name="as" value="' + esc(v.as || '') + '" max="' + U.isoOf(DD) + '"></label>' +
@@ -123,6 +128,79 @@
         '<label class="fld">Nota<textarea class="inp" name="note" rows="2" placeholder="Cosa è successo nel periodo">' + esc(d ? d.note || '' : '') + '</textarea></label><label class="fld">Foto<input class="inp" type="file" name="photo" accept="image/*" capture="environment"></label>' +
         '<div class="acts"><button type="button" class="btn" data-a="feDraft">Salva bozza</button><button type="button" class="btn-p" data-a="feCheck">Controlla e invia</button><button type="button" class="btn sm" data-a="fePropose">Proponi modifica</button></div></form>';
     }).join('') + '</div>';
+  }
+
+  /* modulo da campo sul telefono: elenco delle attività aperte, poi una scheda per attività con Bozza e Invia */
+  function phoneField(ctx) {
+    const p = ctx.p, DD = U.dnOf(p.dataDate), w = windowInfo(p);
+    const can = S.role().caps.includes('progress');
+    const queue = S.outbox().filter((x) => x.projectId === p.id).length;
+    const mine = (p.progress || []).filter((x) => x.by === S.user().id);
+    const head = '<section class="mcd mfh"><p class="ey">Finestra di inserimento ' + UI.i('window') + '</p><p>' + (w.open ? UI.chip('Aperta', 'ok') + ' fino al ' + U.fd(w.to) : UI.chip('Chiusa', 'warn') + ' (' + U.fd(w.from) + ' - ' + U.fd(w.to) + '): gli inserimenti diventano proposte') + '</p>' +
+      '<p class="m2">' + L('cutoff') + ' ' + U.fd(w.cut) + ' - inserimenti come ' + esc(S.user().name) + '</p>' +
+      (navigator.onLine ? '' : '<p>' + UI.chip('Senza connessione', 'warn') + ' gli invii restano in coda</p>') + (queue ? '<p class="mq">' + UI.ic('wifiOff', 16) + '<b>' + queue + ' in coda</b>: ' + (navigator.onLine ? '<button type="button" class="lnk" data-a="syncOutbox">invia ora</button>' : 'partono al ritorno della rete') + '</p>' : '') + '</section>';
+    if (!can) return head + '<p class="mempty">Il tuo ruolo non permette inserimenti da campo.</p>';
+    const list = fieldList(ctx);
+    const a = list.find((x) => x.id === S.ui.mAct);
+    if (!a) {
+      const st = (x) => { const e = mine.filter((y) => y.actId === x.id).sort((y, z) => (y.at < z.at ? 1 : -1))[0]; return e ? UI.chip(e.status === 'Bozza' ? 'Bozza' : e.status, e.status === 'Bozza' ? 'neutral' : e.status === 'Respinto' ? 'bad' : e.status === 'Approvato' ? 'ok' : 'info') : ''; };
+      return head + '<h2 class="mh">Attività da aggiornare</h2>' + (list.length ? '<ul class="mlist">' + list.map((x) => { const r = ctx.s.acts[x.id] || {}; return '<li><button type="button" class="mrow" data-a="mFieldOpen" data-id="' + esc(x.id) + '"><i style="background:' + (x.as ? 'var(--g-actual)' : 'var(--g-remaining)') + '" aria-hidden="true"></i><span class="mt"><span class="m1">' + '<span class="mono">' + esc(x.code) + '</span> ' + esc(x.name) + '</span><span class="m2">' + (x.as ? 'In corso dal ' + U.fd(x.as) + ' - ' + U.pct(Number(x.pct) || 0) : 'Prevista dal ' + U.fd(r.es)) + '</span></span><span class="mr">' + st(x) + UI.ic('chevR', 18) + '</span></button></li>'; }).join('') + '</ul>' : '<p class="mempty">Nessuna attività in corso o prossima: niente da aggiornare in questo periodo.</p>');
+    }
+    const d = mine.find((x) => x.status === 'Bozza' && x.actId === a.id);
+    const v = Object.assign(curVals(a), d ? d.values : {});
+    const r = ctx.s.acts[a.id] || {};
+    return '<button type="button" class="btn mback" data-a="mFieldOpen" data-id="">' + UI.ic('chevL', 18) + 'Tutte le attività</button>' +
+      '<form class="mcd mform" data-id="' + esc(a.id) + '" onsubmit="return false"><h2 class="mh"><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '</h2><p class="m2">' + (a.as ? 'In corso dal ' + U.fd(a.as) : 'Prevista dal ' + U.fd(r.es)) + (d ? ' - bozza salvata' : '') + '</p>' +
+      '<div class="mgrid"><label class="fld">' + L('as') + '<input class="inp" type="date" name="as" value="' + esc(v.as || '') + '" max="' + U.isoOf(DD) + '"></label><label class="fld">' + L('af') + '<input class="inp" type="date" name="af" value="' + esc(v.af || '') + '" max="' + U.isoOf(DD) + '"></label></div>' +
+      '<div class="fld">' + L('physPct') + '<div class="mpct"><input type="range" name="pctr" min="0" max="100" step="1" value="' + v.pct + '" aria-label="' + esc(L('physPct')) + ' (cursore)"><input class="inp" type="number" name="pct" min="0" max="100" step="1" value="' + v.pct + '" inputmode="decimal" aria-label="' + esc(L('physPct')) + '"></div></div>' +
+      '<label class="fld">' + L('rd') + ' (giorni)<input class="inp" type="number" name="rd" min="0" value="' + (v.rd || 0) + '" inputmode="numeric"></label>' +
+      '<label class="fld">Nota<textarea class="inp" name="note" rows="3" placeholder="Cosa è successo nel periodo">' + esc(d ? d.note || '' : '') + '</textarea></label>' +
+      '<label class="fld">Foto<input class="inp" type="file" name="photo" accept="image/*" capture="environment"></label>' +
+      '<div class="mact"><button type="button" class="btn" data-a="feDraft">Salva bozza</button><button type="button" class="btn-p" data-a="feCheck">' + UI.ic('check', 18) + 'Invia</button></div></form>';
+  }
+
+  /* file del telefono (meridian-campo): controllo riga per riga prima dell'importazione */
+  const valText = (v) => [v.as ? 'inizio ' + U.fd(v.as) : '', v.af ? 'fine ' + U.fd(v.af) : '', U.pct(Number(v.pct) || 0), 'rim. ' + (v.rd || 0) + ' g'].filter(Boolean).join(', ');
+  function fieldFileCheck(dati) {
+    if (!dati || dati.format !== 'meridian-campo') throw new Error('il file non è un avanzamento dal telefono');
+    if (dati.version !== 1) throw new Error('versione del file non supportata (' + dati.version + ', attesa 1)');
+    const pj = dati.project || {};
+    const p = S.proj(pj.id);
+    const rows = (dati.entries || []).map((e) => {
+      const issues = [];
+      const a = p ? p.activities.find((x) => x.id === e.actId) : null;
+      if (!p) issues.push({ lvl: 'bad', t: 'progetto diverso: ' + (pj.code || pj.id || '?') + ' non è in questo archivio' });
+      else if (!a) issues.push({ lvl: 'bad', t: 'attività mancante' + (e.actCode ? ' (' + e.actCode + ')' : '') });
+      else if ((p.progress || []).some((x) => x.id === e.id)) issues.push({ lvl: 'bad', t: 'già importato' });
+      let before = '', after = '';
+      if (a) {
+        const v = Object.assign(curVals(a), e.values || {}, { finished: !!(e.values || {}).af, started: (e.values || {}).started !== undefined ? e.values.started : !!(e.values || {}).as });
+        before = valText(curVals(a)); after = valText(v);
+        if (!issues.length) {
+          if (!windowInfo(p, e.at).open) issues.push({ lvl: 'warn', t: 'fuori finestra: diventa una proposta' });
+          validate(p, a, v, U.dnOf(p.dataDate)).forEach((x) => issues.push(x));
+        }
+      } else after = valText(e.values || {});
+      const ok = !issues.some((x) => x.lvl === 'bad');
+      return { e, a, code: a ? a.code : e.actCode || e.actId, name: a ? a.name : '', before, after, issues, ok };
+    });
+    return { p, rows, valid: rows.filter((r) => r.ok).length };
+  }
+  /* aggiunge gli inserimenti validi come Inviato, con origine campo-file; nessuna modifica al programma prima dell'approvazione */
+  function fieldFileImport(dati, name) {
+    const chk = fieldFileCheck(dati);
+    const p = chk.p; if (!p) return { added: 0, rows: chk.rows };
+    const ok = chk.rows.filter((r) => r.ok);
+    if (!ok.length) return { added: 0, rows: chk.rows };
+    p.progress = p.progress || [];
+    ok.forEach((r) => {
+      const e = U.clone(r.e); delete e.sentAt; delete e.onPc; delete e.actCode;
+      p.progress.push(Object.assign(e, { status: 'Inviato', origin: 'campo-file', importedAt: U.nowStamp(), outOfWindow: !windowInfo(p, e.at).open }));
+    });
+    S.addLog(p, { label: 'Inserimenti da campo dal file' + (name ? ' ' + name : '') + ': ' + ok.length + ' (' + ok.map((r) => r.code).join(', ') + ')', origin: 'import', changes: ok.map((r) => ({ type: 'act', id: r.a.id, code: r.a.code, field: 'Inserimento da campo', before: r.before, after: r.after })) });
+    S.save();
+    S.emit('change');
+    return { added: ok.length, rows: chk.rows };
   }
 
   M.Views.avanzamento = {
@@ -182,12 +260,14 @@
       ob.forEach((e) => { const p = S.proj(e.projectId); if (!p) return; const w = windowInfo(p, e.at); p.progress = p.progress || []; p.progress.push(Object.assign({}, e.entry, { outOfWindow: !w.open, synced: U.nowStamp() })); n++; });
       S.setOutbox([]); S.save(); UI.toast(n + ' inserimenti sincronizzati e validati con l\'ora in cui sono stati fatti.', 'ok'); M.App.render(true);
     },
-    validate, curVals, windowInfo
+    validate, curVals, windowInfo, fieldList, phoneField, fieldFileCheck, fieldFileImport, valText
   };
 
   function readForm(form) {
     const f = (n) => form.querySelector('[name="' + n + '"]');
-    const v = { started: f('started').checked, as: f('as').value, finished: f('finished').checked, af: f('af').value, pct: Number(f('pct').value) || 0, rd: Number(f('rd').value) || 0 };
+    /* sul telefono non ci sono le caselle Iniziata e Finita: valgono le date */
+    const ck = (n, alt) => (f(n) ? f(n).checked : alt);
+    const v = { started: ck('started', !!f('as').value), as: f('as').value, finished: ck('finished', !!f('af').value), af: f('af').value, pct: Number(f('pct').value) || 0, rd: Number(f('rd').value) || 0 };
     if (!v.started) { v.as = ''; v.pct = 0; }
     if (v.finished) { v.rd = 0; v.pct = 100; } else v.af = '';
     return { v, note: f('note').value, file: f('photo').files && f('photo').files[0] };
@@ -206,7 +286,9 @@
     return shrink(r.file).then((ph) => (ph && ph.blob ? M.Storage.putAsset(ph.blob, { kind: 'foto', actId: id }).then((photoId) => ({ photoId })).catch(() => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res({ src: fr.result }); fr.onerror = () => res(null); fr.readAsDataURL(ph.blob); })) : ph)).then((ph) => {
       const entry = { id: U.uid('pg'), actId: id, by: S.user().id, at: U.nowStamp(), status, values: r.v, note: r.note, photos: ph ? [Object.assign(ph, { date: U.isoOf(U.todayDn()) })] : [] };
       const p = S.confirmed();
-      if (!navigator.onLine && status === 'Inviato') { const ob = S.outbox(); ob.push({ projectId: p.id, at: entry.at, entry }); S.setOutbox(ob); UI.toast('Sei offline: inserimento messo in coda. Verrà validato alla sincronizzazione.', 'warn'); M.App.render(true); return; }
+      /* sul telefono, dopo l'invio si torna all'elenco */
+      if (status === 'Inviato' && M.App.isPhone()) { S.ui.mAct = null; S.saveUi(); }
+      if (!navigator.onLine && status === 'Inviato') { const ob = S.outbox(); ob.push({ projectId: p.id, at: entry.at, entry }); S.setOutbox(ob); p.progress = (p.progress || []).filter((x) => !(x.status === 'Bozza' && x.actId === id && x.by === entry.by)); S.save(); UI.toast('Sei offline: inserimento messo in coda. Verrà validato alla sincronizzazione.', 'warn'); M.App.render(true); return; }
       p.progress = (p.progress || []).filter((x) => !(x.status === 'Bozza' && x.actId === id && x.by === entry.by));
       const w = windowInfo(p);
       if (status === 'Inviato' && !w.open) entry.outOfWindow = true;
@@ -275,7 +357,17 @@
     },
     feProposeOk(el) { const id = el.getAttribute('data-id'); const k = U.$('#pp-k').value, t = U.$('#pp-t').value, d = Number(U.$('#pp-d').value); const c = S.confirmed(); c.proposals = c.proposals || []; c.proposals.push({ id: U.uid('pr'), by: S.user().id, at: U.nowStamp(), status: 'Inviata', kind: k, actId: id, text: (c.activities.find((x) => x.id === id) || {}).code + ': ' + (t || (k === 'durata' ? 'durata ' + d + ' g' : k)), payload: k === 'durata' ? { od: d } : null }); S.save(); UI.closeModal(); UI.toast('Proposta inviata al pianificatore.', 'ok'); M.App.render(true); },
     pNoteAdd() { const t = (U.$('#pnote') || {}).value; if (!t) return; const per = periodOf(U.dnOf(S.P().dataDate)); S.mutate((w) => { w.notes = w.notes || []; w.notes.push({ at: U.nowStamp(), by: S.user().name, text: t, period: per ? per.id : '' }); }, { affects: false, cap: 'progress' }); },
-    pasteProgress() { M.Paste.open('', 'progress'); }
+    pasteProgress() { M.Paste.open('', 'progress'); },
+    /* dal computer al telefono: progetto e finestra di inserimento in un file */
+    async phonePrepare() {
+      const p = S.confirmed();
+      try {
+        const dati = await M.Transfer.exportForPhone(p);
+        const name = U.slug(p.code) + '_campo_' + U.isoOf(U.todayDn()) + '.json';
+        U.download(name, new Blob([JSON.stringify(dati)], { type: 'application/json' }));
+        UI.toast('File ' + name + ' pronto: mandalo al telefono e aprilo da Altro › Ricevi progetto.', 'ok');
+      } catch (e) { UI.toast('File non preparato: ' + e.message, 'bad'); }
+    }
   });
 
   Object.assign(M.C, {

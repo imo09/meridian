@@ -90,7 +90,8 @@
     packagesHtml() {
       if (!M.PrintPkg) return '';
       const s = st(); const cur = M.Views.stampe.currentPackage();
-      const li = M.PrintPkg.list().map((p) => '<button type="button" class="li' + (cur && cur.id === p.id ? ' on' : '') + '" aria-pressed="' + !!(cur && cur.id === p.id) + '" data-a="prPkg" data-id="' + esc(p.id) + '">' + esc(p.name) + (p.builtIn ? (M.PrintPkg.modified(p) ? ' <span class="chip warn">modificato</span>' : ' <span class="chip info">predefinito</span>') : '') + '</button>').join('');
+      const last = M.App.recall('printPkg');
+      const li = M.PrintPkg.list().map((p) => '<button type="button" class="li' + (cur && cur.id === p.id ? ' on' : '') + '" aria-pressed="' + !!(cur && cur.id === p.id) + '" data-a="prPkg" data-id="' + esc(p.id) + '">' + esc(p.name) + (last === p.id && !(cur && cur.id === p.id) ? ' <span class="chip">ultimo usato</span>' : '') + (p.builtIn ? (M.PrintPkg.modified(p) ? ' <span class="chip warn">modificato</span>' : ' <span class="chip info">predefinito</span>') : '') + '</button>').join('');
       const b = (a, l, dis) => '<button type="button" class="btn sm" data-a="' + a + '"' + (dis ? ' disabled' : '') + '>' + l + '</button>';
       return '<div class="pr-pk list">' + li + '</div><div class="acts">' + b('pkgSave', cur ? 'Salva pacchetto' : 'Salva pacchetto...', !s.items.length) + b('pkgSaveNew', 'Salva come nuovo', !s.items.length) +
         (cur ? b('pkgDup', 'Duplica') + (cur.builtIn ? '' : b('pkgRen', 'Rinomina') + b('pkgDel', 'Elimina')) + (cur.builtIn && M.PrintPkg.modified(cur) ? b('pkgRestore', 'Ripristina originale') : '') : '') + '</div>' +
@@ -108,6 +109,7 @@
       }).filter(Boolean);
       s.tplId = M.PrintTpl.get(p.pageTemplateId) ? p.pageTemplateId : 'tpl-std-v';
       s.output = p.output || 'unico'; s.toc = p.toc !== false; s.embedData = !!p.embedData; s.pkgId = p.id;
+      M.App.remember('printPkg', p.id);
       save();
       if (missing.length) UI.toast('Focus non presente in questo progetto (' + missing.join(', ') + '): si usa "Programma completo".', 'warn');
     },

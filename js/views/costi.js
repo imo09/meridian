@@ -89,7 +89,7 @@
       { name: L('prod'), color: 'var(--c-5)', pts: rows.map((r, i) => (revK.has(r.key) && revK.get(r.key).prodCum !== null && r.key <= ddKey ? [i, revK.get(r.key).prodCum] : null)), w: 3, label: false }
     ], vline: ddi, vlabel: L('dataDate') + ' ' + U.fd(ctx.p.dataDate), marks: ddi >= 0 ? [{ x: ddi, y: ctx.ev.AC, color: 'var(--c-3)', label: L('ac') + ' ' + k(ctx.ev.AC) }, { x: ddi, y: ctx.ev.EV, color: 'var(--c-2)', label: L('ev') + ' ' + k(ctx.ev.EV), dy: 16 }, { x: ddi, y: ctx.ev.PV, color: 'var(--c-4)', label: L('pv') + ' ' + k(ctx.ev.PV), dy: -10, dx: 8, anchor: 'start' }] : [], aria: 'Curva economica cumulata' });
     let pv0 = 0, ac0 = 0, fc0 = 0;
-    const per = rows.map((r) => { const o = { key: r.key, pv: r.pv - pv0, ac: r.ac !== undefined ? r.ac - ac0 : null, fc: r.fc !== undefined && r.key > ddKey ? r.fc - fc0 : null }; pv0 = r.pv; if (r.ac !== undefined) ac0 = r.ac; if (r.fc !== undefined) fc0 = r.fc; return o; });
+    const per = rows.map((r) => { const o = { key: r.key, pv: r.pv - pv0, ac: r.ac !== undefined ? r.ac - ac0 : null, fc: r.fc !== undefined && r.key >= ddKey ? r.fc - (r.key === ddKey && r.ac !== undefined ? r.ac : fc0) : null }; pv0 = r.pv; if (r.ac !== undefined) ac0 = r.ac; if (r.fc !== undefined) fc0 = r.fc; return o; });
     const bars = UI.barChart({ w: 980, h: 240, labels, stacks: per.map((x) => [x.ac !== null ? x.ac : 0, x.fc !== null ? x.fc : 0]), colors: ['var(--c-3)', 'var(--c-3);fill-opacity:.35'], names: ['Consuntivo del mese', 'Previsione del mese'], line: per.map((x) => x.pv), lineName: 'Budget ' + low('baseline'), yFmt: (v) => U.num(v / 1000, 0) + ' k€', aria: 'Costi per mese' });
     return UI.card('Curva economica cumulata (k€)', chart + '<p class="help">' + VH.fillT('I valori sono scritti sulle curve. Previsione = {ac} alla {~dataDate} più {etc} (') + U.keur(ctx.ev.ETC) + ') distribuito come il lavoro rimanente sul programma corrente. ' + L('prodPlan') + ' e ' + low('prod') + ' sono i ricavi, nella stessa scala.</p>', { info: 'cashflow' }) + UI.card('Costi per mese', bars + UI.legend([['Consuntivo del mese', 'var(--c-3)'], ['Previsione del mese', 'var(--c-3)', 'opacity:.35'], ['Budget ' + low('baseline') + ' del mese', 'var(--top)', 'height:3px']]));
   }
@@ -122,7 +122,7 @@
     const out = new Map(); const inn = new Map();
     const add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
     let ac0 = 0, fc0 = 0;
-    rows.forEach((r) => { if (r.key <= ddKey && r.ac !== undefined) { add(out, r.key, r.ac - ac0); ac0 = r.ac; fc0 = r.ac; } else if (r.key > ddKey && r.fc !== undefined) { add(out, r.key, r.fc - fc0); fc0 = r.fc; } });
+    rows.forEach((r) => { if (r.key <= ddKey && r.ac !== undefined) { add(out, r.key, r.ac - ac0); ac0 = r.ac; fc0 = r.ac; if (r.key === ddKey && r.fc !== undefined) { add(out, r.key, r.fc - r.ac); fc0 = r.fc; } } else if (r.key > ddKey && r.fc !== undefined) { add(out, r.key, r.fc - fc0); fc0 = r.fc; } });
     /* entrate: produzione dei mesi passati, poi il resto dei ricavi distribuito come la produzione programmata dei mesi futuri */
     const rv = M.Revenue.project(p, ctx), cur = M.Revenue.curve(p, ctx);
     const pay = p.payDays === undefined ? 60 : Number(p.payDays) || 0;
@@ -196,7 +196,7 @@
     costSortOff() { S.ui.costSort = ''; S.saveUi(); M.App.render(true); },
     costDim(el) { S.ui.costDim = el.getAttribute('data-k'); S.saveUi(); M.App.render(true); },
     chgAdd() { S.mutate((w) => { w.changes = w.changes || []; w.changes.push({ id: 'V-' + String(w.changes.length + 1).padStart(2, '0'), type: 'Variante', title: 'Nuova variante', amount: 0, status: 'Proposta', date: U.isoOf(U.todayDn()) }); }, { cap: 'cost', affects: false }); },
-    chgDel(el) { const i = Number(el.getAttribute('data-i')); S.mutate((w) => { w.changes.splice(i, 1); }, { cap: 'cost', affects: false }); },
+    chgDel(el) { const i = Number(el.getAttribute('data-i')); const c = (S.P().changes || [])[i]; if (!c) return; if (S.mutate((w) => { w.changes.splice(i, 1); }, { cap: 'cost', affects: false, label: 'Elimina ' + c.id })) UI.toast('Eliminata ' + c.id + '.', 'ok', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } }); },
     costExport() {
       const ctx = VH.ctx(); const p = ctx.p;
       const head = ['ID attività', 'Attività', 'WBS', 'Impresa', 'Descrizione', 'Materiale', 'UM', 'Quantità', 'Costo unitario', 'Importo', 'Q.tà eseguita', 'Consuntivo', 'Distribuzione', 'Natura', 'Conto', 'Con manodopera'];

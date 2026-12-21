@@ -20,7 +20,7 @@ meridian by **nautargo** è una web app statica (HTML, CSS, JavaScript senza dip
 1. **"Fai il prossimo blocco", "prosegui", "continua"**: esegui tutti i task del prossimo blocco (o quelli rimasti, se era stato interrotto), senza fermarti tra un task e l'altro. È la richiesta normale: una sessione per blocco.
 2. **"Fai il blocco Bnn"** o **"Fai i prossimi due blocchi"**: come sopra, per quei blocchi.
 3. **Un task preciso (es. "fai T-27")**: solo quello, dopo aver controllato nel diario che i task da cui dipende siano fatti.
-4. Ci si ferma prima della fine del blocco solo se un task è bloccato (vedi sotto) o se la scheda chiede una conferma prima di cominciare (T-103).
+4. Ci si ferma prima della fine del blocco solo se un task è bloccato (vedi sotto) o se la scheda chiede una conferma prima di cominciare.
 
 ## Regole
 

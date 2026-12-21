@@ -2,14 +2,14 @@
 
 Tutto quello che serve per costruire la 2.0 è nel repository: questo foglio dice da dove ripartire.
 
-Aggiornato al 21/12/2026.
+Aggiornato al 21/12/2026 (sera).
 
 ## 1. Stato
 
-1. **Documentazione**: completa e decisa. Backlog, 107 task in 10 fasi raggruppati in 23 blocchi, riferimenti, progetti di collaudo, mock e file del logo.
-2. **Codice dell'app**: fatte le fasi da 0 a 8 (blocchi da B01 a B20 e T-84 di B21). Il prossimo è B21 da T-85 (inizio della fase 9).
+1. **Documentazione**: completa e decisa. Backlog, 108 task in 10 fasi raggruppati in 24 blocchi, riferimenti, progetti di collaudo, mock e file del logo.
+2. **Codice dell'app**: fatte le fasi da 0 a 8 (blocchi da B01 a B21) e, della fase 9, i blocchi B22 e B23 e il task T-97 di B24 (collaudo automatico tutto positivo, esito in [collaudo.md](collaudo.md)). Restano T-90, le prove su dispositivi e programmi reali da fare con chi segue il progetto (scheda pronta in [verifiche-reali.md](verifiche-reali.md)), e poi T-89, il rilascio della 2.0.
 3. **Avanzamento**: si legge in `docs/v2/diario.md`, che nasce con T-01 e si aggiorna a ogni task.
-4. **Decisioni aperte**: la verifica dei marchi (P-03 del backlog), che non blocca lo sviluppo, e le ipotesi su telefono e tablet (scheda T-103), da confermare quando si arriva a quel task.
+4. **Decisioni aperte**: la verifica dei marchi (P-03 del backlog), che non blocca lo sviluppo. Le ipotesi su telefono e tablet sono confermate (D-34, 21/12/2026) e hanno aggiunto il task T-108 e il blocco B24.
 5. **Revisione del 20/12/2026**: aggiunte le decisioni D-30 ... D-34 (barra di stato con i calcoli, Assistente IA, celle come un foglio, Programma compatto, telefono e tablet), otto task nuovi (T-98 ... T-105). Le schede dei task già eseguiti non cambiano: le correzioni al Programma e alla tabella sono nei task T-104 e T-98.
 
 ## 2. Dove si trova
@@ -21,7 +21,7 @@ Aggiornato al 21/12/2026.
 
 ## 3. Come procedere
 
-1. **Una sessione per blocco**: il lavoro è diviso in 23 blocchi in [blocchi.md](blocchi.md), dimensionati per stare in una sessione senza riassunti automatici del contesto.
+1. **Una sessione per blocco**: il lavoro è diviso in 24 blocchi in [blocchi.md](blocchi.md), dimensionati per stare in una sessione senza riassunti automatici del contesto.
 2. **Ogni task finisce** con le verifiche, la riga nel diario, un commit e il push: se la sessione si interrompe, non si perde nulla.
 3. **A fine fase**: `python3 tools/build.py` e commit di fase, dentro il blocco che chiude la fase. È il momento consigliato per dare un'occhiata all'app.
 4. **Ripresa**: la sessione successiva legge il diario e continua dal primo task non fatto.

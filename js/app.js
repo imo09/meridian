@@ -15,9 +15,19 @@
       const r = M.Router.parse('#/' + String(mod || 'portafoglio') + (sub ? '/' + sub : ''));
       r.params = params || {};
       const h = M.Router.build(r);
-      if (location.hash !== h) { App.saveState(); location.hash = h; } else App.render();
+      /* stesso indirizzo (es. la stessa attività cercata due volte): i parametri si applicano di nuovo */
+      if (location.hash !== h) { App.saveState(); location.hash = h; } else { App._lastHash = null; App.render(); }
     },
     viewName(r) { return M.Router.view(r || App.route()); },
+    /* ultime scelte in S.pref('recent.lastChoices'): sub (sottopagina per modulo), focus (Focus per progetto), export (formato di export), printPkg (pacchetto di stampa) */
+    recall(kind, key) { const v = (S.pref('recent.lastChoices') || {})[kind]; return key === undefined ? v : (v && typeof v === 'object' ? v[key] : undefined); },
+    remember(kind, key, value) {
+      const scalar = value === undefined, val = scalar ? key : value;
+      if ((scalar ? App.recall(kind) : App.recall(kind, key)) === val) return;
+      S.setPref('recent.lastChoices.' + kind + (scalar ? '' : '.' + key), val, { render: false });
+    },
+    /* sottopagina con cui si apre un modulo: l'ultima vista, altrimenti la prima */
+    lastSub(mod) { const subs = M.Router.subsReady(mod); const s = App.recall('sub', mod); return subs.includes(s) ? s : subs[0] || ''; },
     /* voce della barra laterale che corrisponde all'indirizzo: il modulo */
     navKey(r) { return r.mod; },
     /* sezione delle sottopagine aperta (S.pref('sidebar.open')) */
@@ -36,7 +46,7 @@
     crumb(r) {
       const bx = M.Nav.BOXES.find((b) => b.items.some(([m]) => m === r.mod));
       const parts = [];
-      if (bx) { const first = M.Nav.items(bx)[0]; parts.push([bx.title, first ? '#/' + first.mod : '']); }
+      if (bx) { const first = M.Nav.items(bx)[0]; parts.push([bx.title, first ? '#/' + first.mod + (M.Router.subsReady(first.mod).length > 1 ? '/' + App.lastSub(first.mod) : '') : '']); }
       if (r.mod === 'impostazioni') parts.push(['Impostazioni', '#/impostazioni']);
       else parts.push([M.Router.label(r.mod), '#/' + r.mod]);
       if (r.sub && M.Router.subsReady(r.mod).length > 1 && r.mod !== 'impostazioni') parts.push([M.Router.label(r.mod, r.sub), '']);
@@ -99,13 +109,23 @@
       App._sentPreview = on;
       if (M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'preview', on, projectId: S.db.activeProject }); } catch (e) { /* */ } }
     },
-    isPhone() { return S.ui.forcePhone || (window.matchMedia && window.matchMedia('(max-width: 640px)').matches); },
+    /* telefono sotto i 700 px di larghezza, anche ruotato (orizzontale con altezza sotto i 500 px); tablet da 700 a 1.180 px */
+    PHONE_MQ: '(max-width: 699px), (orientation: landscape) and (max-height: 499px) and (max-width: 999px)',
+    isPhone() { return !!S.ui.forcePhone || !!(window.matchMedia && window.matchMedia(App.PHONE_MQ).matches); },
+    /* sul telefono il programma è in sola lettura (S.can è sempre falso): l'approvazione degli inserimenti da campo passa dal ruolo */
+    phoneCan(cap) { const c = S.confirmed(); return S.role().caps.includes(cap) && !(c && c.status === 'BASE'); },
+    phoneDo(fn) { if (!S.phone) return fn(); S.phone = false; try { return fn(); } finally { S.phone = App.isPhone(); } },
+    isTablet() { return !App.isPhone() && !!(window.matchMedia && window.matchMedia('(min-width: 700px) and (max-width: 1180px)').matches); },
+    /* telefono ruotato: Gantt semplificato nella scheda Programma */
+    isLandscape() { return App.isPhone() && !!(window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 499px)').matches); },
 
     render(keepScroll) {
       UI.closePop(); UI.closeContext();
       if (M.Views.ricerca) M.Views.ricerca.close();
       const phone = App.isPhone();
       S.phone = phone;
+      document.body.classList.toggle('phone', phone);
+      document.body.classList.toggle('tablet', App.isTablet());
       const root = document.getElementById('app');
       const r = App.route();
       const first = (location.hash || '').replace(/^#\/?/, '').split(/[/?]/)[0];
@@ -115,12 +135,17 @@
       App.applyParams(r);
       if (App._lastMod !== r.mod) { if (M.Router.subsReady(r.mod).length > 1 && !App.navOpen(r.mod)) App.openSection(r.mod); App._lastMod = r.mod; }
       S.ui.route = r.mod + (r.sub ? '/' + r.sub : ''); S.saveUi();
+      if (r.sub && M.Router.subsReady(r.mod).length > 1) App.remember('sub', r.mod, r.sub);
       App.noteRecent();
       App.sendPreview();
       document.body.classList.toggle('expert', !!S.pref('expert'));
       document.body.classList.toggle('guide-off', S.pref('guide.level') !== 'completa');
       document.body.classList.toggle('compatta', S.pref('density') === 'compatta');
-      if (phone) { root.innerHTML = M.Views.mobile.render(); if (M.Views.mobile.after) M.Views.mobile.after(); if (M.Storage) M.Storage.fillImages(root); return; }
+      if (phone) {
+        root.innerHTML = M.Views.mobile.render(); if (M.Views.mobile.after) M.Views.mobile.after(); if (M.Storage) M.Storage.fillImages(root);
+        if (App._bellKeep) { App._bellKeep = false; const b = root.querySelector('[data-a="bellMenu"]'); if (b) M.A.bellMenu(b, null, true); }
+        return;
+      }
       const v = M.Views[App.viewName(r)] || M.Views.portafoglio;
       const scr = keepScroll ? App.saveScroll() : null;
       let main;
@@ -203,7 +228,7 @@
       if (c.status === 'BASE') status += '<span class="chip info big">Baseline: sola lettura</span>';
       const u = S.user();
       const proj = '<span class="psw"><button type="button" class="prjb" data-a="projMenu" aria-haspopup="menu" aria-label="Progetto aperto: ' + esc(c.code) + '. Cambia progetto" title="Cambia progetto">' + esc(c.code) + UI.ic('chevD', 13) + '</button>' +
-        '<small><a href="#/avanzamento/ciclo" title="Apri il ciclo del mese">' + esc(M.L('dataDate')) + ' ' + U.fd(p.dataDate) + '</a> - ' + esc(M.L('baseline')) + ' ' + esc(bl ? bl.code : 'nessuna') + '</small></span>' + UI.i('dataDate');
+        '<small title="' + esc(M.L('dataDate') + ' ' + U.fd(p.dataDate) + ' - ' + M.L('baseline') + ' ' + (bl ? bl.code : 'nessuna')) + '"><a href="#/avanzamento/ciclo" title="Apri il ciclo del mese">' + esc(M.L('dataDate')) + ' ' + U.fd(p.dataDate) + '</a> - ' + esc(M.L('baseline')) + ' ' + esc(bl ? bl.code : 'nessuna') + '</small></span>' + UI.i('dataDate');
       const ini = u.name.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
       return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="meridian, torna al portafoglio">' + M.Brand.lockup(17, 'dark', { by: true }) + '</a>' +
         proj + status + '<span class="sp"></span>' + App.topTools() +
@@ -258,7 +283,7 @@
         const has = subs.length > 1;
         const isOpen = has && App.navOpen(it.mod, r, open);
         const cnt = it.mod === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : '';
-        const link = '<a href="#/' + it.mod + (has ? '/' + subs[0] : '') + '" class="nv' + (r === it.mod ? ' on' : '') + (isOpen ? ' open' : '') + '"' + (r === it.mod && !has ? ' aria-current="page"' : '') + (has ? ' data-a="navMod" data-mod="' + it.mod + '"' : '') + '>' + UI.ic(it.icon, 17) + '<span>' + esc(it.label) + '</span>' + cnt + '</a>';
+        const link = '<a href="#/' + it.mod + (has ? '/' + App.lastSub(it.mod) : '') + '" class="nv' + (r === it.mod ? ' on' : '') + (isOpen ? ' open' : '') + '"' + (r === it.mod && !has ? ' aria-current="page"' : '') + (has ? ' data-a="navMod" data-mod="' + it.mod + '"' : '') + '>' + UI.ic(it.icon, 17) + '<span>' + esc(it.label) + '</span>' + cnt + '</a>';
         const arrow = has ? '<button type="button" class="nchv" data-a="navSec" data-mod="' + it.mod + '" aria-expanded="' + isOpen + '" aria-label="' + (isOpen ? 'Chiudi' : 'Apri') + ' ' + esc(it.label) + '">' + UI.ic(isOpen ? 'chevD' : 'chevR', 14) + '</button>' : '';
         const sec = isOpen ? '<div class="nsubs">' + subs.map((sb) => { const on = rt.mod === it.mod && rt.sub === sb; const lab = M.Router.label(it.mod, sb); return '<div class="nsrow" data-ctx="nav" data-path="' + it.mod + '/' + sb + '"><a href="#/' + it.mod + '/' + sb + '" class="nsub' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(lab) + '</a>' + star(it.mod + '/' + sb, lab) + '</div>'; }).join('') + '</div>' : '';
         return '<div class="nitem" data-ctx="nav" data-path="' + it.mod + '" data-box="' + boxId + '" data-key="' + it.mod + '"><div class="nrow">' + grip + link + star(it.mod, it.label) + arrow + '</div>' + sec + '</div>';
@@ -380,6 +405,16 @@
         UI.prompt('Nota della versione', 'Cosa cambia in questa versione (obbligatoria)', '', (note) => { if (!String(note || '').trim()) { UI.toast('La nota della versione è obbligatoria.', 'warn'); return; } M.A.f9({ note: String(note).trim() }); }, { ok: 'Schedula' });
         return;
       }
+      /* progetti grandi: prima l'indicatore di calcolo, poi la schedulazione (risposta entro 100 ms) */
+      const n = (c.activities || []).length;
+      if (n > 500 && !(el && el.now)) {
+        const note = el && el.note;
+        document.body.classList.add('busy');
+        const sb = document.querySelector('[data-a="f9"]'); if (sb) { sb.disabled = true; sb.setAttribute('aria-busy', 'true'); }
+        UI.toast('Calcolo di ' + U.int(n) + ' attività in corso...', 'info');
+        setTimeout(() => { document.body.classList.remove('busy'); M.A.f9({ note, now: true }); }, 30);
+        return;
+      }
       const before = c.sched && c.sched.finishDay;
       const r = S.f9(el && el.note);
       if (!r.ok) { UI.toast('Schedulazione non riuscita: ' + r.sched.errors + ' errori (loop). Apri il log.', 'bad'); App.go('schedula'); return; }
@@ -428,19 +463,25 @@
       const AV = M.Views.avanzamento;
       const user = (id) => (S.db.users.find((u) => u.id === id) || { name: id || '' }).name;
       const act = (id) => p.activities.find((a) => a.id === id);
-      const canA = S.can('approve'), canS = S.can('schedule');
-      const btns = (kind, id, can, code, why) => '<div class="bact">' + (can ? '<button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="ok" data-id="' + id + '"' + (why ? ' disabled title="' + esc(why) + '"' : '') + '>Approva</button><button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="no" data-id="' + id + '">Respingi</button>' : '') +
-        '<button type="button" class="btn sm" data-a="bellOpen" data-att="' + esc(code || '') + '">Apri</button></div>';
-      const ent = d.entries.map((e) => { const a = act(e.actId) || { code: '', name: '' }; return '<div class="bit"><span><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '</span><span class="muted">' + esc(user(e.by)) + ' - ' + U.fts(e.at) + '</span><span>' + esc(AV.entryText(e)) + '</span>' + btns('e', e.id, canA, a.code, (() => { const er = AV.entryErrors(e.id); return er.length ? 'Correggi gli errori prima di approvare: ' + er.join('; ') : ''; })()) + '</div>'; }).join('');
-      const prp = d.props.map((x) => { const a = act(x.actId); return '<div class="bit"><span>' + (a ? '<span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) : esc(x.kind)) + '</span><span class="muted">' + esc(user(x.by)) + ' - ' + U.fts(x.at) + '</span><span>' + esc(x.text) + '</span>' + btns('p', x.id, canS, a ? a.code : '') + '</div>'; }).join('');
-      const iss = d.issues.map((i) => '<div class="bit"><span><span class="mono">' + esc(i.id) + '</span> ' + esc(i.title) + '</span><span class="muted">Issue da soglia - ' + U.fd(i.created) + '</span><div class="bact"><a class="btn sm" href="#/controllo/issue-rischi">Apri</a></div></div>').join('');
-      const sys = (d.sys || []).map((x) => '<div class="bit"><span><b>' + esc(x.title) + '</b></span><span class="muted">' + esc(x.text) + '</span><div class="bact">' + (x.kind === 'backup' ? '<button type="button" class="btn sm" data-a="backup">Esporta ora</button>' : '') + '<a class="btn sm" href="#/amministrazione/dati">Dati e backup</a></div></div>').join('');
+      /* sul telefono si approvano solo gli inserimenti da campo; proposte di modifica dal computer */
+      const ph = App.isPhone();
+      const canA = ph ? App.phoneCan('approve') : S.can('approve'), canS = ph ? false : S.can('schedule');
+      const btns = (kind, id, can, code, why, aid) => '<div class="bact">' + (can ? '<button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="ok" data-id="' + id + '"' + (why ? ' disabled title="' + esc(why) + '"' : '') + '>Approva</button><button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="no" data-id="' + id + '">Respingi</button>' : '') +
+        '<button type="button" class="btn sm" data-a="bellOpen" data-att="' + esc(code || '') + '" data-id="' + esc(aid || '') + '">Apri</button></div>' + (ph && can && why ? '<span class="neg">' + esc(why) + '</span>' : '');
+      const ent = d.entries.map((e) => { const a = act(e.actId) || { code: '', name: '' }; const before = a.id ? AV.entryText({ values: AV.curVals(a) }) : ''; return '<div class="bit"><span><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '</span><span class="muted">' + esc(user(e.by)) + ' - ' + U.fts(e.at) + '</span>' + (before ? '<span class="bva"><span class="muted">Prima</span> ' + esc(before) + '</span>' : '') + '<span class="bva"><span class="muted">Dopo</span> <b>' + esc(AV.entryText(e)) + '</b></span>' + btns('e', e.id, canA, a.code, (() => { const er = AV.entryErrors(e.id); return er.length ? 'Correggi gli errori prima di approvare: ' + er.join('; ') : ''; })(), a.id) + '</div>'; }).join('');
+      const prp = d.props.map((x) => { const a = act(x.actId); return '<div class="bit"><span>' + (a ? '<span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) : esc(x.kind)) + '</span><span class="muted">' + esc(user(x.by)) + ' - ' + U.fts(x.at) + '</span><span>' + esc(x.text) + '</span>' + (ph ? '<span class="muted">Le proposte si approvano dal computer.</span>' : btns('p', x.id, canS, a ? a.code : '', '', a ? a.id : '')) + '</div>'; }).join('');
+      const iss = d.issues.map((i) => '<div class="bit"><span><span class="mono">' + esc(i.id) + '</span> ' + esc(i.title) + '</span><span class="muted">Issue da soglia - ' + U.fd(i.created) + '</span><div class="bact">' + (ph ? '<button type="button" class="btn sm" data-a="mTab" data-k="altro">Apri</button>' : '<a class="btn sm" href="#/controllo/issue-rischi">Apri</a>') + '</div></div>').join('');
+      const sys = (d.sys || []).map((x) => '<div class="bit"><span><b>' + esc(x.title) + '</b></span><span class="muted">' + esc(x.text) + '</span><div class="bact">' + (x.kind === 'backup' ? '<button type="button" class="btn sm" data-a="backup">Esporta ora</button>' : '') + (ph ? '' : '<a class="btn sm" href="#/amministrazione/dati">Dati e backup</a>') + '</div></div>').join('');
       UI.popover(el, '<b class="pt">Notifiche e approvazioni</b><div class="bell">' +
         (d.count ? (sys ? '<h3>Dati</h3>' + sys : '') + (ent ? '<h3>Inserimenti da campo</h3>' + ent : '') + (prp ? '<h3>Proposte di modifica</h3>' + prp : '') + (iss ? '<h3>Nuovi issue da soglia</h3>' + iss : '') : '<p class="muted">Niente in attesa.</p>') + '</div>');
       /* gli issue mostrati contano come visti: il contatore scende al prossimo disegno */
       if (d.issues.length) { const seen = Object.assign({}, S.pref('bell.seen') || {}); seen[p.id] = (seen[p.id] || []).concat(d.issues.map((i) => i.id)); S.setPref('bell.seen', seen, { render: false }); }
     },
     bellDo(el) {
+      if (App.isPhone()) { if (App.phoneCan('approve') && el.getAttribute('data-k') === 'e') App.phoneDo(() => M.A.bellAct(el)); return; }
+      M.A.bellAct(el);
+    },
+    bellAct(el) {
       const k = el.getAttribute('data-k'), ok = el.getAttribute('data-v') === 'ok', id = el.getAttribute('data-id');
       const AV = M.Views.avanzamento;
       const undo = { label: 'Annulla', run: () => { S.undoLast(); App.render(true); } };
@@ -450,10 +491,14 @@
       if (k === 'p') { App._bellKeep = true; if (AV.rejectProp(id)) done('Proposta respinta.'); else App._bellKeep = false; return; }
       UI.prompt('Respingi inserimento', 'Motivo (obbligatorio)', '', (reason) => {
         if (!reason) { UI.toast('Il motivo è obbligatorio.', 'warn'); return; }
-        App._bellKeep = true; if (AV.rejectEntry(id, reason)) done('Inserimento respinto.'); else App._bellKeep = false;
+        App._bellKeep = true; if (App.phoneDo(() => AV.rejectEntry(id, reason))) done('Inserimento respinto.'); else App._bellKeep = false;
       });
     },
-    bellOpen(el) { UI.closePop(); App.go('avanzamento', 'inserimento', { att: el.getAttribute('data-att') }); },
+    bellOpen(el) {
+      UI.closePop();
+      if (App.isPhone()) { S.ui.mTab = 'programma'; S.ui.mOpen = el.getAttribute('data-id') || null; S.saveUi(); App.render(); return; }
+      App.go('avanzamento', 'inserimento', { att: el.getAttribute('data-att') });
+    },
     userMenu(el) {
       const u = S.user();
       const html = '<b class="pt">Utente attivo</b><p class="small">I permessi dipendono dal ruolo e dal ramo OBS. Cambia utente per provare i ruoli.</p>' + S.db.users.map((x) => '<button type="button" class="menuit' + (x.id === u.id ? ' on' : '') + '" data-a="switchUser" data-id="' + x.id + '">' + esc(x.name) + ' <small>' + esc((S.ROLES[x.role] || {}).name || x.role) + '</small></button>').join('') + '<hr>' +
@@ -585,7 +630,12 @@
   M.Keys.register({ id: 'toggleSidebar', group: 'Navigazione', label: 'Barra laterale', keys: ['Ctrl+b'], when: () => !App.isPhone(), run: () => M.A.toggleSidebar() });
   window.addEventListener('beforeunload', (ev) => { if (S.saveTimer) S.flush(); if (S.inPreview()) { ev.preventDefault(); ev.returnValue = 'Anteprima non confermata'; return 'Anteprima non confermata'; } });
   let lastPhone = null;
-  window.addEventListener('resize', U.debounce(() => { const ph = App.isPhone(); if (ph !== lastPhone) { lastPhone = ph; App.render(); } }, 200));
+  let lastLand = null;
+  window.addEventListener('resize', U.debounce(() => {
+    const ph = App.isPhone(), ld = App.isLandscape();
+    document.body.classList.toggle('tablet', App.isTablet());
+    if (ph !== lastPhone || ld !== lastLand) { lastPhone = ph; lastLand = ld; App.render(); }
+  }, 200));
   window.addEventListener('online', () => { if (M.Views.avanzamento && M.Views.avanzamento.syncOutbox) M.Views.avanzamento.syncOutbox(true); });
 
   S.on((why) => {
@@ -623,7 +673,9 @@
   window.addEventListener('DOMContentLoaded', async () => {
     await S.init();
     M.Palettes.apply(S.pref('palette'));
-    lastPhone = App.isPhone();
+    lastPhone = App.isPhone(); lastLand = App.isLandscape();
+    /* tablet: righe Focus e Percorsi critici chiuse all'apertura */
+    if (App.isTablet()) { S.setPref('programma.focusOpen', false, { render: false }); S.setPref('programma.critOpen', false, { render: false }); }
     if (!location.hash) history.replaceState(null, '', '#/' + (S.ui.route || 'portafoglio'));
     const st0 = App.isSolo() ? null : App.navEnter();
     if (st0) { App._lastHash = location.hash; S.ui.sel = st0.sel; S.saveUi(); }

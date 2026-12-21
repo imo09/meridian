@@ -187,7 +187,7 @@
       const id = el.getAttribute('data-id');
       const t = Links.targets(type, id);
       const items = [{ label: 'Apri in...', icon: 'win', disabled: !t.length, reason: 'Nessuna destinazione per questa ' + NAMES[type], sub: t.map((d) => ({ label: d.label, title: d.run ? '' : 'Ctrl+clic: apri nella seconda finestra', run: (e) => Links.open(type, id, d.id, { newWindow: !!(e && (e.ctrlKey || e.metaKey)) }) })) }];
-      if (type === 'act') { const a = find('act', id); if (a) items.push({ sep: true }, { label: 'Copia ID', icon: 'copy', run: () => { try { navigator.clipboard.writeText(a.code); M.UI.toast('ID ' + a.code + ' copiato.', 'info'); } catch (e) { M.UI.toast(a.code, 'info'); } } }); }
+      if (type === 'act') { const a = find('act', id); if (a) items.push({ sep: true }, { label: 'Copia ID', icon: 'copy', run: () => { /* stessa scrittura della barra di stato: senza permesso del browser resta la copia interna, senza errori */ if (M.CellSel && M.CellSel.writeClip) M.CellSel.writeClip(a.code); M.UI.toast('ID ' + a.code + ' copiato.', 'info'); } }); }
       return items;
     });
   });

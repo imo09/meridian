@@ -112,6 +112,8 @@
 
   document.addEventListener('input', (ev) => { if (ev.target.id !== 'gsearch') return; clearTimeout(timer); const v = ev.target.value; timer = setTimeout(() => show(v), 120); });
   document.addEventListener('focusin', (ev) => { if (ev.target.id === 'gsearch') show(ev.target.value); });
+  /* il focus esce dal campo (Tab): l'elenco si chiude, così Invio torna alla pagina */
+  document.addEventListener('focusout', (ev) => { if (ev.target.id !== 'gsearch') return; setTimeout(() => { const a = document.activeElement; if (box && !(a && (a.id === 'gsearch' || (a.closest && a.closest('#gsearch-res'))))) close(); }, 0); });
   document.addEventListener('pointerdown', (ev) => { if (!box) return; if (ev.target.closest('#gsearch-res') || ev.target.id === 'gsearch') return; close(); });
   document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('.sri'); if (b) exec(Number(b.getAttribute('data-n'))); });
   window.addEventListener('resize', () => place());

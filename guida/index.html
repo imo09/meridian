@@ -278,14 +278,19 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <p><strong>Cosa succede</strong>: meridian si apre dai file sul disco, senza installazione e senza connessione. I dati restano nel browser di quel computer.</p>
 <div class="box warn"><span class="lab">Attenzione</span><p>Ogni browser tiene un archivio separato per ogni indirizzo: la versione portable, la versione online e un altro browser sullo stesso computer non vedono gli stessi dati. Per spostarli usa <strong>Backup</strong> e <strong>Ripristina</strong> (vedi <a href="#g-primi-passi-dati">1.2</a>).</p></div>
 
-<h4 id="g-primi-passi-aprire-telefono">Consultare meridian dal telefono</h4>
-<p><strong>Prima di cominciare</strong>: sul telefono meridian è in sola lettura; per modificare il programma serve un tablet o un computer.</p>
+<h4 id="g-primi-passi-aprire-telefono">Usare meridian dal telefono</h4>
+<p><strong>Prima di cominciare</strong>: sul telefono si consulta il programma, si aggiorna l'avanzamento da campo e si approvano gli inserimenti; struttura, legami, costi e stampe composte si modificano da tablet o computer.</p>
 <ol class="steps">
-  <li><div>Apri meridian dal telefono: compare la vista ridotta con le schede <strong>Sintesi</strong>, <strong>Programma</strong> e <strong>Controllo</strong> in basso.</div></li>
-  <li><div>Scegli il lavoro da consultare nel campo <strong>Progetto</strong> in alto.</div></li>
+  <li><div>Apri meridian dal telefono: in basso compaiono quattro schede, <strong>Sintesi</strong>, <strong>Programma</strong>, <strong>Avanzamento</strong> e <strong>Altro</strong>; in alto ci sono il codice del progetto, la data date e la campanella.</div></li>
+  <li><div>In <strong>Sintesi</strong> leggi la fine prevista con lo scostamento sulla baseline, gli indici SPI e CPI con il giudizio scritto, le attività in corso e le prossime critiche.</div></li>
+  <li><div>In <strong>Programma</strong> scegli un Focus e cerca per codice o nome; tocca una riga per i dettagli e premi <strong>Aggiorna</strong> per passare al modulo da campo di quell'attività. Con il telefono ruotato compare un Gantt semplificato: si scorre con il dito e si cambia scala (settimana, mese, trimestre) con due dita.</div></li>
+  <li><div>In <strong>Avanzamento</strong> scegli un'attività in corso o prossima, scrivi inizio, fine, percentuale (con il cursore o il numero), durata rimanente, una nota e, se serve, una foto; premi <strong>Salva bozza</strong> o <strong>Invia</strong>. Senza connessione l'invio resta in coda, con il contatore "n in coda", e parte da solo al ritorno della rete.</div></li>
+  <li><div>Se il tuo ruolo lo permette, apri la campanella e approva o respingi gli inserimenti da campo: ogni voce mostra l'attività, i valori prima e dopo, l'autore e la data.</div></li>
+  <li><div>In <strong>Altro</strong> cambi progetto, leggi il Controllo (indici con il giudizio, soglie superate, issue aperti), copi o condividi il prompt con i dati per l'Assistente IA e crei il report mensile in PDF.</div></li>
   <li><div>Per vedere come appare sul telefono mentre sei al computer, apri <span class="path">Impostazioni › Interfaccia</span> e premi <strong>Vista telefono</strong>; per uscire premi <strong>Torna alla vista completa</strong>.</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: nulla cambia nei dati; la vista telefono mostra sempre la versione confermata del programma.</p>
+<p><strong>Cosa succede</strong>: gli inserimenti inviati arrivano al pianificatore come gli altri e cambiano il programma solo dopo l'approvazione; le schede Sintesi, Programma e Altro mostrano sempre la versione confermata.</p>
+<div class="box note"><span class="lab">Nota</span><p>Sul tablet meridian è completo: il pannello Dettagli sale dal basso e si chiude trascinandolo giù, un doppio tocco modifica una cella, la maniglia della cella attiva seleziona un intervallo e sul Gantt si tiene premuto per un attimo prima di trascinare (un tocco lungo apre il menu).</p></div>
 
 <h3 id="g-primi-passi-dati"><span class="n">1.2</span>Dati nel browser e backup</h3>
 <p>meridian non usa un server: tutti i dati stanno nell'archivio del browser di questo dispositivo (IndexedDB) e si salvano da soli dopo ogni modifica. Con più schede aperte, ogni scheda riceve subito i salvataggi delle altre. Il backup è l'unico modo per avere una copia fuori dal browser.</p>
@@ -1242,7 +1247,19 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 </ol>
 <p><strong>Cosa succede</strong>: senza rete l'inserimento resta in coda sul dispositivo, con il messaggio "Sei offline: inserimento messo in coda". Alla sincronizzazione arriva al pianificatore e la finestra si controlla con l'ora in cui è stato fatto, non con l'ora dell'invio. Se premi <strong>Sincronizza</strong> ancora senza rete, la coda resta dov'è.</p>
 <div class="box warn"><span class="lab">Attenzione</span><p>La coda vive solo in quel dispositivo e in quel browser: non cancellare i dati del browser prima di aver sincronizzato (<a href="#g-primi-passi-dati">paragrafo 1.2</a>).</p></div>
-<div class="box"><span class="lab">Sul telefono</span><p>Sul telefono meridian è in sola lettura, con le schede Sintesi, Programma e Controllo. Per inserire l'avanzamento usa il tablet o il computer.</p></div>
+<div class="box"><span class="lab">Sul telefono</span><p>Sul telefono la scheda <strong>Avanzamento</strong> ha lo stesso modulo, con un'attività per volta: <strong>Salva bozza</strong> e <strong>Invia</strong> (<a href="#g-primi-passi-aprire-telefono">paragrafo 1.1</a>).</p></div>
+
+<h4 id="g-avanzamento-telefono">Dal telefono al computer</h4>
+<p><strong>Prima di cominciare</strong>: serve quando telefono e computer non usano lo stesso browser. Non c'è un server: il progetto va al telefono con un file e l'avanzamento torna al computer con un altro file, mandati come preferisci (posta, messaggi, cartella condivisa).</p>
+<ol class="steps">
+  <li><div>Sul computer apri <span class="path">Avanzamento › Modulo da campo</span> e premi <strong>Prepara per il telefono</strong>: si scarica il file <span class="mono">ED-A_2026-10-31_campo_2026-11-02.json</span> con il progetto e la finestra di inserimento. Mandalo al telefono.</div></li>
+  <li><div>Sul telefono apri <strong>Altro</strong>, premi <strong>Ricevi progetto</strong> e scegli il file: il messaggio dice per esempio "ED-A_2026-10-31 ricevuto: data date 31/10/26, 19 attività". Se il progetto c'era già viene sostituito, e bozze e coda restano.</div></li>
+  <li><div>Aggiorna le attività dalla scheda <strong>Avanzamento</strong>, per esempio A1030 con inizio 28/10/26, 15% e 120 giorni rimanenti, e premi <strong>Invia</strong>. Poi in <strong>Altro</strong> premi <strong>Invia avanzamento</strong>: il telefono offre di condividere il file <span class="mono">ED-A_2026-10-31_avanzamento_2026-11-02.json</span>, oppure lo scarica. Mandalo al computer.</div></li>
+  <li><div>Sul computer apri <span class="path">Scambio dati</span> e trascina il file nel riquadro <strong>Import guidato</strong>, oppure sceglilo. Nell'anteprima leggi per ogni riga Attività, Prima, Dopo ed Esito, poi premi <strong>Importa</strong>.</div></li>
+  <li><div>Approva gli inserimenti in <span class="path">Avanzamento › Inserimento e approvazioni</span> o dalla campanella, poi premi <kbd>F9</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: gli inserimenti validi arrivano con lo stato Inviato, compaiono nella campanella e si approvano come gli altri; l'importazione si legge nella Cronologia. Il programma cambia solo con l'approvazione. Il telefono segna gli inserimenti mandati: il prossimo <strong>Invia avanzamento</strong> contiene solo quelli nuovi, e <strong>Manda di nuovo tutti</strong> li rimanda tutti.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Nell'anteprima le righe con un problema sono in grigio, con il motivo: progetto diverso, attività mancante, già importato, oppure un errore dei controlli, come una data oltre la <span data-term="dataDate" data-min></span>. Queste righe non si importano, le altre sì. Fuori finestra l'inserimento si importa come proposta.</p></div>
 
 <h3 id="g-avanzamento-approvazioni"><span class="n">5.4</span>Approvazioni</h3>
 <p>Gli inserimenti da campo entrano nel programma solo dopo l'approvazione. Hanno quattro stati: Bozza, Inviato, Approvato, Respinto. Le modifiche che il campo non può fare da solo (durate, legami, nuove attività) arrivano come proposte di modifica.</p>

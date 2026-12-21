@@ -150,7 +150,8 @@
   }
 
   /* altezza delle righe di tabella e Gantt */
-  const rowHeight = (GO) => (GO.rowH === 'ampia' ? 34 : GO.rowH === 'compatta' || (S.pref('density') === 'compatta' && GO.rowH !== 'normale') ? 22 : 28);
+  /* sul tablet righe da 40 px, adatte al dito */
+  const rowHeight = (GO) => (M.App.isTablet() ? 40 : GO.rowH === 'ampia' ? 34 : GO.rowH === 'compatta' || (S.pref('density') === 'compatta' && GO.rowH !== 'normale') ? 22 : 28);
   /* finestra di righe da disegnare: quelle visibili più 20 sopra e 20 sotto */
   const VMARGIN = 20;
   function winFor(top, h, n) { const f = Math.floor(top / ROWH), l = Math.ceil((top + h) / ROWH); return { from: Math.max(0, f - VMARGIN), to: Math.min(n, l + VMARGIN) }; }
@@ -296,13 +297,14 @@
   function progTool(view) {
     const canEdit = S.can('schedule');
     const draft = view === 'gantt' && M.Focus.hasDraft();
-    const b = (a, ic, t, ovf, extra) => '<button type="button" class="btn sm" data-a="' + a + '" data-ovf="' + ovf + '" title="' + esc(t) + '" aria-label="' + esc(t) + '"' + (extra || '') + '>' + UI.ic(ic, 16) + '<span class="bt">' + esc(t) + '</span></button>';
+    /* key: codice di M.Keys, la combinazione compare nel suggerimento e nel menu con i tre puntini */
+    const b = (a, ic, t, ovf, extra, key) => { const k = key ? M.Keys.label(key) : ''; return '<button type="button" class="btn sm" data-a="' + a + '" data-ovf="' + ovf + '"' + (k ? ' data-kb="' + esc(k) + '"' : '') + ' title="' + esc(t) + (k ? ' (' + esc(k) + ')' : '') + '" aria-label="' + esc(t) + '"' + (extra || '') + '>' + UI.ic(ic, 16) + '<span class="bt">' + esc(t) + '</span></button>'; };
     const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : '';
     return '<div class="ptool" role="toolbar" aria-label="Comandi del programma">' +
-      (canEdit ? b('addAct', 'plus', 'Attività', 3) + b('pasteOpen', 'paste', 'Incolla da Excel', 4) : '') + changes +
+      (canEdit ? b('addAct', 'plus', 'Attività', 3, '', 'insert') + b('pasteOpen', 'paste', 'Incolla da Excel', 4) : '') + changes +
       '<span class="sp"></span>' +
       (draft ? '<span class="pdraft"><b class="fdot" aria-hidden="true"></b><button type="button" class="btn sm" data-a="focusSaveDraft">Salva</button><button type="button" class="btn sm" data-a="focusRevert">Ripristina</button></span>' : '') +
-      b('traceToggle', 'trace', 'Traccia', 2, ' aria-pressed="' + !!S.ui.trace.on + '"').replace('class="btn sm"', 'class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '"') +
+      b('traceToggle', 'trace', 'Traccia', 2, ' aria-pressed="' + !!S.ui.trace.on + '"', 'trace').replace('class="btn sm"', 'class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '"') +
       (view === 'gantt' ? b('viewMenu', 'eye', 'Visualizza', 1, ' aria-haspopup="menu"') : '') +
       '<button type="button" class="btn sm" data-a="progMore" aria-haspopup="menu" aria-label="Altri comandi" title="Altri comandi">' + UI.ic('more', 16) + '</button></div>';
   }
@@ -538,6 +540,8 @@
     if (!(V.rows || []).some((r) => r.a && r.a.id === id)) { M.Focus.setDraft({ filter: { logic: 'E', conds: [] } }, { render: false }); S.ui.collapsed = {}; if (S.ui.trace.on) S.ui.trace.hide = false; S.saveUi(); }
     M.App.render(true);
     const tr = shown(); if (!tr) return;
+    /* la cella attiva va sulla riga trovata: le frecce, F2 e Invio lavorano da lì anche senza mouse */
+    if (S.ui.view !== 'net') cellSet(id, (S.ui.cell && S.ui.cell.col) || 'code');
     tr.classList.add('flash'); setTimeout(() => tr.classList.remove('flash'), 2000);
     const gr = document.getElementById('gr'), gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"] rect');
     if (gr && gb) { const x = Number(gb.getAttribute('x')) || 0; gr.scrollLeft = Math.max(0, x - gr.clientWidth * 0.3); }
@@ -774,7 +778,7 @@
     /* menu con i tre puntini: comandi che non entrano nella riga, Esporta la vista, Legenda, Stile delle barre */
     progMore(el) {
       if (UI.popOpenFor(el)) { UI.closePop(); return; }
-      const hid = [...document.querySelectorAll('.ptool [data-ovf].ovf')].map((b) => '<button type="button" class="menuit" data-a="progOvf" data-v="' + esc(b.getAttribute('data-a')) + '">' + esc(b.getAttribute('aria-label')) + '</button>').join('');
+      const hid = [...document.querySelectorAll('.ptool [data-ovf].ovf')].map((b) => '<button type="button" class="menuit" data-a="progOvf" data-v="' + esc(b.getAttribute('data-a')) + '">' + esc(b.getAttribute('aria-label')) + (b.getAttribute('data-kb') ? ' <small>' + esc(b.getAttribute('data-kb')) + '</small>' : '') + '</button>').join('');
       const net = S.ui.view === 'net';
       UI.popover(el, '<b class="pt">Altri comandi</b>' + hid + '<button type="button" class="menuit" data-a="exportView">Esporta la vista</button>' +
         (net ? '' : '<button type="button" class="menuit" data-a="progLegend">Legenda</button>') +
@@ -1034,6 +1038,9 @@
     document.querySelectorAll('#gl td[data-on]').forEach((x) => x.removeAttribute('data-on'));
     const c = S.ui.cell; if (!c) return;
     const td = document.querySelector(cellSel(c.id, c.col)); if (td) { td.setAttribute('data-on', '1'); td.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    /* tablet: maniglia della cella attiva, da trascinare per l'intervallo */
+    document.querySelectorAll('#gl .chdl').forEach((x) => x.remove());
+    if (td && M.App.isTablet() && !td.classList.contains('cedit')) td.insertAdjacentHTML('beforeend', '<i class="chdl" data-chdl aria-hidden="true" title="Trascina per selezionare un intervallo"></i>');
   }
   function cellSet(id, col) { S.ui.cell = { id, col }; if (S.ui.sel !== id) M.Views.attivita.select(id); else S.saveUi(); M.CellSel.one('prog', { id, k: col }); cellMark(); }
   /* perché una cella non si modifica */
@@ -1176,8 +1183,29 @@
     if (c.k === 'code' && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) { M.CellSel.clear(); return; }
     if (ev.ctrlKey || ev.metaKey) { M.CellSel.toggle(PG, c); S.ui.cell = { id: c.id, col: c.k }; setTimeout(cellMark, 0); return; }
     if (ev.shiftKey) { const a0 = r && r.grid === PG && r.anchor ? r.anchor : S.ui.cell ? { id: S.ui.cell.id, k: S.ui.cell.col } : c; M.CellSel.rect(PG, a0, c); return; }
+    /* al dito il trascinamento scorre la tabella: l'intervallo parte solo dalla maniglia della cella attiva */
+    if (ev.pointerType === 'touch') {
+      if (!ev.target.closest('[data-chdl]')) return;
+      ev.preventDefault();
+      M.CellSel.one(PG, c); cdrag = { c, x: ev.clientX, y: ev.clientY, on: true }; return;
+    }
     M.CellSel.one(PG, c);
     if (c.k !== 'code') cdrag = { c, x: ev.clientX, y: ev.clientY, on: false };
+  });
+  /* doppio tocco su una cella: modifica (come il doppio clic) */
+  let lastTap = null, tapEdit = 0;
+  document.addEventListener('pointerup', (ev) => {
+    if (ev.pointerType !== 'touch' || editing || cdrag) return;
+    const td = ev.target.closest && ev.target.closest('#gl tr.ar td[data-col]'); if (!td) { lastTap = null; return; }
+    const k = td.parentNode.getAttribute('data-id') + '\u0001' + td.getAttribute('data-col'); const now = Date.now();
+    if (lastTap && lastTap.k === k && now - lastTap.t < 400 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 24) {
+      lastTap = null; tapEdit = now;
+      const a = actOf(td.parentNode.getAttribute('data-id')); if (!a) return;
+      S.ui.cell = { id: a.id, col: td.getAttribute('data-col') }; cellMark();
+      if (editOf(S.ui.cell.col, a)) cellEdit(); else UI.toast(roWhy(S.ui.cell.col, a), 'info');
+      return;
+    }
+    lastTap = { k, t: now, x: ev.clientX, y: ev.clientY };
   });
   document.addEventListener('pointermove', (ev) => {
     if (!cdrag) return;
@@ -1511,6 +1539,7 @@
   const inGantt = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net'; };
   /* doppio clic su riga o barra: pannello dettagli su Stato (iniziata) o Legami */
   document.addEventListener('dblclick', (ev) => {
+    if (Date.now() - tapEdit < 600) return; /* già aperta dal doppio tocco */
     const el = ev.target.closest && ev.target.closest('#gw [data-ctx="act"][data-id]'); if (!el) return;
     const a = actOf(el.getAttribute('data-id')); if (!a) return;
     const td = ev.target.closest('#gl td[data-col]');

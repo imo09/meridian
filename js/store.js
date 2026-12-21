@@ -142,7 +142,12 @@
     schedOpt() { const s = this.S(); return { criticalMode: s.criticalMode, tfThreshold: Number(s.tfThreshold) || 0, subOn: !!s.subOn, subThreshold: Number(s.subThreshold) || 0, lagCal: s.lagCal, oos: s.oos }; },
     setActive(id) {
       if (this.preview && this.preview.projectId !== id) { this.emit('preview-block'); return false; }
-      if (id !== this.db.activeProject) { this.undo = []; this.redo = []; }
+      if (id !== this.db.activeProject) {
+        this.undo = []; this.redo = [];
+        /* Focus usato l'ultima volta in quel progetto */
+        const lf = this.pref('recent.lastChoices.focus.' + id);
+        if (lf) { this.ui.focusId = lf; this.ui.focusDraft = null; }
+      }
       this.db.activeProject = id; this.save(); this.ui.sel = null; this.saveUi(); this.emit('project'); return true;
     },
 

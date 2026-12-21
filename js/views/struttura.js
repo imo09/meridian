@@ -79,7 +79,7 @@
     const thumb = (c) => { const pts = []; for (let k = 0; k <= 20; k++) pts.push((2 + k * 4.8).toFixed(1) + ',' + (28 - (M.CurveEditor.lineAt(c, k / 20) / 100) * 26).toFixed(1)); return '<svg class="spark" viewBox="0 0 100 30" aria-hidden="true"><polyline points="' + pts.join(' ') + '" style="fill:none;stroke:var(--primary);stroke-width:2"/></svg>'; };
     const btn = (a, id, t, ic) => '<button type="button" class="ibx" data-a="' + a + '" data-id="' + esc(id) + '" aria-label="' + t + '" title="' + t + '">' + UI.ic(ic, 15) + '</button>';
     const rows = M.Curves.PRESETS.map((pr) => { const c = M.Curves.resolve(pr.id); return '<tr><td>' + esc(c.name) + ' <span class="muted small">predefinita</span><br><span class="small muted">' + esc(pr.descr) + '</span></td><td>' + thumb(c) + '</td><td>' + (can() ? btn('curveDup', pr.id, 'Duplica', 'copy') : '') + '</td></tr>'; })
-      .concat((S.db.curves || []).map((x) => { const c = M.Curves.resolve(x.id, S.db); return '<tr><td>' + esc(c.name) + ' <span class="muted small">personalizzata</span></td><td>' + thumb(c) + '</td><td>' + (can() ? btn('curveEditLib', x.id, 'Modifica', 'edit') + btn('curveRen', x.id, 'Rinomina', 'note') + btn('curveDup', x.id, 'Duplica', 'copy') + btn('curveDel', x.id, 'Elimina', 'trash') : '') + '</td></tr>'; }));
+      .concat((S.db.curves || []).map((x) => { const c = M.Curves.resolve(x.id, S.db); return '<tr><td>' + (can() ? '<input class="inp sm" value="' + esc(c.name) + '" data-c="curveName" data-id="' + esc(x.id) + '" aria-label="Nome della curva">' : esc(c.name)) + ' <span class="muted small">personalizzata</span></td><td>' + thumb(c) + '</td><td>' + (can() ? btn('curveEditLib', x.id, 'Modifica', 'edit') + btn('curveDup', x.id, 'Duplica', 'copy') + btn('curveDel', x.id, 'Elimina', 'trash') : '') + '</td></tr>'; }));
     const curves = UI.table(['Curva', 'Forma', ''], rows);
     const cbs = UI.table(['Codice', 'Nome', ''], (S.db.costAccounts || []).map((c, i) => '<tr><td><input class="inp xs mono" value="' + esc(c.code) + '" data-c="cbsF" data-i="' + i + '" data-k="code"' + dis() + '></td><td><input class="inp" value="' + esc(c.name) + '" data-c="cbsF" data-i="' + i + '" data-k="name"' + dis() + '></td><td>' + (can() ? '<button type="button" class="ibx" data-a="cbsDel" data-i="' + i + '" aria-label="Elimina">' + UI.ic('trash', 15) + '</button>' : '') + '</td></tr>'));
     return '<div class="row">' + UI.card('Curve di distribuzione', curves + (can() ? '<div class="acts"><button type="button" class="btn sm" data-a="curveAdd">+ Curva personalizzata</button></div>' : ''), { info: 'curves', style: 'flex:1 1 480px' }) + UI.card('Conti di costo (CBS)', cbs + (can() ? '<div class="acts"><button type="button" class="btn sm" data-a="cbsAdd">+ Conto</button></div>' : ''), { info: 'cbs', style: 'flex:1 1 380px' }) + '</div>';
@@ -136,13 +136,17 @@
   const sv = () => { logShared(); S.save(); M.App.render(true); };
   const svq = () => { logShared(); S.save(); };
   const guard = () => { if (!can()) { UI.toast('Il tuo ruolo non permette di modificare la struttura.', 'warn'); return false; } snap = M.Diff.snapDb(S.db); return true; };
+  /* dati comuni: l'eliminazione non entra in Annulla, quindi si conferma (T-85) */
+  const askDel = (what, run) => UI.confirm('Eliminare ' + what + '?', 'È un dato comune a tutti i progetti: l\'eliminazione non si annulla con Annulla.', 'Elimina', run, true);
+  /* dati del progetto: eliminazione subito, con Annulla nel messaggio */
+  const undoToast = (msg) => UI.toast(msg, 'ok', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } });
   const touchCal = (id) => { M.Cal.invalidate(id); S.db.projects.forEach((p) => { if (p.status === 'CURR') p.dirty = true; }); };
   Object.assign(M.A, {
     obsAdd(el) { if (!guard()) return; S.db.obs.push({ id: U.uid('o'), name: 'Nuovo nodo', parent: el.getAttribute('data-id') }); sv(); },
-    obsDel(el) { if (!guard()) return; const id = el.getAttribute('data-id'); if (S.db.obs.some((o) => o.parent === id) || S.db.users.some((u) => u.obs === id)) { UI.toast('Il nodo ha figli o utenti: spostali prima.', 'warn'); return; } S.db.obs = S.db.obs.filter((o) => o.id !== id); sv(); },
+    obsDel(el) { if (!guard()) return; const id = el.getAttribute('data-id'); if (S.db.obs.some((o) => o.parent === id) || S.db.users.some((u) => u.obs === id)) { UI.toast('Il nodo ha figli o utenti: spostali prima.', 'warn'); return; } const o0 = S.db.obs.find((o) => o.id === id); askDel('il nodo OBS "' + (o0 ? o0.name : '') + '"', () => { if (!guard()) return; S.db.obs = S.db.obs.filter((o) => o.id !== id); sv(); }); },
     wbsPick(el) { S.ui.wbsSel = el.getAttribute('data-id'); S.saveUi(); M.App.render(true); },
     wbsAdd() { const sel = S.ui.wbsSel; S.mutate((w) => { const root = w.wbs.find((x) => !x.parent); const parent = sel && w.wbs.some((x) => x.id === sel) ? sel : root.id; const id = U.uid('W'); w.wbs.push({ id, code: 'NEW' + (w.wbs.length + 1), name: 'Nuovo nodo', parent }); S.ui.wbsSel = id; }, { affects: false }); },
-    wbsDel() { const id = S.ui.wbsSel; const p = S.P(); const w0 = p.wbs.find((x) => x.id === id); if (!w0 || !w0.parent) { UI.toast('Seleziona un nodo (non la radice).', 'warn'); return; } if (p.activities.some((a) => a.wbsId === id) || p.wbs.some((x) => x.parent === id)) { UI.toast('Il nodo contiene attività o sottonodi: spostali prima.', 'warn'); return; } S.mutate((w) => { w.wbs = w.wbs.filter((x) => x.id !== id); }, { affects: false }); },
+    wbsDel() { const id = S.ui.wbsSel; const p = S.P(); const w0 = p.wbs.find((x) => x.id === id); if (!w0 || !w0.parent) { UI.toast('Seleziona un nodo (non la radice).', 'warn'); return; } if (p.activities.some((a) => a.wbsId === id) || p.wbs.some((x) => x.parent === id)) { UI.toast('Il nodo contiene attività o sottonodi: spostali prima.', 'warn'); return; } if (S.mutate((w) => { w.wbs = w.wbs.filter((x) => x.id !== id); }, { affects: false, label: 'Elimina nodo ' + w0.code })) undoToast('Eliminato il nodo ' + w0.code + '.'); },
     wbsMove(el) {
       const d = el.getAttribute('data-d'); const id = S.ui.wbsSel; if (!id) { UI.toast('Seleziona prima un nodo WBS.', 'info'); return; }
       S.mutate((w) => {
@@ -167,14 +171,14 @@
       touchCal(cal.id); sv();
     },
     calHolAdd() { if (!guard()) return; const a = U.$('#hol-a').value, b = U.$('#hol-b').value; if (!a) return; const cal = S.cal(S.ui.calSel); cal.holidays = cal.holidays || []; cal.holidays.push(b && b > a ? a + '..' + b : a); touchCal(cal.id); sv(); },
-    calHolDel(el) { if (!guard()) return; const cal = S.cal(S.ui.calSel); cal.holidays.splice(Number(el.getAttribute('data-i')), 1); touchCal(cal.id); sv(); },
+    calHolDel(el) { const cal = S.cal(S.ui.calSel); const i = Number(el.getAttribute('data-i')); const h = cal && cal.holidays[i]; if (!h) return; askDel('il giorno non lavorativo ' + (h.includes('..') ? U.fd(h.split('..')[0]) + ' - ' + U.fd(h.split('..')[1]) : U.fd(h)) + ' dal calendario "' + cal.name + '"', () => { if (!guard()) return; cal.holidays.splice(i, 1); touchCal(cal.id); sv(); }); },
     resAdd() { if (!guard()) return; S.db.resources.push({ id: U.uid('r'), code: 'NEW', name: 'Nuova risorsa', type: 'Labor', parent: 'g_lab', unit: 'h', price: 0, defUpd: 8, maxUpd: 8, calId: 'cal5' }); sv(); },
-    resDel(el) { if (!guard()) return; const r = S.db.resources[Number(el.getAttribute('data-i'))]; if (S.db.projects.some((p) => p.activities.some((a) => (a.assign || []).some((x) => x.resId === r.id)))) { UI.toast('La risorsa è assegnata ad attività: rimuovi prima le assegnazioni.', 'warn'); return; } S.db.resources.splice(Number(el.getAttribute('data-i')), 1); sv(); },
+    resDel(el) { if (!guard()) return; const r = S.db.resources[Number(el.getAttribute('data-i'))]; if (S.db.projects.some((p) => p.activities.some((a) => (a.assign || []).some((x) => x.resId === r.id)))) { UI.toast('La risorsa è assegnata ad attività: rimuovi prima le assegnazioni.', 'warn'); return; } askDel('la risorsa "' + r.name + '"', () => { if (!guard()) return; S.db.resources.splice(S.db.resources.indexOf(r), 1); sv(); }); },
     codeValAdd(el) { if (!guard()) return; const ti = el.getAttribute('data-t'); const c = U.$('#cv-c-' + ti).value.trim(), d = U.$('#cv-d-' + ti).value.trim(); if (!c) return; const t = S.db.codeTypes[ti]; if (t.values.some((v) => v.code === c)) { UI.toast('Valore già presente.', 'warn'); return; } t.values.push({ code: c, desc: d || c }); sv(); },
-    codeValDel(el) { if (!guard()) return; S.db.codeTypes[el.getAttribute('data-t')].values.splice(Number(el.getAttribute('data-i')), 1); sv(); },
+    codeValDel(el) { const t = S.db.codeTypes[el.getAttribute('data-t')]; const i = Number(el.getAttribute('data-i')); const v = t && t.values[i]; if (!v) return; askDel('il valore "' + v.code + '" del codice ' + t.name, () => { if (!guard()) return; t.values.splice(t.values.indexOf(v), 1); sv(); }); },
     codeTypeAdd() { if (!guard()) return; UI.prompt('Nuovo tipo di codice', 'Nome (es. Disciplina)', '', (n) => { if (!n) return; S.db.codeTypes.push({ id: U.slug(n).toUpperCase().slice(0, 8) || U.uid('CT'), name: n, scope: 'global', values: [] }); sv(); }); },
     udfAdd() { if (!guard()) return; S.db.udfTypes.push({ id: U.uid('u'), name: 'Nuovo campo', type: 'text' }); sv(); },
-    udfDel(el) { if (!guard()) return; S.db.udfTypes.splice(Number(el.getAttribute('data-i')), 1); sv(); },
+    udfDel(el) { const u = S.db.udfTypes[Number(el.getAttribute('data-i'))]; if (!u) return; askDel('il campo "' + u.name + '"', () => { if (!guard()) return; S.db.udfTypes.splice(S.db.udfTypes.indexOf(u), 1); sv(); }); },
     priceAdd() {
       const p = S.P(); let n = (p.priceList || []).length + 1; let code = 'EP.' + String(n).padStart(3, '0');
       while ((p.priceList || []).some((x) => x.code === code)) { n++; code = 'EP.' + String(n).padStart(3, '0'); }
@@ -204,13 +208,13 @@
       const users = [];
       S.db.projects.forEach((p) => (p.activities || []).forEach((a) => { if (uses(a.curve)) users.push(p.code + ' ' + a.code + ' (attività)'); (a.assign || []).forEach((g) => { if (uses(g.curve)) users.push(p.code + ' ' + a.code + ' ' + ((S.res(g.resId) || {}).name || 'risorsa')); }); (a.costs || []).forEach((l) => { if (uses(l.curve) || l.dist === id) users.push(p.code + ' ' + a.code + ' ' + (l.desc || 'riga di costo')); }); }));
       if (users.length) { UI.modal({ title: 'La curva "' + x.name + '" è in uso', body: '<p>Non si elimina finché queste righe la usano:</p><ul>' + users.slice(0, 40).map((u) => '<li>' + esc(u) + '</li>').join('') + '</ul>' + (users.length > 40 ? '<p class="muted">e altre ' + (users.length - 40) + '</p>' : ''), foot: '<button type="button" class="btn" data-a="closeModal">Chiudi</button>' }); return; }
-      if (!guard()) return; S.db.curves = S.db.curves.filter((c) => c.id !== id); sv(); UI.toast('Curva "' + x.name + '" eliminata.', 'ok');
+      askDel('la curva "' + x.name + '"', () => { if (!guard()) return; S.db.curves = S.db.curves.filter((c) => c.id !== id); sv(); UI.toast('Curva "' + x.name + '" eliminata.', 'ok'); });
     },
     cbsAdd() { if (!guard()) return; const n = (S.db.costAccounts || []).length + 1; S.db.costAccounts.push({ id: 'CBS-' + String(n).padStart(2, '0') + U.uid('').slice(-3), code: 'CBS-' + String(n).padStart(2, '0'), name: 'Nuovo conto' }); sv(); },
-    cbsDel(el) { if (!guard()) return; S.db.costAccounts.splice(Number(el.getAttribute('data-i')), 1); sv(); },
+    cbsDel(el) { const c = S.db.costAccounts[Number(el.getAttribute('data-i'))]; if (!c) return; askDel('il conto ' + c.code, () => { if (!guard()) return; S.db.costAccounts.splice(S.db.costAccounts.indexOf(c), 1); sv(); }); },
     fpBatch() { if (!guard()) return; const to = U.$('#fp-to').value; if (!to) return; const end = U.monthKey(U.dnOf(to + '-01')); const last = S.db.periods.length ? U.monthKey(U.dnOf(S.db.periods[S.db.periods.length - 1].start)) : U.monthKey(U.todayDn()) - 1; for (let k = last + 1; k <= end; k++) { const s = U.monthStart(k); S.db.periods.push({ id: 'fp' + k, name: U.MONTHS_L[k % 12] + ' ' + Math.floor(k / 12), start: U.isoOf(s), end: U.isoOf(U.lastOfMonth(s)), stored: false }); } sv(); },
     drawAdd() { S.mutate((w) => { w.drawings = w.drawings || []; w.drawings.push({ id: U.uid('T'), code: 'NEW-' + (w.drawings.length + 1), title: 'Nuova tavola', rev: 'A', date: U.isoOf(U.todayDn()), link: '', history: [{ rev: 'A', date: U.isoOf(U.todayDn()) }] }); }, { affects: false }); },
-    drawDel(el) { const i = Number(el.getAttribute('data-i')); S.mutate((w) => { const d = w.drawings[i]; w.drawings.splice(i, 1); w.activities.forEach((a) => { a.drawings = (a.drawings || []).filter((x) => x !== d.id); }); }, { affects: false }); },
+    drawDel(el) { const i = Number(el.getAttribute('data-i')); const d0 = (S.P().drawings || [])[i]; if (!d0) return; if (S.mutate((w) => { const d = w.drawings[i]; w.drawings.splice(i, 1); w.activities.forEach((a) => { a.drawings = (a.drawings || []).filter((x) => x !== d.id); }); }, { affects: false, label: 'Elimina tavola ' + d0.code })) undoToast('Eliminata la tavola ' + d0.code + '.'); },
     drawRev(el) {
       const i = Number(el.getAttribute('data-i')); const d = S.P().drawings[i];
       const next = d.rev.length === 1 && /[A-Y]/i.test(d.rev) ? String.fromCharCode(d.rev.toUpperCase().charCodeAt(0) + 1) : d.rev + '.1';
@@ -224,6 +228,8 @@
     }
   });
   Object.assign(M.C, {
+    /* nome della curva modificato sul posto nella tabella */
+    curveName(el) { const x = (S.db.curves || []).find((c) => c.id === el.getAttribute('data-id')); const v = String(el.value || '').trim(); if (!x || !v || v === x.name || !guard()) return; x.name = v; svq(); },
     /* modifica sul posto di una voce: il codice doppio resta in rosso con il motivo */
     priceF(el) {
       const i = Number(el.getAttribute('data-i')), k = el.getAttribute('data-k'); const p = S.P(); const it = (p.priceList || [])[i]; if (!it) return;

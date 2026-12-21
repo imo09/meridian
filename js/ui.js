@@ -158,13 +158,36 @@
     return M.Lex.fill(({ SPI: 'verde da 0,95, giallo 0,90-0,95, rosso sotto 0,90', CPI: 'verde da 0,95, giallo 0,90-0,95, rosso sotto 0,90', TCPI: 'verde fino a 1,00, giallo fino a 1,10, rosso oltre', SV: 'verde da 0, giallo fino a -5% di {pv}, rosso oltre', CV: 'verde da 0, giallo fino a -5% di {ev}, rosso oltre', VAC: 'verde da 0, giallo fino a -5% di {bac}, rosso oltre', EAC: 'verde entro {bac}, giallo fino a +5%, rosso oltre' })[id] || 'nessuna soglia: è una grandezza di riferimento');
   }
 
+  /* focus: elementi raggiungibili con Tab dentro un contenitore, ritorno all'elemento che ha aperto */
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  UI.focusables = (root) => [...root.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null || el.getClientRects().length > 0);
+  const giveBack = (box, opener) => { if (opener && opener.isConnected && opener.focus && (!document.activeElement || document.activeElement === document.body || box.contains(document.activeElement))) opener.focus(); };
+  /* contenitore aperto che tiene il focus: la finestra in cima, il menu contestuale o il riquadro con il focus dentro */
+  UI.trapRoot = function () {
+    const a = document.activeElement;
+    if (UI.modalOpen()) return modalStack[modalStack.length - 1].el.querySelector('.modal');
+    if (ctxEl) { const top = ctxStack[ctxStack.length - 1]; if (top && top.el.contains(a)) return top.el; }
+    if (popEl && popEl.contains(a)) return popEl;
+    return null;
+  };
+  /* Tab e Maiusc+Tab girano dentro il contenitore aperto */
+  UI.trapTab = function (back) {
+    const root = UI.trapRoot(); if (!root) return;
+    const list = UI.focusables(root); if (!list.length) { root.focus(); return; }
+    const i = list.indexOf(document.activeElement);
+    const n = back ? (i <= 0 ? list.length - 1 : i - 1) : (i < 0 || i === list.length - 1 ? 0 : i + 1);
+    list[n].focus();
+  };
+
   /* popover generico */
-  let popEl = null, popFor = null;
+  let popEl = null, popFor = null, popOpener = null;
   UI.popover = function (anchor, html, cls) {
     UI.closePop();
+    popOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : anchor;
     popEl = document.createElement('div');
     popEl.className = 'pop' + (cls ? ' ' + cls : '');
     popEl.setAttribute('role', 'dialog');
+    popEl.setAttribute('tabindex', '-1');
     popEl.innerHTML = '<button type="button" class="pop-x" data-a="closePop" aria-label="Chiudi">' + UI.ic('x', 16) + '</button>' + html;
     document.body.appendChild(popEl);
     popFor = anchor;
@@ -177,12 +200,14 @@
     popEl.style.left = left + 'px'; popEl.style.top = top + 'px';
     const ph = popEl.offsetHeight;
     if (r.bottom + ph + 12 > window.innerHeight && r.top - ph - 6 > 0) popEl.style.top = (r.top + window.scrollY - ph - 6) + 'px';
+    /* il focus entra nel riquadro (prima voce di un menu), salvo quando si sta scrivendo in un campo */
+    if (!/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { const mi = popEl.querySelector('.menuit:not([disabled])'); (mi || popEl).focus({ preventScroll: true }); }
   };
-  UI.closePop = function () { if (popEl) { popEl.remove(); popEl = null; popFor = null; } };
+  UI.closePop = function () { if (popEl) { const box = popEl, op = popOpener; const had = box.contains(document.activeElement); box.remove(); popEl = null; popFor = null; popOpener = null; if (had) giveBack(box, op); } };
   UI.popOpenFor = (el) => popFor === el;
 
   /* menu contestuale: voci { label, icon, action (codice di M.Keys), run, disabled, reason, sub, sep } */
-  let ctxEl = null, ctxStack = [], ctxAt = 0;
+  let ctxEl = null, ctxStack = [], ctxAt = 0, ctxOpener = null;
   function ctxBuild(items, level) {
     const m = document.createElement('div');
     m.className = 'ctxm'; m.setAttribute('role', 'menu'); m.setAttribute('data-level', level);
@@ -225,13 +250,14 @@
   UI.contextMenu = function (x, y, items) {
     UI.closeContext(); UI.closePop();
     if (!items || !items.length) return null;
+    ctxOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     ctxEl = ctxBuild(items, 0); ctxAt = Date.now();
     ctxStack = [{ el: ctxEl, items }];
     ctxPlace(ctxEl, x, y);
     const first = ctxEl.querySelector('.ctxi:not([aria-disabled])'); if (first) first.focus();
     return ctxEl;
   };
-  UI.closeContext = function () { ctxStack.forEach((m) => m.el.remove()); ctxStack = []; ctxEl = null; };
+  UI.closeContext = function () { const had = ctxStack.some((m) => m.el.contains(document.activeElement)); const box = ctxEl; ctxStack.forEach((m) => m.el.remove()); ctxStack = []; ctxEl = null; if (had && box) giveBack(box, ctxOpener); ctxOpener = null; };
   UI.contextOpen = () => !!ctxEl;
   /* tastiera: d = 1 o -1 (giù, su), 'in' (freccia destra), 'out' (freccia sinistra), 'go' (Invio) */
   UI.contextKey = function (d) {
@@ -258,14 +284,15 @@
     const id = 'm' + Date.now();
     wrap.innerHTML = '<div class="modal ' + (o.wide ? 'wide' : '') + (o.xwide ? ' xwide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="' + id + '"><div class="modal-h"><h2 id="' + id + '">' + esc(o.title) + '</h2>' + (o.info ? UI.i(o.info) : '') + '<button type="button" class="ibx" data-a="closeModal" aria-label="Chiudi">' + UI.ic('x', 18) + '</button></div><div class="modal-b">' + o.body + '</div>' + (o.foot !== false ? '<div class="modal-f">' + (o.foot || '<button type="button" class="btn" data-a="closeModal">Chiudi</button>') + '</div>' : '') + '</div>';
     document.body.appendChild(wrap);
-    modalStack.push({ el: wrap, onClose: o.onClose });
+    modalStack.push({ el: wrap, onClose: o.onClose, opener: document.activeElement && document.activeElement !== document.body ? document.activeElement : null });
     wrap.addEventListener('mousedown', (e) => { if (e.target === wrap && !o.sticky) UI.closeModal(); });
     const f = wrap.querySelector('[autofocus], input, select, textarea, button.btn-p');
     if (f) setTimeout(() => f.focus(), 30);
     if (o.after) o.after(wrap);
     return wrap;
   };
-  UI.closeModal = function () { const m = modalStack.pop(); if (m) { m.el.remove(); if (m.onClose) m.onClose(); } };
+  /* alla chiusura il focus torna all'elemento che ha aperto la finestra, se c'è ancora */
+  UI.closeModal = function () { const m = modalStack.pop(); if (m) { const had = m.el.contains(document.activeElement); m.el.remove(); if (m.onClose) m.onClose(); if (had || document.activeElement === document.body) giveBack(m.el, m.opener); } };
   UI.modalOpen = () => modalStack.length > 0;
   UI.topModal = () => (modalStack.length ? modalStack[modalStack.length - 1].el : null);
   UI.confirm = function (title, text, okLabel, cb, danger) {

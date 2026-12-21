@@ -112,6 +112,8 @@
       S.ui.focusId = Focus.get(id) ? id : 'full';
       S.ui.focusDraft = null;
       S.saveUi();
+      /* Focus ricordato per progetto (S.pref('recent.lastChoices')) */
+      if (M.App && M.App.remember && S.db) M.App.remember('focus', S.db.activeProject, S.ui.focusId);
       if (M.Views.attivita) M.Views.attivita._scrolled = false;
       /* scala del tempo diversa: lo scorrimento riparte dalla data date */
       if ((!o || o.render !== false) && M.App) M.App.render();
