@@ -250,7 +250,8 @@
       cpv += pvB.get(k) || 0; ccur += curB.get(k) || 0;
       const row = { key: k, pv: cpv, plan: ccur };
       if (k < ddKey && hist.has(k)) { row.ev = hist.get(k).ev; row.ac = hist.get(k).ac; }
-      if (k === ddKey) { row.ev = evr.EV; row.ac = evr.AC; row.fc = evr.AC; }
+      /* nel mese della data date la previsione comprende anche il lavoro dei giorni dopo la data date */
+      if (k === ddKey) { row.ev = evr.EV; row.ac = evr.AC; cfc = evr.AC + (remB.get(k) || 0) * scale; row.fc = cfc; }
       if (k > ddKey) { cfc += (remB.get(k) || 0) * scale; row.fc = cfc; }
       out.push(row);
     }

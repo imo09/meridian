@@ -15,7 +15,8 @@
       const r = M.Router.parse('#/' + String(mod || 'portafoglio') + (sub ? '/' + sub : ''));
       r.params = params || {};
       const h = M.Router.build(r);
-      if (location.hash !== h) { App.saveState(); location.hash = h; } else App.render();
+      /* stesso indirizzo (es. la stessa attività cercata due volte): i parametri si applicano di nuovo */
+      if (location.hash !== h) { App.saveState(); location.hash = h; } else { App._lastHash = null; App.render(); }
     },
     viewName(r) { return M.Router.view(r || App.route()); },
     /* ultime scelte in S.pref('recent.lastChoices'): sub (sottopagina per modulo), focus (Focus per progetto), export (formato di export), printPkg (pacchetto di stampa) */
@@ -227,7 +228,7 @@
       if (c.status === 'BASE') status += '<span class="chip info big">Baseline: sola lettura</span>';
       const u = S.user();
       const proj = '<span class="psw"><button type="button" class="prjb" data-a="projMenu" aria-haspopup="menu" aria-label="Progetto aperto: ' + esc(c.code) + '. Cambia progetto" title="Cambia progetto">' + esc(c.code) + UI.ic('chevD', 13) + '</button>' +
-        '<small><a href="#/avanzamento/ciclo" title="Apri il ciclo del mese">' + esc(M.L('dataDate')) + ' ' + U.fd(p.dataDate) + '</a> - ' + esc(M.L('baseline')) + ' ' + esc(bl ? bl.code : 'nessuna') + '</small></span>' + UI.i('dataDate');
+        '<small title="' + esc(M.L('dataDate') + ' ' + U.fd(p.dataDate) + ' - ' + M.L('baseline') + ' ' + (bl ? bl.code : 'nessuna')) + '"><a href="#/avanzamento/ciclo" title="Apri il ciclo del mese">' + esc(M.L('dataDate')) + ' ' + U.fd(p.dataDate) + '</a> - ' + esc(M.L('baseline')) + ' ' + esc(bl ? bl.code : 'nessuna') + '</small></span>' + UI.i('dataDate');
       const ini = u.name.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
       return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="meridian, torna al portafoglio">' + M.Brand.lockup(17, 'dark', { by: true }) + '</a>' +
         proj + status + '<span class="sp"></span>' + App.topTools() +

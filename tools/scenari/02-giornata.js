@@ -8,8 +8,6 @@ exports.run = async (h) => {
   const att = (id) => h.val((x) => { const a = M.Store.P().activities.find((y) => y.id === x); return a ? { od: a.od, cstr: a.cstr || null, susp: a.susp || null, code: a.code } : null; }, id);
   /* ricerca con Ctrl+F: codice, Invio, attività selezionata */
   const trova = async (code) => {
-    /* la stessa ricerca due volte di seguito non cambia l'indirizzo: prima si torna al Gantt senza attività (vedi diario, T-96) */
-    if (await h.val((c) => location.hash.includes('att=' + c), code)) await h.vai('programma/gantt');
     await page.keyboard.press('Escape');
     await page.keyboard.press('Control+f');
     await page.keyboard.press('Control+a');

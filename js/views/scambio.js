@@ -355,7 +355,9 @@
       res.resources.forEach((r) => { const ex = S.db.resources.find((x) => !x.group && (x.code === r.code || x.name === r.name)); if (ex) resMap[r.id] = ex.id; else { S.db.resources.push({ id: r.id, code: r.code, name: r.name, type: r.type, parent: r.type === 'Labor' ? 'g_lab' : r.type === 'Nonlabor' ? 'g_nl' : 'g_mat', unit: r.unit, price: r.price, defUpd: r.defUpd, maxUpd: r.maxUpd, calId: 'cal5' }); resMap[r.id] = r.id; } });
       res.codeTypes.forEach((t) => { const ex = S.db.codeTypes.find((x) => x.id === t.id); if (!ex) S.db.codeTypes.push(t); else t.values.forEach((v) => { if (!ex.values.some((y) => y.code === v.code)) ex.values.push(v); }); });
       res.project.activities.forEach((a) => { if (a.calId) a.calId = calMap[a.calId] || a.calId; (a.assign || []).forEach((x) => { x.resId = resMap[x.resId] || x.resId; }); });
-      const pcal = res.project.calXid ? (res.calendars.find((c) => c.xid === res.project.calXid) || {}).id : null;
+      /* calendario del progetto: anche lui passa dalla mappa dei calendari già presenti */
+      const pcal0 = res.project.calXid ? (res.calendars.find((c) => c.xid === res.project.calXid) || {}).id : null;
+      const pcal = pcal0 ? calMap[pcal0] || pcal0 : null;
       if (mode === 'merge') {
         let rep = { ok: 0, created: 0, errors: [], skipped: [] };
         S.mutate((w) => {
