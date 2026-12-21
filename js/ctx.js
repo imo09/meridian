@@ -13,6 +13,8 @@
     get(type) { return reg[type] || null; },
     /* apre il menu dell'elemento in x, y; false se il tipo non è registrato o non ha voci */
     open(el, x, y, ev) {
+      /* sul telefono niente menu contestuali: le modifiche si fanno da tablet o computer */
+      if (M.App && M.App.isPhone()) return false;
       const type = el && el.getAttribute('data-ctx');
       if (!type || !reg[type]) return false;
       let items = [];

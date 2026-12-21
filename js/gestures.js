@@ -131,6 +131,8 @@
   G.spaceDown = () => { space = Date.now(); document.body.classList.add('panready'); clearTimeout(spaceT); spaceT = setTimeout(() => document.body.classList.remove('panready'), 700); };
 
   function down(svg, ev) {
+    /* sul telefono il Gantt è in sola lettura */
+    if (M.App && M.App.isPhone()) return;
     if (!st && (ev.button === 1 || (spaceOn() && ev.button === 0))) { panStart(ev); return; }
     if (st || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
     const g = geom(); if (!g) return;

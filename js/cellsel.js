@@ -196,8 +196,10 @@
   function nameTables() { document.querySelectorAll('table.tb').forEach((t, i) => { if (!t.hasAttribute('data-grid') || /^tb:/.test(t.getAttribute('data-grid'))) t.setAttribute('data-grid', 'tb:' + i); }); }
   const interactive = (t) => !!(t.closest && t.closest('input, select, textarea, button, a, label, [contenteditable]'));
   let drag = null;
+  /* intervalli di celle solo da 700 px in su (fuori dal telefono) */
+  const phone = () => !!(M.App && M.App.isPhone());
   document.addEventListener('pointerdown', (ev) => {
-    if (ev.button !== 0) return;
+    if (ev.button !== 0 || phone()) return;
     const td = ev.target.closest && ev.target.closest('table.tb td');
     if (!td || interactive(ev.target) || td.classList.contains('empty')) return;
     nameTables();
@@ -229,7 +231,7 @@
   /* copia: evento copy del browser (funziona anche dalla versione portable) */
   document.addEventListener('copy', (ev) => {
     const t = ev.target || {};
-    if (/INPUT|TEXTAREA|SELECT/.test(t.tagName || '') || t.isContentEditable) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(t.tagName || '') || t.isContentEditable || phone()) return;
     if (String(window.getSelection ? window.getSelection() : '')) return;
     let txt = '';
     const r = S.ui.range; const p = r && prov(r.grid);
