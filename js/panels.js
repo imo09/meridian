@@ -102,6 +102,9 @@
   function btn(a, ic, title, extra, on) {
     return '<button type="button" class="pbtn' + (on ? ' on' : '') + '" data-a="' + a + '"' + (extra || '') + ' title="' + esc(title) + '" aria-label="' + esc(title) + '"' + (on !== undefined ? ' aria-pressed="' + !!on + '"' : '') + '>' + UI().ic(ic, 14) + '</button>';
   }
+  /* pannelli che si aprono e chiudono con una scorciatoia: la combinazione compare nei suggerimenti */
+  const KEY = { detail: 'toggleDetail', history: 'history' };
+  const kb = (id) => { const k = KEY[id] && M.Keys ? M.Keys.label(KEY[id]) : ''; return k ? ' (' + k + ')' : ''; };
   function head(id, st) {
     const p = reg[id];
     const d = ' data-id="' + id + '"';
@@ -110,7 +113,7 @@
       DOCKS.map(([k, ic, t]) => btn('panelDock', ic, t, d + ' data-dock="' + k + '"', st.dock === k)).join('') +
       btn('panelWin', 'win', 'Apri in una finestra separata', d) +
       (st.dock === 'float' ? '' : btn('panelCollapse', 'collapse', 'Chiudi a tendina', d)) +
-      (p.canClose ? btn('panelClose', 'x', 'Chiudi', d) : '') + '</span></header>';
+      (p.canClose ? btn('panelClose', 'x', 'Chiudi' + kb(id), d) : '') + '</span></header>';
   }
   function body(id) {
     const p = reg[id];
@@ -121,7 +124,7 @@
   /* linguetta verticale (barra chiusa a tendina o pannello non fissato) */
   function tab(id, z) {
     const p = reg[id];
-    return '<button type="button" class="ptab' + (over === id ? ' on' : '') + '" data-a="panelTab" data-id="' + id + '" data-zone="' + z + '" title="' + esc(p.title) + '">' + UI().ic(p.icon, 15) + '<span>' + esc(p.title) + '</span></button>';
+    return '<button type="button" class="ptab' + (over === id ? ' on' : '') + '" data-a="panelTab" data-id="' + id + '" data-zone="' + z + '" title="' + esc(p.title + kb(id)) + '">' + UI().ic(p.icon, 15) + '<span>' + esc(p.title) + '</span></button>';
   }
   function zone(z, ids) {
     if (!ids.length) return '';

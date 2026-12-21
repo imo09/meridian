@@ -296,13 +296,14 @@
   function progTool(view) {
     const canEdit = S.can('schedule');
     const draft = view === 'gantt' && M.Focus.hasDraft();
-    const b = (a, ic, t, ovf, extra) => '<button type="button" class="btn sm" data-a="' + a + '" data-ovf="' + ovf + '" title="' + esc(t) + '" aria-label="' + esc(t) + '"' + (extra || '') + '>' + UI.ic(ic, 16) + '<span class="bt">' + esc(t) + '</span></button>';
+    /* key: codice di M.Keys, la combinazione compare nel suggerimento e nel menu con i tre puntini */
+    const b = (a, ic, t, ovf, extra, key) => { const k = key ? M.Keys.label(key) : ''; return '<button type="button" class="btn sm" data-a="' + a + '" data-ovf="' + ovf + '"' + (k ? ' data-kb="' + esc(k) + '"' : '') + ' title="' + esc(t) + (k ? ' (' + esc(k) + ')' : '') + '" aria-label="' + esc(t) + '"' + (extra || '') + '>' + UI.ic(ic, 16) + '<span class="bt">' + esc(t) + '</span></button>'; };
     const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : '';
     return '<div class="ptool" role="toolbar" aria-label="Comandi del programma">' +
-      (canEdit ? b('addAct', 'plus', 'Attività', 3) + b('pasteOpen', 'paste', 'Incolla da Excel', 4) : '') + changes +
+      (canEdit ? b('addAct', 'plus', 'Attività', 3, '', 'insert') + b('pasteOpen', 'paste', 'Incolla da Excel', 4) : '') + changes +
       '<span class="sp"></span>' +
       (draft ? '<span class="pdraft"><b class="fdot" aria-hidden="true"></b><button type="button" class="btn sm" data-a="focusSaveDraft">Salva</button><button type="button" class="btn sm" data-a="focusRevert">Ripristina</button></span>' : '') +
-      b('traceToggle', 'trace', 'Traccia', 2, ' aria-pressed="' + !!S.ui.trace.on + '"').replace('class="btn sm"', 'class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '"') +
+      b('traceToggle', 'trace', 'Traccia', 2, ' aria-pressed="' + !!S.ui.trace.on + '"', 'trace').replace('class="btn sm"', 'class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '"') +
       (view === 'gantt' ? b('viewMenu', 'eye', 'Visualizza', 1, ' aria-haspopup="menu"') : '') +
       '<button type="button" class="btn sm" data-a="progMore" aria-haspopup="menu" aria-label="Altri comandi" title="Altri comandi">' + UI.ic('more', 16) + '</button></div>';
   }
@@ -774,7 +775,7 @@
     /* menu con i tre puntini: comandi che non entrano nella riga, Esporta la vista, Legenda, Stile delle barre */
     progMore(el) {
       if (UI.popOpenFor(el)) { UI.closePop(); return; }
-      const hid = [...document.querySelectorAll('.ptool [data-ovf].ovf')].map((b) => '<button type="button" class="menuit" data-a="progOvf" data-v="' + esc(b.getAttribute('data-a')) + '">' + esc(b.getAttribute('aria-label')) + '</button>').join('');
+      const hid = [...document.querySelectorAll('.ptool [data-ovf].ovf')].map((b) => '<button type="button" class="menuit" data-a="progOvf" data-v="' + esc(b.getAttribute('data-a')) + '">' + esc(b.getAttribute('aria-label')) + (b.getAttribute('data-kb') ? ' <small>' + esc(b.getAttribute('data-kb')) + '</small>' : '') + '</button>').join('');
       const net = S.ui.view === 'net';
       UI.popover(el, '<b class="pt">Altri comandi</b>' + hid + '<button type="button" class="menuit" data-a="exportView">Esporta la vista</button>' +
         (net ? '' : '<button type="button" class="menuit" data-a="progLegend">Legenda</button>') +
