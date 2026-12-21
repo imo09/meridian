@@ -13,6 +13,7 @@
     if (!s.tplId || !M.PrintTpl.get(s.tplId)) s.tplId = 'tpl-std-v';
     if (!s.output) s.output = 'unico';
     if (s.toc === undefined) s.toc = true;
+    if (s.embedData === undefined) s.embedData = false;
     return s;
   }
   const save = (render) => { S.saveUi(); if (render !== false) M.App.render(true); };
@@ -80,6 +81,10 @@
       });
     },
     newItem, st, snaps,
+    /* casella dei dati incorporati, visibile a ogni stampa */
+    embedHtml() { const s = st(); return '<div class="pr-emb"><label class="ck"><input type="checkbox" data-c="prEmbed"' + (s.embedData ? ' checked' : '') + '> Includi i dati del progetto per reimportarlo</label><p class="small ' + (s.embedData ? 'neg' : 'muted') + '">' + UI.ic('alert', 13) + ' Chi riceve il PDF riceve anche tutti i dati del progetto, costi compresi.</p></div>'; },
+    /* prima del salvataggio di ogni PDF: allegato con i dati, se scelto */
+    async beforeSave(doc) { if (st().embedData) await M.Pdf.attachProject(doc, await M.Transfer.exportProject(S.P())); },
     currentPackage() { const id = st().pkgId; return id && M.PrintPkg ? M.PrintPkg.get(id) : null; },
     /* elenco dei pacchetti con i comandi del pacchetto scelto */
     packagesHtml() {
@@ -236,7 +241,8 @@
     prItem(el) { const it = itemOf(el); if (!it) return; it[el.getAttribute('data-k')] = el.value; save(); },
     prOpt(el) { const it = itemOf(el); if (!it) return; const k = el.getAttribute('data-k'); it.opts[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Math.max(0, Number(el.value) || 0) : el.value; save(); },
     prTpl(el) { st().tplId = el.value; save(); },
-    prToc(el) { st().toc = el.checked; save(); }
+    prToc(el) { st().toc = el.checked; save(); },
+    prEmbed(el) { st().embedData = el.checked; save(); }
   });
   Object.assign(M.I, {
     prTitle(el) { const it = itemOf(el); if (!it) return; it.title = el.value; S.saveUi(); }

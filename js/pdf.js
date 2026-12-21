@@ -34,7 +34,27 @@
       return out;
     },
     FONTS,
-    render, color, svgImage
+    render, color, svgImage,
+    /* allega i dati del progetto (formato di T-13) come meridian-progetto.json */
+    async attachProject(doc, dati) {
+      await doc.attach(new TextEncoder().encode(JSON.stringify(dati)), 'meridian-progetto.json', { mimeType: 'application/json', description: 'Dati del progetto meridian', creationDate: new Date() });
+    },
+    /* legge i dati del progetto allegati a un PDF; null se il PDF non li contiene */
+    async readProject(byte) {
+      await Pdf.load();
+      const PDFLib = window.PDFLib;
+      const doc = await PDFLib.PDFDocument.load(byte);
+      const names = doc.catalog.lookupMaybe(PDFLib.PDFName.of('Names'), PDFLib.PDFDict);
+      const ef = names && names.lookupMaybe(PDFLib.PDFName.of('EmbeddedFiles'), PDFLib.PDFDict);
+      const arr = ef && ef.lookupMaybe(PDFLib.PDFName.of('Names'), PDFLib.PDFArray);
+      for (let i = 0; arr && i < arr.size(); i += 2) {
+        if (arr.lookup(i).decodeText() !== 'meridian-progetto.json') continue;
+        const spec = arr.lookup(i + 1, PDFLib.PDFDict);
+        const st = spec.lookup(PDFLib.PDFName.of('EF'), PDFLib.PDFDict).lookup(PDFLib.PDFName.of('F'), PDFLib.PDFRawStream);
+        return JSON.parse(new TextDecoder().decode(PDFLib.decodePDFRawStream(st).decode()));
+      }
+      return null;
+    }
   };
 
   /* ---------- generazione del PDF dalle pagine composte (T-72) ---------- */
