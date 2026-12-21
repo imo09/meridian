@@ -1927,17 +1927,174 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h2 class="ch"><span class="n">12</span>Navigazione</h2>
 <div class="read">
 <h3 id="g-navigazione-indietro"><span class="n">12.1</span>Indietro e Avanti</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>La finestra di meridian ha quattro parti. La <strong>barra superiore</strong> mostra il codice in uso (es. ED-A_2026-10-31), la <span data-term="dataDate" data-min></span>, la ricerca, Annulla e Ripeti, la Cronologia e il pulsante <strong>Schedula</strong>. La <strong>barra laterale</strong> raccoglie i moduli nei riquadri Lavori, Progetto aperto e Configurazione, più i Preferiti; <strong>Comprimi</strong> (<kbd>Ctrl+B</kbd>) la riduce a sole icone. Al centro c'è la pagina, con sopra il percorso (es. Progetto aperto › Programma › Gantt). Ai lati si aprono i <strong>pannelli</strong> Dettagli, Schedulazione e Cronologia, che si agganciano a destra o in basso e si possono staccare in una <strong>finestra separata</strong>.</p>
+<p>Le frecce Indietro e Avanti a sinistra del percorso riportano alle pagine già viste, con la selezione, il Focus e lo scorrimento di allora. Ogni pagina ha un indirizzo proprio, che si può salvare o mandare a un collega.</p>
+<h4 id="g-navigazione-indietro-tornare">Tornare alla pagina precedente</h4>
+<p><strong>Prima di cominciare</strong>: in questa scheda del browser hai già aperto almeno due pagine.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Programma › Gantt</span> e fai clic sulla riga di A1020 Fondazioni.</div></li>
+  <li><div>Apri <span class="path">Controllo › Earned Value</span> dalla barra laterale.</div></li>
+  <li><div>Passa il puntatore sulla freccia a sinistra sopra il titolo: il suggerimento dice "Indietro: Programma › Gantt (Alt+←)".</div></li>
+  <li><div>Premi la freccia, oppure <kbd>Alt+←</kbd>. Per tornare avanti usa la freccia accanto o <kbd>Alt+→</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: torni al Gantt con A1020 ancora selezionata e la tabella scorsa dov'era. I dati non cambiano. Funzionano anche i pulsanti Indietro e Avanti del browser; l'elenco delle pagine vale per la sola scheda e si perde quando la chiudi.</p>
+<h4 id="g-navigazione-indietro-indirizzo">Aprire una pagina dal suo indirizzo</h4>
+<p><strong>Prima di cominciare</strong>: chi apre l'indirizzo usa meridian nello stesso browser, con lo stesso programma aperto.</p>
+<ol class="steps">
+  <li><div>Copia l'indirizzo dalla barra del browser: la parte dopo <strong>#/</strong> indica modulo e sottopagina, es. <strong>#/controllo/issue-rischi</strong>.</div></li>
+  <li><div>Per puntare a un'attività aggiungi <strong>?att=</strong> e il codice, es. <strong>#/programma/gantt?att=A1060</strong>.</div></li>
+  <li><div>Incolla l'indirizzo in una scheda nuova o salvalo tra i segnalibri.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: meridian si apre su quella pagina; con <strong>?att=</strong> il Gantt seleziona l'attività (qui A1060 Finiture interne) e la porta in vista.</p>
+<h4 id="g-navigazione-indietro-finestra">Lavorare con una seconda finestra</h4>
+<p><strong>Prima di cominciare</strong>: il browser deve consentire le finestre a comparsa per meridian.</p>
+<ol class="steps">
+  <li><div>Nella barra laterale fai clic destro su una voce, es. <strong>Reticolo</strong>.</div></li>
+  <li><div>Scegli <strong>Apri nella finestra separata</strong>.</div></li>
+  <li><div>Seleziona un'attività nel Gantt della prima finestra.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la seconda finestra mostra il reticolo e segue la selezione della prima: l'attività scelta in una finestra è scelta anche nell'altra. Un pannello si stacca allo stesso modo con il suo pulsante <strong>Apri in una finestra separata</strong>; nella finestra principale resta il segnaposto con <strong>Riporta qui</strong>.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Se il browser blocca la finestra, meridian avvisa "Il browser ha bloccato la finestra: consenti le finestre a comparsa per questo sito."</p></div>
+
 <h3 id="g-navigazione-annulla"><span class="n">12.2</span>Annulla e Ripeti</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Ogni modifica ai dati si può annullare, fino a 40 passi indietro. I due pulsanti a freccia nella barra superiore dicono nel suggerimento quale immissione annullano o ripetono.</p>
+<h4 id="g-navigazione-annulla-annullare">Annullare e ripetere una modifica</h4>
+<p><strong>Prima di cominciare</strong>: hai appena fatto una modifica, es. hai rinominato A1020 Fondazioni in "Prova nome".</p>
+<ol class="steps">
+  <li><div>Passa il puntatore sul pulsante <strong>Annulla</strong> nella barra superiore: il suggerimento dice "Annulla: Nome attività A1020 Fondazioni → Prova nome (Ctrl+Z)".</div></li>
+  <li><div>Premi il pulsante, oppure <kbd>Ctrl+Z</kbd> con il cursore fuori da un campo.</div></li>
+  <li><div>Per rifare la modifica premi <strong>Ripeti</strong> nell'avviso in basso, il pulsante <strong>Ripeti</strong> accanto ad Annulla, <kbd>Ctrl+Y</kbd> o <kbd>Ctrl+Maiusc+Z</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: i dati tornano come prima della modifica e l'avviso dice "Annullato: ..." con il nome dell'immissione. Annulla e Ripeti restano scritti nella Cronologia, con origine Annulla e Ripeti (vedi <a href="#g-navigazione-cronologia">12.3</a>). Se hai lavorato in anteprima, annulli dentro l'anteprima (vedi <a href="#g-programma-anteprima">4.14</a>).</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Le pile di Annulla e Ripeti si svuotano quando schedulisci con <kbd>F9</kbd>, quando cambi <span data-term="project" data-min></span>, quando apri, confermi o annulli l'anteprima e quando ricarichi la pagina. Dentro un campo di testo <kbd>Ctrl+Z</kbd> e <kbd>Ctrl+Y</kbd> lavorano sul testo scritto, non sui dati.</p></div>
+
 <h3 id="g-navigazione-cronologia"><span class="n">12.3</span>Cronologia</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Il pannello Cronologia elenca tutte le immissioni sul programma aperto, dalla più recente: ora, utente, oggetto, valore prima e dopo, origine (Manuale, Incolla, Importazione, Sostituisci e le altre). Tra le immissioni compaiono le versioni: ogni <kbd>F9</kbd> e ogni conferma dell'anteprima salvano una versione completa dei dati.</p>
+<figure><div class="fig"><img src="img/navigazione-cronologia.png" alt="Pannello Cronologia aperto a destra del Gantt con i filtri, due immissioni manuali, i pulsanti Vai e Annulla fino a qui e la riga della versione 6"></div><figcaption><b>Cronologia.</b> Filtri in alto, immissioni con i loro pulsanti, versioni in evidenza.</figcaption></figure>
+<h4 id="g-navigazione-cronologia-filtrare">Aprire la cronologia e cercare un'immissione</h4>
+<p><strong>Prima di cominciare</strong>: apri una pagina del riquadro Progetto aperto o Configurazione (la Cronologia non c'è in Portafoglio e in Impostazioni).</p>
+<ol class="steps">
+  <li><div>Premi il pulsante <strong>Cronologia delle immissioni</strong> nella barra superiore, accanto a Ripeti, oppure <kbd>Ctrl+Maiusc+H</kbd>.</div></li>
+  <li><div>In alto scegli <strong>Tutte</strong> o <strong>Mie</strong>; nell'elenco <strong>Versione</strong> scegli una versione per vedere le immissioni che l'hanno preparata.</div></li>
+  <li><div>Seleziona un'attività nel Gantt e premi <strong>Solo l'attività selezionata</strong> per tenere solo le sue immissioni e quelle dei suoi legami.</div></li>
+  <li><div>Scrivi in <strong>Cerca nel testo</strong> un codice, un nome o un utente.</div></li>
+  <li><div>Passa il puntatore su un'immissione e premi <strong>Vai</strong> per selezionare l'attività nel Gantt.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: niente cambia nei dati. In fondo al pannello il conteggio delle immissioni di oggi e <strong>Esporta in Excel</strong>, che scarica tutte le immissioni con data, ora, utente, versione, oggetto, campo, prima, dopo e origine.</p>
+<h4 id="g-navigazione-cronologia-annullare">Annullare più immissioni insieme</h4>
+<p><strong>Prima di cominciare</strong>: le immissioni sono dopo l'ultima versione e non più di 40 passi indietro.</p>
+<ol class="steps">
+  <li><div>Apri la Cronologia e trova l'immissione più vecchia da togliere.</div></li>
+  <li><div>Passa il puntatore sull'immissione e premi <strong>Annulla fino a qui</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: meridian annulla quella immissione e tutte le successive, es. "Annullate 3 immissioni.", con <strong>Ripeti</strong> nell'avviso per tornare indietro. Sulle immissioni non più annullabili il pulsante è spento.</p>
+<h4 id="g-navigazione-cronologia-versione">Ripristinare una versione dalla cronologia</h4>
+<p><strong>Prima di cominciare</strong>: nessuna anteprima aperta; hai schedulato almeno una volta con <kbd>F9</kbd> (nel dimostrativo nasce la versione 6: le versioni da 1 a 5 hanno solo la sintesi delle date e il pulsante spento).</p>
+<ol class="steps">
+  <li><div>Apri la Cronologia con i filtri <strong>Tutte</strong>, senza versione e senza testo, così le versioni compaiono nell'elenco.</div></li>
+  <li><div>Passa il puntatore sulla riga "Versione 6 confermata da ..." e premi <strong>Ripristina come copia</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: l'avviso dice "Versione 6 riaperta come copia ED-A_2026-10-31 - versione 6 nel nodo BKG." e la copia si apre; il programma corrente non cambia. Lo stesso pulsante c'è in <span class="path">Programma › Schedulazione</span>, riquadro Storico versioni (vedi <a href="#g-portafoglio-copie-versione">Riaprire una versione come copia</a>).</p>
+
 <h3 id="g-navigazione-ricerca"><span class="n">12.4</span>Ricerca</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Il campo <strong>Cerca attività, Focus, pagine e comandi</strong> nella barra superiore cerca in un colpo solo: i risultati sono divisi nei gruppi Attività, Progetti, Tavole, Risorse, Focus, Glossario, Pagine, Comandi e, nel Programma, Filtro. Per saltare a un codice c'è <strong>Vai a un'attività</strong>; per cambiare testi in blocco c'è <strong>Trova e sostituisci</strong>.</p>
+<figure><div class="fig"><img src="img/navigazione-ricerca.png" alt="Risultati della ricerca per la parola stru, divisi nei gruppi Attività, Risorse, Glossario e Pagine"></div><figcaption><b>Ricerca.</b> I risultati sono divisi per gruppi; il primo è già evidenziato.</figcaption></figure>
+<h4 id="g-navigazione-ricerca-cercare">Cercare e aprire un risultato</h4>
+<p><strong>Prima di cominciare</strong>: nessuna.</p>
+<ol class="steps">
+  <li><div>Premi <kbd>Ctrl+F</kbd> o fai clic nel campo di ricerca.</div></li>
+  <li><div>Scrivi almeno una parte del testo, es. "impianti": maiuscole e accenti non contano.</div></li>
+  <li><div>Scegli il risultato con il mouse, oppure con le frecce su e giù e <kbd>Invio</kbd>. <kbd>Esc</kbd> chiude l'elenco.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: un'attività si apre nel Gantt selezionata (es. A1050 Impianti elettrici), una pagina si apre, un comando si esegue, una voce del glossario apre la guida su quella voce. Nel Programma l'ultimo gruppo, <strong>Filtro</strong>, propone "Filtra le righe con ..." nel Focus attivo; <strong>Ripristina</strong> lo toglie. A campo vuoto la ricerca mostra le ultime cinque <strong>Ricerche recenti</strong>.</p>
+<h4 id="g-navigazione-ricerca-vai">Andare a un'attività dal codice</h4>
+<p><strong>Prima di cominciare</strong>: conosci il codice dell'attività.</p>
+<ol class="steps">
+  <li><div>Premi <kbd>Ctrl+G</kbd>: si apre <strong>Vai a un'attività</strong>.</div></li>
+  <li><div>Scrivi il codice nel campo <strong>Codice attività</strong> (es. A1070) o sceglilo dai suggerimenti.</div></li>
+  <li><div>Premi <strong>Vai</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: si apre <span class="path">Programma › Gantt</span> con l'attività selezionata e in vista. Se il codice non esiste l'avviso dice "Nessuna attività con codice ...".</p>
+<h4 id="g-navigazione-ricerca-sostituire">Sostituire un testo in molte attività</h4>
+<p><strong>Prima di cominciare</strong>: il tuo ruolo permette di modificare il programma.</p>
+<ol class="steps">
+  <li><div>Premi <kbd>Ctrl+H</kbd>: si apre <strong>Trova e sostituisci</strong>.</div></li>
+  <li><div>Scrivi il testo in <strong>Trova</strong> e il nuovo testo in <strong>Sostituisci con</strong>.</div></li>
+  <li><div>In <strong>Dove</strong> spunta i campi: Nome, Codice attività, Valori dei codici, Campi personalizzati di testo.</div></li>
+  <li><div>In <strong>Ambito</strong> scegli Tutte le attività, Focus attivo o Selezione; in <strong>Opzioni</strong> eventualmente Maiuscole e minuscole e Parola intera.</div></li>
+  <li><div>Premi <strong>Anteprima</strong>: la tabella mostra attività, campo, prima e dopo. Togli la spunta alle righe da escludere.</div></li>
+  <li><div>Premi <strong>Sostituisci</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nel dimostrativo, "Impianti" con Maiuscole e minuscole trova 2 sostituzioni (A1040 e A1050; A1065 ha "impianti" in minuscolo). L'avviso dice "2 sostituzioni fatte." con <strong>Annulla</strong>, che toglie tutte le sostituzioni insieme. Le date non cambiano.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Le righe che darebbero un codice attività doppio o vuoto, o un valore di codice che non esiste, restano grigie con il motivo e non si applicano.</p></div>
+
 <h3 id="g-navigazione-menu"><span class="n">12.5</span>Menu contestuali</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Quasi ogni oggetto ha un menu con i comandi che lo riguardano: righe di attività, nodi della <span data-term="wbs"></span>, risorse, tavole, <span data-term="issue" data-min></span> e rischi, voci di elenco prezzi, righe di costo, versioni, righe del Portafoglio e voci della barra laterale. Si apre con il clic destro, con <kbd>Maiusc+F10</kbd> sull'elemento selezionato o tenendo il dito fermo mezzo secondo. Le voci non permesse restano grigie e mostrano il motivo al passaggio del puntatore. I menu del Gantt e del reticolo e l'uso dalla tastiera sono in <a href="#g-programma-menu">4.10</a>.</p>
+<h4 id="g-navigazione-menu-apri">Aprire un oggetto in un'altra pagina con Apri in...</h4>
+<p><strong>Prima di cominciare</strong>: apri <span class="path">Controllo › Issue e rischi</span>.</p>
+<ol class="steps">
+  <li><div>Fai clic destro sulla riga di I-014 (<span data-term="spi"></span> 0,80 sotto soglia 0,90 su ED-A.CIV).</div></li>
+  <li><div>Porta il puntatore su <strong>Apri in...</strong>: il sottomenu propone Registro issue e rischi e Attività collegata nel Gantt.</div></li>
+  <li><div>Scegli <strong>Attività collegata nel Gantt</strong>. Con <kbd>Ctrl</kbd> premuto mentre fai clic, la destinazione si apre nella seconda finestra.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: si apre il Gantt con A1020 Fondazioni selezionata, portata al centro ed evidenziata per due secondi; se il Focus la nascondeva, meridian lo allarga per mostrarla. <kbd>Alt+←</kbd> riporta al registro. Le destinazioni cambiano con l'oggetto: un'attività offre Gantt, Reticolo, Avanzamento, Costi e ricavi, Struttura › WBS, Cronologia e, quando servono, Risorse, Registro tavole, Issue e rischi; dal Portafoglio si va a Gantt del progetto, Controllo e Struttura › Progetto.</p>
+<h4 id="g-navigazione-menu-preferiti">Aggiungere una pagina ai Preferiti</h4>
+<p><strong>Prima di cominciare</strong>: nessuna.</p>
+<ol class="steps">
+  <li><div>Nella barra laterale fai clic destro sulla voce della pagina, es. <strong>Controllo</strong>.</div></li>
+  <li><div>Scegli <strong>Aggiungi ai Preferiti</strong>. <strong>Sposta su</strong> e <strong>Sposta giù</strong> (<kbd>Alt+Maiusc+↑</kbd> e <kbd>Alt+Maiusc+↓</kbd>) cambiano l'ordine delle voci nel riquadro.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: in cima alla barra laterale compare il riquadro Preferiti con la pagina; l'avviso dice "Aggiunta ai Preferiti.". Dallo stesso menu <strong>Togli dai Preferiti</strong> la toglie. I Preferiti raccolgono pagine, non attività: per tornare a un'attività usa Apri in... o un <a href="#g-gl-focus"><span data-term="focus"></span></a>.</p>
+
 <h3 id="g-navigazione-scorciatoie"><span class="n">12.6</span>Elenco delle scorciatoie</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Queste sono le combinazioni predefinite. Premi <kbd>?</kbd> (con il cursore fuori da un campo) per vedere quelle in uso in una finestra; <strong>Cambia le combinazioni</strong> porta a <span class="path">Impostazioni › Scorciatoie</span> (vedi <a href="#g-impostazioni-scorciatoie">11.2</a>). I tasti singoli (<kbd>D</kbd>, <kbd>T</kbd>, <kbd>?</kbd>, <kbd>=</kbd>) funzionano solo fuori dai campi di testo.</p>
+<div class="tw"><table>
+<thead><tr><th>Gruppo</th><th>Azione</th><th>Combinazione</th></tr></thead>
+<tbody>
+<tr><td>Generale</td><td>Schedula o conferma l'anteprima</td><td><kbd>F9</kbd></td></tr>
+<tr><td>Generale</td><td>Chiudi menu, riquadro o finestra</td><td><kbd>Esc</kbd></td></tr>
+<tr><td>Generale</td><td>Centro stampe con la vista corrente (dal Programma)</td><td><kbd>Ctrl+P</kbd></td></tr>
+<tr><td>Generale</td><td>Trova e sostituisci</td><td><kbd>Ctrl+H</kbd></td></tr>
+<tr><td>Generale</td><td>Cerca attività, Focus, pagine e comandi</td><td><kbd>Ctrl+F</kbd></td></tr>
+<tr><td>Generale</td><td>Impostazioni</td><td><kbd>Ctrl+,</kbd></td></tr>
+<tr><td>Generale</td><td>Elenco delle scorciatoie</td><td><kbd>?</kbd></td></tr>
+<tr><td>Navigazione</td><td>Indietro, Avanti</td><td><kbd>Alt+←</kbd>, <kbd>Alt+→</kbd></td></tr>
+<tr><td>Navigazione</td><td>Barra laterale</td><td><kbd>Ctrl+B</kbd></td></tr>
+<tr><td>Navigazione</td><td>Vai a un'attività</td><td><kbd>Ctrl+G</kbd></td></tr>
+<tr><td>Navigazione</td><td>Vai alla <span data-term="dataDate" data-min></span></td><td><kbd>D</kbd></td></tr>
+<tr><td>Navigazione</td><td>Focus da 1 a 9</td><td><kbd>Alt+1</kbd> ... <kbd>Alt+9</kbd></td></tr>
+<tr><td>Navigazione</td><td>Pannello dettagli</td><td><kbd>Ctrl+J</kbd></td></tr>
+<tr><td>Modifica</td><td>Annulla</td><td><kbd>Ctrl+Z</kbd></td></tr>
+<tr><td>Modifica</td><td>Ripeti</td><td><kbd>Ctrl+Y</kbd> o <kbd>Ctrl+Maiusc+Z</kbd></td></tr>
+<tr><td>Modifica</td><td>Cronologia delle immissioni</td><td><kbd>Ctrl+Maiusc+H</kbd></td></tr>
+<tr><td>Tabella</td><td>Riga precedente, riga successiva</td><td><kbd>↑</kbd>, <kbd>↓</kbd></td></tr>
+<tr><td>Tabella</td><td>Cella a sinistra, cella a destra</td><td><kbd>←</kbd>, <kbd>→</kbd></td></tr>
+<tr><td>Tabella</td><td>Menu contestuale</td><td><kbd>Maiusc+F10</kbd></td></tr>
+<tr><td>Tabella</td><td>Campo di calcolo nella barra di stato</td><td><kbd>=</kbd></td></tr>
+<tr><td>Tabella</td><td>Copia il risultato della barra di stato</td><td><kbd>Ctrl+Maiusc+C</kbd></td></tr>
+<tr><td>Tabella</td><td>Estendi la selezione di celle</td><td><kbd>Maiusc</kbd> e frecce</td></tr>
+<tr><td>Tabella</td><td>Seleziona la colonna, seleziona la riga</td><td><kbd>Ctrl+Spazio</kbd>, <kbd>Maiusc+Spazio</kbd></td></tr>
+<tr><td>Tabella</td><td>Svuota le celle selezionate</td><td><kbd>Canc</kbd></td></tr>
+<tr><td>Tabella</td><td>Modifica la cella</td><td><kbd>F2</kbd></td></tr>
+<tr><td>Tabella</td><td>Conferma la cella e scendi, e sali</td><td><kbd>Invio</kbd>, <kbd>Maiusc+Invio</kbd></td></tr>
+<tr><td>Tabella</td><td>Conferma e vai a destra, a sinistra</td><td><kbd>Tab</kbd>, <kbd>Maiusc+Tab</kbd></td></tr>
+<tr><td>Tabella</td><td>Annulla la modifica della cella</td><td><kbd>Esc</kbd></td></tr>
+<tr><td>Tabella</td><td>Seleziona tutto</td><td><kbd>Ctrl+A</kbd></td></tr>
+<tr><td>Tabella</td><td>Riempi verso il basso</td><td><kbd>Ctrl+D</kbd></td></tr>
+<tr><td>Tabella</td><td>Copia le celle o le righe</td><td><kbd>Ctrl+C</kbd></td></tr>
+<tr><td>Tabella</td><td>Elimina (annullabile)</td><td><kbd>Canc</kbd></td></tr>
+<tr><td>Programma</td><td>Traccia dall'attività</td><td><kbd>T</kbd></td></tr>
+<tr><td>Programma</td><td>Sposta voce o nodo su, giù</td><td><kbd>Alt+Maiusc+↑</kbd>, <kbd>Alt+Maiusc+↓</kbd></td></tr>
+<tr><td>Programma</td><td>Adatta alla selezione</td><td><kbd>Maiusc+F</kbd></td></tr>
+<tr><td>Programma</td><td>Panoramica: tieni premuto e trascina</td><td><kbd>Spazio</kbd></td></tr>
+<tr><td>Programma</td><td>Elimina il legame scelto</td><td><kbd>Canc</kbd></td></tr>
+<tr><td>Programma</td><td>Collega le selezionate fine-inizio</td><td><kbd>Ctrl+F2</kbd></td></tr>
+<tr><td>Programma</td><td>Scollega le selezionate</td><td><kbd>Ctrl+Maiusc+F2</kbd></td></tr>
+<tr><td>Programma</td><td>Nuova attività sotto la selezione</td><td><kbd>Ins</kbd></td></tr>
+<tr><td>Programma</td><td>Informazioni attività (pannello dettagli)</td><td><kbd>Maiusc+F2</kbd></td></tr>
+</tbody>
+</table></div>
+<p><kbd>Canc</kbd> fa cose diverse secondo dove sei: con più celle selezionate le svuota, con il riquadro di un legame aperto elimina il legame, altrimenti elimina le righe selezionate. Fuori dall'elenco restano due comandi: <kbd>Ctrl+V</kbd> incolla nelle tabelle (vedi <a href="#g-programma-celle">4.7</a>) e <kbd>Ctrl</kbd> con la rotella del mouse cambia la scala del tempo del Gantt (vedi <a href="#g-programma-gesti">4.9</a>).</p>
 </div>
 </section>
 
