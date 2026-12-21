@@ -418,7 +418,7 @@
       if (S.can('schedule')) M.Paste.open(text, 'activities');
     },
     buildRows, cols, traceInfo, layout,
-    ganttSvg() { const ctx = VH.ctx(); const tr = traceInfo(ctx); return ganttHtml(ctx, buildRows(ctx, tr), tr); }
+    ganttSvg(rows) { const ctx = VH.ctx(); const tr = traceInfo(ctx); return ganttHtml(ctx, rows || buildRows(ctx, tr), tr); }
   };
 
   /* ---------- azioni ---------- */
@@ -969,6 +969,7 @@
       { label: 'Griglia', sub: [['nessuna', 'Nessuna'], ['mesi', 'Mesi'], ['settimane', 'Settimane']].map(([k, t]) => ({ label: t, checked: (g.grid || (fc.zoom === 'week' || fc.zoom === 'day' ? 'settimane' : 'mesi')) === k, run: () => gopt('grid', k) })) },
       { label: 'Stile delle barre...', run: styleCats }, { sep: true },
       { label: 'Salva come Focus...', run: () => M.A.focusSaveNew() },
+      { label: 'Stampa quest\'area', icon: 'print', action: 'print', run: () => M.Views.printCurrent('gantt') },
       { label: 'Esporta immagine', icon: 'image', run: () => M.A.ganttPng() }];
   });
   M.Ctx.register('gantt-time', () => {

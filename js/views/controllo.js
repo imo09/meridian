@@ -283,6 +283,8 @@
   }
 
   /* finestra di modifica di un issue o di un rischio con tutti i campi */
+  M.Views.controllo.resultData = resultData;
+  M.Views.controllo.waterfall = waterfall;
   M.Views.controllo.editIR = function (kind, id) {
     const p = S.P(); const x = (kind === 'iss' ? p.issues : p.risks || []).find((y) => y.id === id); if (!x) return;
     const acts = [['', '-']].concat(p.activities.filter((a) => a.type !== 'wbs').map((a) => [a.id, a.code + ' ' + a.name]));
