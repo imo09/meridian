@@ -25,20 +25,37 @@
 
   function define(def) {
     if (!def || !def.id || !Array.isArray(def.steps) || !def.steps.length) throw new Error('Percorso non valido: servono id e almeno un passo');
-    paths[def.id] = { id: def.id, title: def.title || def.id, begin: def.begin, end: def.end, steps: def.steps.map((s, i) => Object.assign({ id: 'p' + (i + 1) }, s)) };
+    paths[def.id] = { id: def.id, title: def.title || def.id, desc: def.desc || '', begin: def.begin, end: def.end, steps: def.steps.map((s, i) => Object.assign({ id: 'p' + (i + 1) }, s)) };
     /* un percorso interrotto da un riavvio riprende appena il suo passo è di nuovo definito */
     const c = cur();
     if (c && c.path === def.id && S.db && !st) show();
     return paths[def.id];
   }
 
-  /* avvia un percorso dal primo passo (o da quello indicato); l'interfaccia passa in modalità Base */
+  /* percorsi lasciati a metà con Esci (o con l'avvio di un altro percorso): learn.paused { id: passo } */
+  function pause(id, step) {
+    const m = Object.assign({}, S.pref('learn.paused') || {});
+    if (step === null) delete m[id]; else m[id] = step;
+    S.setPref('learn.paused', m, { render: false });
+  }
+  /* stato di un percorso per l'elenco in Impostazioni › Guida: { state: 'fare' | 'corso' | 'finito', step } */
+  function state(id) {
+    const c = cur();
+    if (c && c.path === id) return { state: 'corso', step: Number(c.step) || 0 };
+    const m = S.db ? S.pref('learn.paused') || {} : {};
+    if (m[id] !== undefined) return { state: 'corso', step: Number(m[id]) || 0 };
+    return { state: S.db && (S.pref('learn.done') || []).includes(id) ? 'finito' : 'fare', step: 0 };
+  }
+
+  /* avvia un percorso dal primo passo, oppure lo riprende dal passo indicato (senza begin); l'interfaccia passa in modalità Base */
   function start(id, step) {
     const p = paths[id];
     if (!p) { if (M.UI) M.UI.toast('Percorso guidato non disponibile.', 'warn'); return false; }
     const c = cur();
     const expert = c && c.expert !== undefined ? c.expert : !!S.pref('expert');
-    if (!step && typeof p.begin === 'function') { try { p.begin(); } catch (e) { console.error(e); } }
+    if (c && c.path !== id && paths[c.path]) pause(c.path, Number(c.step) || 0);
+    pause(id, null);
+    if ((step === undefined || step === null) && typeof p.begin === 'function') { try { p.begin(); } catch (e) { console.error(e); } }
     S.setPref('learn.current', { path: id, step: Math.max(0, Math.min(p.steps.length - 1, step || 0)), expert }, { render: false });
     if (S.pref('expert')) S.setPref('expert', false, { render: false });
     if (M.App) M.App.render(true);
@@ -63,12 +80,13 @@
     const done = (S.pref('learn.done') || []).slice();
     if (!done.includes(p.id)) done.push(p.id);
     S.setPref('learn.done', done, { render: false });
+    pause(p.id, null);
     close();
     if (M.UI) M.UI.toast('Percorso "' + p.title + '" completato.', 'ok');
     if (typeof p.end === 'function') { try { p.end(); } catch (e) { console.error(e); } }
   }
-  /* esce senza segnare il percorso come fatto */
-  function exit() { if (cur()) close(); }
+  /* esce senza segnare il percorso come fatto: resta "in corso" e si riprende da Impostazioni › Guida */
+  function exit() { const c = cur(); if (!c) return; if (paths[c.path]) pause(c.path, Number(c.step) || 0); close(); }
   function close() {
     const c = cur() || {};
     S.setPref('learn.current', null, { render: false });
@@ -236,5 +254,5 @@
     learnDeepen(el) { M.Guide.open(el.getAttribute('data-g')); }
   });
 
-  M.Learn = { define, start, next, back, skip, exit, active, check, resume, paths };
+  M.Learn = { define, start, next, back, skip, exit, active, check, resume, state, paths };
 })(window.M = window.M || {});

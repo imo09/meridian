@@ -117,9 +117,20 @@
       opt('Modalità guida', 'Disattivata: nessuna icona i. Essenziale: solo le icone dei concetti chiave. Completa: tutte, con gli acronimi sottolineati a puntini e cliccabili', seg('guide.level', [['disattivata', 'Disattivata'], ['essenziale', 'Essenziale'], ['completa', 'Completa']], lv)) +
       opt('Approfondisci apre la Guida', 'Vale anche per il pulsante ? e per F1. Il pannello si aggancia come gli altri', seg('guide.deepen', [['panel', 'In un pannello'], ['tab', 'In una nuova scheda']], S.pref('guide.deepen') === 'tab' ? 'tab' : 'panel')) +
       opt('Nome esteso degli acronimi', 'Passandoci sopra compare il nome per esteso anche con la guida essenziale o disattivata', tog('guide.acronymHover', S.pref('guide.acronymHover') !== false, 'Nome esteso degli acronimi al passaggio del mouse')) +
-      opt('F1 sull\'elemento attivo', 'Apre l\'info rapida del campo o del pulsante in cui sei; spento, F1 apre la Guida sul paragrafo della pagina', tog('guide.f1', S.pref('guide.f1') !== false, 'F1 sull\'elemento attivo')) +
-      opt('Percorso guidato', 'Il tuo primo piano: un piano vero da zero in otto passi, circa 15 minuti, sull\'interfaccia vera', '<button type="button" class="btn sm" data-a="learnStart" data-id="primo-piano"' + (M.Learn && M.Learn.paths['primo-piano'] ? '' : ' disabled') + '>Avvia un percorso guidato</button>')) +
+      opt('F1 sull\'elemento attivo', 'Apre l\'info rapida del campo o del pulsante in cui sei; spento, F1 apre la Guida sul paragrafo della pagina', tog('guide.f1', S.pref('guide.f1') !== false, 'F1 sull\'elemento attivo'))) +
+      box('Percorsi guidati', percorsi()) +
       box('Anteprima del riquadro rapido', '<div class="gpop gprev">' + UI.quick('CPI', { preview: true }) + '</div>') + '</div>';
+  }
+  /* percorsi guidati con il loro stato (da fare, in corso, finito) e Avvia o Riprendi */
+  function percorsi() {
+    const all = M.Learn ? Object.keys(M.Learn.paths).map((k) => M.Learn.paths[k]) : [];
+    if (!all.length) return '<p class="muted">Nessun percorso disponibile.</p>';
+    return all.map((p) => {
+      const s = M.Learn.state(p.id);
+      const chip = s.state === 'corso' ? UI.chip('In corso, passo ' + (s.step + 1) + ' di ' + p.steps.length, 'warn') : s.state === 'finito' ? UI.chip('Finito', 'ok') : UI.chip('Da fare', 'info');
+      const btn = s.state === 'corso' ? '<button type="button" class="btn-p sm" data-a="learnResume" data-id="' + esc(p.id) + '">Riprendi</button>' : '<button type="button" class="btn sm" data-a="learnStart" data-id="' + esc(p.id) + '">Avvia</button>';
+      return opt(p.title, M.Lex.fill(p.desc || ''), chip + ' ' + btn);
+    }).join('');
   }
 
   /* ---------- Lessico (del progetto aperto) ---------- */
