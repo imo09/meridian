@@ -1411,13 +1411,104 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h2 class="ch"><span class="n">7</span>Costi e ricavi</h2>
 <div class="read">
 <h3 id="g-costi-righe"><span class="n">7.1</span>Righe di costo</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Il costo di un'attività ha due fonti: le risorse assegnate, a tempo e con un prezzo (manodopera, mezzi), e le righe di costo, a quantità (subappalti, forniture, noli, servizi, spese). Le righe si scrivono nel pannello <strong>Dettagli</strong> dell'attività; la pagina <span class="path">Costi e ricavi › Sintesi</span> le somma per <span data-term="wbs"></span>, impresa, materiale, conto e natura.</p>
+<figure><div class="fig"><img src="img/costi-e-ricavi-sintesi.png" alt="Pagina Costi e ricavi, Sintesi: riquadri dei ricavi totali, del valore prodotto, del costo effettivo, della stima a completamento e del margine previsto; sotto, la riserva per rischi e la tabella Aggregazione dei costi per WBS."></div><figcaption><b>Sintesi dei costi e dei ricavi.</b> In alto i totali del lavoro, sotto l'aggregazione dei costi con il raggruppamento scelto.</figcaption></figure>
+
+<h4 id="g-costi-righe-aggiungere">Aggiungere una riga di costo a un'attività</h4>
+<p><strong>Prima di cominciare</strong>: serve un ruolo che può modificare i costi.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Programma › Gantt</span>, fai clic destro sull'attività (per esempio A1020 Fondazioni) e scegli <strong>Informazioni attività</strong>.</div></li>
+  <li><div>Nel pannello <strong>Dettagli</strong> apri la scheda <strong>Costi e ricavi</strong> e scendi fino a <strong>Righe di costo</strong>.</div></li>
+  <li><div>Premi <strong>Riga di costo</strong>: compare la riga "Nuova riga", a corpo.</div></li>
+  <li><div>Compila <strong>Impresa</strong>, <strong>Descrizione lavoro</strong>, <strong>Materiale</strong>, <strong>UM</strong>, <strong>Quantità</strong> e <strong>Costo unit.</strong>: la colonna <strong>Importo</strong> si calcola da sola (200,00 m² a 15,00 € danno 3.000,00 €).</div></li>
+  <li><div>Scegli la <strong>Curva</strong> (<strong>Come l'attività</strong> o una <a href="#g-gl-curve">curva di distribuzione</a> della libreria), la <strong>Natura</strong> (Materiale, Subappalto, Nolo, Servizio, Spesa) e il <strong>Conto</strong>. Per un subappalto che comprende la manodopera spunta <strong>Con manodopera</strong>.</div></li>
+  <li><div>Durante i lavori aggiorna <strong>Q.tà eseguita</strong> e <strong>Consuntivo €</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il riquadro <strong>Budget attività</strong> cresce dell'importo della riga (A1020 passa da 519.560,00 € a 522.560,00 €) e il rimanente diventa importo meno quantità eseguita per costo unitario. Le date non cambiano. Se l'attività ha il tipo % completamento <strong>Quantità (righe di costo)</strong>, l'avanzamento si calcola dalle quantità eseguite (vedi <a href="#g-gl-physPct"><span data-term="physPct"></span></a>).</p>
+<div class="box tip"><span class="lab">Buona pratica</span><p>Per molte righe usa <strong>Incolla righe da Excel</strong> nella stessa scheda. Per rivederle tutte insieme premi <strong>Esporta righe di costo</strong> in <span class="path">Costi e ricavi › Sintesi</span>: il file si aggiorna e si reimporta da <span class="path">Scambio dati › Importa</span>.</p></div>
+
+<h4 id="g-costi-righe-sintesi">Controllare la sintesi e il doppio conteggio</h4>
+<p><strong>Prima di cominciare</strong>: la pagina si legge con qualsiasi ruolo; per correggere servono i permessi sul programma e sui costi.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Costi e ricavi › Sintesi</span> e leggi i riquadri in alto: <strong><span data-term="revTotal" data-forma="esteso"></span></strong>, <strong><span data-term="prod" data-forma="esteso"></span></strong>, <strong><span data-term="ac" data-forma="esteso"></span></strong>, <strong><span data-term="eac" data-forma="esteso"></span></strong> e <strong>Margine previsto</strong>, con sotto il riquadro <strong><span data-term="contingency"></span></strong>.</div></li>
+  <li><div>In <strong>Aggregazione dei costi</strong> scegli il raggruppamento: <strong><span data-term="wbs"></span></strong>, <strong>Impresa</strong>, <strong>Materiale</strong>, <strong>Conto (CBS)</strong> o <strong>Natura</strong>. I valori negativi di <strong>Budget - A finire</strong> e quelli di <span data-term="cpi" data-min></span> sotto 0,95 sono in rosso.</div></li>
+  <li><div>Nel riquadro <strong>Regola anti doppio conteggio</strong> guarda i casi segnalati: nel dimostrativo A1020 Fondazioni ha la risorsa Squadra carpentieri con prezzo e il subappalto SUB-03 con manodopera.</div></li>
+  <li><div>Premi il nome dell'attività: si apre il Gantt con il pannello <strong>Dettagli</strong>; apri la scheda <strong>Costi e ricavi</strong>.</div></li>
+  <li><div>Se la manodopera è già pagata nel subappalto, togli l'assegnazione con <strong>Rimuovi assegnazione</strong> (cestino); se il subappalto non la comprende, togli la spunta <strong>Con manodopera</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il caso sparisce e il riquadro mostra <strong>Nessun caso</strong>. Budget e <a href="#g-gl-eac"><span data-term="eac" data-min></span></a> non contano più due volte la stessa manodopera.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>La colonna <strong>A finire</strong> è consuntivo più rimanente a budget; il riquadro <strong><span data-term="eac" data-forma="esteso"></span></strong> usa invece il metodo scelto in Amministrazione, quindi i due totali possono differire.</p></div>
+
 <h3 id="g-costi-ricavi"><span class="n">7.2</span>Ricavi e produzione</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>I ricavi sono righe di ricavo sulle attività, legate alle voci dell'elenco prezzi (vedi <a href="#g-struttura-prezzi">3.9</a>). L'importo di una riga è quantità contrattuale per prezzo; il prodotto è quantità eseguita per prezzo oppure, se la quantità eseguita è vuota, importo per <span data-term="physPct" data-min></span>. Senza righe di ricavo meridian stima i ricavi dal valore contrattuale più le varianti approvate e il prodotto come ricavi per <a href="#g-gl-ev"><span data-term="ev" data-min></span></a> / <a href="#g-gl-bac"><span data-term="bac" data-min></span></a> (scritto "stimata").</p>
+
+<h4 id="g-costi-ricavi-aggiungere">Aggiungere righe di ricavo a un'attività</h4>
+<p><strong>Prima di cominciare</strong>: l'elenco prezzi ha almeno una voce, altrimenti il pulsante <strong>Riga di ricavo</strong> è spento.</p>
+<ol class="steps">
+  <li><div>Apri il pannello <strong>Dettagli</strong> dell'attività (clic destro nel Gantt, <strong>Informazioni attività</strong>), scheda <strong>Costi e ricavi</strong>, sezione <strong><span data-term="revenue"></span></strong>.</div></li>
+  <li><div>Premi <strong>Riga di ricavo</strong>: la riga prende la prima voce dell'elenco.</div></li>
+  <li><div>Nel campo <strong>Voce</strong> scrivi il codice o parte della descrizione e scegli tra i suggerimenti: <strong>Descrizione</strong>, <strong>UM</strong> e <strong>Prezzo</strong> vengono dalla voce.</div></li>
+  <li><div>Scrivi la <strong>Quantità contrattuale</strong>: <strong>Importo</strong> si calcola (1.200,00 m³ a 180,00 € danno 216.000,00 €).</div></li>
+  <li><div>Lascia vuota <strong>Q.tà eseguita</strong> e il prodotto si calcola con il valore di <span data-term="physPct" data-min></span> dell'attività (A1020 al 70,00%: <strong>Prodotto</strong> 151.200,00 con la nota "da % fisica"), oppure scrivi la quantità misurata (500,00 m³ danno 90.000,00).</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: la voce dell'elenco prezzi somma quantità e importi delle righe che la usano. Il riquadro <strong><span data-term="revTotal" data-forma="esteso"></span></strong> diventa la somma delle righe più le varianti approvate e non usa più il valore contrattuale. Le date non cambiano.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Appena c'è una riga di ricavo, i ricavi vengono solo dalle righe: inserisci il computo completo. Se la somma delle righe differisce dal valore contrattuale di oltre lo 0,50%, la Sintesi e la pagina Ricavi e SIL mostrano un avviso con la differenza.</p></div>
+<div class="box tip"><span class="lab">Buona pratica</span><p>La <strong>Q.tà eseguita</strong> si può scrivere anche con il solo permesso sull'avanzamento: in <span class="path">Avanzamento › Inserimento e approvazioni</span> il collegamento <strong>Quantità eseguite</strong> accanto all'attività apre direttamente la scheda. Per molte righe usa <strong>Incolla righe da Excel</strong> (colonne ID attività, Voce (codice), Quantità contrattuale, Quantità eseguita).</p></div>
+
+<h4 id="g-costi-ricavi-sil">Controllare la produzione e il SIL per periodo</h4>
+<p><strong>Prima di cominciare</strong>: per avere i valori dei mesi passati fissi, chiudi ogni mese con il comando <strong><a href="#g-gl-periodStore"><span data-term="periodStore"></span></a></strong> nel <a href="#g-avanzamento-ciclo">ciclo mensile</a>.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Costi e ricavi › Ricavi e SIL</span>.</div></li>
+  <li><div>Leggi i riquadri <strong><span data-term="revTotal" data-forma="esteso"></span></strong>, <strong><span data-term="prod" data-forma="esteso"></span></strong>, <strong><span data-term="prodPlan" data-forma="esteso"></span></strong> e <strong>Scostamento</strong> (prodotta meno programmata).</div></li>
+  <li><div>Nella tabella <strong>Ricavi per voce</strong> scegli <strong>Per voce</strong> o <strong>Per <span data-term="wbs"></span></strong>: per ogni voce vedi <strong>Q.tà contrattuale</strong>, <strong>Q.tà eseguita</strong>, <strong>%</strong>, <strong>Importo</strong> e <strong>Prodotto</strong>, con i totali.</div></li>
+  <li><div>Nella tabella <strong><span data-term="prod"></span> per periodo</strong> leggi per ogni mese <strong>Del periodo</strong>, <strong>Cumulata</strong>, la programmata cumulata e lo <strong>Scostamento</strong>. Nel dimostrativo, a ottobre 2026, 1.066.400,04 prodotti contro 1.332.999,54 programmati danno -266.599,49.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nulla cambia nei dati. I periodi con il segno <strong>storicizzato</strong> tengono il valore salvato anche se poi cambiano le quantità; la programmata distribuisce l'importo delle righe sulle date di riferimento (<a href="#g-gl-baseline"><span data-term="baseline"></span></a>) con la curva di ogni riga.</p>
+<div class="box note"><span class="lab">Nota</span><p>Per vedere costi e ricavi nel tempo apri <span class="path">Costi e ricavi › Curve economiche</span>: la curva cumulata mette budget, <span data-term="ac" data-min></span>, <span data-term="ev" data-min></span> e previsione accanto alla programmata e alla prodotta, nella stessa scala. <span class="path">Costi e ricavi › Materiali</span> mostra invece le quantità fisiche per materiale e unità di misura, con il filtro <strong>Impresa</strong>.</p></div>
+
 <h3 id="g-costi-cashflow"><span class="n">7.3</span>Cash flow</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>La pagina <span class="path">Costi e ricavi › Cash flow</span> mette a confronto, mese per mese, le uscite (consuntivo dei mesi passati e <a href="#g-gl-etc"><span data-term="etc" data-min></span></a> distribuito sul rimanente) e le entrate (il prodotto di ogni mese incassato dopo i giorni di pagamento). Per i mesi futuri il resto dei ricavi si distribuisce come <strong><span data-term="prodPlan" data-forma="esteso"></span></strong>.</p>
+<figure><div class="fig"><img src="img/costi-e-ricavi-cash-flow.png" alt="Pagina Costi e ricavi, Cash flow: riquadri Uscite totali, Entrate totali ed Esposizione massima; grafico a barre verdi delle entrate e rosse delle uscite per mese, con la linea del saldo cumulato."></div><figcaption><b>Cash flow.</b> Entrate e uscite per mese; la linea del saldo cumulato mostra il punto di massima esposizione.</figcaption></figure>
+
+<h4 id="g-costi-cashflow-giorni">Impostare i giorni di pagamento</h4>
+<p><strong>Prima di cominciare</strong>: serve un ruolo che può modificare i costi.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Struttura › <span data-term="project"></span> e <span data-term="wbs"></span></span>.</div></li>
+  <li><div>Nel campo <strong>Giorni di pagamento</strong> scrivi i giorni tra la produzione e l'incasso (il valore predefinito è 60) e premi <kbd>Tab</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: le entrate si spostano in avanti o indietro; il riquadro <strong>Entrate totali</strong> del Cash flow lo riporta (per esempio "incassati dopo 30 g"). Il programma non cambia.</p>
+
+<h4 id="g-costi-cashflow-leggere">Leggere il cash flow</h4>
+<p><strong>Prima di cominciare</strong>: costi e ricavi delle attività sono compilati e il programma è calcolato.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Costi e ricavi › Cash flow</span>.</div></li>
+  <li><div>Leggi i riquadri <strong>Uscite totali</strong>, <strong>Entrate totali</strong> ed <strong>Esposizione massima</strong>, cioè il saldo cumulato più basso (nel dimostrativo -1.578,97 k€).</div></li>
+  <li><div>Nel grafico <strong>Entrate, uscite e saldo per mese</strong> confronta le barre verdi (entrate) con quelle rosse (uscite) e segui la linea del saldo cumulato.</div></li>
+  <li><div>Nella tabella <strong>Cash flow per periodo contabile (euro)</strong> leggi <strong>Uscite</strong>, <strong>Entrate</strong>, <strong>Saldo</strong> e <strong>Saldo cumulato</strong> di ogni periodo; la riga del periodo della <span data-term="dataDate" data-min></span> è evidenziata.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: nulla cambia nei dati. L'ultimo saldo cumulato è il risultato di cassa a fine lavori e coincide con il margine previsto (nel dimostrativo -188,00 k€).</p>
+
 <h3 id="g-costi-contratto"><span class="n">7.4</span>Contratto e varianti</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Il valore contrattuale iniziale si scrive in <span class="path">Struttura › <span data-term="project"></span> e <span data-term="wbs"></span></span>; varianti ed extra si registrano in <span class="path">Costi e ricavi › Contratto e varianti</span>. Contano solo quelli con stato Approvata (vedi <a href="#g-gl-variation"><span data-term="variation"></span></a> e <a href="#g-gl-margin"><span data-term="margin"></span></a>).</p>
+
+<h4 id="g-costi-contratto-valore">Impostare il valore contrattuale</h4>
+<p><strong>Prima di cominciare</strong>: serve un ruolo che può modificare i costi.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Struttura › <span data-term="project"></span> e <span data-term="wbs"></span></span>.</div></li>
+  <li><div>Nel campo <strong>Valore contrattuale</strong> scrivi l'importo in euro (nel dimostrativo 5.300.000,00) e premi <kbd>Tab</kbd>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il riquadro <strong>Valore contrattuale iniziale</strong> di Contratto e varianti prende l'importo. Se nessuna attività ha righe di ricavo, anche il riquadro <strong><span data-term="revTotal" data-forma="esteso"></span></strong> della Sintesi parte da questo valore.</p>
+
+<h4 id="g-costi-contratto-variante">Registrare una variante o un extra</h4>
+<p><strong>Prima di cominciare</strong>: serve un ruolo che può modificare i costi.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Costi e ricavi › Contratto e varianti</span>.</div></li>
+  <li><div>Premi <strong>+ Variante o extra</strong>: compare una riga con il nuovo ID (per esempio V-03), la descrizione "Nuova variante", lo stato <strong>Proposta</strong> e la data di oggi.</div></li>
+  <li><div>Scegli il <strong>Tipo</strong> (<strong>Variante</strong> o <strong>Extra</strong>), scrivi la <strong>Descrizione</strong> e l'<strong>Importo €</strong>; per una riduzione scrivi un importo negativo (come V-01, -45.000,00).</div></li>
+  <li><div>Quando il committente decide, porta lo <strong>Stato</strong> su <strong>Approvata</strong> o <strong>Respinta</strong>. Il cestino <strong>Elimina</strong> toglie una riga registrata per errore.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: approvando un extra da 12.000,00 €, <strong>Varianti ed extra approvati</strong> passa da 32,00 k€ a 44,00 k€ e <strong>Valore contrattuale aggiornato</strong> da 5.332,00 k€ a 5.344,00 k€. Si aggiornano anche <strong>Margine su budget</strong> (valore aggiornato meno <span data-term="bac" data-min></span>), <strong>Margine atteso su <span data-term="eac"></span></strong> e i ricavi della Sintesi. Le varianti proposte compaiono solo come "proposti" e non cambiano i totali.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Una variante approvata che cambia tempi o quantità va riportata anche nel programma; salva poi una nuova versione di riferimento (vedi <a href="#g-controllo-baseline">6.2 <span data-term="baseline"></span></a>). Con le righe di ricavo, l'importo approvato si somma già alle righe: non aggiungere anche righe di ricavo per lo stesso lavoro, o il ricavo si conta due volte.</p></div>
 </div>
 </section>
 
