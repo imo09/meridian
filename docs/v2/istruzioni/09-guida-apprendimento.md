@@ -1,4 +1,4 @@
-# 09 - Fase 8, guida e apprendimento (T-77 ... T-84, T-106)
+# 09 - Fase 8, guida e apprendimento (T-77 ... T-84, T-106, T-107)
 
 La guida diventa il manuale d'uso di meridian, con i concetti nel glossario; le icone i aprono un'info rapida che porta al paragrafo giusto; l'apprendimento guidato insegna usando l'interfaccia vera.
 
@@ -173,5 +173,19 @@ La guida diventa il manuale d'uso di meridian, con i concetti nel glossario; le 
   4. In Impostazioni > Guida l'elenco dei percorsi con stato (da fare, in corso, finito) e "Avvia" o "Riprendi".
 - **Verifica**: il percorso su una copia arriva fino al PDF del report senza toccare il progetto corrente.
 - **Commit**: `Aggiunge il percorso Aggiornamento mensile`.
+
+## T-107 Acronimi cliccabili, etichette di Risorse e dati dei percorsi
+
+- **Backlog**: GUI-04 (completamento di T-80, passo 2); correzioni emerse alla chiusura della fase 8 (diario, righe di B20 e della fase 8).
+- **Obiettivo**: ogni acronimo visibile si comporta come chiede T-80; in Risorse non restano etichette in inglese; il modello dei dati documenta le preferenze dei percorsi guidati.
+- **Prima leggi**: `js/ui.js` (`UI.term`, `UI.i`); `js/lexicon.js`; [lessico.md](../riferimenti/lessico.md); `js/views/risorse.js`; `js/learn.js`, `js/learn-paths.js`; [modello-dati.md](../riferimenti/modello-dati.md) (`prefs.learn`).
+- **File**: modifica le viste in `js/views/` che mostrano acronimi del lessico (SPI, CPI, EAC, ETC, BAC, PV, EV, AC, SV, CV, VAC, TCPI, ES, TF, FF, WBS, EPS, OBS, CBS e gli altri con forma breve in sigla), `js/views/risorse.js`, `docs/v2/riferimenti/modello-dati.md`.
+- **Passi**:
+  1. Cerca nelle viste gli acronimi visibili come testo (intestazioni di colonna, KPI, etichette, schede) e disegnali con `UI.term(chiave, testo)`, come già fatto in Controllo › Earned Value. Dove il testo è dentro un attributo (`title`, `aria-label`) o in un campo modificabile lascialo com'è. Le celle della tabella del Gantt restano veloci: intestazioni sì, valori no.
+  2. Risorse: "Default Units/Time" e "Max Units/Time" in Anagrafica (RBS) usano il lessico ("Unità al giorno" con `L('upd')`, predefinite e massime); l'intestazione TF in Assegnazioni usa `UI.term('tf', L('tf'))`.
+  3. In `modello-dati.md`, alla voce `prefs.learn`, documenta `learn.current`, `learn.done`, `learn.offered`, `learn.plan`, `learn.month`, `learn.paused` con tipo e significato, leggendo come li usano `js/learn.js` e `js/learn-paths.js`.
+- **Non fare**: non cambiare i testi della guida né il comportamento del riquadro rapido.
+- **Verifica**: livello Completa: gli acronimi di Programma, Avanzamento, Costi e ricavi, Risorse e Portafoglio sono sottolineati a puntini e aprono il riquadro; livello Essenziale con `guide.acronymHover`: nome esteso al passaggio del mouse; con il lessico costruzioni le etichette mostrano le forme del lessico; verifiche comuni a posto.
+- **Commit**: `Rende cliccabili gli acronimi in tutte le viste e completa le etichette di Risorse`.
 
 **Fine della fase 8**: `python3 tools/build.py`, verifiche comuni, test, commit `Fase 8: guida e apprendimento`.
