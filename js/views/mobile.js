@@ -3,17 +3,34 @@
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc, L = M.L, low = (k, f) => M.Lex.low(L(k, f)), fill = (t) => M.Lex.fill(t);
 
+  /* riga di elenco: testo principale chiuso con i puntini (completo nel suggerimento), nota sotto, valore o segno a destra */
+  const row = (main, sub, right, title) => '<li><span class="mt"><span class="m1"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + main + '</span>' + (sub ? '<span class="m2">' + sub + '</span>' : '') + '</span>' + (right ? '<span class="mr">' + right + '</span>' : '') + '</li>';
+  const actName = (a) => '<span class="mono">' + esc(a.code) + '</span> ' + esc(a.name);
+  const empty = (t) => '<li class="mempty">' + esc(t) + '</li>';
+  /* riquadro con un dato principale: etichetta, valore grande, confronto sotto */
+  const kpi = (label, value, cls, note, extra) => '<div class="mk"><p class="ey">' + label + '</p><b class="' + (cls || '') + '">' + value + '</b><small>' + note + '</small>' + (extra || '') + '</div>';
+
   function sintesi(ctx) {
     const p = ctx.p, s = ctx.s, e = ctx.ev;
     const dBL = ctx.bls ? M.Cal.between(ctx.pcal, s.finish, ctx.bls.finish) : null;
     const DD = U.dnOf(p.dataDate);
-    const act = p.activities.filter((a) => a.as && !a.af && a.type !== 'loe');
-    const next = p.activities.filter((a) => !a.as && (s.acts[a.id] || {}).crit).sort((a, b) => s.acts[a.id].es - s.acts[b.id].es).slice(0, 3);
-    const li = (a, chip) => { const d = VH.dates(ctx, a); return '<li><span><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '<br><span class="small muted">' + (a.as ? U.pct(M.Costs.actPct(a, s.acts[a.id], S.db)) + ' - fine ' + U.fd(d.finish) : M.CPM.isMile(a) ? U.fd(d.finish !== null ? d.finish : d.start) : 'inizio ' + U.fd(d.start)) + '</span></span>' + chip + '</li>'; };
-    return '<section class="mcd"><p class="ey">Fine prevista</p><div class="big">' + U.fd(s.finishDay) + '</div><p>' + (dBL !== null ? '<span class="' + UI.dayCls(dBL) + '">' + U.signed(dBL) + ' g</span> sulla baseline (' + U.fd(ctx.bls.finishDay) + ')' : 'nessuna baseline') + '</p><p class="small muted">' + L('dataDate') + ' ' + U.fd(DD) + ' - programma <span class="mono">' + esc(p.code) + '</span></p></section>' +
-      '<div class="mkg"><div class="mk"><p class="ey">' + UI.term('spi') + '</p><b class="' + (e.SPI < 0.95 ? 'neg' : '') + '">' + U.num(e.SPI) + '</b><small>' + (e.SPI < 1 ? 'in ritardo' : 'in linea') + '</small></div><div class="mk"><p class="ey">' + UI.term('cpi') + '</p><b class="' + (e.CPI < 0.95 ? 'neg' : '') + '">' + U.num(e.CPI) + '</b><small>' + (e.CPI < 1 ? 'sopra budget' : 'nel budget') + '</small></div></div>' +
-      '<section class="mcd"><p class="ey">In corso e prossime critiche</p><ul class="mli">' + act.map((a) => li(a, '<span class="chip info">In corso</span>')).join('') + next.map((a) => li(a, '<span class="chip bad">' + ((s.acts[a.id] || {}).tf < 0 ? 'TF ' + s.acts[a.id].tf : 'Critica') + '</span>')).join('') + '</ul></section>' +
-      '<section class="mcd"><p class="ey">Stato del programma</p><ul class="mli"><li><span>Ultima schedulazione</span><b>' + U.fd(s.ranAt ? s.ranAt.slice(0, 10) : '') + '</b></li><li><span>Avvisi del log</span><span class="chip warn">' + (s.warnings || 0) + '</span></li><li><span>Percorsi critici</span><b>' + (s.paths || []).length + '</b></li><li><span>' + L('issue') + ' aperti</span><span class="chip bad">' + (p.issues || []).filter((i) => i.status !== 'Chiuso').length + '</span></li><li><span>Prossimo cut-off</span><b>' + U.fd(p.nextCutoff) + '</b></li>' + (p.dirty ? '<li><span>Dati cambiati dopo l\'ultimo F9</span><span class="chip warn">Da ricalcolare</span></li>' : '') + '</ul></section>';
+    const act = p.activities.filter((a) => a.as && !a.af && a.type !== 'loe' && a.type !== 'wbs');
+    const next = p.activities.filter((a) => !a.as && a.type !== 'wbs' && (s.acts[a.id] || {}).crit).sort((a, b) => s.acts[a.id].es - s.acts[b.id].es).slice(0, 3);
+    const late = dBL !== null && dBL < 0;
+    const fine = '<section class="mcd mfin"><p class="ey">Fine prevista</p><div class="big' + (late ? ' neg' : '') + '">' + U.fd(s.finishDay) + '</div><p>' + (dBL !== null ? '<b class="' + UI.dayCls(dBL) + '">' + U.signed(dBL) + ' g</b> sulla ' + low('baseline') + ' (' + U.fd(ctx.bls.finishDay) + '): ' + (dBL < 0 ? 'in ritardo' : dBL > 0 ? 'in anticipo' : 'in linea') : 'Nessuna ' + low('baseline') + ' per il confronto') + '</p></section>';
+    const ind = '<div class="mkg">' +
+      kpi(UI.term('spi'), U.num(e.SPI), e.SPI < 0.95 ? 'neg' : e.SPI < 1 ? 'wrn' : 'pos', e.SPI < 0.95 ? 'In ritardo' : e.SPI < 1 ? 'Poco in ritardo' : 'In linea con il piano') +
+      kpi(UI.term('cpi'), U.num(e.CPI), e.CPI < 0.95 ? 'neg' : e.CPI < 1 ? 'wrn' : 'pos', e.CPI < 0.95 ? 'Sopra il budget' : e.CPI < 1 ? 'Poco sopra il budget' : 'Nel budget') + '</div>';
+    const li = (a, chip) => { const d = VH.dates(ctx, a); return row(actName(a), a.as ? 'Fine prevista ' + U.fd(d.finish) : 'Inizio ' + U.fd(d.start), chip, a.code + ' ' + a.name); };
+    const lists = '<section class="mcd"><h2 class="mh">In corso</h2><ul class="mli">' + (act.length ? act.map((a) => li(a, '<b class="mn">' + U.pct(M.Costs.actPct(a, s.acts[a.id], S.db)) + '</b>')).join('') : empty('Nessuna attività in corso alla ' + low('dataDate') + '.')) + '</ul></section>' +
+      '<section class="mcd"><h2 class="mh">Prossime critiche</h2><ul class="mli">' + (next.length ? next.map((a) => { const tf = (s.acts[a.id] || {}).tf; return li(a, UI.chip(tf < 0 ? 'Critica, ' + L('tf') + ' ' + tf + ' g' : 'Critica', 'bad')); }).join('') : empty('Nessuna attività critica da iniziare.')) + '</ul></section>';
+    const iss = (p.issues || []).filter((i) => i.status !== 'Chiuso').length;
+    const stato = '<section class="mcd"><h2 class="mh">Stato del programma</h2><ul class="mli">' +
+      row('Ultima schedulazione', s.ranAt ? U.fts(s.ranAt) : '', p.dirty ? UI.chip('Da ricalcolare', 'warn') : UI.chip('Aggiornato', 'ok')) +
+      row('Avvisi della schedulazione', '', '<b class="mn' + (s.warnings ? ' wrn' : '') + '">' + (s.warnings || 0) + '</b>') +
+      row(L('issue') + ' aperti', '', '<b class="mn' + (iss ? ' neg' : '') + '">' + iss + '</b>') +
+      row('Prossimo ' + low('cutoff'), '', '<b class="mn">' + U.fd(p.nextCutoff) + '</b>') + '</ul></section>';
+    return fine + ind + lists + stato;
   }
 
   function programma(ctx) {
