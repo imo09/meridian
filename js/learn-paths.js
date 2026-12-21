@@ -111,7 +111,7 @@
       {
         title: 'Fissa il punto di partenza',
         concept: 'Una copia del piano approvato resta ferma mentre il piano si aggiorna: si chiama {baseline} e ritardi e scostamenti si misurano rispetto a quella copia.',
-        action: 'Premi Salva nuova {~baseline} e poi Salva. Nella tabella dei ruoli, accanto a {blProject}, scegli la copia appena salvata.',
+        action: 'Premi Salva {~baseline} e poi Salva. Nella tabella dei ruoli, accanto a {blProject}, scegli la copia appena salvata.',
         hint: 'Apri Controllo › {baseline}.',
         route: 'controllo/baseline',
         target: () => {
@@ -141,7 +141,7 @@
         li(esc(L('wbs')) + ': ' + wbsDone(p) + ' voci') +
         li(acts.length + ' attività con la loro durata, ' + linksOf(p) + ' legami') +
         li('schedulazione riuscita, fine prevista ' + (s.finishDay !== undefined && s.finishDay !== null ? U.fd(s.finishDay) : '-') + ', ' + crit + ' attività sul ' + esc(M.Lex.low(L('critPath')))) +
-        li(esc(L('baseline')) + ' ' + esc(bl ? bl.code : '') + ' nel nodo BASE, ruolo ' + esc(L('blProject'))) + '</ul>' +
+        li(esc(L('baseline')) + ' ' + esc(bl ? bl.code : '') + ' nel nodo BASE, ruolo "' + esc(L('blProject')) + '"') + '</ul>' +
         '<p>' + (next ? 'Prossimo percorso: <b>Aggiornamento mensile</b>, il ciclo di fine mese sul piano aperto o su una copia.' : 'Prossimo percorso: <b>Aggiornamento mensile</b>, il ciclo di fine mese (in arrivo).') + '</p>',
       foot: '<button type="button" class="btn" data-a="closeModal">Chiudi</button>' + (next ? '<button type="button" class="btn-p" data-a="learnStart" data-id="aggiornamento-mensile">Avvia Aggiornamento mensile</button>' : '')
     });

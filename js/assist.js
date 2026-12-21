@@ -298,7 +298,7 @@
       }
       const x = { id: nextId(w.issues, 'I', 100, 3), title, prio: 'Media', status: 'Aperto', owner: user.name || '', source: 'assistente', created: U.isoOf(U.todayDn()), on: false, impact: { days: 0, cost: 0, actId: a ? a.id : '' }, actId: a ? a.id : '' };
       w.issues = w.issues || []; w.issues.push(x);
-      return { target: x.id + ' ' + title, changes: [{ field: 'Nuovo ' + M.Lex.low(L('issue')), before: '', after: a ? a.code : '' }], esito: warn ? 'avviso' : 'ok', motivo: warn };
+      return { target: x.id + ' ' + title, changes: [{ field: 'Aggiungi: ' + L('issue'), before: '', after: a ? a.code : '' }], esito: warn ? 'avviso' : 'ok', motivo: warn };
     }
     if (k === 'prezzo') {
       const code = String(op.code || '').trim(); if (!code) return R('', 'codice mancante');

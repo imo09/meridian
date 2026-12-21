@@ -18,7 +18,7 @@
       pages: { profilo: { label: 'Profilo di utilizzo' }, assegnazioni: { label: 'Assegnazioni' }, anagrafica: { label: 'Anagrafica (RBS)' } } },
     stampe: { view: 'stampe', label: 'Stampe', ready: true, subs: [] },
     struttura: { view: 'struttura', label: 'Struttura', ready: true, subs: ['eps', 'wbs', 'calendari', 'risorse', 'codici', 'curve', 'periodi', 'tavole', 'prezzi'],
-      pages: { eps: { label: 'EPS e OBS' }, wbs: { label: '{project} e {wbs}' }, calendari: { label: 'Calendari' }, risorse: { label: 'Risorse e ruoli' }, codici: { label: 'Codici e campi' }, curve: { label: 'Curve e conti' }, periodi: { label: 'Periodi finanziari' }, tavole: { label: 'Registro tavole' }, prezzi: { label: 'Elenco prezzi' } } },
+      pages: { eps: { label: 'EPS e OBS' }, wbs: { label: '{project} e {wbs}' }, calendari: { label: 'Calendari' }, risorse: { label: 'Risorse e ruoli' }, codici: { label: 'Codici e campi' }, curve: { label: 'Curve e conti' }, periodi: { label: '{fperiods}' }, tavole: { label: 'Registro tavole' }, prezzi: { label: 'Elenco prezzi' } } },
     scambio: { view: 'scambio', label: 'Scambio dati', ready: true, subs: ['export', 'import', 'assistente'], views: { assistente: 'assistente' },
       pages: { export: { label: 'Esporta' }, import: { label: 'Importa' }, assistente: { label: 'Assistente IA' } } },
     amministrazione: { view: 'admin', label: 'Amministrazione', ready: true, subs: ['utenti', 'calcolo', 'dati', 'catalogo'], views: { catalogo: 'catalogo' },

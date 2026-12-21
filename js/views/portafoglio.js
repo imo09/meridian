@@ -49,14 +49,14 @@
       const nextCut = curr.map((x) => x.p.nextCutoff).filter(Boolean).sort()[0];
       const act = S.confirmed();
       const actS = projSummary(S.P());
-      const steps = ['Copia datata nel nodo CURR', 'Nuova ' + low('dataDate') + ' ' + U.fd(act.dataDate), 'Dati dal cantiere', 'Schedulazione F9 e log', L('periodStore'), 'Confronto con la ' + low('baseline')];
+      const steps = ['Copia datata in BKG', 'Nuova ' + low('dataDate') + ' ' + U.fd(act.dataDate), 'Dati dal cantiere', 'Schedulazione F9 e log', L('periodStore'), 'Confronto con la ' + low('baseline')];
       const pending = (act.progress || []).filter((x) => x.status === 'Inviato').length;
       const copies = S.projects((p) => p.status === 'BKG' && p.work === act.work);
       const totalBAC = U.sum(curr, (x) => x.e.BAC), totalEAC = U.sum(curr, (x) => x.e.EAC);
       return '<div class="head"><div><p class="ey">Enterprise</p><h1>Portafoglio ' + UI.i('portfolio') + '</h1><p class="sub">Programmi correnti di tutti i lavori, letti dal nodo CURR di ogni ramo EPS.</p></div><div class="acts"><button type="button" class="btn" data-a="newEps">Nuovo nodo EPS</button><button type="button" class="btn-p" data-a="newProject">' + UI.ic('plus') + 'Nuovo progetto</button></div></div>' +
         '<div class="kpis">' + UI.kpi('Progetti correnti', String(curr.length), 'uno per lavoro, nodo CURR') +
         UI.kpi('Peggior scostamento fine', worst ? M.Links.num(U.signed(worst.varF) + ' g', 'varFine', worst.p.id) : '-', worst ? esc(worst.p.workName || worst.p.name) + ', rispetto a ' + esc(worst.bl ? worst.bl.code : '') : '', worst && worst.varF < 0 ? 'neg' : '') +
-        UI.kpi(L('issue') + ' aperti', M.Links.num(String(issues), 'iss'), fromTh + ' generati dalle soglie') +
+        UI.kpi(L('issue') + ' da chiudere', M.Links.num(String(issues), 'iss'), fromTh + ' generati dalle soglie') +
         UI.kpi(L('cutoff', 'esteso') + ' successiva', nextCut ? U.fd(nextCut) : '-', 'aggiornamento mensile') +
         UI.kpi(L('eac') + ' portafoglio', M.Links.num(U.keur(totalEAC), 'eac'), L('bac') + ' ' + U.keur(totalBAC), totalEAC > totalBAC ? 'neg' : '') + '</div>' +
         '<div class="row">' + UI.card('Albero EPS', '<div class="tree">' + epsTree() + '</div><p class="help">BASE: ' + low('baseline') + ' approvate, modificabili solo con una ' + low('variation') + '. CURR: programma vivo. BKG: copie e simulazioni.</p>', { info: 'eps', style: 'flex:1 1 300px' }) +

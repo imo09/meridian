@@ -316,7 +316,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Accanto a <strong>Scarica un backup completo (JSON) di tutto il database</strong> premi <strong>Backup</strong>.</div></li>
   <li><div>Conserva il file .json in un posto sicuro, fuori dal dispositivo.</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: il file contiene tutto l'archivio, con ogni <span data-term="project" data-min></span>, i dati comuni, gli utenti e le preferenze personali. La riga <strong>Ultimo backup</strong> prende la data e l'ora del download.</p>
+<p><strong>Cosa succede</strong>: il browser scarica il file meridian_backup_ con la data di oggi (per esempio meridian_backup_2026-12-21.json). Contiene tutto l'archivio, con ogni <span data-term="project" data-min></span>, i dati comuni, gli utenti, le preferenze personali e le immagini caricate nei modelli di pagina. La riga <strong>Ultimo backup</strong> prende la data e l'ora del download.</p>
 <div class="box tip"><span class="lab">Buona pratica</span><p>Se l'ultimo backup è più vecchio dell'intervallo scelto e da allora ci sono modifiche, la campanella mostra <strong>Backup consigliato</strong>. L'intervallo si sceglie in <span class="path">Impostazioni › Interfaccia</span>, riga <strong>Promemoria del backup</strong>: 7, 14 (predefinito) o 30 giorni, oppure Mai.</p></div>
 
 <h4 id="g-primi-passi-dati-ripristinare">Ripristinare un backup</h4>
@@ -324,9 +324,9 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <ol class="steps">
   <li><div>Apri <span class="path">Amministrazione › Dati e backup</span>.</div></li>
   <li><div>Accanto a <strong>Ripristina un backup (sostituisce i dati attuali)</strong> premi <strong>Ripristina</strong> e scegli il file .json.</div></li>
-  <li><div>Nella finestra <strong>Ripristinare il backup?</strong> controlla quanti lavori contiene il file e premi <strong>Ripristina</strong>.</div></li>
+  <li><div>Nella finestra <strong>Ripristinare il backup?</strong> controlla quanti progetti e quante immagini dei modelli contiene il file e premi <strong>Ripristina</strong>.</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: i dati del browser vengono sostituiti da quelli del file, meridian mostra <strong>Backup ripristinato.</strong> e torna al Portafoglio.</p>
+<p><strong>Cosa succede</strong>: i dati del browser vengono sostituiti da quelli del file e le immagini dei modelli tornano al loro posto; meridian mostra <strong>Backup ripristinato.</strong> e torna al Portafoglio. Un backup scaricato prima che meridian vi salvasse le immagini si ripristina lo stesso, senza loghi: vanno caricati di nuovo (vedi <a href="#g-stampe-modelli">9.2 Modelli di pagina</a>).</p>
 <div class="box warn"><span class="lab">Attenzione</span><p>Il ripristino sostituisce tutto l'archivio, non lo unisce: quello che c'era prima va perso. Se ti serve, scarica prima un backup dei dati attuali. Lo stesso vale per <strong>Ripristina demo</strong>, che rimette i dati dimostrativi (ED-A, PK-B, VA-C).</p></div>
 <p>Per passare a qualcun altro un solo lavoro, con i calendari, le risorse e gli altri dati comuni che usa, non serve il backup completo: usa l'esportazione descritta in <a href="#g-scambio-progetto">10.3 Progetto meridian</a>.</p>
 
@@ -376,7 +376,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Passo 5: nella colonna <strong>Dur.</strong> fai clic sulla cella, scrivi i giorni e premi <kbd>Invio</kbd>, finché ogni attività ha una <a href="#g-gl-od"><span data-term="od" data-min></span></a> maggiore di zero.</div></li>
   <li><div>Passo 6: premi <kbd>F9</kbd> per vedere le barre delle attività nuove (chiudi il pannello <strong>Dettagli</strong> se le copre), poi trascina la barra di un'attività sulla barra di quella che segue, fino ad almeno 4 legami <a href="#g-gl-relFS"><span data-term="relFS"></span></a>.</div></li>
   <li><div>Passo 7: premi <kbd>F9</kbd> e guarda nel Gantt le barre del <a href="#g-gl-critPath"><span data-term="critPath" data-min></span></a>.</div></li>
-  <li><div>Passo 8: in <span class="path">Controllo › <span data-term="baseline"></span></span> premi <strong>Salva nuova <span data-term="baseline" data-min></span></strong> e poi <strong>Salva</strong>; nella tabella dei ruoli, accanto a <strong><span data-term="blProject"></span></strong>, scegli la copia appena salvata.</div></li>
+  <li><div>Passo 8: in <span class="path">Controllo › <span data-term="baseline"></span></span> premi <strong>Salva <span data-term="baseline" data-min></span></strong> e poi <strong>Salva</strong>; nella tabella dei ruoli, accanto a <strong><span data-term="blProject"></span></strong>, scegli la copia appena salvata.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: dopo l'ultimo passo la finestra <strong>Il tuo primo piano è pronto</strong> riepiloga voci, attività, legami, fine prevista e copia salvata, e propone il percorso successivo, <strong>Aggiornamento mensile</strong>. Le modifiche fatte durante il percorso restano salvate e nella Cronologia hanno l'origine <strong>Apprendimento</strong> (i legami trascinati restano <strong>Gesto nel Gantt</strong>); l'interfaccia torna al livello di prima.</p>
 <div class="box tip"><span class="lab">Buona pratica</span><p>Nella scheda <strong>Approfondisci</strong> apre la voce del glossario nel pannello Guida, <strong>Indietro</strong> torna al passo prima, <strong>Salta</strong> passa oltre ed <strong>Esci</strong> chiude il percorso. Se chiudi meridian a metà, al riavvio il percorso riprende dal passo in cui eri.</p></div>
@@ -389,7 +389,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h3 id="g-portafoglio-eps"><span class="n">2.1</span><span data-term="eps"></span> e nodi BASE, CURR, BKG</h3>
 <p>L'<a href="#g-gl-eps"><span data-term="eps" data-min></span></a> ordina tutti i programmi. Sotto la radice Enterprise c'è un nodo per ogni lavoro (es. ED-A Edificio A) e ogni lavoro ha tre sottonodi:</p>
 <ul>
-  <li><b>BASE</b>: i riferimenti approvati (<a href="#g-gl-baseline"><span data-term="baseline" data-min></span></a>). Si aprono in sola lettura: nella barra in alto compare <strong>Baseline: sola lettura</strong>. Se ne aggiungono con <strong>Salva nuova <span data-term="baseline" data-min></span></strong> in <span class="path">Controllo › <span data-term="baseline"></span></span> (vedi <a href="#g-controllo-baseline">6.2</a>).</li>
+  <li><b>BASE</b>: i riferimenti approvati (<a href="#g-gl-baseline"><span data-term="baseline" data-min></span></a>). Si aprono in sola lettura: nella barra in alto compare <strong>Baseline: sola lettura</strong>. Se ne aggiungono con <strong>Salva <span data-term="baseline" data-min></span></strong> in <span class="path">Controllo › <span data-term="baseline"></span></span> (vedi <a href="#g-controllo-baseline">6.2</a>).</li>
   <li><b>CURR</b>: il programma vivo, uno per lavoro. È quello che il Portafoglio legge e confronta.</li>
   <li><b>BKG</b>: copie datate, scenari e progetti di studio. Qui si prova senza toccare il programma vivo.</li>
 </ul>
@@ -399,7 +399,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <p><strong>Prima di cominciare</strong>: nessun requisito; il Portafoglio è una vista di sintesi e non modifica i dati.</p>
 <ol class="steps">
   <li><div>Apri <span class="path">Portafoglio</span> dalla barra laterale (o premi il marchio meridian in alto a sinistra).</div></li>
-  <li><div>In testa leggi i riquadri: <strong>Progetti correnti</strong>, <strong>Peggior scostamento fine</strong>, <strong><span data-term="issue"></span> aperti</strong>, <strong><span data-term="cutoff" data-forma="esteso"></span> successiva</strong> e <strong><span data-term="eac"></span> portafoglio</strong>.</div></li>
+  <li><div>In testa leggi i riquadri: <strong>Progetti correnti</strong>, <strong>Peggior scostamento fine</strong>, <strong><span data-term="issue"></span> da chiudere</strong>, <strong><span data-term="cutoff" data-forma="esteso"></span> successiva</strong> e <strong><span data-term="eac"></span> portafoglio</strong>.</div></li>
   <li><div>Nel riquadro <strong>Programmi correnti</strong> trovi una riga per ogni nodo CURR, con <span data-term="dataDate"></span>, Fine <span data-term="baseline" data-min></span>, Fine prevista, Var. fine, <span data-term="spi"></span>, <span data-term="cpi"></span>, <span data-term="eac"></span> e Stato.</div></li>
   <li><div>Premi un numero sottolineato (es. Var. fine) per aprire l'elenco che lo genera: Var. fine apre il Gantt con il <span data-term="focus"></span> sul <span data-term="critPath" data-min></span>.</div></li>
 </ol>
@@ -480,7 +480,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Se il ciclo è già avanti, premi il passo <strong>Copia datata in BKG</strong> nella fila dei passi.</div></li>
   <li><div>Premi <strong>Crea copia</strong> seguito dal codice proposto (es. Crea copia ED-A_2026-10-31).</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: nel nodo BKG nasce una copia con il codice del lavoro e la <span data-term="dataDate" data-min></span>. meridian la assegna al ruolo <span data-term="blSecondary" data-min></span> per i confronti e porta il ciclo al passo 2. Il programma aperto resta quello corrente. Se la copia esiste già, premi <strong>Già fatta, avanti</strong>.</p>
+<p><strong>Cosa succede</strong>: nel nodo BKG nasce una copia con il codice del lavoro e la <span data-term="dataDate" data-min></span>. meridian la assegna al ruolo "<span data-term="blSecondary"></span>" per i confronti e porta il ciclo al passo 2. Il programma aperto resta quello corrente. Se la copia esiste già, premi <strong>Già fatta, avanti</strong>.</p>
 
 <h4 id="g-portafoglio-copie-versione">Riaprire una versione come copia</h4>
 <p><strong>Prima di cominciare</strong>: ogni <kbd>F9</kbd> salva una versione; il pulsante è spento sulle versioni che conservano solo la sintesi delle date.</p>
@@ -657,14 +657,14 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <p><strong>Cosa succede</strong>: il conto è comune a tutti i progetti, si sceglie nella colonna CBS delle <a href="#g-costi-righe">righe di costo</a> e serve ad aggregare i costi; il cestino lo elimina.</p>
 
 <h3 id="g-struttura-periodi"><span class="n">3.7</span>Periodi</h3>
-<p>I <a href="#g-gl-fperiods"><span data-term="fperiods" data-min></span></a> sono i mesi in cui si registra quanto fatto, con <a href="#g-gl-periodStore"><span data-term="periodStore"></span></a> nel <a href="#g-avanzamento-ciclo">ciclo mensile</a>. Sono comuni a tutti i progetti e alimentano le curve per periodo e il cash flow. Nella barra laterale la pagina si chiama Periodi finanziari.</p>
+<p>I <a href="#g-gl-fperiods"><span data-term="fperiods" data-min></span></a> sono i mesi in cui si registra quanto fatto, con <a href="#g-gl-periodStore"><span data-term="periodStore"></span></a> nel <a href="#g-avanzamento-ciclo">ciclo mensile</a>. Sono comuni a tutti i progetti e alimentano le curve per periodo e il cash flow.</p>
 
 <h4 id="g-struttura-periodi-creare">Creare i periodi mensili</h4>
 <p><strong>Prima di cominciare</strong>: guarda in fondo alla tabella qual è l'ultimo periodo esistente.</p>
 <ol class="steps">
-  <li><div>Apri <span class="path">Struttura › Periodi finanziari</span>.</div></li>
+  <li><div>Apri <span class="path">Struttura › <span data-term="fperiods"></span></span>.</div></li>
   <li><div>In <strong>Crea periodi mensili fino a</strong> scegli mese e anno dell'ultimo periodo che ti serve.</div></li>
-  <li><div>Premi <strong>Batch create</strong>.</div></li>
+  <li><div>Premi <strong>Crea in serie</strong>.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: meridian aggiunge un periodo per ogni mese, dal mese dopo l'ultimo esistente fino a quello scelto. La colonna <strong>Stato</strong> dice Aperto, Da storicizzare (mese finito ma non ancora chiuso) o Storicizzato; la riga del mese che contiene la <span data-term="dataDate" data-min></span> è evidenziata.</p>
 <div class="box warn"><span class="lab">Attenzione</span><p>Un periodo usato non si modifica più: un mese già storicizzato non si divide in settimane.</p></div>
@@ -1128,7 +1128,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Passo 6, <strong>Confronto <span data-term="baseline" data-min></span></strong>: premi <strong>Apri Controllo</strong> e confronta il programma aggiornato (<a href="#g-controllo-baseline">paragrafo 6.2</a>).</div></li>
   <li><div>Al mese successivo premi <strong>Nuovo ciclo</strong>: la barra torna al passo 1.</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: il passo 1 salva nel nodo BKG (<a href="#g-portafoglio-eps">paragrafo 2.1</a>) una copia del programma con la <span data-term="dataDate" data-min></span> nel codice e la assegna nel ruolo <span data-term="blSecondary" data-min></span>, per confrontare ogni mese con il precedente. Il passo 2 sposta la <a href="#g-gl-dataDate"><span data-term="dataDate" data-min></span></a> e porta la data di <span data-term="cutoff" data-min></span> seguente alla fine del mese dopo. Il passo 5 salva per il periodo <span data-term="pv"></span>, <span data-term="ev"></span>, <span data-term="ac"></span>, il valore prodotto e le ore, poi azzera i parziali: nel progetto dimostrativo, per ottobre 2026, <span data-term="ev"></span> 960,00 k€, <span data-term="ac"></span> 1.104,00 k€ e <span data-term="pv"></span> 1.200,00 k€. Nel riquadro <span data-term="fperiods"></span> lo stato passa da Da storicizzare a Storicizzato.</p>
+<p><strong>Cosa succede</strong>: il passo 1 salva nel nodo BKG (<a href="#g-portafoglio-eps">paragrafo 2.1</a>) una copia del programma con la <span data-term="dataDate" data-min></span> nel codice e la assegna nel ruolo "<span data-term="blSecondary"></span>", per confrontare ogni mese con il precedente. Il passo 2 sposta la <a href="#g-gl-dataDate"><span data-term="dataDate" data-min></span></a> e porta la data di <span data-term="cutoff" data-min></span> seguente alla fine del mese dopo. Il passo 5 salva per il periodo <span data-term="pv"></span>, <span data-term="ev"></span>, <span data-term="ac"></span>, il valore prodotto e le ore, poi azzera i parziali: nel progetto dimostrativo, per ottobre 2026, <span data-term="ev"></span> 960,00 k€, <span data-term="ac"></span> 1.104,00 k€ e <span data-term="pv"></span> 1.200,00 k€. Nel riquadro <span data-term="fperiods"></span> lo stato passa da Da storicizzare a Storicizzato.</p>
 <div class="box warn"><span class="lab">Attenzione</span><p>Il passo <span data-term="periodStore"></span> non si annulla e si attiva solo dopo <kbd>F9</kbd>, quando la <span data-term="dataDate" data-min></span> coincide con la fine del periodo (riquadro <span data-term="fperiods"></span>, riga "Coincide con la <span data-term="dataDate" data-min></span>"). Un periodo già storicizzato non si può più dividere (<a href="#g-gl-periodStore">voce del glossario</a>).</p></div>
 <div class="box tip"><span class="lab">Buona pratica</span><p>Puoi saltare a un passo premendolo nella barra in alto, ma segui l'ordine: la copia in BKG va fatta prima di cambiare la <span data-term="dataDate" data-min></span>, altrimenti il confronto mese su mese perde il punto di partenza.</p></div>
 
@@ -1249,8 +1249,8 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Premi la campanella: si apre <strong>Notifiche e approvazioni</strong>, con gli inserimenti da campo e le proposte di modifica.</div></li>
   <li><div>Premi <strong>Approva</strong> o <strong>Respingi</strong> sull'elemento, oppure <strong>Apri</strong> per andare a <span class="path">Avanzamento › Inserimento e approvazioni</span>.</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: l'effetto è lo stesso della pagina; il messaggio di conferma offre <strong>Annulla</strong> per tornare indietro.</p>
-<div class="box tip"><span class="lab">Buona pratica</span><p>La campanella non mostra la colonna Controlli: per gli inserimenti con avvisi o errori approva dalla pagina, dove li vedi.</p></div>
+<p><strong>Cosa succede</strong>: l'effetto è lo stesso della pagina; il messaggio di conferma offre <strong>Annulla</strong> per tornare indietro. La campanella fa gli stessi controlli della pagina: con un errore <strong>Approva</strong> è spento e il suggerimento dice "Correggi gli errori prima di approvare" seguito dall'errore.</p>
+<div class="box tip"><span class="lab">Buona pratica</span><p>La campanella non mostra gli avvisi della colonna Controlli: per gli inserimenti con avvisi approva dalla pagina, dove li vedi.</p></div>
 
 <h4 id="g-avanzamento-approvazioni-proporre">Proporre una modifica dal campo</h4>
 <p><strong>Prima di cominciare</strong>: apri <span class="path">Avanzamento › Modulo da campo</span>.</p>
@@ -1301,9 +1301,9 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <p><strong>Prima di cominciare</strong>: il programma è schedulato e ha superato i <a href="#g-gl-quality">controlli di qualità</a>; serve il permesso sulle copie di riferimento.</p>
 <ol class="steps">
   <li><div>Apri <span class="path">Controllo › <span data-term="baseline"></span></span>.</div></li>
-  <li><div>Premi <strong>Salva nuova <span data-term="baseline" data-min></span></strong>.</div></li>
+  <li><div>Premi <strong>Salva <span data-term="baseline" data-min></span></strong>.</div></li>
   <li><div>Controlla il <strong>Nome</strong> proposto (es. ED-A_BL02) e scrivi il <strong>Motivo</strong> (es. <span data-term="variation" data-min></span> approvata).</div></li>
-  <li><div>Se è la nuova copia di confronto, spunta <strong>Assegnala al ruolo <span data-term="blPrimary" data-min></span></strong>.</div></li>
+  <li><div>Se è la nuova copia di confronto, spunta <strong>Assegnala al ruolo "<span data-term="blPrimary"></span>"</strong>.</div></li>
   <li><div>Premi <strong>Salva</strong>.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: meridian copia il programma con la data di oggi nel nodo BASE del Portafoglio e conferma con "... ED-A_BL02 salvata nel nodo BASE". Il programma corrente non cambia. La nuova copia compare negli elenchi della tabella per ruolo.</p>
@@ -1364,7 +1364,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <p><strong>Prima di cominciare</strong>: serve il permesso sulle copie di riferimento o sui costi.</p>
 <ol class="steps">
   <li><div>Apri <span class="path">Controllo › <span data-term="issue"></span> e rischi</span>.</div></li>
-  <li><div>Per un problema premi <strong>Nuovo <span data-term="issue" data-min></span></strong>, scrivi la <strong>Descrizione del problema</strong> e premi <strong>Conferma</strong>.</div></li>
+  <li><div>Per un problema premi <strong>Aggiungi: <span data-term="issue"></span></strong>, scrivi la <strong>Descrizione del problema</strong> e premi <strong>Conferma</strong>.</div></li>
   <li><div>Per un rischio premi <strong>Nuovo rischio</strong>, scrivi il <strong>Titolo</strong>, scegli <strong>Tipo</strong> (minaccia o opportunità), <strong>Probabilità (1-5)</strong>, <strong>Impatto (1-5)</strong> e <strong>Risposta</strong>, poi premi <strong>Aggiungi</strong>.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: la voce entra nel registro con un codice nuovo (I-nnn o R-nn), stato Aperto e l'etichetta "Solo formalizzato" finché non ha impatti. Un rischio compare anche nella <strong>Matrice probabilità per impatto</strong>.</p>
@@ -1642,7 +1642,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <p><strong>Prima di cominciare</strong>: imposta la pagina come la vuoi stampare (filtri, <span data-term="focus"></span>, <span data-term="trace"></span>).</p>
 <ol class="steps">
   <li><div>Da una pagina qualsiasi, per esempio <span class="path">Controllo › Earned Value</span>, premi <kbd>Ctrl+P</kbd>: si apre <span class="path">Stampe</span> con l'elemento <strong>Schermata corrente</strong>, intitolato "Schermata: Controllo › Earned Value".</div></li>
-  <li><div>In <span class="path">Programma › Gantt</span> o <span class="path">Programma › Reticolo</span> puoi invece fare clic destro su un'area vuota del disegno e scegliere <strong>Stampa quest'area</strong>: l'elemento è <strong>Gantt</strong>, con il <span data-term="focus"></span> attivo, oppure <strong>Reticolo</strong>.</div></li>
+  <li><div>In <span class="path">Programma › Gantt</span> o <span class="path">Programma › Reticolo</span> puoi invece fare clic destro su un'area vuota del disegno e scegliere <strong>Stampa quest'area</strong>: l'elemento è <strong>Gantt</strong>, con il <span data-term="focus"></span> attivo, oppure <strong>Reticolo</strong>. Lo stesso fa <strong>PDF della vista</strong> in <span class="path">Scambio dati › Esporta</span>, riquadro <strong>PDF e immagini</strong>, con la vista scelta per ultima nel Programma.</div></li>
   <li><div>Continua dal passo 4 della procedura precedente.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: dove esiste un elemento fatto per quella pagina (Gantt, Earned Value, Cash flow e altri) meridian usa quello; altrimenti stampa titoli, riquadri, tabelle e grafici letti dalla pagina.</p>
@@ -1679,7 +1679,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Controlla l'<strong>Anteprima</strong> a destra e premi <strong>Salva</strong>.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: meridian risponde 'Modello "Per il committente" salvato.' e da quel momento ogni PDF con questo modello porta i due loghi in alto, compreso il pacchetto Programma per il committente.</p>
-<div class="box note"><span class="lab">Nota</span><p>Modelli e pacchetti finiscono nel backup, le immagini caricate no: restano nell'archivio di questo browser. Su un altro dispositivo, dopo il ripristino, i loghi vanno caricati di nuovo.</p></div>
+<div class="box note"><span class="lab">Nota</span><p>Modelli, pacchetti e immagini caricate finiscono nel backup (<a href="#g-primi-passi-dati-backup">1.2</a>): su un altro dispositivo il ripristino rimette anche i loghi.</p></div>
 
 <h4 id="g-stampe-modelli-nuovo">Creare un modello partendo da uno esistente</h4>
 <p><strong>Prima di cominciare</strong>: nel riquadro <strong>Modello di pagina</strong> scegli il modello più vicino a quello che ti serve, per esempio <strong>Standard verticale</strong>.</p>
@@ -1739,8 +1739,8 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <ol class="steps">
   <li><div>Nel riquadro <strong>Pacchetti</strong> premi <strong>Look-ahead di cantiere</strong>.</div></li>
   <li><div>In <strong>Elementi scelti</strong>, sull'elemento Look-ahead 4 settimane, cambia <strong>Settimane</strong> in <strong>2 settimane</strong>.</div></li>
-  <li><div>Premi <strong>Salva pacchetto</strong>: meridian risponde 'Pacchetto "Look-ahead di cantiere" salvato.'</div></li>
-  <li><div>Per tornare all'originale premi di nuovo <strong>Look-ahead di cantiere</strong>, che ora ha il segno <strong>modificato</strong> al posto di <strong>predefinito</strong>, e poi <strong>Ripristina originale</strong>.</div></li>
+  <li><div>Premi <strong>Salva pacchetto</strong>: meridian risponde 'Pacchetto "Look-ahead di cantiere" salvato.' e il pacchetto ha subito il segno <strong>modificato</strong> al posto di <strong>predefinito</strong>.</div></li>
+  <li><div>Per tornare all'originale premi <strong>Ripristina originale</strong>, comparso accanto a <strong>Duplica</strong>.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: dopo il ripristino meridian risponde "Ripristinato il pacchetto originale.", il segno torna <strong>predefinito</strong> e gli elementi tornano quelli iniziali (4 settimane).</p>
 
@@ -1860,7 +1860,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Se il file .xlsx ha più fogli, nella finestra <strong>Quale foglio importare?</strong> premi il foglio (per esempio <strong>Attività</strong>). Con il modello completo si importa un foglio per volta.</div></li>
   <li><div>Nella finestra <strong>Incolla o importa da Excel</strong> controlla <strong>Cosa stai incollando</strong>: meridian lo propone dal nome del foglio e dalle intestazioni.</div></li>
   <li><div>Sotto ogni intestazione di colonna controlla il campo abbinato nel menu; per le colonne da non importare scegli <strong>(ignora)</strong>. Se il file non ha intestazioni, togli la spunta a <strong>La prima riga contiene le intestazioni</strong>.</div></li>
-  <li><div>Leggi l'anteprima: le celle con errori sono evidenziate con il motivo, e i riquadri <strong>Righe valide</strong>, <strong>Nuove</strong>, <strong>Con errori</strong> e <strong>Scartate</strong> riassumono la simulazione a vuoto.</div></li>
+  <li><div>Leggi l'anteprima: le date del file compaiono come gg/mm/aaaa, anche nelle colonne ignorate; le celle con errori sono evidenziate con il motivo, e i riquadri <strong>Righe valide</strong>, <strong>Nuove</strong>, <strong>Con errori</strong> e <strong>Scartate</strong> riassumono la simulazione a vuoto.</div></li>
   <li><div>Premi <strong>Applica</strong> (il pulsante riporta il numero di righe, per esempio <strong>Applica 19 righe</strong>).</div></li>
   <li><div>Nella finestra <strong>Report import</strong> leggi i conteggi e, se c'è, l'elenco <strong>Cosa non è stato importato</strong> (con <strong>Scarica il report</strong> lo salvi in CSV). Premi <strong>Chiudi</strong> per tenere l'import, oppure <strong>Annulla import</strong> per tornare indietro.</div></li>
   <li><div>Premi <kbd>F9</kbd> per ricalcolare le date.</div></li>
@@ -1889,7 +1889,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Premi <strong>Apri il progetto</strong> per andare al suo Gantt, oppure <strong>Chiudi</strong>.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: il programma entra come copia nel nodo BKG del suo lavoro; se il codice esiste già prende il suffisso _copia. I dati comuni che mancano si aggiungono, quelli già presenti restano come sono. Le <span data-term="baseline" data-min></span> restano collegate solo se il programma di riferimento esiste in questo archivio.</p>
-<div class="box warn"><span class="lab">Attenzione</span><p>Non modificare il file a mano. Se è stato modificato o è danneggiato, o viene da una versione diversa del formato, meridian non lo importa e nessun dato cambia.</p></div>
+<div class="box warn"><span class="lab">Attenzione</span><p>Non modificare il file a mano. Se è stato modificato o è danneggiato, o viene da una versione diversa del formato, meridian non lo importa, nessun dato cambia e un messaggio spiega il motivo, per esempio "Import non riuscito: file modificato o danneggiato".</p></div>
 
 <h3 id="g-scambio-assistente"><span class="n">10.4</span>Assistente IA</h3>
 <p>L'Assistente IA prepara, per un compito preciso, un prompt pronto e un estratto dei dati del programma aperto, da copiare nel tuo assistente. Se il compito produce dati, la risposta si riporta in meridian e si applica solo dopo un'anteprima riga per riga. meridian non si collega a nessun servizio e non chiede chiavi: i dati escono dal browser solo quando li copi tu.</p>
@@ -2165,7 +2165,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Manda il file .json all'altra persona.</div></li>
   <li><div>Sul suo dispositivo, nella stessa pagina, premi <strong>Ripristina</strong>, scegli il file e conferma con <strong>Ripristina</strong>.</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: l'altro archivio diventa uguale al tuo, con utenti, regole di calcolo, preferenze, modelli di pagina e pacchetti di stampa; le immagini caricate nei modelli non sono nel backup e vanno ricaricate (vedi <a href="#g-stampe-modelli">9.2 Modelli di pagina</a>). Per passare un solo lavoro senza toccare il resto usa <a href="#g-scambio-progetto">10.3 Progetto meridian</a>.</p>
+<p><strong>Cosa succede</strong>: l'altro archivio diventa uguale al tuo, con utenti, regole di calcolo, preferenze, modelli di pagina, immagini caricate nei modelli e pacchetti di stampa (vedi <a href="#g-stampe-modelli">9.2 Modelli di pagina</a>). Per passare un solo lavoro senza toccare il resto usa <a href="#g-scambio-progetto">10.3 Progetto meridian</a>.</p>
 <div class="box warn"><span class="lab">Attenzione</span><p>Il ripristino sostituisce tutto l'archivio di chi riceve: se ha dati suoi, prima deve scaricare un backup.</p></div>
 
 <h4 id="g-impostazioni-dati-demo">Ripartire dai dati dimostrativi</h4>
@@ -2663,7 +2663,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h3 id="g-gl-fperiods"><span data-term="fperiods" data-base="pm"></span><span class="gl-alt"> - <span data-term="fperiods" data-base="cos" data-forma="esteso"></span></span></h3>
 <p>Periodi, di solito mensili, in cui si salvano i valori con <a href="#g-gl-periodStore"><span data-term="periodStore"></span></a>. Danno le curve e gli indici per periodo e il cash flow.</p>
 <p><strong>Esempio</strong>: il calendario dei periodi ha 24 mesi; in Edificio A sono storicizzati quelli da giugno a settembre 2026.</p>
-<p class="gl-dove">Dove si vede in meridian: <a href="#g-struttura-periodi">Struttura › Periodi finanziari</a>.</p>
+<p class="gl-dove">Dove si vede in meridian: <a href="#g-struttura-periodi">Struttura › <span data-term="fperiods"></span></a>.</p>
 <h3 id="g-gl-unitPrice"><span data-term="unitPrice" data-base="pm"></span><span class="gl-alt"> - <span data-term="unitPrice" data-base="cos" data-forma="esteso"></span></span></h3>
 <p>Prezzo di un'unità di risorsa (ora, giorno, tonnellata): moltiplicato per le unità dà il costo delle assegnazioni. È anche il tipo di tariffa del lavoro.</p>
 <p class="gl-dove">Dove si vede in meridian: <a href="#g-struttura-risorse">Struttura › Risorse e ruoli</a>.</p>

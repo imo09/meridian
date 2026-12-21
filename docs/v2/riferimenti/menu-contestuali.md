@@ -43,7 +43,7 @@ Aprire una destinazione porta alla schermata indicata, seleziona l'oggetto corri
 |---|---|
 | **Nodo** | Le voci della barra del Gantt, più "Centra la catena" |
 | **Legame** | Le voci del legame del Gantt |
-| **Fondo** | Disposizione (per date, per WBS); Mostra solo il percorso critico; Profondità della catena...; Campi nel nodo... (codice, nome, durata, date, scorrimento, % fisica); Stile dei nodi (compatto, completo); Adatta alla finestra; Mostra minimappa; Esporta immagine; Stampa quest'area |
+| **Fondo** | Disposizione (sottomenu: per date, per WBS); Mostra solo il percorso critico (unica scelta di ciò che si vede; la catena di un'attività si sceglie con Profondità della catena o con Centra la catena sul nodo); Profondità della catena...; Campi nel nodo (sottomenu con le spunte: nome, durata, date, scorrimento, percentuale fisica; il codice è sempre visibile); Stile dei nodi (sottomenu: completo, compatto); Adatta alla finestra; Mostra minimappa; Stampa quest'area; Esporta immagine |
 
 ## 4. Altre schermate (stessa logica)
 
