@@ -67,7 +67,7 @@
 
   Object.assign(M.A, {
     userAdd() { S.db.users.push({ id: U.uid('u'), name: 'Nuovo utente', role: 'viewer', obs: 'o2' }); S.save(); M.App.render(true); },
-    userDel(el) { S.db.users.splice(Number(el.getAttribute('data-i')), 1); S.save(); M.App.render(true); },
+    userDel(el) { const u = S.db.users[Number(el.getAttribute('data-i'))]; if (!u) return; UI.confirm('Eliminare l\'utente "' + u.name + '"?', 'Gli utenti sono comuni a tutti i progetti: l\'eliminazione non si annulla con Annulla.', 'Elimina', () => { S.db.users.splice(S.db.users.indexOf(u), 1); S.save(); M.App.render(true); }, true); },
     /* il file comprende le immagini caricate nei modelli di pagina (campo assets); senza archivio delle immagini resta solo il database */
     async backup() {
       UI.closePop();
