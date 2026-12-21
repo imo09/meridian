@@ -18,13 +18,13 @@
       pages: { profilo: { label: 'Profilo di utilizzo' }, assegnazioni: { label: 'Assegnazioni' }, anagrafica: { label: 'Anagrafica (RBS)' } } },
     stampe: { view: 'stampe', label: 'Stampe', ready: true, subs: [] },
     struttura: { view: 'struttura', label: 'Struttura', ready: true, subs: ['eps', 'wbs', 'calendari', 'risorse', 'codici', 'curve', 'periodi', 'tavole', 'prezzi'],
-      pages: { eps: { label: 'EPS e OBS' }, wbs: { label: '{project} e {wbs}' }, calendari: { label: 'Calendari' }, risorse: { label: 'Risorse e ruoli' }, codici: { label: 'Codici e campi' }, curve: { label: 'Curve e conti' }, periodi: { label: 'Periodi finanziari' }, tavole: { label: 'Registro tavole' }, prezzi: { label: 'Elenco prezzi' } } },
+      pages: { eps: { label: 'EPS e OBS' }, wbs: { label: '{project} e {wbs}' }, calendari: { label: 'Calendari' }, risorse: { label: 'Risorse e ruoli' }, codici: { label: 'Codici e campi' }, curve: { label: 'Curve e conti' }, periodi: { label: '{fperiods}' }, tavole: { label: 'Registro tavole' }, prezzi: { label: 'Elenco prezzi' } } },
     scambio: { view: 'scambio', label: 'Scambio dati', ready: true, subs: ['export', 'import', 'assistente'], views: { assistente: 'assistente' },
       pages: { export: { label: 'Esporta' }, import: { label: 'Importa' }, assistente: { label: 'Assistente IA' } } },
     amministrazione: { view: 'admin', label: 'Amministrazione', ready: true, subs: ['utenti', 'calcolo', 'dati', 'catalogo'], views: { catalogo: 'catalogo' },
       pages: { utenti: { label: 'Utenti e permessi' }, calcolo: { label: 'Calcolo e regole' }, dati: { label: 'Dati e backup' }, catalogo: { label: 'Catalogo info' } } },
     impostazioni: { view: 'impostazioni', label: 'Impostazioni', ready: true, subs: ['aspetto', 'interfaccia', 'scorciatoie', 'gesti', 'guida', 'lessico'],
-      pages: { aspetto: { label: 'Aspetto' }, interfaccia: { label: 'Interfaccia' }, scorciatoie: { label: 'Scorciatoie' }, gesti: { label: 'Gesti' }, guida: { label: 'Guida', ready: false }, lessico: { label: 'Lessico' } } },
+      pages: { aspetto: { label: 'Aspetto' }, interfaccia: { label: 'Interfaccia' }, scorciatoie: { label: 'Scorciatoie' }, gesti: { label: 'Gesti' }, guida: { label: 'Guida' }, lessico: { label: 'Lessico' } } },
     finestra: { view: 'finestra', label: 'Finestra separata', ready: false, subs: null }
   };
 

@@ -182,6 +182,7 @@
       const cur = M.Views.stampe.currentPackage();
       if (!cur) { M.A.pkgSaveNew(); return; }
       pkgWrite('Salva il pacchetto "' + cur.name + '"', () => M.PrintPkg.save(M.Views.stampe.packageOf(cur.name, cur)));
+      save();
       UI.toast('Pacchetto "' + cur.name + '" salvato.', 'ok');
     },
     pkgSaveNew() {
@@ -225,7 +226,7 @@
       });
     },
     prSaveLast() { const r = M.Views.stampe._last; if (r) U.download(r.name, new Blob([r.bytes], { type: 'application/pdf' })); UI.closeModal(); },
-    prDownload() { run((r) => { U.download(r.name, new Blob([r.bytes], { type: r.kind === 'zip' ? 'application/zip' : 'application/pdf' })); UI.toast(r.kind === 'zip' ? r.files + ' PDF in ' + r.name + '.' : r.pages + ' pagine in ' + r.name + '.', 'ok'); }); },
+    prDownload() { run((r) => { U.download(r.name, new Blob([r.bytes], { type: r.kind === 'zip' ? 'application/zip' : 'application/pdf' })); UI.toast(r.kind === 'zip' ? r.files + ' PDF in ' + r.name + '.' : r.pages + (r.pages === 1 ? ' pagina' : ' pagine') + ' in ' + r.name + '.', 'ok'); }); },
     prCancel() { if (job) job.signal.cancelled = true; },
     prExcel() {
       const s = st(); const sheets = []; const used = new Set();

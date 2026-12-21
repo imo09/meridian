@@ -93,7 +93,7 @@
       S.ui.sel = id; S.saveUi(); M.App.go('programma', 'gantt');
     },
     startPreviewNow() { if (!S.can('schedule')) return; S.startPreview(); S.schedule(S.preview.work); S.persistPreview(); UI.toast('Anteprima aperta: le modifiche vengono ricalcolate subito e restano private finché non confermi.', 'info'); M.App.render(true); },
-    qaShow(el) { const ids = el.getAttribute('data-ids').split(','); const ctx = VH.ctx(); UI.modal({ title: el.getAttribute('data-n'), body: UI.table(['ID', 'Attività', L('tf'), 'Durata'], ids.map((id) => { const a = ctx.byId.get(id); if (!a) return ''; const r = ctx.s.acts[id] || {}; return '<tr><td><button type="button" class="lnk mono" data-a="qaGo" data-id="' + esc(id) + '">' + esc(a.code) + '</button></td><td>' + esc(a.name) + '</td><td class="n">' + (r.tf === null || r.tf === undefined ? '' : r.tf) + '</td><td class="n">' + (a.od || 0) + '</td></tr>'; })) }); },
+    qaShow(el) { const ids = el.getAttribute('data-ids').split(','); const ctx = VH.ctx(); UI.modal({ title: el.getAttribute('data-n'), body: UI.table(['ID', 'Attività', UI.term('tf'), 'Durata'], ids.map((id) => { const a = ctx.byId.get(id); if (!a) return ''; const r = ctx.s.acts[id] || {}; return '<tr><td><button type="button" class="lnk mono" data-a="qaGo" data-id="' + esc(id) + '">' + esc(a.code) + '</button></td><td>' + esc(a.name) + '</td><td class="n">' + (r.tf === null || r.tf === undefined ? '' : r.tf) + '</td><td class="n">' + (a.od || 0) + '</td></tr>'; })) }); },
     qaGo(el) { UI.closeModal(); S.ui.sel = el.getAttribute('data-id'); S.saveUi(); M.App.go('attivita'); },
     verCompare(el) {
       const n = Number(el.getAttribute('data-n')); const c = S.confirmed(); const v = c.versions.find((x) => x.n === n); if (!v || !v.snap) return;
@@ -106,7 +106,7 @@
         const ds = M.Cal.between(ctx.pcal, o[0], r.es), df = M.Cal.between(ctx.pcal, o[1], r.ef);
         if (ds || df || o[2] !== r.tf || !!o[3] !== !!r.crit) rows.push('<tr><td class="mono">' + esc(a.code) + '</td><td>' + esc(a.name) + '</td><td class="n ' + UI.dayCls(-ds) + '">' + U.signed(ds) + ' g</td><td class="n ' + UI.dayCls(-df) + '">' + U.signed(df) + ' g</td><td class="n">' + (o[2] === null ? '' : o[2]) + ' → ' + (r.tf === null || r.tf === undefined ? '' : r.tf) + '</td><td>' + (!!o[3] === !!r.crit ? '' : r.crit ? '<b class="neg">diventa critica</b>' : '<b class="pos">non più critica</b>') + '</td></tr>');
       });
-      UI.modal({ title: 'Versione ' + n + ' contro corrente (v' + c.version + ')', wide: true, info: 'versions', body: '<p>Fine: ' + U.fd(v.finish) + ' → <b>' + U.fd(ctx.s.finishDay) + '</b>. ' + esc(v.note || '') + '</p>' + UI.table(['ID', 'Attività', { t: 'Delta inizio', n: 1 }, { t: 'Delta fine', n: 1 }, { t: 'TF', n: 1 }, 'Criticità'], rows, { empty: 'Nessuna differenza' }) });
+      UI.modal({ title: 'Versione ' + n + ' contro corrente (v' + c.version + ')', wide: true, info: 'versions', body: '<p>Fine: ' + U.fd(v.finish) + ' → <b>' + U.fd(ctx.s.finishDay) + '</b>. ' + esc(v.note || '') + '</p>' + UI.table(['ID', 'Attività', { t: 'Delta inizio', n: 1 }, { t: 'Delta fine', n: 1 }, { t: UI.term('tf'), n: 1 }, 'Criticità'], rows, { empty: 'Nessuna differenza' }) });
     }
   });
   Object.assign(M.C, {

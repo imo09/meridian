@@ -42,8 +42,8 @@ Aggiornato al 20/12/2026.
 | B17 | T-74, T-75, T-76, T-100, T-101, T-102 | Pacchetti, PDF con i dati, Excel con stile; Assistente IA: estratto dei dati, prompt, reimportazione con anteprima | 290 | fase 7 |
 | B18 | T-77, T-78 capitoli 1-6 | Struttura della guida; Primi passi, Portafoglio, Struttura, Programma, Avanzamento, Controllo | 240 | - |
 | B19 | T-78 capitoli 7-12, T-79 | Costi e ricavi, Risorse, Stampe, Scambio dati, Impostazioni, Navigazione; Glossario | 235 | - |
-| B20 | T-80, T-81, T-82, T-83 | Info rapida, livelli e pannello Guida, controllo delle ancore; motore dei percorsi guidati, Il tuo primo piano | 230 | - |
-| B21 | T-84, T-85, T-86, T-87, T-88 | Aggiornamento mensile guidato; immediatezza in tutta l'app, prestazioni, accessibilità e contrasti, test del motore | 275 | fase 8 (con T-84) |
+| B20 | T-80, T-81, T-82, T-83, T-106 | Info rapida, livelli e pannello Guida, controllo delle ancore; motore dei percorsi guidati, Il tuo primo piano; correzioni emerse scrivendo la guida | 275 | - |
+| B21 | T-84, T-107, T-85, T-86, T-87, T-88 | Aggiornamento mensile guidato; immediatezza in tutta l'app, prestazioni, accessibilità e contrasti, test del motore | 275 | fase 8 (con T-84) |
 | B22 | T-103, T-94, T-95, T-96 | Telefono e tablet (ipotesi da confermare all'inizio del blocco); progetto di riferimento, generatori dei progetti di collaudo, scenari completi automatici | 270 | - |
 | B23 | T-97, T-90, T-89 | Controlli trasversali, copertura, collaudo unico; prove su dispositivi reali (con te), rilascio della 2.0 | 230 | fase 9 |
 

@@ -68,26 +68,91 @@
   /* logo: marchio Meridiana (js/brand.js) */
   UI.logo = (s, light) => M.Brand.mark(s || 32, light ? 'light' : 'dark');
 
-  /* icona info */
+  /* icona info: livello della guida in S.pref('guide.level') (disattivata, essenziale, completa); ctx mostra l'icona anche in essenziale */
+  const level = () => M.Store.pref('guide.level') || 'essenziale';
   UI.i = function (id, ctx) {
     const e = M.Info.I[id] || M.Info.EVI[id];
     if (!e) return '';
-    if (M.Store.pref('guide.level') !== 'completa' && !e.ess && !ctx) return '';
-    return '<button type="button" class="ii" data-a="info" data-id="' + esc(id) + '" aria-label="Informazioni: ' + esc(e.t) + '">i</button>';
+    const lv = level();
+    if (lv === 'disattivata') return '';
+    if (lv !== 'completa' && !e.ess && !ctx) return '';
+    return '<button type="button" class="ii" data-a="info" data-id="' + esc(id) + '" data-info="' + esc(id) + '" aria-label="Informazioni: ' + esc(e.t) + '">i</button>';
   };
-  UI.popInfo = function (btn) {
-    const id = btn.getAttribute('data-id');
-    const e = M.Info.I[id];
-    const ev = M.Info.EVI[id];
-    let html = '';
-    if (e) {
-      html = '<b class="pt">' + esc(e.t) + '</b><dl><dt>Cosa fa</dt><dd>' + esc(e.cosa) + '</dd><dt>Cosa impatta</dt><dd>' + esc(e.impatta) + '</dd><dt>Quando usarlo</dt><dd>' + esc(e.quando) + '</dd></dl>' + (e.guida ? '<a class="more" href="guida/index.html#' + e.guida + '" target="_blank" rel="noopener">Approfondisci nella Guida ' + e.guida.replace('s', '').replace('-', '.') + '</a>' : '<span class="more muted">Funzione propria di meridian, non ancora descritta nella Guida.</span>');
-    } else if (ev) {
-      const v = M.VH && M.VH.lastEV ? M.VH.lastEV : null;
-      const light = v ? ev.light(v) : null;
-      html = '<b class="pt">' + esc(ev.t) + '</b><dl><dt>Formula</dt><dd class="mono">' + esc(ev.f) + '</dd>' + (v ? '<dt>In parole</dt><dd>' + esc(ev.say(v)) + '</dd>' : '') + '<dt>Soglia</dt><dd>' + (light ? '<span class="chip ' + light + '">' + ({ ok: 'Verde', warn: 'Giallo', bad: 'Rosso' })[light] + '</span> ' : '') + esc(thresholdText(id)) + '</dd><dt>Azione suggerita</dt><dd>' + esc(ev.act) + '</dd></dl><a class="more" href="guida/index.html#s14-2" target="_blank" rel="noopener">Approfondisci nella Guida 14.2</a>';
+  /* termine o acronimo del lessico: in Completa sottolineato a puntini e cliccabile (riquadro rapido);
+     negli altri livelli il nome esteso al passaggio del mouse, se S.pref('guide.acronymHover') non è spento */
+  UI.term = function (k, testo) {
+    const t = testo === undefined || testo === null ? M.L(k) : String(testo);
+    const ext = M.L(k, 'esteso');
+    if (level() === 'completa') return '<button type="button" class="term" data-a="term" data-term="' + esc(k) + '" title="' + esc(ext) + '" aria-label="' + esc(t) + ': informazioni">' + esc(t) + '</button>';
+    if (M.Store.pref('guide.acronymHover') !== false && ext !== t) return '<abbr class="term-h" data-term="' + esc(k) + '" title="' + esc(ext) + '">' + esc(t) + '</abbr>';
+    return esc(t);
+  };
+  /* formula di un indice con i termini del lessico disegnati da UI.term */
+  UI.formula = function (key) {
+    const e = M.Info.EVI[key];
+    if (!e) return '';
+    const src = e.fx || e.f, re = /\{(~?)(\w+)(?:\|(\w+))?\}/g;
+    let out = '', last = 0, m;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      let t = M.L(m[2], m[3]); if (m[1]) t = M.Lex.low(t);
+      out += UI.term(m[2], t);
+      last = re.lastIndex;
     }
-    UI.popover(btn, html);
+    return out + esc(src.slice(last));
+  };
+
+  /* voce del riquadro rapido: indice EV, voce del catalogo info o termine del lessico */
+  function infoOf(id, term) {
+    const I = M.Info.I, EVI = M.Info.EVI;
+    const up = String(id).toUpperCase();
+    if (EVI[id]) return { kind: 'evi', key: id, e: EVI[id], g: EVI[id].guida };
+    if (EVI[up] && EVI[up].lx === id) return { kind: 'evi', key: up, e: EVI[up], g: EVI[up].guida };
+    const lex = !!M.Lex.TERMS[id];
+    if (I[id]) return { kind: 'i', key: id, e: I[id], g: term && lex ? 'g-gl-' + id : I[id].guida };
+    if (lex) return { kind: 'lex', key: id, g: 'g-gl-' + id };
+    return null;
+  }
+  /* valori EV della pagina (o del progetto aperto) per la lettura degli indici */
+  function evNow() {
+    if (M.VH && M.VH.lastEV) return M.VH.lastEV;
+    try { return M.VH && M.VH.ctx && M.Store.db ? M.VH.ctx().ev : null; } catch (e) { return null; }
+  }
+  /* contenuto del riquadro rapido: titolo, definizione, formula, lettura del valore, cosa fare, Approfondisci e Chiudi */
+  UI.quick = function (id, o) {
+    o = o || {};
+    const q = infoOf(id, o.term);
+    if (!q) return '';
+    let h = '';
+    if (q.kind === 'evi') {
+      const e = q.e, v = evNow(), val = v ? v[q.key] : null;
+      h += '<b class="pt">' + esc(e.t) + '</b><p>' + esc(e.cosa) + '</p><span class="f">' + esc(e.short + ' = ' + e.f) + '</span>';
+      if (val !== null && val !== undefined) {
+        const light = e.light(v);
+        const num = ['SPI', 'CPI', 'TCPI'].includes(q.key) ? U.num(val) : U.keur(val);
+        const say = e.say(v);
+        h += '<div class="now ' + (light || 'neutral') + '"><b>' + esc(num) + '</b>: ' + esc(say.charAt(0).toLowerCase() + say.slice(1)) + (light ? '<small>' + UI.light(light) + 'Soglie: ' + esc(thresholdText(q.key)) + '</small>' : '') + '</div>';
+      }
+      h += '<p><b>Cosa fare</b>: ' + esc(e.act) + '</p>';
+    } else if (q.kind === 'i') {
+      const e = q.e;
+      h += '<b class="pt">' + esc(e.t) + '</b><p>' + esc(e.cosa) + '</p><p class="small"><b>Cosa impatta</b>: ' + esc(e.impatta) + '</p><p><b>Cosa fare</b>: ' + esc(e.quando) + '</p>';
+    } else {
+      const b = M.L(q.key), ext = M.L(q.key, 'esteso');
+      h += '<b class="pt">' + esc(ext) + (b !== ext ? ' (' + esc(b) + ')' : '') + '</b><p>' + (b !== ext ? esc(b) + ' è la forma breve di "' + esc(M.Lex.low(ext)) + '" nel lessico del progetto.' : 'Termine del lessico del progetto.') + ' Definizione ed esempio nel glossario della Guida.</p>';
+    }
+    h += '<div class="ft">' + (q.g ? '<button type="button" class="btn-p sm" data-a="guideOpen" data-g="' + esc(q.g) + '">Approfondisci ' + UI.ic('right', 13) + '</button>' : '') +
+      (o.preview ? '' : '<button type="button" class="btn sm" data-a="closePop">Chiudi</button>') +
+      (q.g ? '<span class="src" data-gref="' + esc(q.g) + '">' + esc(M.Guide && M.Guide.ref ? M.Guide.ref(q.g) : 'Guida') + '</span>' : '<span class="src">Funzione propria di meridian, non ancora descritta nella Guida.</span>') + '</div>';
+    return h;
+  };
+  /* riquadro rapido accanto all'elemento: icona i (data-id o data-info) o termine (data-term) */
+  UI.popInfo = function (el) {
+    const term = el.hasAttribute('data-term') && !el.hasAttribute('data-info');
+    const id = el.getAttribute('data-info') || el.getAttribute('data-id') || el.getAttribute('data-term');
+    const html = UI.quick(id, { term });
+    if (!html) return;
+    UI.popover(el, html, 'gpop');
   };
   function thresholdText(id) {
     return M.Lex.fill(({ SPI: 'verde da 0,95, giallo 0,90-0,95, rosso sotto 0,90', CPI: 'verde da 0,95, giallo 0,90-0,95, rosso sotto 0,90', TCPI: 'verde fino a 1,00, giallo fino a 1,10, rosso oltre', SV: 'verde da 0, giallo fino a -5% di {pv}, rosso oltre', CV: 'verde da 0, giallo fino a -5% di {ev}, rosso oltre', VAC: 'verde da 0, giallo fino a -5% di {bac}, rosso oltre', EAC: 'verde entro {bac}, giallo fino a +5%, rosso oltre' })[id] || 'nessuna soglia: è una grandezza di riferimento');
@@ -95,10 +160,10 @@
 
   /* popover generico */
   let popEl = null, popFor = null;
-  UI.popover = function (anchor, html) {
+  UI.popover = function (anchor, html, cls) {
     UI.closePop();
     popEl = document.createElement('div');
-    popEl.className = 'pop';
+    popEl.className = 'pop' + (cls ? ' ' + cls : '');
     popEl.setAttribute('role', 'dialog');
     popEl.innerHTML = '<button type="button" class="pop-x" data-a="closePop" aria-label="Chiudi">' + UI.ic('x', 16) + '</button>' + html;
     document.body.appendChild(popEl);

@@ -1,4 +1,4 @@
-# 09 - Fase 8, guida e apprendimento (T-77 ... T-84)
+# 09 - Fase 8, guida e apprendimento (T-77 ... T-84, T-106, T-107)
 
 La guida diventa il manuale d'uso di meridian, con i concetti nel glossario; le icone i aprono un'info rapida che porta al paragrafo giusto; l'apprendimento guidato insegna usando l'interfaccia vera.
 
@@ -135,6 +135,31 @@ La guida diventa il manuale d'uso di meridian, con i concetti nel glossario; le 
 - **Verifica**: cancellati i dati del browser, il benvenuto compare; il percorso completo crea un progetto schedulato con baseline.
 - **Commit**: `Aggiunge il benvenuto e il percorso Il tuo primo piano`.
 
+## T-106 Correzioni emerse scrivendo la guida
+
+- **Backlog**: nessuna voce nuova; correzioni di testi e difetti trovati provando l'app per i capitoli della guida (diario, righe di T-78 e T-79).
+- **Obiettivo**: l'app dice quello che fa, le etichette concordano con i due lessici e la guida cita le etichette corrette.
+- **Prima leggi**: in `docs/v2/diario.md` le note di T-78 capitoli 1-6 e 7-12; [lessico.md](../riferimenti/lessico.md); i file elencati qui sotto, nei punti indicati.
+- **File**: modifica `js/views/stampe.js`, `js/views/portafoglio.js`, `js/views/struttura.js`, `js/router.js`, `js/views/controllo.js`, `js/commands.js`, `js/views/risorse.js`, `js/views/admin.js`, `js/views/scambio.js`, `js/storage.js`, `js/app.js`, `guida/index.html`, `docs/v2/riferimenti/scorciatoie.md`, `docs/v2/riferimenti/menu-contestuali.md`; altri file solo se una delle etichette qui sotto si trova altrove (cercala con grep).
+- **Passi**:
+  1. Portafoglio, riquadro del ciclo di aggiornamento: "Copia datata nel nodo CURR" diventa "Copia datata in BKG", come in Avanzamento.
+  2. Struttura: la sottopagina dei periodi si chiama come il riquadro, con `L('fperiods')` ("Periodi contabili") sia nel router sia nella pagina; il pulsante "Batch create" diventa "Crea in serie".
+  3. Struttura › Calendari: togli la frase che dice che festività e chiusure del calendario globale sono ereditate da tutti i progetti (il calcolo non le eredita), oppure riscrivila con quello che succede davvero.
+  4. Etichette che non concordano con il lessico costruzioni: "Salva nuova " + baseline (finestra e comando) diventa "Salva " + `L('baseline')` senza aggettivo; "Nuovo " + issue diventa "Aggiungi: " + `L('issue')`; il KPI "{issue} aperti" diventa "{issue} da chiudere"; dove compare "ruolo " seguito dal nome della baseline (es. "ruolo secondaria") il nome va tra virgolette con la forma del lessico ("ruolo "Secondaria""). Controlla il risultato con le due basi.
+  5. Risorse › Assegnazioni: le intestazioni in inglese (Units/Time, Budgeted, Actual, Remaining, At completion) usano `L('upd')`, `L('budgeted')`, `L('actual')`, `L('remaining')`, `L('atCompletion')`.
+  6. Amministrazione › Dati e backup: "meridian 1.0" diventa "meridian 2.0"; il file di backup si chiama `meridian_backup_<data>.json` (minuscolo).
+  7. Scambio dati, import del file di progetto: in `importFile` di `js/views/scambio.js` aggiungi `await` davanti alle chiamate `transferImport(dati)`, così un file modificato o danneggiato mostra il messaggio d'errore invece di finire solo in console.
+  8. Import da Excel: nell'anteprima della mappatura le colonne di date mostrano la data in formato `gg/mm/aaaa` e non il numero seriale di Excel (es. 46174).
+  9. Campanella: "Approva" applica gli stessi controlli del pulsante della pagina Avanzamento › Inserimento e approvazioni; se l'inserimento ha errori il pulsante è spento con il motivo nel suggerimento.
+  10. Riferimenti allineati all'app: in `scorciatoie.md` segna Ctrl+X e Ctrl+V come gestiti dal browser (non registrati in `M.Keys`), aggiungi Canc "Svuota le celle selezionate", segna Ctrl+rotella come gesto del Gantt; lascia F1 (arriva con T-80) e indica Alt+Maiusc+frecce come non ancora presente. In `menu-contestuali.md` allinea il menu del reticolo (Mostra con il solo percorso critico tra le scelte, "Campi nel nodo" come sottomenu).
+  11. Stampe: dopo "Salva pacchetto" su un pacchetto predefinito la pagina si ridisegna subito e mostra il segno "modificato" e "Ripristina originale" (oggi `pkgSave` in `js/views/stampe.js` non ridisegna); il messaggio dopo lo scarico di un PDF dice "1 pagina" al singolare.
+  12. Scambio dati › Esporta, "PDF della vista": apre il Centro stampe con l'elemento della vista corrente al posto della stampa del browser.
+  13. Backup e ripristino (Amministrazione › Dati e backup): il file di backup comprende anche le immagini caricate nei modelli di pagina (loghi), e il ripristino le rimette al loro posto; un backup senza immagini (fatto prima di questo task) si ripristina come oggi.
+  14. Guida: cerca in `guida/index.html` le etichette cambiate ai passi 1-6, 9, 11, 12 e 13 (es. "Batch create", "Periodi finanziari", "Salva nuova", "Units/Time") e aggiorna il testo e i riquadri "Attenzione" che descrivevano i difetti corretti (capitoli 1, 2, 3, 5, 8, 9, 10, 11).
+- **Non fare**: non aggiungere l'eliminazione dei progetti dall'interfaccia né cambiare il comportamento delle proposte dal campo di tipo Legame, Nuova attività e Altro: sono decisioni da prendere a parte.
+- **Verifica**: `node tools/regole.js` a 0; ogni punto provato nell'app con il lessico project management e con quello costruzioni; un file `.meridian.json` modificato a mano mostra il messaggio d'errore; un `.xlsx` con date mostra le date in anteprima.
+- **Commit**: `Corregge testi e difetti emersi scrivendo la guida`.
+
 ## T-84 Percorso "Aggiornamento mensile"
 
 - **Backlog**: APP-03.
@@ -148,5 +173,19 @@ La guida diventa il manuale d'uso di meridian, con i concetti nel glossario; le 
   4. In Impostazioni > Guida l'elenco dei percorsi con stato (da fare, in corso, finito) e "Avvia" o "Riprendi".
 - **Verifica**: il percorso su una copia arriva fino al PDF del report senza toccare il progetto corrente.
 - **Commit**: `Aggiunge il percorso Aggiornamento mensile`.
+
+## T-107 Acronimi cliccabili, etichette di Risorse e dati dei percorsi
+
+- **Backlog**: GUI-04 (completamento di T-80, passo 2); correzioni emerse alla chiusura della fase 8 (diario, righe di B20 e della fase 8).
+- **Obiettivo**: ogni acronimo visibile si comporta come chiede T-80; in Risorse non restano etichette in inglese; il modello dei dati documenta le preferenze dei percorsi guidati.
+- **Prima leggi**: `js/ui.js` (`UI.term`, `UI.i`); `js/lexicon.js`; [lessico.md](../riferimenti/lessico.md); `js/views/risorse.js`; `js/learn.js`, `js/learn-paths.js`; [modello-dati.md](../riferimenti/modello-dati.md) (`prefs.learn`).
+- **File**: modifica le viste in `js/views/` che mostrano acronimi del lessico (SPI, CPI, EAC, ETC, BAC, PV, EV, AC, SV, CV, VAC, TCPI, ES, TF, FF, WBS, EPS, OBS, CBS e gli altri con forma breve in sigla), `js/views/risorse.js`, `docs/v2/riferimenti/modello-dati.md`.
+- **Passi**:
+  1. Cerca nelle viste gli acronimi visibili come testo (intestazioni di colonna, KPI, etichette, schede) e disegnali con `UI.term(chiave, testo)`, come già fatto in Controllo › Earned Value. Dove il testo è dentro un attributo (`title`, `aria-label`) o in un campo modificabile lascialo com'è. Le celle della tabella del Gantt restano veloci: intestazioni sì, valori no.
+  2. Risorse: "Default Units/Time" e "Max Units/Time" in Anagrafica (RBS) usano il lessico ("Unità al giorno" con `L('upd')`, predefinite e massime); l'intestazione TF in Assegnazioni usa `UI.term('tf', L('tf'))`.
+  3. In `modello-dati.md`, alla voce `prefs.learn`, documenta `learn.current`, `learn.done`, `learn.offered`, `learn.plan`, `learn.month`, `learn.paused` con tipo e significato, leggendo come li usano `js/learn.js` e `js/learn-paths.js`.
+- **Non fare**: non cambiare i testi della guida né il comportamento del riquadro rapido.
+- **Verifica**: livello Completa: gli acronimi di Programma, Avanzamento, Costi e ricavi, Risorse e Portafoglio sono sottolineati a puntini e aprono il riquadro; livello Essenziale con `guide.acronymHover`: nome esteso al passaggio del mouse; con il lessico costruzioni le etichette mostrano le forme del lessico; verifiche comuni a posto.
+- **Commit**: `Rende cliccabili gli acronimi in tutte le viste e completa le etichette di Risorse`.
 
 **Fine della fase 8**: `python3 tools/build.py`, verifiche comuni, test, commit `Fase 8: guida e apprendimento`.

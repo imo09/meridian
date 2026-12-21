@@ -27,7 +27,7 @@
   const A = (name) => () => { if (M.A[name]) M.A[name](); };
   Commands.add({ id: 'cmdNewProject', label: 'Nuovo progetto', run: () => goThen('portafoglio', '', A('newProject')) });
   Commands.add({ id: 'cmdAddAct', label: 'Nuova attività', run: () => goThen('programma', 'gantt', A('addAct')) });
-  Commands.add({ id: 'cmdSaveBaseline', label: 'Salva nuova baseline', run: () => goThen('controllo', 'baseline', A('saveBaseline')) });
+  Commands.add({ id: 'cmdSaveBaseline', get label() { return 'Salva ' + M.Lex.low(M.L('baseline')); }, run: () => goThen('controllo', 'baseline', A('saveBaseline')) });
   Commands.add({ id: 'cmdTraceExport', label: 'Esporta catena della Traccia', run: () => goThen('programma', 'gantt', A('traceExport')) });
   Commands.add({ id: 'cmdMonitor', label: 'Monitora soglie', run: () => goThen('controllo', 'soglie', A('monitorTh')) });
   Commands.add({ id: 'cmdCycleCopy', label: 'Copia datata in BKG', run: () => goThen('avanzamento', 'ciclo', A('cycleCopy')) });

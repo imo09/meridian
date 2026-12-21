@@ -57,7 +57,7 @@
     if (cur === 2) { const next = p.nextCutoff || U.isoOf(U.lastOfMonth(DD + 1)); return '<div class="stepbox"><p>Sposta la ' + low('dataDate') + ' alla fine del periodo da aggiornare. ' + L('dataDate') + ' attuale: <b>' + U.fd(DD) + '</b>.</p><label class="lbl">Nuova ' + low('dataDate') + ' <input class="inp sm" type="date" id="cy-dd" value="' + next + '"></label> <button type="button" class="btn-p" data-a="cycleDD"' + (can ? '' : ' disabled') + '>Imposta</button> <button type="button" class="btn" data-a="cycleNext">Mantieni ' + U.fd(DD) + '</button></div>'; }
     if (cur === 3) { const pend = (p.progress || []).filter((x) => x.status === 'Inviato').length; return '<div class="stepbox"><p>Inserisci o approva i dati del cantiere alla ' + low('dataDate') + '. Inserimenti da campo in attesa: <b>' + (pend ? M.Links.num(String(pend), 'pend') : '0') + '</b>.</p><button type="button" class="btn-p" data-a="cycleNext">Dati completi, avanti</button></div>'; }
     if (cur === 4) return '<div class="stepbox"><p>Premi Schedula nella barra in alto (F9) e leggi il log prima di andare avanti.</p><button type="button" class="btn-p" data-a="cycleF9"' + (S.can('schedule') ? '' : ' disabled') + '>Schedulato, avanti</button> <a class="btn" href="#/schedula">Apri il log</a></div>';
-    if (cur === 5) { const ok = per && U.dnOf(per.end) === DD && !p.dirty; return '<div class="stepbox"><p>Storicizza il periodo <b>' + esc(per ? per.name : '-') + '</b>: salva ' + L('ev') + ', ' + L('ac') + ', ' + L('pv') + ' e le ore del periodo. ' + (ok ? '' : '<b class="neg">Si attiva dopo F9, quando ' + low('dataDate') + ' e fine periodo coincidono.</b>') + '</p><button type="button" class="btn-p" data-a="storePeriod"' + (ok && can ? '' : ' disabled') + '>Storicizza ' + esc(per ? per.name : '') + '</button> ' + UI.i('storePeriod') + ' <button type="button" class="btn" data-a="cycleNext">Salta</button></div>'; }
+    if (cur === 5) { const ok = per && U.dnOf(per.end) === DD && !p.dirty; return '<div class="stepbox"><p>Storicizza il periodo <b>' + esc(per ? per.name : '-') + '</b>: salva ' + UI.term('ev') + ', ' + UI.term('ac') + ', ' + UI.term('pv') + ' e le ore del periodo. ' + (ok ? '' : '<b class="neg">Si attiva dopo F9, quando ' + low('dataDate') + ' e fine periodo coincidono.</b>') + '</p><button type="button" class="btn-p" data-a="storePeriod"' + (ok && can ? '' : ' disabled') + '>Storicizza ' + esc(per ? per.name : '') + '</button> ' + UI.i('storePeriod') + ' <button type="button" class="btn" data-a="cycleNext">Salta</button></div>'; }
     return '<div class="stepbox"><p>' + fill('Confronta il programma aggiornato con la {~baseline} e con la {~cutoff|esteso} precedente, poi monitora le soglie.') + '</p><a class="btn-p" href="#/controllo">Apri Controllo</a> <button type="button" class="btn" data-a="cycleRestart">Nuovo ciclo</button></div>';
   }
 
@@ -153,9 +153,18 @@
         UI.card('Fuori sequenza', (oos.length ? '<ul class="plain">' + oos.map((l) => '<li>' + esc(l.text) + '</li>').join('') + '</ul>' : '<p>Nessuna attività iniziata prima della fine del suo predecessore.</p>') + '<dl class="kv"><dt>Regola di calcolo</dt><dd>' + ({ retained: L('retained'), override: L('override'), actual: 'Date reali' })[S.S().oos] + '</dd></dl><a class="btn sm" href="#/schedula">Cambia nelle opzioni</a>', { info: 'oos', style: 'flex:1 1 280px' }) +
         UI.card('Note di periodo', (p.notes || []).slice().reverse().map((n) => '<div class="note"><b>' + esc(n.by) + '</b> <span class="small muted">' + U.fts(n.at) + '</span><p>' + esc(n.text) + '</p></div>').join('') + (S.can('progress') ? '<label class="fld">Nuova nota di periodo<textarea class="inp" id="pnote" rows="2"></textarea></label><div class="acts"><button type="button" class="btn sm" data-a="pNoteAdd">Aggiungi</button></div>' : ''), { style: 'flex:1 1 280px' }) + '</div>';
     },
+    /* errori che impediscono di approvare un inserimento (gli stessi controlli della tabella): elenco di testi, vuoto se si può approvare */
+    entryErrors(id) {
+      const c = S.P(); const e = (c.progress || []).find((x) => x.id === id); if (!e) return [];
+      const a = c.activities.find((x) => x.id === e.actId); if (!a) return ['attività inesistente'];
+      const v = Object.assign(curVals(a), e.values, { finished: !!e.values.af, started: e.values.started !== undefined ? e.values.started : !!e.values.as });
+      return validate(c, a, v, U.dnOf(c.dataDate)).filter((x) => x.lvl === 'bad').map((x) => x.t);
+    },
     /* approvazioni usate da questa pagina e dalla campanella: restituiscono true se la modifica è fatta */
     approveEntry(id) {
       const c = S.P(); const e = (c.progress || []).find((x) => x.id === id); if (!e) return false;
+      const errs = M.Views.avanzamento.entryErrors(id);
+      if (errs.length) { UI.toast('Correggi gli errori prima di approvare: ' + errs.join('; ') + '.', 'warn'); return false; }
       return S.mutate((w) => { const a = w.activities.find((x) => x.id === e.actId); if (a) { applyValues(a, e.values); if (e.note) { a.notes = a.notes || []; a.notes.push({ at: e.at, by: (S.db.users.find((u) => u.id === e.by) || {}).name || e.by, text: e.note }); } } const ee = w.progress.find((x) => x.id === id); ee.status = 'Approvato'; ee.approvedBy = S.user().name; ee.approvedAt = U.nowStamp(); }, { cap: 'approve', origin: 'campo' });
     },
     rejectEntry(id, reason) { return S.mutate((w) => { const e = w.progress.find((x) => x.id === id); e.status = 'Respinto'; e.reason = reason; }, { cap: 'approve', affects: false }); },
@@ -221,7 +230,7 @@
       const code = c.work + '_' + c.dataDate;
       const p = S.copyProject(S.P(), { code, name: (c.workName || '') + ' - cut-off ' + U.fd(c.dataDate), status: 'BKG', epsId: S.epsNodeFor(c.work, 'BKG') || c.epsId, savedAt: U.isoOf(U.todayDn()) });
       S.mutate((w) => { w.cycleStep = 2; w.baselines = w.baselines || {}; w.baselines.secondary = p.id; }, { affects: false, cap: 'approve' });
-      UI.toast('Copia ' + p.code + ' salvata in BKG e assegnata nel ruolo ' + low('blSecondary') + ' per il confronto.', 'ok');
+      UI.toast('Copia ' + p.code + ' salvata in BKG e assegnata nel ruolo "' + L('blSecondary') + '" per il confronto.', 'ok');
     },
     cycleDD() { const v = U.$('#cy-dd').value; if (!v) return; S.mutate((w) => { w.dataDate = v; w.cycleStep = 3; const nx = U.lastOfMonth(U.dnOf(v) + 1); w.nextCutoff = U.isoOf(nx); }); UI.toast(L('dataDate') + ' impostata al ' + U.fd(v) + '.', 'ok'); },
     cycleF9() { const c = S.confirmed(); if (c.dirty || S.inPreview()) { UI.toast('Lancia prima Schedula (F9) dalla barra in alto.', 'warn'); return; } c.cycleStep = 5; S.save(); M.App.render(true); },

@@ -168,6 +168,8 @@
     /* modifiche: manuale (dato salvato, badge Da ricalcolare) o anteprima (ricalcolo immediato) */
     mutate(fn, o) {
       o = o || {};
+      /* durante un percorso guidato le modifiche senza origine sono di apprendimento */
+      if (!o.origin && M.Learn && M.Learn.active()) o = Object.assign({}, o, { origin: 'apprendimento' });
       const cap = o.cap || 'schedule';
       const c = this.confirmed();
       if (!this.can(cap, c)) { if (M.UI) M.UI.toast('Il tuo ruolo non permette questa modifica.', 'warn'); return false; }

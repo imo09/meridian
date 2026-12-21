@@ -130,6 +130,13 @@
     return (t[lx.base] || t.pm)[i];
   }
 
+  /* termine di una base data (pm o cos), senza voci personalizzate e senza M.Store: lo usa anche la guida */
+  function label(key, base, forma) {
+    const t = TERMS[key];
+    if (!t) return '[' + key + ']';
+    return (t[base] || t.pm)[forma === 'esteso' || forma === 'lungo' ? 1 : 0];
+  }
+
   /* cambia il lessico di un progetto (base e voci personalizzate) */
   function set(p, base, custom) {
     const id = (p || M.Store.P()).id;
@@ -144,6 +151,6 @@
   /* testo con segnaposto: {chiave}, {chiave|esteso}, {~chiave} in minuscolo */
   function fill(t) { return String(t).replace(/\{(~?)(\w+)(?:\|(\w+))?\}/g, (m, lo, k, f) => { const v = L(k, f); return lo ? low(v) : v; }); }
 
-  M.Lex = { TERMS, BASES, set, low, fill };
+  M.Lex = { TERMS, BASES, label, set, low, fill };
   M.L = L;
 })(window.M = window.M || {});

@@ -209,7 +209,7 @@
         proj + status + '<span class="sp"></span>' + App.topTools() +
         '<span class="schedb"><button type="button" class="sbtn" data-a="f9" title="' + (S.inPreview() ? 'Conferma l\'anteprima' : 'Schedula') + ' (' + esc(M.Keys.label('schedule') || 'F9') + ')">' + UI.ic('clock', 16) + (S.inPreview() ? 'Conferma' : 'Schedula') + ' <kbd>' + esc(M.Keys.label('schedule') || 'F9') + '</kbd></button><button type="button" class="sbtn schedarr" data-a="schedPanel" title="Risultato, log e parametri della schedulazione" aria-label="Apri il pannello Schedulazione">' + UI.ic('chevD', 16) + '</button></span>' + UI.i('f9') +
         App.topBell() +
-        '<a class="tib" href="guida/index.html" target="_blank" rel="noopener" title="Guida" aria-label="Guida (si apre in una nuova scheda)"><b aria-hidden="true">?</b></a>' +
+        '<button type="button" class="tib' + (M.Panels.isOpen('guide') ? ' on' : '') + '" data-a="guidePage" title="Guida: il paragrafo di questa pagina (' + esc(M.Keys.label('help') || 'F1') + ')" aria-label="Guida: il paragrafo di questa pagina"><b aria-hidden="true">?</b></button>' +
         App.topCog() +
         '<button type="button" class="tav" data-a="userMenu" aria-label="Utente: ' + esc(u.name) + ', ' + esc(S.role().name) + '" title="' + esc(u.name + ' - ' + S.role().name) + '">' + esc(ini) + '</button></header>';
     },
@@ -292,9 +292,83 @@
   };
   M.App = App;
 
+  /* ---------- Guida: pannello con la guida incorporata, riquadro rapido con F1, riferimenti ai paragrafi ---------- */
+  let refs = null, refsLoad = null;
+  const Guide = {
+    anchor: null, cur: null,
+    /* punto di lettura della guida nel pannello (scorrimento), ripreso quando il pannello si ridisegna */
+    y: null, jump: false,
+    base() { const p = S.db && S.P(); return ((p && p.lexicon) || {}).base === 'cos' ? 'cos' : 'pm'; },
+    url(anchor, embed) { return 'guida/index.html?' + (embed ? 'embed=1&' : '') + 'lessico=' + Guide.base() + (anchor ? '#' + anchor : ''); },
+    /* paragrafo della pagina corrente (tabella in js/info.js) */
+    page(r) { return M.Info.page(r || App.route()); },
+    /* apre la guida sull'ancora: nel pannello Guida o, con S.pref('guide.deepen') = 'tab', in una nuova scheda */
+    open(anchor) {
+      UI.closePop();
+      anchor = anchor || Guide.page();
+      if (S.pref('guide.deepen') === 'tab' || App.isPhone() || App.isSolo()) { window.open(Guide.url(anchor, false), '_blank', 'noopener'); return; }
+      Guide.anchor = anchor; Guide.jump = true;
+      M.Panels.open('guide');
+    },
+    /* F1: riquadro rapido dell'elemento con il focus (data-info o data-term), altrimenti il paragrafo della pagina */
+    help() {
+      const a = document.activeElement;
+      let el = null;
+      if (S.pref('guide.f1') !== false && a && a !== document.body && a.closest) {
+        el = a.closest('[data-info],[data-term]');
+        if (!el) { const box = a.closest('label, .fld, .opt, .kpi, .evk, th, .card-h, .ctl'); if (box) el = box.querySelector('[data-info],[data-term]'); }
+      }
+      if (el) { UI.popInfo(el); return; }
+      Guide.open(Guide.page());
+    },
+    /* "Guida, par. 6.1": numeri letti una volta da guida/index.html; finché non ci sono, "Guida" */
+    ref(anchor) {
+      if (refs) return refs[anchor] ? 'Guida, ' + refs[anchor] : 'Guida';
+      Guide.loadRefs();
+      return 'Guida';
+    },
+    loadRefs() {
+      if (refsLoad || !window.fetch || !window.DOMParser) return refsLoad;
+      refsLoad = fetch('guida/index.html').then((r) => (r.ok ? r.text() : '')).then((t) => {
+        const map = {}, d = new DOMParser().parseFromString(t, 'text/html');
+        let ch = '', par = '';
+        d.querySelectorAll('section.chapter[id], h3[id], h4[id]').forEach((n) => {
+          const num = n.tagName === 'SECTION' ? n.querySelector('h2 .n') : n.querySelector('.n');
+          if (n.tagName === 'SECTION') { ch = num ? num.textContent.trim() : ''; par = ''; map[n.id] = 'cap. ' + ch; return; }
+          if (/^g-gl-/.test(n.id)) { map[n.id] = 'Glossario'; return; }
+          if (n.tagName === 'H3') par = num ? num.textContent.trim() : '';
+          map[n.id] = par ? 'par. ' + par : 'cap. ' + ch;
+        });
+        refs = map;
+      }).catch(() => { refs = {}; }).then(() => {
+        document.querySelectorAll('[data-gref]').forEach((el) => { el.textContent = Guide.ref(el.getAttribute('data-gref')); });
+      });
+      return refsLoad;
+    }
+  };
+  M.Guide = Guide;
+  M.Panels.register({
+    id: 'guide', title: 'Guida', icon: 'book',
+    def: { dock: 'right', pinned: false, size: 420 },
+    render() {
+      /* il punto di lettura si riprende a ogni nuovo disegno, salvo quando si apre su un'ancora nuova */
+      if (Guide.jump) { Guide.jump = false; Guide.y = null; }
+      Guide.cur = Guide.anchor || Guide.page();
+      return '<iframe class="guidefr" title="Guida di meridian" src="' + esc(Guide.url(Guide.cur, true)) + '"></iframe>';
+    },
+    /* a guida caricata (immagini comprese) si torna al punto di lettura o all'ancora, che le immagini possono aver spostato (scrollIntoView scorrerebbe anche la pagina) */
+    after(el) {
+      const f = el.querySelector('iframe.guidefr'), y = Guide.y, a = Guide.cur;
+      if (f) f.addEventListener('load', () => { try { const w = f.contentWindow; if (y !== null) w.scrollTo({ top: y, behavior: 'instant' }); else { const t = w.document.getElementById(a); if (t) w.scrollTo({ top: t.getBoundingClientRect().top + w.scrollY - 16, behavior: 'instant' }); } w.addEventListener('scroll', () => { Guide.y = w.scrollY; }, { passive: true }); } catch (e) { /* */ } }, { once: true });
+    }
+  });
+
   /* ---------- azioni globali ---------- */
   Object.assign(M.A, {
     info(el) { if (UI.popOpenFor(el)) UI.closePop(); else UI.popInfo(el); },
+    term(el) { if (UI.popOpenFor(el)) UI.closePop(); else UI.popInfo(el); },
+    guideOpen(el) { M.Guide.open(el.getAttribute('data-g')); },
+    guidePage() { M.Guide.open(M.Guide.page()); },
     closePop() { UI.closePop(); },
     closeModal() { UI.closeModal(); },
     /* el.note: nota già chiesta (nota obbligatoria) */
@@ -355,9 +429,9 @@
       const user = (id) => (S.db.users.find((u) => u.id === id) || { name: id || '' }).name;
       const act = (id) => p.activities.find((a) => a.id === id);
       const canA = S.can('approve'), canS = S.can('schedule');
-      const btns = (kind, id, can, code) => '<div class="bact">' + (can ? '<button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="ok" data-id="' + id + '">Approva</button><button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="no" data-id="' + id + '">Respingi</button>' : '') +
+      const btns = (kind, id, can, code, why) => '<div class="bact">' + (can ? '<button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="ok" data-id="' + id + '"' + (why ? ' disabled title="' + esc(why) + '"' : '') + '>Approva</button><button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="no" data-id="' + id + '">Respingi</button>' : '') +
         '<button type="button" class="btn sm" data-a="bellOpen" data-att="' + esc(code || '') + '">Apri</button></div>';
-      const ent = d.entries.map((e) => { const a = act(e.actId) || { code: '', name: '' }; return '<div class="bit"><span><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '</span><span class="muted">' + esc(user(e.by)) + ' - ' + U.fts(e.at) + '</span><span>' + esc(AV.entryText(e)) + '</span>' + btns('e', e.id, canA, a.code) + '</div>'; }).join('');
+      const ent = d.entries.map((e) => { const a = act(e.actId) || { code: '', name: '' }; return '<div class="bit"><span><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '</span><span class="muted">' + esc(user(e.by)) + ' - ' + U.fts(e.at) + '</span><span>' + esc(AV.entryText(e)) + '</span>' + btns('e', e.id, canA, a.code, (() => { const er = AV.entryErrors(e.id); return er.length ? 'Correggi gli errori prima di approvare: ' + er.join('; ') : ''; })()) + '</div>'; }).join('');
       const prp = d.props.map((x) => { const a = act(x.actId); return '<div class="bit"><span>' + (a ? '<span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) : esc(x.kind)) + '</span><span class="muted">' + esc(user(x.by)) + ' - ' + U.fts(x.at) + '</span><span>' + esc(x.text) + '</span>' + btns('p', x.id, canS, a ? a.code : '') + '</div>'; }).join('');
       const iss = d.issues.map((i) => '<div class="bit"><span><span class="mono">' + esc(i.id) + '</span> ' + esc(i.title) + '</span><span class="muted">Issue da soglia - ' + U.fd(i.created) + '</span><div class="bact"><a class="btn sm" href="#/controllo/issue-rischi">Apri</a></div></div>').join('');
       const sys = (d.sys || []).map((x) => '<div class="bit"><span><b>' + esc(x.title) + '</b></span><span class="muted">' + esc(x.text) + '</span><div class="bact">' + (x.kind === 'backup' ? '<button type="button" class="btn sm" data-a="backup">Esporta ora</button>' : '') + '<a class="btn sm" href="#/amministrazione/dati">Dati e backup</a></div></div>').join('');
@@ -383,11 +457,9 @@
     userMenu(el) {
       const u = S.user();
       const html = '<b class="pt">Utente attivo</b><p class="small">I permessi dipendono dal ruolo e dal ramo OBS. Cambia utente per provare i ruoli.</p>' + S.db.users.map((x) => '<button type="button" class="menuit' + (x.id === u.id ? ' on' : '') + '" data-a="switchUser" data-id="' + x.id + '">' + esc(x.name) + ' <small>' + esc((S.ROLES[x.role] || {}).name || x.role) + '</small></button>').join('') + '<hr>' +
-        '<button type="button" class="menuit" data-a="guideLevel" role="menuitemcheckbox" aria-checked="' + (S.pref('guide.level') === 'completa') + '">Modalità guida <small>' + (S.pref('guide.level') === 'completa' ? 'completa' : 'essenziale') + '</small></button>' + UI.i('guideMode', true) +
         '<a class="menuit" href="#/impostazioni">Impostazioni <small>' + esc(M.Keys.label('settings')) + '</small></a><a class="menuit" href="#/amministrazione">Amministrazione</a>';
       UI.popover(el, html);
     },
-    guideLevel() { UI.closePop(); S.setPref('guide.level', S.pref('guide.level') === 'completa' ? 'essenziale' : 'completa'); },
     switchUser(el) {
       if (S.inPreview()) { UI.toast('Conferma o annulla l\'anteprima prima di cambiare utente.', 'warn'); return; }
       S.db.currentUser = el.getAttribute('data-id'); S.save(); UI.closePop();
@@ -456,7 +528,7 @@
       if (S.db) App.saveState();
       return;
     }
-    if (!ev.target.closest('.pop') && !ev.target.closest('[data-a="info"]')) UI.closePop();
+    if (!ev.target.closest('.pop') && !ev.target.closest('[data-a="info"]') && !ev.target.closest('[data-a="term"]')) UI.closePop();
   });
   document.addEventListener('change', (ev) => { const el = ev.target.closest('[data-c]'); if (el) dispatch(M.C, el.getAttribute('data-c'), el, ev); });
   const inputDeb = U.debounce((el, ev) => dispatch(M.I, el.getAttribute('data-i'), el, ev), 220);
@@ -477,6 +549,8 @@
     App.render();
     if (st.scroll) { App.restoreScroll(st.scroll); requestAnimationFrame(() => App.restoreScroll(st.scroll)); }
   });
+  /* percorso guidato: dopo il cambio di pagina (e il suo disegno) si controlla se il passo è fatto */
+  window.addEventListener('hashchange', () => { if (M.Learn && S.db && !App.isSolo()) M.Learn.check(); });
   /* lo stato si aggiorna mentre si lavora: scorrimento, clic, prima di lasciare la pagina */
   document.addEventListener('scroll', U.debounce(() => App.saveState(), 150), true);
   document.addEventListener('pointerdown', (ev) => { if (ev.target.closest && ev.target.closest('a[href^="#"]')) App.saveState(); }, true);
@@ -520,6 +594,8 @@
     if (why === 'remote') { if (!UI.modalOpen()) App.render(true); if (S.conflict) UI.toast('Un altro utente ha confermato una nuova versione di questo progetto.', 'warn'); return; }
     App.render(true);
   });
+  /* percorso guidato: dopo modifiche, preferenze, schedulazione e cambio di progetto si controlla se il passo è fatto */
+  S.on((why) => { if (M.Learn && /^(change|prefs|sched|project|preview-end)$/.test(why)) M.Learn.check(); });
 
   /* finestra separata: selezione, anteprima e chiusura passano dal canale delle schede; i dati dal salvataggio (db-saved) */
   if (M.Storage && M.Storage.channel) {
@@ -554,6 +630,9 @@
     App.render();
     if (st0 && st0.scroll) App.restoreScroll(st0.scroll);
     App.hideSplash();
+    if (M.Learn && !App.isSolo()) M.Learn.resume();
+    /* primo avvio: finestra di benvenuto (alla chiusura learn.offered diventa vero) */
+    if (M.Learn && M.Learn.welcome && !App.isSolo() && !App.isPhone() && !S.pref('learn.offered') && !M.Learn.active()) M.Learn.welcome();
     if (App.isSolo() && M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'hello' }); } catch (e) { /* */ } }
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   });

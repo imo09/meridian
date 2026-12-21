@@ -112,6 +112,40 @@
       return true;
     },
 
+    /* immagini per il backup: { id: { type, meta, data (base64) } } degli id indicati che esistono nell'archivio */
+    async packAssets(ids) {
+      const out = {};
+      const d = await Storage.open();
+      for (const id of ids || []) {
+        const v = await req(d.transaction('assets', 'readonly').objectStore('assets').get(id));
+        if (!v || !v.blob) continue;
+        const bytes = new Uint8Array(await v.blob.arrayBuffer());
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        out[id] = { type: v.blob.type || '', meta: v.meta || {}, data: btoa(bin) };
+      }
+      return out;
+    },
+    /* rimette le immagini di un backup con il loro id; restituisce quante */
+    async unpackAssets(map) {
+      const ids = Object.keys(map || {});
+      if (!ids.length) return 0;
+      const d = await Storage.open();
+      let n = 0;
+      for (const id of ids) {
+        const a = map[id];
+        if (!a || typeof a.data !== 'string') continue;
+        const bin = atob(a.data);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const blob = new Blob([bytes], { type: a.type || '' });
+        await req(d.transaction('assets', 'readwrite').objectStore('assets').put({ id, blob, meta: a.meta || {}, at: U.nowStamp() }, id));
+        if (urls[id]) { URL.revokeObjectURL(urls[id]); delete urls[id]; }
+        n++;
+      }
+      return n;
+    },
+
     /* riempie le immagini con data-asset dentro root */
     fillImages(root) {
       (root || document).querySelectorAll('img[data-asset]:not([src])').forEach((img) => {

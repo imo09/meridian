@@ -9,7 +9,7 @@
     const d = isAdm ? '' : ' disabled';
     const rows = S.db.users.map((u, i) => '<tr><td><input class="inp sm" value="' + esc(u.name) + '" data-c="userF" data-i="' + i + '" data-k="name"' + d + '></td><td>' + UI.sel('userF', Object.entries(S.ROLES).map(([k, v]) => [k, v.name]), u.role, 'data-i="' + i + '" data-k="role"' + d) + '</td><td>' + UI.sel('userF', S.db.obs.map((o) => [o.id, o.name]), u.obs, 'data-i="' + i + '" data-k="obs"' + d) + '</td><td>' + S.db.projects.filter((p) => p.status === 'CURR' && (u.role === 'admin' || obsOk(u, p))).map((p) => '<span class="mono small">' + esc(p.work) + '</span>').join(', ') + '</td><td>' + (u.id === S.db.currentUser ? UI.chip('attivo', 'ok') : '<button type="button" class="btn sm" data-a="switchUser" data-id="' + u.id + '">Usa</button>') + (isAdm && u.id !== S.db.currentUser ? '<button type="button" class="ibx" data-a="userDel" data-i="' + i + '" aria-label="Elimina utente">' + UI.ic('trash', 15) + '</button>' : '') + '</td></tr>');
     const matrix = '<div class="tw"><table class="tb compact"><thead><tr><th>Permesso</th>' + Object.values(S.ROLES).map((r) => '<th>' + esc(r.name) + '</th>').join('') + '</tr></thead><tbody>' + CAPS.map(([k, l]) => '<tr><td>' + esc(l) + '</td>' + Object.values(S.ROLES).map((r) => '<td>' + (r.caps.includes(k) ? UI.ic('check', 16) : '') + '</td>').join('') + '</tr>').join('') + '<tr><td>Telefono</td>' + Object.values(S.ROLES).map(() => '<td class="small">sola lettura</td>').join('') + '</tr></tbody></table></div>';
-    return '<div class="row">' + UI.card('Utenti', UI.table(['Nome', 'Ruolo', 'Ramo OBS', 'Progetti visibili', ''], rows) + (isAdm ? '<div class="acts"><button type="button" class="btn sm" data-a="userAdd">+ Utente</button></div>' : '') + '<p class="help">In questa versione gli utenti servono a provare ruoli e permessi sullo stesso dispositivo. Con più schede del browser aperte, meridian simula più utenti e segnala i conflitti di conferma.</p>', { info: 'roles', style: 'flex:2 1 560px' }) + UI.card('Permessi per ruolo', matrix + '<p class="help">I permessi dipendono dal ruolo e dal ramo OBS, non dal dispositivo. Sul tablet il capocantiere inserisce avanzamento, note e foto; le modifiche strutturali diventano proposte.</p>', { info: 'roles', style: 'flex:1 1 420px' }) + '</div>';
+    return '<div class="row">' + UI.card('Utenti', UI.table(['Nome', 'Ruolo', 'Ramo ' + UI.term('obs', 'OBS'), 'Progetti visibili', ''], rows) + (isAdm ? '<div class="acts"><button type="button" class="btn sm" data-a="userAdd">+ Utente</button></div>' : '') + '<p class="help">In questa versione gli utenti servono a provare ruoli e permessi sullo stesso dispositivo. Con più schede del browser aperte, meridian simula più utenti e segnala i conflitti di conferma.</p>', { info: 'roles', style: 'flex:2 1 560px' }) + UI.card('Permessi per ruolo', matrix + '<p class="help">I permessi dipendono dal ruolo e dal ramo OBS, non dal dispositivo. Sul tablet il capocantiere inserisce avanzamento, note e foto; le modifiche strutturali diventano proposte.</p>', { info: 'roles', style: 'flex:1 1 420px' }) + '</div>';
   }
   function obsOk(u, p) { let cur = S.db.obs.find((o) => o.id === p.obsId); while (cur) { if (cur.id === u.obs) return true; cur = S.db.obs.find((o) => o.id === cur.parent); } return !p.obsId; }
 
@@ -32,7 +32,15 @@
     const last = S.db.meta.lastBackupAt;
     return '<div class="row">' + UI.card('Dati e backup', '<dl class="kv"><dt>Archivio</dt><dd>nel browser di questo dispositivo (IndexedDB)</dd><dt>Archiviazione protetta</dt><dd>' + prot + '</dd><dt>Spazio usato</dt><dd>' + (e ? U.num(e.usage / 1048576) + ' MB di ' + U.num(e.quota / 1048576) + ' MB disponibili' : '<span class="muted">non disponibile</span>') + '</dd><dt>Ultimo backup</dt><dd>' + (last ? U.fts(last) : '<span class="chip warn">mai</span>') + '</dd><dt>Progetti</dt><dd>' + S.db.projects.length + '</dd><dt>Ultimo salvataggio</dt><dd>' + U.fts(S.db.meta.savedAt) + '</dd><dt>Dati dimostrativi</dt><dd>' + (S.db.meta.demo ? 'sì' : 'no') + '</dd></dl><ul class="actions"><li><span>Scarica un backup completo (JSON) di tutto il database</span><button type="button" class="btn sm" data-a="backup">Backup</button></li><li><span>Ripristina un backup (sostituisce i dati attuali)</span><label class="btn sm">Ripristina<input type="file" accept=".json" id="restore" hidden' + (isAdm ? '' : ' disabled') + '></label></li><li><span>Ripristina i dati dimostrativi (ED-A, PK-B, VA-C)</span><button type="button" class="btn-d sm" data-a="resetDemo"' + (isAdm ? '' : ' disabled') + '>Ripristina demo</button></li></ul><p class="help">I dati restano su questo dispositivo: per condividerli tra persone usa il backup o gli export. La sincronizzazione su server è prevista nell\'architettura ma non in questa versione.</p>', { style: 'flex:1 1 420px' }) +
       UI.card('Installazione e versione portable', '<ul class="actions"><li><span><b>App installabile</b> (PWA): dal browser scegli "Installa" o "Aggiungi a schermata Home". Funziona anche offline dopo la prima apertura.</span></li><li><span><b>Versione portable</b>: lo zip contiene tutta l\'app; estrailo e apri index.html, senza installazione né connessione.</span><a class="btn sm" href="download/meridian-portable.zip" download>Scarica lo zip</a></li></ul>', { info: 'offline', style: 'flex:1 1 360px' }) +
-      UI.card('meridian', '<p>' + UI.logo(48, true) + '</p><p><b>meridian 1.0</b> by <b>nautargo</b> - pianificazione e controllo progetti, con funzioni proprie (Anteprima, Traccia con leve, percorsi critici multipli, registro tavole, righe di costo, approvazioni da campo, icone i).</p><p class="help">Nome in attesa di verifica dei marchi.</p>', { style: 'flex:1 1 320px' }) + '</div>';
+      UI.card('meridian', '<p>' + UI.logo(48, true) + '</p><p><b>meridian 2.0</b> by <b>nautargo</b> - pianificazione e controllo progetti, con funzioni proprie (Anteprima, Traccia con leve, percorsi critici multipli, registro tavole, righe di costo, approvazioni da campo, icone i).</p><p class="help">Nome in attesa di verifica dei marchi.</p>', { style: 'flex:1 1 320px' }) + '</div>';
+  }
+
+  /* id delle immagini caricate nei modelli di pagina */
+  function assetIds(db) {
+    const ids = new Set();
+    const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') Object.keys(o).forEach((k) => { if (k === 'assetId') { if (o[k]) ids.add(String(o[k])); } else walk(o[k]); }); };
+    walk(db.pageTemplates || []);
+    return Array.from(ids);
   }
 
   M.Views.admin = {
@@ -42,7 +50,7 @@
       const body = ({ utenti: tabUsers, calcolo: tabSettings, dati: tabData }[t] || tabUsers)();
       return '<div class="head"><div><h1>Amministrazione</h1><p class="sub">Utenti, ruoli e permessi via OBS, calcolo e regole, finestre di inserimento, dati.</p></div></div>' + body;
     },
-    after() { const r = document.getElementById('restore'); if (r) r.addEventListener('change', async () => { const f = r.files[0]; if (!f) return; try { const db = JSON.parse(await U.readFile(f, true)); if (!db.projects || !db.settings) throw new Error('file non valido'); UI.confirm('Ripristinare il backup?', 'I dati attuali di questo browser verranno sostituiti da quelli del file (' + db.projects.length + ' progetti).', 'Ripristina', () => { M.Migrate.run(db); S.db = db; S.preview = null; S.save(); M.Cal.invalidate(); UI.toast('Backup ripristinato.', 'ok'); M.App.go('portafoglio'); }, true); } catch (e) { UI.toast('Backup non valido: ' + e.message, 'bad'); } }); }
+    after() { const r = document.getElementById('restore'); if (r) r.addEventListener('change', async () => { const f = r.files[0]; if (!f) return; try { const db = JSON.parse(await U.readFile(f, true)); if (!db.projects || !db.settings) throw new Error('file non valido'); const assets = db.assets && typeof db.assets === 'object' ? db.assets : null; delete db.assets; const nImg = assets ? Object.keys(assets).length : 0; UI.confirm('Ripristinare il backup?', 'I dati attuali di questo browser verranno sostituiti da quelli del file (' + db.projects.length + ' progetti' + (nImg ? ', ' + nImg + (nImg === 1 ? ' immagine' : ' immagini') + ' dei modelli' : '') + ').', 'Ripristina', async () => { let imgOk = true; if (assets) { try { await M.Storage.unpackAssets(assets); } catch (e) { imgOk = false; } } M.Migrate.run(db); S.db = db; S.preview = null; S.save(); M.Cal.invalidate(); UI.toast(imgOk ? 'Backup ripristinato.' : 'Backup ripristinato senza le immagini dei modelli.', imgOk ? 'ok' : 'warn'); M.App.go('portafoglio'); }, true); } catch (e) { UI.toast('Backup non valido: ' + e.message, 'bad'); } }); }
   };
 
   M.Views.catalogo = {
@@ -60,7 +68,16 @@
   Object.assign(M.A, {
     userAdd() { S.db.users.push({ id: U.uid('u'), name: 'Nuovo utente', role: 'viewer', obs: 'o2' }); S.save(); M.App.render(true); },
     userDel(el) { S.db.users.splice(Number(el.getAttribute('data-i')), 1); S.save(); M.App.render(true); },
-    backup() { UI.closePop(); S.db.meta.lastBackupAt = U.nowStamp(); U.download('Meridian_backup_' + U.isoOf(U.todayDn()) + '.json', JSON.stringify(S.db), 'application/json'); S.save(); M.App.render(true); },
+    /* il file comprende le immagini caricate nei modelli di pagina (campo assets); senza archivio delle immagini resta solo il database */
+    async backup() {
+      UI.closePop();
+      S.db.meta.lastBackupAt = U.nowStamp();
+      let assets = {};
+      try { if (M.Storage && M.Storage.available()) assets = await M.Storage.packAssets(assetIds(S.db)); } catch (e) { UI.toast('Le immagini dei modelli non sono entrate nel backup.', 'warn'); }
+      const out = Object.keys(assets).length ? Object.assign({}, S.db, { assets }) : S.db;
+      U.download('meridian_backup_' + U.isoOf(U.todayDn()) + '.json', JSON.stringify(out), 'application/json');
+      S.save(); M.App.render(true);
+    },
     protectAgain() { if (M.Storage && M.Storage.protect) M.Storage.protect(true).then((ok) => { UI.toast(ok ? 'Archiviazione protetta concessa.' : 'Il browser non ha concesso la protezione.', ok ? 'ok' : 'warn'); M.App.render(true); }); },
     resetDemo() { UI.confirm('Ripristinare i dati dimostrativi?', 'Tutti i dati di questo browser verranno sostituiti dal dataset di esempio. Scarica prima un backup se ti servono.', 'Ripristina demo', () => { S.reset(); M.Cal.invalidate(); UI.toast('Dati dimostrativi ripristinati.', 'ok'); M.App.go('portafoglio'); }, true); }
   });

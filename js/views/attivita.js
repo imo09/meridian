@@ -45,8 +45,10 @@
       const kids = new Map(); (p.wbs || []).forEach((w) => { const k = w.parent || '__'; if (!kids.has(k)) kids.set(k, []); kids.get(k).push(w); });
       const byW = U.groupBy(acts, (a) => a.wbsId);
       const count = (wid) => (byW.get(wid) || []).length + (kids.get(wid) || []).reduce((s, c) => s + count(c.id), 0);
+      /* senza filtri si vedono anche i nodi ancora vuoti, con la loro riga rapida (piano nuovo) */
+      const all = acts.length === p.activities.length;
       const walk = (w, lvl) => {
-        if (!count(w.id)) return;
+        if (!count(w.id) && !all) return;
         const col = !!S.ui.collapsed['w:' + w.id];
         const members = [];
         const collect = (wid) => { (byW.get(wid) || []).forEach((a) => members.push(a)); (kids.get(wid) || []).forEach((c) => collect(c.id)); };
@@ -113,10 +115,14 @@
     return '<td class="' + cls + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + esc(s) + (tip && s ? '<span class="tipdot" aria-hidden="true"></span>' : '') + '</td>';
   }
 
+  /* intestazione di colonna: gli acronimi del lessico (TF, SPI, WBS...) passano da UI.term, i valori delle celle no */
+  const TERM_COL = { wbs: 'wbs', tf: 'tf', ff: 'ff', pv: 'pv', ev: 'ev', ac: 'ac', etc: 'etc', spi: 'spi', cpi: 'cpi' };
+  const headText = (k, t) => (TERM_COL[k] && t === M.L(TERM_COL[k]) ? VH.termIn(TERM_COL[k], t) : esc(t));
+
   function tableHtml(ctx, rows, tr, cks, win) {
     const fields = VH.fieldsAll(); fields.level = { label: 'Livello', short: 'Liv.', w: 44, num: 1, type: 'int', ro: VH.FIELD_RO.level, get: (c, a) => (tr && tr.levels.has(a.id) ? tr.levels.get(a.id) : null) };
     const fw = M.Focus.effective().widths || {};
-    const head = '<tr>' + cks.map((k) => { const f = fields[k]; const srt = M.Focus.effective().sort || {}; const on = srt.col === k; const w = Number(fw[k]) || f.w || 80; return '<th style="width:' + w + 'px;min-width:' + w + 'px" class="' + (f.num ? 'n' : '') + '" data-ctx="col" data-k="' + k + '"><span class="thr" data-k="' + k + '" aria-hidden="true"></span><button type="button" class="thb" data-a="sortBy" data-k="' + k + '" title="' + esc(f.label) + '">' + esc(f.short || f.label) + (on ? (srt.dir > 0 ? ' ▲' : ' ▼') : '') + '</button>' + (k === 'driverPred' ? UI.i('driverPred') : k === 'driverType' ? UI.i('driverType') : k === 'tf' ? UI.i('tf') : k === 'level' ? UI.i('trace') : '') + '</th>'; }).join('') + '</tr>';
+    const head = '<tr>' + cks.map((k) => { const f = fields[k]; const srt = M.Focus.effective().sort || {}; const on = srt.col === k; const w = Number(fw[k]) || f.w || 80; return '<th style="width:' + w + 'px;min-width:' + w + 'px" class="' + (f.num ? 'n' : '') + '" data-ctx="col" data-k="' + k + '"><span class="thr" data-k="' + k + '" aria-hidden="true"></span><button type="button" class="thb" data-a="sortBy" data-k="' + k + '" title="' + esc(f.label) + '">' + headText(k, f.short || f.label) + (on ? (srt.dir > 0 ? ' ▲' : ' ▼') : '') + '</button>' + (k === 'driverPred' ? UI.i('driverPred') : k === 'driverType' ? UI.i('driverType') : k === 'tf' ? UI.i('tf') : k === 'level' ? UI.i('trace') : '') + '</th>'; }).join('') + '</tr>';
     const rowHtml = (row) => {
       if (row.q) return quickHtml(row, cks.length);
       if (row.g) {
@@ -1322,7 +1328,7 @@
     const ids = selIds(); if (!ids.length) return; const ctx = VH.ctx();
     const opt = (list) => '<select class="inp" id="ms-v">' + list.map(([k, l]) => '<option value="' + esc(k) + '">' + esc(l) + '</option>').join('') + '</select>';
     let body = '';
-    if (kind === 'wbs') body = '<label class="fld">' + esc(M.L('wbs')) + opt((ctx.p.wbs || []).map((w) => [w.id, VH.wbsPath(ctx, w.id) + ' ' + w.name])) + '</label>';
+    if (kind === 'wbs') body = '<label class="fld">' + UI.term('wbs') + opt((ctx.p.wbs || []).map((w) => [w.id, VH.wbsPath(ctx, w.id) + ' ' + w.name])) + '</label>';
     if (kind === 'cal') body = '<label class="fld">Calendario' + opt([['', 'Del progetto']].concat(S.db.calendars.map((c) => [c.id, c.name]))) + '</label>';
     if (kind === 'code') body = '<label class="fld">Codice e valore' + opt([].concat(...(S.db.codeTypes || []).map((t) => [[t.id + '|', t.name + ': nessun valore']].concat(t.values.map((v) => [t.id + '|' + v.code, t.name + ': ' + v.code + ' ' + v.desc]))))) + '</label>';
     if (kind === 'cstr') body = '<label class="fld">' + esc(M.L('cstr')) + opt([['', 'nessuno']].concat(Object.entries(CPM.CSTR))) + '</label><label class="fld">Data<input class="inp" type="date" id="ms-d" value="' + U.isoOf(U.dnOf(ctx.p.dataDate) + 1) + '"></label>';
