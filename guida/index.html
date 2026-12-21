@@ -1586,15 +1586,189 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h2 class="ch"><span class="n">9</span>Stampe ed esportazioni</h2>
 <div class="read">
 <h3 id="g-stampe-centro"><span class="n">9.1</span>Centro stampe</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Tutto quello che si stampa passa dalla pagina <span class="path">Stampe</span>, nel gruppo <strong>Progetto aperto</strong> della barra laterale. A sinistra scegli i pacchetti e gli elementi da stampare, al centro li metti in ordine e ne regoli le opzioni, a destra scegli il modello di pagina e l'uscita. meridian compone le pagine e crea il PDF direttamente nel browser: i testi e le tabelle restano testo vero, che si cerca e si copia, e Gantt e grafici restano nitidi anche in A3.</p>
+<figure><div class="fig"><img src="img/stampe-centro-report-mensile.png" alt="Pagina Stampe con il pacchetto Report mensile di avanzamento scelto: a sinistra l'elenco dei pacchetti predefiniti, al centro Elementi scelti (9) con Sintesi del progetto, Programma completo e Percorso critico e le loro opzioni, a destra il Modello di pagina Standard orizzontale con la sua anteprima e il riquadro Uscita."></div><figcaption><b>Centro stampe.</b> Pacchetti ed elementi a sinistra, elementi scelti al centro, modello e uscita a destra.</figcaption></figure>
+<p>Gli elementi stampabili sono sedici. Quelli con il segno <strong>xlsx</strong> si esportano anche in Excel (vedi <a href="#g-stampe-excel">9.5</a>).</p>
+<div class="tw"><table>
+<thead><tr><th>Elemento</th><th>Contenuto</th><th>Opzioni proprie</th></tr></thead>
+<tbody>
+<tr><td>Sintesi del progetto</td><td>Indici principali, fine prevista e scostamento, <a href="#g-gl-critPath">percorsi critici</a></td><td>nessuna</td></tr>
+<tr><td>Gantt</td><td>Tabella e barre del <a href="#g-gl-focus"><span data-term="focus"></span></a> scelto, con legenda</td><td>Focus, Scala del tempo, Adatta a N pagine in larghezza, interruzione di pagina per <span data-term="wbs"></span>, <span data-term="baseline" data-min></span>, solo i riassuntivi, legenda</td></tr>
+<tr><td>Look-ahead di cantiere</td><td>Gantt delle prossime settimane</td><td>Settimane (2 o 4)</td></tr>
+<tr><td>Percorso critico</td><td>Catene dei percorsi critici con durate e scorrimenti</td><td>Percorsi da stampare</td></tr>
+<tr><td>Reticolo</td><td>Il reticolo come a schermo</td><td>Adatta a N pagine in larghezza</td></tr>
+<tr><td>Earned Value</td><td>Indici, curve cumulate, andamento per periodo</td><td>nessuna</td></tr>
+<tr><td>Scostamenti sulla fine</td><td>Attività con lo scostamento rispetto alla <span data-term="baseline" data-min></span></td><td>Solo le attività in ritardo</td></tr>
+<tr><td>Costi e ricavi</td><td>Costi aggregati</td><td>Aggregazione (per <span data-term="wbs"></span>, impresa, materiale, conto, natura)</td></tr>
+<tr><td>Cash flow e SIL</td><td>Entrate e uscite per periodo, produzione</td><td>nessuna</td></tr>
+<tr><td>Risultato di commessa</td><td>Prospetto del risultato e curve</td><td>nessuna</td></tr>
+<tr><td><span data-term="issue"></span> log, Registro dei rischi</td><td>I registri con stato, impatto e responsabile</td><td>Anche i chiusi</td></tr>
+<tr><td>Registro tavole</td><td>Tavole con revisione e attività collegate</td><td>nessuna</td></tr>
+<tr><td>Avanzamento del periodo</td><td>Attività aggiornate nel periodo</td><td>nessuna</td></tr>
+<tr><td>Controlli di qualità</td><td>I 14 <a href="#g-gl-quality">controlli di qualità</a> con l'esito</td><td>nessuna</td></tr>
+<tr><td>Schermata corrente</td><td>La pagina aperta, con filtri e <a href="#g-gl-trace"><span data-term="trace"></span></a> attivi</td><td>nessuna</td></tr>
+</tbody></table></div>
+
+<h4 id="g-stampe-centro-unico">Stampare più elementi in un unico PDF</h4>
+<p><strong>Prima di cominciare</strong>: apri dal selettore in alto il programma da stampare; ogni elemento usa i suoi dati alla <span data-term="dataDate" data-min></span>.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Stampe</span>.</div></li>
+  <li><div>Nel riquadro <strong>Elementi stampabili</strong> spunta gli elementi, per esempio <strong>Sintesi del progetto</strong>, <strong>Gantt</strong> e <strong><span data-term="issue"></span> log</strong>: compaiono in <strong>Elementi scelti</strong> nell'ordine in cui li spunti.</div></li>
+  <li><div>In <strong>Elementi scelti</strong> cambia l'ordine trascinando la maniglia a sinistra o con le frecce <strong>Sposta su</strong> e <strong>Sposta giù</strong>; la croce toglie l'elemento. Correggi il titolo nella casella accanto al numero: è quello che compare nell'indice.</div></li>
+  <li><div>Per ogni elemento scegli carta e orientamento, oppure lascia <strong>carta del modello</strong> e <strong>orientamento del modello</strong>, e regola le sue opzioni (per il Gantt, per esempio, <strong>Focus</strong> e <strong>Adatta a N pagine in larghezza</strong>).</div></li>
+  <li><div>Nel riquadro <strong>Modello di pagina</strong> scegli il <strong>Modello</strong> (vedi <a href="#g-stampe-modelli">9.2</a>).</div></li>
+  <li><div>Nel riquadro <strong>Uscita</strong> lascia <strong>Unico PDF</strong> e spunta <strong>Indice nella prima pagina</strong>.</div></li>
+  <li><div>Premi <strong>Anteprima</strong>: si apre la finestra <strong>Anteprima</strong> con il numero di pagine e il PDF. Premi <strong>Scarica</strong> nella finestra, oppure direttamente <strong>Scarica</strong> nel riquadro <strong>Genera</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: durante la generazione una barra mostra "Pagina ... di ..." e il pulsante <strong>Annulla</strong> la interrompe. Il file si chiama con codice del programma, nome del pacchetto (o "Stampa") e data, per esempio ED-A_2026-10-31_Stampa_2026-12-21.pdf. Ogni pagina ha intestazione e piè di pagina del modello; con l'indice, la prima pagina elenca i titoli con la pagina di inizio. I dati non cambiano e la pagina ricorda la scelta per la volta successiva.</p>
+
+<h4 id="g-stampe-centro-vista">Stampare la pagina che stai guardando</h4>
+<p><strong>Prima di cominciare</strong>: imposta la pagina come la vuoi stampare (filtri, <span data-term="focus"></span>, <span data-term="trace"></span>).</p>
+<ol class="steps">
+  <li><div>Da una pagina qualsiasi, per esempio <span class="path">Controllo › Earned Value</span>, premi <kbd>Ctrl+P</kbd>: si apre <span class="path">Stampe</span> con l'elemento <strong>Schermata corrente</strong>, intitolato "Schermata: Controllo › Earned Value".</div></li>
+  <li><div>In <span class="path">Programma › Gantt</span> o <span class="path">Programma › Reticolo</span> puoi invece fare clic destro su un'area vuota del disegno e scegliere <strong>Stampa quest'area</strong>: l'elemento è <strong>Gantt</strong>, con il <span data-term="focus"></span> attivo, oppure <strong>Reticolo</strong>.</div></li>
+  <li><div>Continua dal passo 4 della procedura precedente.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: dove esiste un elemento fatto per quella pagina (Gantt, Earned Value, Cash flow e altri) meridian usa quello; altrimenti stampa titoli, riquadri, tabelle e grafici letti dalla pagina.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p><kbd>Ctrl+P</kbd> e <strong>Stampa quest'area</strong> sostituiscono gli elementi scelti prima. Se ti servono, salvali come pacchetto (vedi <a href="#g-stampe-pacchetti">9.3</a>).</p></div>
+
+<h4 id="g-stampe-centro-separati">Scaricare un PDF per ogni elemento</h4>
+<p><strong>Prima di cominciare</strong>: scegli gli elementi come sopra.</p>
+<ol class="steps">
+  <li><div>Nel riquadro <strong>Uscita</strong> premi <strong>File separati</strong>: compare "Uno zip con un PDF per elemento."</div></li>
+  <li><div>Premi <strong>Scarica</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il browser scarica uno zip con un PDF numerato per ogni elemento, per esempio 01_Issue_log.pdf, 02_Registro_dei_rischi.pdf, 03_Registro_tavole.pdf con il pacchetto Registri. Con <strong>File separati</strong> non c'è indice e <strong>Anteprima</strong> scarica lo zip invece di aprire la finestra: per vedere l'anteprima torna a <strong>Unico PDF</strong>.</p>
+
 <h3 id="g-stampe-modelli"><span class="n">9.2</span>Modelli di pagina</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Il modello di pagina decide carta, orientamento, margini, intestazione e piè di pagina. Intestazione e piè di pagina hanno tre zone (sinistra, centro, destra), ognuna con testi e immagini. I modelli valgono per tutti i programmi dell'archivio; quattro sono predefiniti e si possono modificare e riportare all'originale.</p>
+<div class="tw"><table>
+<thead><tr><th>Modello</th><th>Carta</th><th>Intestazione e piè di pagina</th></tr></thead>
+<tbody>
+<tr><td>Standard verticale</td><td>A4 verticale</td><td>Logo meridian e nome del programma a sinistra, titolo dell'elemento a destra; sotto <span data-term="dataDate" data-min></span> e versione, data e ora di stampa, "Pagina ... di ..."</td></tr>
+<tr><td>Standard orizzontale</td><td>A4 orizzontale</td><td>Come il precedente</td></tr>
+<tr><td>Gantt grande formato</td><td>A3 orizzontale</td><td>Nome del programma al centro; nel piè di pagina anche la <span data-term="baseline" data-min></span></td></tr>
+<tr><td>Per il committente</td><td>A4 verticale</td><td>Spazi per il logo del cliente a sinistra e dell'impresa a destra; piè di pagina senza ora</td></tr>
+</tbody></table></div>
+<p>Nei testi si inseriscono campi che meridian riempie a ogni pagina, dal menu <strong>+ campo</strong>: Progetto ({progetto}), Codice del progetto ({codice}), Commessa ({commessa}), Data date ({datadate}), Versione ({versione}), Baseline ({baseline}), Data di stampa ({data}), Ora di stampa ({ora}), Utente ({utente}), Pagina ({pagina}), Pagine ({pagine}), Titolo dell'elemento ({titolo}) e Pacchetto ({pacchetto}). Le date escono come gg/mm/aa.</p>
+<figure><div class="fig"><img src="img/stampe-modello-di-pagina.png" alt="Finestra Modello di pagina del modello Standard verticale: nome, carta A4, orientamento verticale, margini 12, 10, 12, 10 mm; nell'intestazione la zona Sinistra con Logo meridian alto 7 mm e il testo {progetto} in grassetto, la zona Destra con {titolo}; a destra l'anteprima della pagina."></div><figcaption><b>Editor del modello.</b> A sinistra le parti di ogni zona, a destra l'anteprima con i valori del programma aperto.</figcaption></figure>
+
+<h4 id="g-stampe-modelli-loghi">Mettere i loghi nel modello Per il committente</h4>
+<p><strong>Prima di cominciare</strong>: prepara i loghi come immagini (PNG o JPG). Le immagini si salvano nell'archivio del browser: se meridian usa la memoria semplice, risponde "Le immagini richiedono l'archivio del browser (IndexedDB)." (vedi <a href="#g-primi-passi-dati">1.2</a>).</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Stampe</span> e nel riquadro <strong>Modello di pagina</strong> scegli <strong>Per il committente</strong>.</div></li>
+  <li><div>Premi <strong>Modifica modello</strong>: si apre la finestra <strong>Modello di pagina</strong>.</div></li>
+  <li><div>In <strong>Intestazione</strong>, zona <strong>Sinistra</strong>, accanto a "Logo del cliente" scegli il file del logo; in <strong>h mm</strong> scrivi l'altezza (per esempio 10).</div></li>
+  <li><div>Nella zona <strong>Destra</strong> fai lo stesso con "Logo dell'impresa".</div></li>
+  <li><div>Controlla l'<strong>Anteprima</strong> a destra e premi <strong>Salva</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: meridian risponde 'Modello "Per il committente" salvato.' e da quel momento ogni PDF con questo modello porta i due loghi in alto, compreso il pacchetto Programma per il committente.</p>
+<div class="box note"><span class="lab">Nota</span><p>Modelli e pacchetti finiscono nel backup, le immagini caricate no: restano nell'archivio di questo browser. Su un altro dispositivo, dopo il ripristino, i loghi vanno caricati di nuovo.</p></div>
+
+<h4 id="g-stampe-modelli-nuovo">Creare un modello partendo da uno esistente</h4>
+<p><strong>Prima di cominciare</strong>: nel riquadro <strong>Modello di pagina</strong> scegli il modello più vicino a quello che ti serve, per esempio <strong>Standard verticale</strong>.</p>
+<ol class="steps">
+  <li><div>Premi <strong>Nuovo modello</strong>, scrivi il nome nella finestra <strong>Nuovo modello di pagina</strong> e premi <strong>Conferma</strong>: si apre l'editor della copia.</div></li>
+  <li><div>In alto cambia, se serve, <strong>Carta</strong>, <strong>Orientamento</strong> e i margini in millimetri; in <strong>Intestazione</strong> e <strong>Piè di pagina</strong> l'<strong>Altezza (mm)</strong> e la <strong>Linea di separazione</strong>.</div></li>
+  <li><div>In <strong>Piè di pagina</strong>, zona <strong>Centro</strong>, premi <strong>+ Testo</strong>: compare una parte con il testo {progetto}.</div></li>
+  <li><div>Scrivi il testo, per esempio "Preparato da", e dal menu <strong>+ campo</strong> scegli <strong>Utente</strong>: il campo si aggiunge in fondo al testo.</div></li>
+  <li><div>Regola grassetto (<strong>G</strong>), corsivo (<strong>C</strong>), dimensione in punti e colore (Testo, Testo secondario, Primario, Accento, Riassuntivo, Grafici 1-6). Il cestino toglie la parte; <strong>+ Immagine</strong> e <strong>+ Logo meridian</strong> aggiungono un'immagine.</div></li>
+  <li><div>Controlla l'<strong>Anteprima</strong> (per esempio "Preparato da" seguito dal tuo nome) e premi <strong>Salva</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il nuovo modello entra nel menu <strong>Modello</strong> di tutti i programmi. I colori si salvano come ruoli della palette, non come codici.</p>
+
+<h4 id="g-stampe-modelli-gestire">Rinominare, eliminare o ripristinare un modello</h4>
+<p><strong>Prima di cominciare</strong>: i modelli predefiniti non si rinominano né si eliminano, ma si possono riportare all'originale.</p>
+<ol class="steps">
+  <li><div>In <span class="path">Stampe</span> premi <strong>Tutti i modelli</strong>: la finestra <strong>Modelli di pagina</strong> elenca nome e carta di ogni modello.</div></li>
+  <li><div>Sulla riga di un modello tuo premi <strong>Rinomina</strong>, <strong>Duplica</strong> o il cestino; per eliminarlo conferma con <strong>Elimina</strong>.</div></li>
+  <li><div>Per un predefinito premi <strong>Modifica</strong>, poi <strong>Ripristina originale</strong> in basso a sinistra e infine <strong>Salva</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: i pacchetti che usavano un modello eliminato passano a <strong>Standard verticale</strong>. Il ripristino diventa definitivo solo con <strong>Salva</strong>: con <strong>Annulla</strong> il modello resta com'era.</p>
+
 <h3 id="g-stampe-pacchetti"><span class="n">9.3</span>Pacchetti</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Un pacchetto è una scelta del Centro stampe salvata con un nome: elementi con titoli e opzioni, modello di pagina, uscita, indice e dati inclusi. I pacchetti valgono per tutti i programmi. I sei predefiniti si possono modificare, duplicare e riportare all'originale.</p>
+<div class="tw"><table>
+<thead><tr><th>Pacchetto</th><th>Elementi, nell'ordine</th><th>Uscita</th></tr></thead>
+<tbody>
+<tr><td>Report mensile di avanzamento</td><td>Sintesi del progetto, Gantt (programma completo con <span data-term="baseline" data-min></span>), Percorso critico, Scostamenti sulla fine, Earned Value, Cash flow e SIL, <span data-term="issue"></span> log, Registro dei rischi, Risultato di commessa</td><td>Unico PDF con indice, Standard orizzontale</td></tr>
+<tr><td>Look-ahead di cantiere</td><td>Look-ahead 4 settimane, Avanzamento del periodo</td><td>Unico PDF, Gantt grande formato</td></tr>
+<tr><td>Programma per il committente</td><td>Gantt (riassuntivi e <span data-term="baseline" data-min></span>), Percorso critico, Sintesi del progetto</td><td>Unico PDF, Per il committente</td></tr>
+<tr><td>Registri</td><td><span data-term="issue"></span> log, Registro dei rischi, Registro tavole</td><td>File separati</td></tr>
+<tr><td>Risultato di commessa</td><td>Risultato di commessa, Costi per <span data-term="wbs"></span>, Cash flow e SIL, Registro dei rischi</td><td>Unico PDF con indice</td></tr>
+<tr><td>Controllo del programma</td><td>Controlli di qualità, Percorso critico, Scostamenti sulla fine</td><td>Unico PDF con indice</td></tr>
+</tbody></table></div>
+
+<h4 id="g-stampe-pacchetti-mensile">Stampare il Report mensile di avanzamento</h4>
+<p><strong>Prima di cominciare</strong>: aggiorna l'avanzamento e lancia <kbd>F9</kbd>, così il report usa le date alla nuova <span data-term="dataDate" data-min></span> (vedi <a href="#g-avanzamento-ciclo">ciclo mensile</a>).</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Stampe</span>.</div></li>
+  <li><div>Nel riquadro <strong>Pacchetti</strong> premi <strong>Report mensile di avanzamento</strong>: in <strong>Elementi scelti (9)</strong> compaiono i nove elementi, con il modello <strong>Standard orizzontale</strong> e l'uscita <strong>Unico PDF</strong> con l'indice.</div></li>
+  <li><div>Premi <strong>Anteprima</strong>: nel progetto dimostrativo la finestra dice "Anteprima - 13 pagine".</div></li>
+  <li><div>Premi <strong>Scarica</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il file si chiama, per esempio, ED-A_2026-10-31_Report_mensile_di_avanzamento_2026-12-21.pdf. La prima pagina è l'indice (Sintesi del progetto a pagina 2, Programma completo a pagina 3 e così via); il Gantt è in A3 orizzontale, gli altri elementi in A4. Se un <span data-term="focus"></span> citato dal pacchetto non esiste nel programma aperto, meridian lo dice e usa "Programma completo".</p>
+
+<h4 id="g-stampe-pacchetti-salvare">Salvare un pacchetto tuo</h4>
+<p><strong>Prima di cominciare</strong>: prepara nel Centro stampe elementi, opzioni, modello e uscita.</p>
+<ol class="steps">
+  <li><div>Nel riquadro <strong>Pacchetti</strong> premi <strong>Salva come nuovo</strong> (o <strong>Salva pacchetto...</strong> se non hai scelto un pacchetto).</div></li>
+  <li><div>Nella finestra <strong>Salva come nuovo pacchetto</strong> scrivi il <strong>Nome del pacchetto</strong>, per esempio "Riunione di cantiere", e premi <strong>Conferma</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: meridian risponde 'Pacchetto "Riunione di cantiere" salvato: si usa in tutti i progetti.' e il pacchetto entra nell'elenco. Quando è scelto, sotto l'elenco compaiono <strong>Duplica</strong>, <strong>Rinomina</strong> ed <strong>Elimina</strong>. Dopo <strong>Elimina</strong> il messaggio ha il pulsante <strong>Annulla</strong>, che lo rimette al suo posto.</p>
+<div class="box note"><span class="lab">Nota</span><p>Le modifiche agli elementi di un pacchetto scelto restano nella pagina finché non premi <strong>Salva pacchetto</strong>. Per tenere l'originale e salvare una variante usa <strong>Salva come nuovo</strong> o <strong>Duplica</strong>.</p></div>
+
+<h4 id="g-stampe-pacchetti-ripristinare">Modificare un pacchetto predefinito e tornare all'originale</h4>
+<p><strong>Prima di cominciare</strong>: le modifiche a un predefinito valgono per tutti i programmi.</p>
+<ol class="steps">
+  <li><div>Nel riquadro <strong>Pacchetti</strong> premi <strong>Look-ahead di cantiere</strong>.</div></li>
+  <li><div>In <strong>Elementi scelti</strong>, sull'elemento Look-ahead 4 settimane, cambia <strong>Settimane</strong> in <strong>2 settimane</strong>.</div></li>
+  <li><div>Premi <strong>Salva pacchetto</strong>: meridian risponde 'Pacchetto "Look-ahead di cantiere" salvato.'</div></li>
+  <li><div>Per tornare all'originale premi di nuovo <strong>Look-ahead di cantiere</strong>, che ora ha il segno <strong>modificato</strong> al posto di <strong>predefinito</strong>, e poi <strong>Ripristina originale</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: dopo il ripristino meridian risponde "Ripristinato il pacchetto originale.", il segno torna <strong>predefinito</strong> e gli elementi tornano quelli iniziali (4 settimane).</p>
+
 <h3 id="g-stampe-pdf"><span class="n">9.4</span>PDF con i dati</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Un PDF del Centro stampe può portare con sé, come allegato, tutti i dati del programma: lo stesso contenuto del file di trasferimento descritto in <a href="#g-scambio-progetto">10.3 Progetto meridian</a>. Chi lo riceve legge le pagine come un normale PDF e, se usa meridian, lo reimporta come programma.</p>
+
+<h4 id="g-stampe-pdf-includere">Includere i dati del programma in un PDF</h4>
+<p><strong>Prima di cominciare</strong>: scegli gli elementi da stampare come in <a href="#g-stampe-centro">9.1</a>.</p>
+<ol class="steps">
+  <li><div>Nel riquadro <strong>Uscita</strong> spunta <strong>Includi i dati del progetto per reimportarlo</strong>: l'avviso sotto la casella diventa rosso.</div></li>
+  <li><div>Premi <strong>Scarica</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: le pagine sono le stesse; in più il PDF contiene l'allegato meridian-progetto.json, visibile nel pannello degli allegati del lettore PDF. Con <strong>File separati</strong> ogni PDF dello zip ha l'allegato. La casella parte spenta, resta come l'hai lasciata e si salva nel pacchetto con <strong>Salva pacchetto</strong>.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Come dice l'avviso, chi riceve il PDF riceve anche tutti i dati del progetto, costi compresi. Accendi la casella solo per chi deve davvero lavorare sul programma e spegnila prima di stampare per il committente o per l'esterno.</p></div>
+
+<h4 id="g-stampe-pdf-reimportare">Reimportare un PDF di meridian</h4>
+<p><strong>Prima di cominciare</strong>: servono il ruolo Amministratore, Pianificatore o Controllo costi e un PDF creato con la casella accesa.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Scambio dati › Importa</span>.</div></li>
+  <li><div>Trascina il PDF nel riquadro <strong>Import guidato</strong>, oppure sceglilo con il pulsante.</div></li>
+  <li><div>Nella finestra <strong>Progetto importato</strong> leggi quante attività sono entrate e la fine prevista (nel dimostrativo "con 19 attività e fine prevista 14/10/27") e gli elenchi dei dati comuni.</div></li>
+  <li><div>Premi <strong>Apri il progetto</strong> per andare al suo Gantt, oppure <strong>Chiudi</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: come per il file di trasferimento, il programma entra come copia nel nodo BKG del suo lavoro, con il suffisso _copia se il codice esiste già (per esempio ED-A_2026-10-31_copia). Se il PDF non ha l'allegato, meridian risponde "Questo PDF non contiene dati di meridian da reimportare." e nulla cambia; se l'allegato è stato alterato, l'import lo rifiuta.</p>
+
 <h3 id="g-stampe-excel"><span class="n">9.5</span>Excel</h3>
-<p class="arrivo">Contenuto in arrivo.</p>
+<p>Le tabelle si portano in Excel in due modi: dal Centro stampe, per gli elementi con il segno <strong>xlsx</strong>, e dal Programma, per la vista delle attività così com'è a schermo. In entrambi i casi la prima riga è bloccata e ha il filtro automatico, i numeri sono numeri (si sommano) e le date sono date. Per gli altri elenchi reimportabili vedi <a href="#g-scambio-excel">10.2 Excel e CSV</a>.</p>
+
+<h4 id="g-stampe-excel-elementi">Esportare in Excel gli elementi scelti</h4>
+<p><strong>Prima di cominciare</strong>: si esportano Gantt, Look-ahead di cantiere, Scostamenti sulla fine, Costi e ricavi, <span data-term="issue"></span> log, Registro dei rischi, Registro tavole e Avanzamento del periodo; senza nessuno di questi il pulsante resta spento.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Stampe</span> e scegli gli elementi, per esempio il pacchetto <strong>Registri</strong>.</div></li>
+  <li><div>Nel riquadro <strong>Genera</strong> premi <strong>Esporta in Excel</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il browser scarica un unico file, per esempio ED-A_2026-10-31_Registri_2026-12-21.xlsx, con un foglio per elemento intitolato come l'elemento (<span data-term="issue"></span> log, Registro dei rischi, Registro tavole). meridian risponde "3 fogli esportati." Il contenuto è quello della stampa, con le stesse opzioni.</p>
+
+<h4 id="g-stampe-excel-vista">Esportare la vista attività con il suo stile</h4>
+<p><strong>Prima di cominciare</strong>: in <span class="path">Programma › Gantt</span> imposta il <a href="#g-programma-focus"><span data-term="focus"></span></a>, le colonne, il filtro e il raggruppamento che vuoi nel file.</p>
+<ol class="steps">
+  <li><div>Premi i tre puntini <strong>Altri comandi</strong> nella barra degli strumenti.</div></li>
+  <li><div>Scegli <strong>Esporta la vista</strong>. Lo stesso file si ottiene da <span class="path">Scambio dati › Esporta</span>, riga <strong>Vista attività corrente</strong>, pulsante <strong>Excel</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: meridian risponde "Vista esportata con colonne, filtro e raggruppamento correnti." e scarica il file con il codice e il nome del <span data-term="focus"></span>, per esempio ED-A_2026-10-31_Programma_completo.xlsx. Il foglio <strong>Vista</strong> ha le larghezze delle colonne come a schermo, le righe di gruppo con fondo grigio, in grassetto e con il numero di attività (per esempio "MIL Milestone (2)"), i nomi rientrati come nella tabella, durate e scorrimenti come numeri interi e gli altri numeri con due decimali. Il foglio <strong>Info</strong> riporta codice, <span data-term="dataDate" data-min></span>, layout, filtro e raggruppamento.</p>
+<div class="box tip"><span class="lab">Buona pratica</span><p>Il file della vista si può correggere in Excel e reimportare da <span class="path">Scambio dati › Importa</span>: meridian abbina le righe per ID attività e aggiorna solo le colonne presenti (vedi <a href="#g-scambio-excel-importare">10.2</a>).</p></div>
 </div>
 </section>
 
