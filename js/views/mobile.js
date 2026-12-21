@@ -1,4 +1,4 @@
-/* meridian - telefono: sola lettura con Sintesi, Programma, Controllo */
+/* meridian - telefono: quattro schede (Sintesi, Programma, Avanzamento, Altro) */
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc, L = M.L, low = (k, f) => M.Lex.low(L(k, f)), fill = (t) => M.Lex.fill(t);
@@ -37,14 +37,24 @@
     return '<div class="mkg">' + k.map((x) => { const ev = M.Info.EVI[x]; const l = ev.light(e); return '<div class="mk ' + (l || '') + '"><p class="ey">' + UI.term(ev.lx, ev.short) + ' ' + UI.i(x, true) + '</p><b class="' + (l === 'bad' ? 'neg' : '') + '">' + (['SPI', 'CPI', 'TCPI'].includes(x) ? U.num(e[x]) : U.keur(e[x])) + '</b><small>' + esc(ev.say(e)) + '</small></div>'; }).join('') + '</div><section class="mcd"><p class="ey">Curve cumulate</p>' + chart + UI.legend([[L('pv'), 'var(--c-4)'], [L('ev'), 'var(--c-2)'], [L('ac'), 'var(--c-3)']]) + '</section><section class="mcd"><p class="ey">Scostamenti sulla fine</p><ul class="mli">' + vr.map((x) => '<li><span><span class="mono">' + esc(x.a.code) + '</span> ' + esc(x.a.name) + '</span><b class="neg">' + U.signed(x.v) + ' g</b></li>').join('') + '</ul></section><section class="mcd"><p class="ey">' + L('issue') + ' aperti</p><ul class="mli">' + (ctx.p.issues || []).filter((i) => i.status !== 'Chiuso').map((i) => '<li><span><span class="mono">' + esc(i.id) + '</span> ' + esc(i.title) + '</span><span class="chip ' + (i.prio === 'Alta' ? 'bad' : i.prio === 'Media' ? 'warn' : 'info') + '">' + esc(i.prio) + '</span></li>').join('') + '</ul></section>';
   }
 
+  /* scheda Altro: cambio di progetto, Controllo in sola lettura */
+  function altro(ctx) {
+    const projs = S.projects((p) => p.status === 'CURR');
+    return '<section class="mcd"><label class="mlab">Progetto<select class="mps" data-c="mProject">' + projs.map((p) => '<option value="' + p.id + '"' + (p.id === S.db.activeProject ? ' selected' : '') + '>' + esc(p.code + ' - ' + (p.workName || p.name || '')) + '</option>').join('') + '</select></label></section>' + controllo(ctx);
+  }
+  function avanzamento() { return '<section class="mcd"><p>Aggiornamento da campo.</p></section>'; }
+
+  const TABS = [['sintesi', 'Sintesi', 'grid'], ['programma', 'Programma', 'bars'], ['avanzamento', 'Avanzamento', 'edit'], ['altro', 'Altro', 'more']];
   M.Views.mobile = {
+    tab() { const t = S.ui.mTab; return TABS.some((x) => x[0] === t) ? t : 'sintesi'; },
     render() {
-      const tab = S.ui.mTab || 'sintesi';
-      const ctx = VH.ctx(S.confirmed());
-      const projs = S.projects((p) => p.status === 'CURR');
-      const body = { sintesi, programma, controllo }[tab](ctx);
-      const T = [['sintesi', 'Sintesi', 'grid'], ['programma', 'Programma', 'bars'], ['controllo', 'Controllo', 'gauge']];
-      return '<div class="ph"><header class="mhd"><div class="mhr"><span class="mbn">' + M.Brand.lockup(16, 'dark') + '</span><span class="mro">' + UI.ic('lock', 14) + 'Sola lettura</span></div><label class="mlab">Progetto<select class="mps" data-c="mProject">' + projs.map((p) => '<option value="' + p.id + '"' + (p.id === S.db.activeProject ? ' selected' : '') + '>' + esc(p.work + ' ' + (p.workName || '')) + '</option>').join('') + '</select></label></header><main class="mct">' + body + '<div class="mnt">' + UI.ic('monitor') + '<span>Per modificare il programma apri meridian da tablet o computer.' + (S.ui.forcePhone ? ' <button type="button" class="lnk" data-a="exitPhone">Torna alla vista completa</button>' : '') + '</span></div></main><nav class="mtb" aria-label="Sezioni">' + T.map(([k, l, ic]) => '<button type="button" class="' + (k === tab ? 'on' : '') + '"' + (k === tab ? ' aria-current="page"' : '') + ' data-a="mTab" data-k="' + k + '">' + UI.ic(ic, 22) + l + '</button>').join('') + '</nav></div>';
+      const tab = M.Views.mobile.tab();
+      const c = S.confirmed();
+      const ctx = VH.ctx(c);
+      const body = { sintesi, programma, avanzamento, altro }[tab](ctx);
+      return '<div class="ph"><header class="mhd"><span class="mpj"><b class="mono">' + esc(c.code) + '</b><small>' + L('dataDate') + ' ' + U.fd(c.dataDate) + '</small></span>' + M.App.topBell() + '</header>' +
+        '<main class="mct" id="main" tabindex="-1">' + body + (S.ui.forcePhone ? '<p class="mnt">' + UI.ic('monitor') + '<span>Vista da telefono aperta dal computer. <button type="button" class="lnk" data-a="exitPhone">Torna alla vista completa</button></span></p>' : '') + '</main>' +
+        '<nav class="mtb" aria-label="Sezioni">' + TABS.map(([k, l, ic]) => '<button type="button" class="' + (k === tab ? 'on' : '') + '"' + (k === tab ? ' aria-current="page"' : '') + ' data-a="mTab" data-k="' + k + '">' + UI.ic(ic, 22) + '<span>' + l + '</span></button>').join('') + '</nav></div>';
     }
   };
   Object.assign(M.A, {
