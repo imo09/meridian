@@ -67,6 +67,13 @@ kbd { font: 12px var(--f-m); border: 1px solid var(--line); border-bottom-width:
 .bit { border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .bit .bact { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
 .bit .bact .btn { min-height: 32px; }
+.bva { overflow-wrap: anywhere; }
+/* telefono: i riquadri come fogli a tutta larghezza sotto l'intestazione */
+body.phone .pop { position: fixed; left: 8px !important; right: 8px; top: 64px !important; width: auto !important; max-height: calc(100vh - 152px); overflow: auto; }
+body.phone .bell { max-height: none; }
+body.phone .bit { font-size: 14px; padding: 8px 16px; }
+body.phone .bit .bact .btn { min-height: 48px; min-width: 48px; flex: 1 1 auto; justify-content: center; font-size: 14px; }
+body.phone .pop .pop-x { width: 44px; height: 44px; }
 .top .ii { border-color: var(--top-line); color: var(--top-fg); background: transparent; }
 .schedp .kpis.inline { flex-wrap: wrap; gap: 10px 16px; }
 .schedp .big { font-size: 22px; }

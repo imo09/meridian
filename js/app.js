@@ -111,6 +111,9 @@
     /* telefono sotto i 700 px di larghezza, anche ruotato (orizzontale con altezza sotto i 500 px); tablet da 700 a 1.180 px */
     PHONE_MQ: '(max-width: 699px), (orientation: landscape) and (max-height: 499px) and (max-width: 999px)',
     isPhone() { return !!S.ui.forcePhone || !!(window.matchMedia && window.matchMedia(App.PHONE_MQ).matches); },
+    /* sul telefono il programma è in sola lettura (S.can è sempre falso): l'approvazione degli inserimenti da campo passa dal ruolo */
+    phoneCan(cap) { const c = S.confirmed(); return S.role().caps.includes(cap) && !(c && c.status === 'BASE'); },
+    phoneDo(fn) { if (!S.phone) return fn(); S.phone = false; try { return fn(); } finally { S.phone = App.isPhone(); } },
     isTablet() { return !App.isPhone() && !!(window.matchMedia && window.matchMedia('(min-width: 700px) and (max-width: 1180px)').matches); },
     /* telefono ruotato: Gantt semplificato nella scheda Programma */
     isLandscape() { return App.isPhone() && !!(window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 499px)').matches); },
@@ -137,7 +140,11 @@
       document.body.classList.toggle('expert', !!S.pref('expert'));
       document.body.classList.toggle('guide-off', S.pref('guide.level') !== 'completa');
       document.body.classList.toggle('compatta', S.pref('density') === 'compatta');
-      if (phone) { root.innerHTML = M.Views.mobile.render(); if (M.Views.mobile.after) M.Views.mobile.after(); if (M.Storage) M.Storage.fillImages(root); return; }
+      if (phone) {
+        root.innerHTML = M.Views.mobile.render(); if (M.Views.mobile.after) M.Views.mobile.after(); if (M.Storage) M.Storage.fillImages(root);
+        if (App._bellKeep) { App._bellKeep = false; const b = root.querySelector('[data-a="bellMenu"]'); if (b) M.A.bellMenu(b, null, true); }
+        return;
+      }
       const v = M.Views[App.viewName(r)] || M.Views.portafoglio;
       const scr = keepScroll ? App.saveScroll() : null;
       let main;
@@ -455,19 +462,25 @@
       const AV = M.Views.avanzamento;
       const user = (id) => (S.db.users.find((u) => u.id === id) || { name: id || '' }).name;
       const act = (id) => p.activities.find((a) => a.id === id);
-      const canA = S.can('approve'), canS = S.can('schedule');
-      const btns = (kind, id, can, code, why) => '<div class="bact">' + (can ? '<button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="ok" data-id="' + id + '"' + (why ? ' disabled title="' + esc(why) + '"' : '') + '>Approva</button><button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="no" data-id="' + id + '">Respingi</button>' : '') +
-        '<button type="button" class="btn sm" data-a="bellOpen" data-att="' + esc(code || '') + '">Apri</button></div>';
-      const ent = d.entries.map((e) => { const a = act(e.actId) || { code: '', name: '' }; return '<div class="bit"><span><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '</span><span class="muted">' + esc(user(e.by)) + ' - ' + U.fts(e.at) + '</span><span>' + esc(AV.entryText(e)) + '</span>' + btns('e', e.id, canA, a.code, (() => { const er = AV.entryErrors(e.id); return er.length ? 'Correggi gli errori prima di approvare: ' + er.join('; ') : ''; })()) + '</div>'; }).join('');
-      const prp = d.props.map((x) => { const a = act(x.actId); return '<div class="bit"><span>' + (a ? '<span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) : esc(x.kind)) + '</span><span class="muted">' + esc(user(x.by)) + ' - ' + U.fts(x.at) + '</span><span>' + esc(x.text) + '</span>' + btns('p', x.id, canS, a ? a.code : '') + '</div>'; }).join('');
-      const iss = d.issues.map((i) => '<div class="bit"><span><span class="mono">' + esc(i.id) + '</span> ' + esc(i.title) + '</span><span class="muted">Issue da soglia - ' + U.fd(i.created) + '</span><div class="bact"><a class="btn sm" href="#/controllo/issue-rischi">Apri</a></div></div>').join('');
-      const sys = (d.sys || []).map((x) => '<div class="bit"><span><b>' + esc(x.title) + '</b></span><span class="muted">' + esc(x.text) + '</span><div class="bact">' + (x.kind === 'backup' ? '<button type="button" class="btn sm" data-a="backup">Esporta ora</button>' : '') + '<a class="btn sm" href="#/amministrazione/dati">Dati e backup</a></div></div>').join('');
+      /* sul telefono si approvano solo gli inserimenti da campo; proposte di modifica dal computer */
+      const ph = App.isPhone();
+      const canA = ph ? App.phoneCan('approve') : S.can('approve'), canS = ph ? false : S.can('schedule');
+      const btns = (kind, id, can, code, why, aid) => '<div class="bact">' + (can ? '<button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="ok" data-id="' + id + '"' + (why ? ' disabled title="' + esc(why) + '"' : '') + '>Approva</button><button type="button" class="btn sm" data-a="bellDo" data-k="' + kind + '" data-v="no" data-id="' + id + '">Respingi</button>' : '') +
+        '<button type="button" class="btn sm" data-a="bellOpen" data-att="' + esc(code || '') + '" data-id="' + esc(aid || '') + '">Apri</button></div>' + (ph && can && why ? '<span class="neg">' + esc(why) + '</span>' : '');
+      const ent = d.entries.map((e) => { const a = act(e.actId) || { code: '', name: '' }; const before = a.id ? AV.entryText({ values: AV.curVals(a) }) : ''; return '<div class="bit"><span><span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) + '</span><span class="muted">' + esc(user(e.by)) + ' - ' + U.fts(e.at) + '</span>' + (before ? '<span class="bva"><span class="muted">Prima</span> ' + esc(before) + '</span>' : '') + '<span class="bva"><span class="muted">Dopo</span> <b>' + esc(AV.entryText(e)) + '</b></span>' + btns('e', e.id, canA, a.code, (() => { const er = AV.entryErrors(e.id); return er.length ? 'Correggi gli errori prima di approvare: ' + er.join('; ') : ''; })(), a.id) + '</div>'; }).join('');
+      const prp = d.props.map((x) => { const a = act(x.actId); return '<div class="bit"><span>' + (a ? '<span class="mono">' + esc(a.code) + '</span> ' + esc(a.name) : esc(x.kind)) + '</span><span class="muted">' + esc(user(x.by)) + ' - ' + U.fts(x.at) + '</span><span>' + esc(x.text) + '</span>' + (ph ? '<span class="muted">Le proposte si approvano dal computer.</span>' : btns('p', x.id, canS, a ? a.code : '', '', a ? a.id : '')) + '</div>'; }).join('');
+      const iss = d.issues.map((i) => '<div class="bit"><span><span class="mono">' + esc(i.id) + '</span> ' + esc(i.title) + '</span><span class="muted">Issue da soglia - ' + U.fd(i.created) + '</span><div class="bact">' + (ph ? '<button type="button" class="btn sm" data-a="mTab" data-k="altro">Apri</button>' : '<a class="btn sm" href="#/controllo/issue-rischi">Apri</a>') + '</div></div>').join('');
+      const sys = (d.sys || []).map((x) => '<div class="bit"><span><b>' + esc(x.title) + '</b></span><span class="muted">' + esc(x.text) + '</span><div class="bact">' + (x.kind === 'backup' ? '<button type="button" class="btn sm" data-a="backup">Esporta ora</button>' : '') + (ph ? '' : '<a class="btn sm" href="#/amministrazione/dati">Dati e backup</a>') + '</div></div>').join('');
       UI.popover(el, '<b class="pt">Notifiche e approvazioni</b><div class="bell">' +
         (d.count ? (sys ? '<h3>Dati</h3>' + sys : '') + (ent ? '<h3>Inserimenti da campo</h3>' + ent : '') + (prp ? '<h3>Proposte di modifica</h3>' + prp : '') + (iss ? '<h3>Nuovi issue da soglia</h3>' + iss : '') : '<p class="muted">Niente in attesa.</p>') + '</div>');
       /* gli issue mostrati contano come visti: il contatore scende al prossimo disegno */
       if (d.issues.length) { const seen = Object.assign({}, S.pref('bell.seen') || {}); seen[p.id] = (seen[p.id] || []).concat(d.issues.map((i) => i.id)); S.setPref('bell.seen', seen, { render: false }); }
     },
     bellDo(el) {
+      if (App.isPhone()) { if (App.phoneCan('approve') && el.getAttribute('data-k') === 'e') App.phoneDo(() => M.A.bellAct(el)); return; }
+      M.A.bellAct(el);
+    },
+    bellAct(el) {
       const k = el.getAttribute('data-k'), ok = el.getAttribute('data-v') === 'ok', id = el.getAttribute('data-id');
       const AV = M.Views.avanzamento;
       const undo = { label: 'Annulla', run: () => { S.undoLast(); App.render(true); } };
@@ -477,10 +490,14 @@
       if (k === 'p') { App._bellKeep = true; if (AV.rejectProp(id)) done('Proposta respinta.'); else App._bellKeep = false; return; }
       UI.prompt('Respingi inserimento', 'Motivo (obbligatorio)', '', (reason) => {
         if (!reason) { UI.toast('Il motivo è obbligatorio.', 'warn'); return; }
-        App._bellKeep = true; if (AV.rejectEntry(id, reason)) done('Inserimento respinto.'); else App._bellKeep = false;
+        App._bellKeep = true; if (App.phoneDo(() => AV.rejectEntry(id, reason))) done('Inserimento respinto.'); else App._bellKeep = false;
       });
     },
-    bellOpen(el) { UI.closePop(); App.go('avanzamento', 'inserimento', { att: el.getAttribute('data-att') }); },
+    bellOpen(el) {
+      UI.closePop();
+      if (App.isPhone()) { S.ui.mTab = 'programma'; S.ui.mOpen = el.getAttribute('data-id') || null; S.saveUi(); App.render(); return; }
+      App.go('avanzamento', 'inserimento', { att: el.getAttribute('data-att') });
+    },
     userMenu(el) {
       const u = S.user();
       const html = '<b class="pt">Utente attivo</b><p class="small">I permessi dipendono dal ruolo e dal ramo OBS. Cambia utente per provare i ruoli.</p>' + S.db.users.map((x) => '<button type="button" class="menuit' + (x.id === u.id ? ' on' : '') + '" data-a="switchUser" data-id="' + x.id + '">' + esc(x.name) + ' <small>' + esc((S.ROLES[x.role] || {}).name || x.role) + '</small></button>').join('') + '<hr>' +
