@@ -142,7 +142,7 @@
     const rows = Object.keys(M.Lex.TERMS).map((k) => {
       const t = M.Lex.TERMS[k][lx.base] || M.Lex.TERMS[k].pm;
       const c = custom[k]; const cv = c === undefined || c === null ? '' : Array.isArray(c) ? c[0] : String(c);
-      return '<tr><td>' + esc(t[0]) + '</td><td>' + esc(t[1]) + '</td><td><input class="inp sm" value="' + esc(cv) + '" placeholder="' + esc(t[0]) + '" data-c="lexSet" data-k="' + k + '"' + dis + ' aria-label="Personalizza ' + esc(t[0]) + '"></td><td>' + (cv && can ? '<button type="button" class="btn sm" data-a="lexReset" data-k="' + k + '">Ripristina</button>' : '') + '</td></tr>';
+      return '<tr><td>' + esc(t[0]) + '</td><td>' + esc(t[1]) + '</td><td><input class="inp sm wl" value="' + esc(cv) + '" title="' + esc(cv) + '" placeholder="' + esc(t[0]) + '" data-c="lexSet" data-k="' + k + '"' + dis + ' aria-label="Personalizza ' + esc(t[0]) + '"></td><td>' + (cv && can ? '<button type="button" class="btn sm" data-a="lexReset" data-k="' + k + '">Ripristina</button>' : '') + '</td></tr>';
     });
     return box('', opt('Lessico del progetto', 'Project management: termini dei manuali di gestione dei progetti. Costruzioni: parole del cantiere.', can ? seg('lexBase', M.Lex.BASES, lx.base, 'lexBase') : esc((M.Lex.BASES.find((b) => b[0] === lx.base) || M.Lex.BASES[0])[1])) +
         '<p class="help">Vale per il progetto ' + esc(p.code) + '.' + (can ? '' : ' Per cambiarlo serve il permesso di modificare la struttura.') + '</p>' +

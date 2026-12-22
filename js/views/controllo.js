@@ -9,8 +9,13 @@
   function evFor(ctx, wbs) { return wbs ? M.Costs.ev(ctx.p, ctx.s, ctx.bl, ctx.bls, S.db, { technique: S.S().evTechnique, eac: S.S().eacMethod, wbs }) : ctx.ev; }
   /* riga breve sotto il valore: sigla e formula, oppure sigla e parole dove la formula è lunga; EAC segue il metodo scelto */
   const EAC_F = { cpi: '{bac} / {cpi}', rem: '{ac} + costo rimanente', cpispi: '{ac} + ({bac} - {ev}) / ({cpi} x {spi})', pf1: '{ac} + ({bac} - {ev})' };
-  const EV_LINE = { BAC: ' - costo pianificato', PV: ' - lavoro previsto', EV: ' - lavoro fatto', AC: ' - speso per farlo', TCPI: ' - efficienza da qui' };
-  const evLine = (k) => UI.term(M.Info.EVI[k].lx) + (EV_LINE[k] || ' = ' + (k === 'EAC' ? VH.fillT(EAC_F[S.S().eacMethod] || EAC_F.cpi) : UI.formula(k)));
+  const EV_LINE = { BAC: 'costo pianificato', PV: 'lavoro previsto', EV: 'lavoro fatto', AC: 'speso per farlo', TCPI: 'efficienza da qui' };
+  const evLine = (k) => {
+    const e = M.Info.EVI[k], eac = EAC_F[S.S().eacMethod] || EAC_F.cpi;
+    /* senza sigle il nome è già nell'etichetta: resta la sola formula, scritta come testo perché vada a capo tra le parole */
+    if (L(e.lx) === L(e.lx, 'esteso')) return EV_LINE[k] || '= ' + esc(fill(k === 'EAC' ? eac : e.fx || e.f));
+    return UI.term(e.lx) + (EV_LINE[k] ? ' - ' + EV_LINE[k] : ' = ' + (k === 'EAC' ? VH.fillT(eac) : UI.formula(k)));
+  };
   const fmtEV = (k, v) => (v === null || v === undefined ? '-' : ['SPI', 'CPI', 'TCPI'].includes(k) ? U.num(v) : U.keur(v));
 
   function matrix(e) {
@@ -191,7 +196,7 @@
   /* riserva per rischi e costo a vita intera con rischi, separati dagli indici (che non cambiano) */
   function riskRow(p, e) {
     const r = M.Risk.reserve(p), n = M.Risk.active(p).length;
-    return '<div class="kpis sm"><div class="kpi"><p class="ey">' + esc(L('contingency')) + '</p><div class="v">' + M.Links.num(U.keur(r), 'iss') + '</div><p>' + n + (n === 1 ? ' elemento acceso' : ' elementi accesi') + '</p></div><div class="kpi"><p class="ey">' + esc(L('eac', 'esteso')) + ' con rischi</p><div class="v">' + U.keur((e.EAC || 0) + r) + '</div><p>' + esc(L('eac')) + ' ' + U.keur(e.EAC) + ' più la ' + esc(low('contingency')) + '</p></div></div>';
+    return '<div class="kpis sm"><div class="kpi"><p class="ey">' + esc(L('contingency')) + '</p><div class="v">' + M.Links.num(U.keur(r), 'iss') + '</div><p>' + n + (n === 1 ? ' elemento acceso' : ' elementi accesi') + '</p></div><div class="kpi"><p class="ey">' + esc(L('eac', 'esteso')) + ' con rischi</p><div class="v">' + U.keur((e.EAC || 0) + r) + '</div><p>' + esc(L('eac')) + ' ' + U.keur(e.EAC) + ' + ' + esc(low('contingency')) + '</p></div></div>';
   }
   M.Views.controllo = {
     title: 'Controllo',
@@ -235,7 +240,7 @@
       if (sub === 'risultato') return head('Ricavi, costi e margine: budget iniziale e previsione.', '<button type="button" class="btn" data-a="whatIfOpen">' + UI.ic('clock', 16) + 'Anteprima tempi con rischi accesi</button><button type="button" class="btn" data-a="resExport">' + UI.ic('down', 16) + 'Esporta in Excel</button>') + result(ctx);
       if (sub === 'soglie') return head('Limiti che, superati, aprono ' + (issueF() ? 'una ' : 'un ') + low('issue') + '.', '<button type="button" class="btn-p" data-a="monitorTh">Monitora ora</button>', { info: 'thresholds' }) +
         UI.card('', ths + '<div class="acts"><button type="button" class="btn" data-a="thAdd">' + UI.ic('plus', 16) + 'Aggiungi soglia</button></div>');
-      return head('Scostamenti e indici alla ' + low('dataDate') + ' ' + U.fd(p.dataDate) + ', rispetto alla ' + low('baseline') + ' ' + esc(ctx.bl ? ctx.bl.code : 'non assegnata') + '.') +
+      return head('Scostamenti e indici alla ' + low('dataDate') + ' ' + U.fd(p.dataDate) + '. ' + L('baseline') + ': ' + esc(ctx.bl ? ctx.bl.code : 'nessun riferimento') + '.') +
         UI.card('', '<div class="tool flat"><label class="lbl">' + UI.term('wbs') + ' ' + UI.sel('evWbs', [['', 'Tutto il progetto']].concat((p.wbs || []).filter((w) => w.parent).map((w) => [w.id, VH.wbsPath(ctx, w.id) + ' ' + w.name])), wbs) + '</label><span class="chip info">Tecnica: ' + ({ pct: '% di completamento dell\'attività', '0/100': '0/100', '50/50': '50/50' })[S.S().evTechnique] + '</span><span class="chip info">' + L('eac') + ': ' + fill(EAC_F[S.S().eacMethod]) + '</span></div><div class="evg">' + cards + '</div>' + riskRow(p, e)) +
         '<div class="row">' + UI.card('Curve cumulate (k€)', chart + '<p class="help">' + VH.fillT('Valori scritti sulle curve. Alla {~dataDate}: la distanza {pv}-{ev} è lo scostamento di tempo ({sv}), quella {ev}-{ac} lo scostamento di costo ({cv}).') + '</p>', { info: 'EV', style: 'flex:3 1 640px' }) +
         UI.card('Dove siamo', matrix(e) + '<p>' + esc(M.Info.EVI.TCPI.say(e)) + '</p>' + (es ? '<h3 class="h3">Tempo e costo ' + UI.i('es') + '</h3><dl class="kv"><dt>' + UI.term('sv') + ' in euro</dt><dd class="' + UI.dayCls(e.SV) + '">' + U.keur(e.SV) + '</dd><dt>' + UI.term('sv') + ' in giorni (' + L('es', 'esteso') + ')</dt><dd class="' + UI.dayCls(es.SVt) + '">' + U.signed(es.SVt) + ' g lavorativi</dd><dt>' + UI.term('spi') + '(t)</dt><dd>' + U.num(es.SPIt) + '</dd><dt>Fine prevista da ' + UI.term('es') + '</dt><dd>' + U.fd(es.forecastFinish) + '</dd><dt>Fine da CPM</dt><dd>' + U.fd(ctx.s.finishDay) + ' (' + U.signed(ctx.bls ? M.Cal.between(ctx.pcal, ctx.s.finish, ctx.bls.finish) : 0) + ' g)</dd><dt>' + UI.term('cv') + ' in euro</dt><dd class="' + UI.dayCls(e.CV) + '">' + U.keur(e.CV) + '</dd></dl><p class="help">' + fill('L\'indicatore {es|esteso} misura il ritardo come tempo: è il momento in cui la {~baseline} prevedeva il valore oggi prodotto (') + U.fd(es.esDay) + ').</p>' : ''), { info: 'matrix', style: 'flex:1 1 340px' }) + '</div>' +

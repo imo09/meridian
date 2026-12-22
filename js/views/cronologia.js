@@ -64,9 +64,9 @@
       if (it.v) { const d = new Date(it.v.at); return '<div class="hver">Versione ' + it.v.n + ' confermata da ' + esc(it.v.by || '') + ' alle ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + (sameDay(it.v.at) ? '' : ' del ' + U.fts(it.v.at).slice(0, 8)) + (it.v.note ? ' - ' + esc(it.v.note) : '') + '<span class="ha"><button type="button" class="btn sm" data-a="verRestore" data-n="' + it.v.n + '"' + (it.v.full ? '' : ' disabled title="Versione senza copia completa: c\'è solo la sintesi delle date"') + '>Ripristina come copia</button></span></div>'; }
       const e = it.e, a = (e.changes || []).map((c) => actOf(p, c)).find(Boolean);
       const dep = undoDepth(e.id);
-      return '<div class="hrow"><span class="ht">' + when(e.at) + '</span><span class="hu" title="' + esc(e.by || '') + '">' + esc(initials(e.by)) + '</span><div class="hb"><div class="ho">' + objHtml(p, e) + '</div><div class="hd">' + changeHtml(p, e) + '</div><span class="hs">' + esc(ORIGINS[e.origin] || e.origin || '') + '</span></div>' +
-        '<span class="ha">' + (a ? '<button type="button" class="btn sm" data-a="histGo" data-id="' + a.id + '">Vai</button>' : '') +
-        '<button type="button" class="btn sm" data-a="histUndo" data-id="' + e.id + '"' + (dep ? ' title="Annulla questa e le ' + (dep - 1) + ' immissioni successive"' : ' disabled title="Non più annullabile: è più vecchia di 40 passi o di una versione confermata, oppure è già annullata"') + '>Annulla fino a qui</button></span></div>';
+      return '<div class="hrow"><span class="ht">' + when(e.at) + '</span><span class="hu" title="' + esc(e.by || '') + '">' + esc(initials(e.by)) + '</span><div class="hb"><div class="ho">' + objHtml(p, e) + '</div><div class="hd">' + changeHtml(p, e) + '</div></div>' +
+        '<div class="hx"><span class="hs">' + esc(ORIGINS[e.origin] || e.origin || '') + '</span><span class="ha">' + (a ? '<button type="button" class="btn sm" data-a="histGo" data-id="' + a.id + '">Vai</button>' : '') +
+        '<button type="button" class="btn sm" data-a="histUndo" data-id="' + e.id + '"' + (dep ? ' title="Annulla questa e le ' + (dep - 1) + ' immissioni successive"' : ' disabled title="Non più annullabile: è più vecchia di 40 passi o di una versione confermata, oppure è già annullata"') + '>Annulla fino a qui</button></span></div></div>';
     }).join('');
     const today = (p.log || []).filter((e) => sameDay(e.at)).length;
     return '<div class="histp">' + head + '<div class="hlist">' + (rows || '<p class="muted hnone">Nessuna immissione.</p>') + '</div>' +
