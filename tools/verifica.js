@@ -14,16 +14,20 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
   const out = path.join(__dirname, 'out');
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   const errori = [];
-  page.on('pageerror', (e) => errori.push(page.url() + ' - ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errori.push(page.url() + ' - ' + m.text()); });
-  await page.goto(BASE);
-  await page.evaluate(async () => { localStorage.clear(); sessionStorage.clear(); await new Promise((r) => { const q = indexedDB.deleteDatabase('meridian'); q.onsuccess = q.onerror = q.onblocked = () => r(); }); });
-  await page.reload();
-  /* benvenuto del primo avvio già visto (T-83): la finestra non copre pagine e test */
-  await page.waitForFunction(() => window.M && M.Store && M.Store.db && M.App);
-  await page.evaluate(() => { M.Store.setPref('learn.offered', true, { render: false }); while (M.UI.modalOpen()) M.UI.closeModal(); return M.Store.flush(); });
+  /* pagina in un contesto nuovo con i dati dimostrativi; tocco: schermo a tocco (accende i comandi al tocco, T-111) */
+  const apri = async (w, h, tocco) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: !!tocco });
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => errori.push(page.url() + ' - ' + e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errori.push(page.url() + ' - ' + m.text()); });
+    await page.goto(BASE);
+    /* benvenuto del primo avvio già visto (T-83): la finestra non copre pagine e test */
+    await page.waitForFunction(() => window.M && M.Store && M.Store.db && M.App);
+    await page.evaluate(() => { M.Store.setPref('learn.offered', true, { render: false }); while (M.UI.modalOpen()) M.UI.closeModal(); return M.Store.flush(); });
+    return page;
+  };
+  let page = await apri(1600, 1000);
   for (const r of pagine) {
     await page.goto(BASE + '#/' + r);
     await page.reload();
@@ -45,18 +49,20 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
   if (!aperta || aperta.h < 300) errori.push('programma/gantt 1280x720 - con la riga Focus aperta il Gantt è alto ' + (aperta ? aperta.h : '?') + ' px (minimo 300)');
   await page.screenshot({ path: path.join(out, 'programma_focus_aperti.png') });
   await page.click('.fbar .fold');
-  /* telefono e tablet (T-103): immagini a tre formati e controlli di larghezza, bersagli e testo */
+  /* telefono, tablet (T-103) e finestra stretta (T-111): immagini e controlli di larghezza, bersagli e testo */
   const formati = [
-    { nome: 'telefono', w: 390, h: 844, testo: true },
-    { nome: 'telefono-orizz', w: 844, h: 390, testo: true },
-    { nome: 'tablet', w: 820, h: 1180, testo: false }
+    { nome: 'telefono', w: 390, h: 844, testo: true, tocco: true },
+    { nome: 'telefono-orizz', w: 844, h: 390, testo: true, tocco: true },
+    { nome: 'tablet', w: 820, h: 1180, testo: false, tocco: true },
+    /* finestra stretta con il mouse: restano i comandi da computer (T-111) */
+    { nome: 'stretta', w: 1024, h: 768, testo: false, tocco: false, pagine: ['programma/gantt', 'controllo/ev', 'struttura/wbs'] }
   ];
   /* sul telefono: le quattro schede e gli stati principali; sul tablet: tutte le pagine */
   const viste = [
     ['sintesi', { mTab: 'sintesi' }], ['programma', { mTab: 'programma' }], ['programma-dettagli', { mTab: 'programma', mOpen: 'A1030' }],
     ['avanzamento', { mTab: 'avanzamento', mAct: null }], ['avanzamento-modulo', { mTab: 'avanzamento', mAct: 'A1030' }], ['altro', { mTab: 'altro' }], ['campanella', { mTab: 'sintesi', bell: true }]
   ];
-  const controlli = (testo) => page.evaluate((testo) => {
+  const controlli = (testo, tocco) => page.evaluate(([testo, tocco]) => {
     const out = []; const vw = window.innerWidth;
     const vis = (el) => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && !el.closest('[hidden]'); };
     const nome = (el) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + ' "' + (el.textContent || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 24) + '"';
@@ -67,8 +73,11 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
       for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { if (getComputedStyle(p).overflowX !== 'visible') { const pr = p.getBoundingClientRect(); if (pr.right <= vw + 1 && pr.left >= -1) return; } }
       out.push('esce in larghezza: ' + nome(el));
     });
-    /* bersagli di almeno 40 x 40 px; conta l'area di tocco allargata con ::after (come l'icona i); i collegamenti nel testo (.lnk) restano esclusi */
-    document.querySelectorAll('button, a.btn, a.btn-p, a.btn-d, [role="button"], select').forEach((el) => {
+    /* comandi al tocco accesi solo con il dito */
+    if (document.body.classList.contains('tablet') && !tocco) out.push('comandi al tocco accesi senza tocco');
+    if (tocco && !document.body.classList.contains('tablet') && !document.body.classList.contains('phone')) out.push('comandi al tocco spenti con il tocco');
+    /* con il tocco: bersagli di almeno 40 x 40 px; conta l'area di tocco allargata con ::after (come l'icona i); i collegamenti nel testo (.lnk) restano esclusi */
+    if (tocco) document.querySelectorAll('button, a.btn, a.btn-p, a.btn-d, [role="button"], select').forEach((el) => {
       if (!vis(el) || el.classList.contains('lnk')) return;
       const r = el.getBoundingClientRect(); let W = r.width, H = r.height;
       const af = getComputedStyle(el, '::after'); if (af.content !== 'none' && af.position === 'absolute') { const n = (v) => -Math.min(0, parseFloat(v) || 0); W += n(af.left) + n(af.right); H += n(af.top) + n(af.bottom); }
@@ -83,10 +92,11 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
       }
     }
     return [...new Set(out)];
-  }, testo);
+  }, [testo, !!tocco]);
   for (const f of formati) {
-    await page.setViewportSize({ width: f.w, height: f.h });
-    const elenco = f.nome === 'tablet' ? pagine.map((r) => [r.replace(/\//g, '_'), r]) : viste.map(([n, v]) => [n, v]);
+    await page.context().close();
+    page = await apri(f.w, f.h, f.tocco);
+    const elenco = f.nome === 'tablet' || f.pagine ? (f.pagine || pagine).map((r) => [r.replace(/\//g, '_'), r]) : viste.map(([n, v]) => [n, v]);
     for (const [n, v] of elenco) {
       if (typeof v === 'string') { await page.goto(BASE + '#/' + v); await page.reload(); await page.waitForTimeout(600); }
       else {
@@ -95,11 +105,10 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
         await page.reload(); await page.waitForTimeout(600);
         if (v.bell) { await page.click('.mhd [data-a="bellMenu"]'); await page.waitForTimeout(250); }
       }
-      (await controlli(f.testo)).forEach((e) => errori.push(f.nome + ' ' + f.w + 'x' + f.h + ' ' + n + ' - ' + e));
+      (await controlli(f.testo, f.tocco)).forEach((e) => errori.push(f.nome + ' ' + f.w + 'x' + f.h + ' ' + n + ' - ' + e));
       await page.screenshot({ path: path.join(out, f.nome + '_' + n + '.png') });
     }
   }
-  await page.setViewportSize({ width: 1600, height: 1000 });
   await browser.close();
   srv.kill();
   console.log(errori.length + ' errori');

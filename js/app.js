@@ -109,13 +109,16 @@
       App._sentPreview = on;
       if (M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'preview', on, projectId: S.db.activeProject }); } catch (e) { /* */ } }
     },
-    /* telefono sotto i 700 px di larghezza, anche ruotato (orizzontale con altezza sotto i 500 px); tablet da 700 a 1.180 px */
+    /* telefono sotto i 700 px di larghezza, anche ruotato (orizzontale con altezza sotto i 500 px) */
     PHONE_MQ: '(max-width: 699px), (orientation: landscape) and (max-height: 499px) and (max-width: 999px)',
     isPhone() { return !!S.ui.forcePhone || !!(window.matchMedia && window.matchMedia(App.PHONE_MQ).matches); },
     /* sul telefono il programma è in sola lettura (S.can è sempre falso): l'approvazione degli inserimenti da campo passa dal ruolo */
     phoneCan(cap) { const c = S.confirmed(); return S.role().caps.includes(cap) && !(c && c.status === 'BASE'); },
     phoneDo(fn) { if (!S.phone) return fn(); S.phone = false; try { return fn(); } finally { S.phone = App.isPhone(); } },
-    isTablet() { return !App.isPhone() && !!(window.matchMedia && window.matchMedia('(min-width: 700px) and (max-width: 1180px)').matches); },
+    /* comandi al tocco: automatico (solo se il puntatore principale è il dito), sempre o mai; non dipendono dalla larghezza */
+    isTouch() { const t = S.pref('interface.touch') || 'auto'; return t === 'on' || (t === 'auto' && !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)); },
+    /* comandi al tocco su uno schermo non da telefono */
+    isTablet() { return !App.isPhone() && App.isTouch(); },
     /* telefono ruotato: Gantt semplificato nella scheda Programma */
     isLandscape() { return App.isPhone() && !!(window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 499px)').matches); },
 

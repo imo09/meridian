@@ -2,13 +2,13 @@
 
 Esito di `node tools/disposizione.js`: misure dei comandi in 44 pagine a tre formati (computer 1.366 x 768, grande 1.920 x 1.080, tocco 1.024 x 768). Regole in [revisione.md](revisione.md), sezione 5.
 
-Eseguito il 22/12/2026. **Difetti: 2431.**
+Eseguito il 22/12/2026. **Difetti: 2419.**
 
 | Controllo | Cosa conta | computer | grande | tocco |
 |---|---|---|---|---|
-| altezze | comandi con un'altezza fuori dalle due ammesse | 536 | 536 | 105 |
+| altezze | comandi con un'altezza fuori dalle due ammesse | 537 | 537 | 106 |
 | campi | campi e menu a tendina con un'altezza fuori dalle due ammesse | 326 | 326 | 0 |
-| distanze | pulsanti vicini a una distanza diversa da 4, 8, 12 o 16 px | 148 | 148 | 148 |
+| distanze | pulsanti vicini a una distanza diversa da 4, 8, 12 o 16 px | 143 | 143 | 143 |
 | attaccati | comandi a meno di 8 px dall'elemento che sta sopra | 18 | 18 | 17 |
 | tagliati | menu a tendina e campi troppo stretti per il loro valore | 11 | 0 | 13 |
 | larghe | tabelle più larghe della scheda senza scorrimento dichiarato | 10 | 3 | 16 |
@@ -21,8 +21,8 @@ Eseguito il 22/12/2026. **Difetti: 2431.**
 | Pagina | altezze | campi | distanze | attaccati | tagliati | larghe | barra | scorrimento | markup |
 |---|---|---|---|---|---|---|---|---|---|
 | portafoglio | 28 | - | 9 | 3 | - | 1 | 1 | - | - |
-| programma/gantt | 18 | - | 18 | - | - | - | 1 | 5 | - |
-| programma/reticolo | 21 | 2 | 15 | 2 | - | - | 1 | - | - |
+| programma/gantt | 18 | - | 9 | - | - | - | 1 | 5 | - |
+| programma/reticolo | 21 | 2 | 9 | 2 | - | - | 1 | - | - |
 | programma/schedulazione | 36 | 12 | 9 | 9 | - | 2 | 1 | - | - |
 | avanzamento/ciclo | 28 | - | 9 | 3 | - | - | 1 | - | - |
 | avanzamento/inserimento | 26 | 28 | 12 | - | - | 4 | 1 | - | - |
@@ -59,7 +59,7 @@ Eseguito il 22/12/2026. **Difetti: 2431.**
 | amministrazione/dati | 33 | - | 9 | - | - | - | 1 | - | - |
 | amministrazione/catalogo | 20 | 2 | 9 | - | - | - | 1 | - | - |
 | impostazioni/aspetto | 22 | - | 9 | - | - | - | 1 | - | - |
-| impostazioni/interfaccia | 58 | - | 9 | - | - | - | 1 | - | - |
+| impostazioni/interfaccia | 61 | - | 9 | - | - | - | 1 | - | - |
 | impostazioni/scorciatoie | 20 | 2 | 9 | - | - | - | 1 | - | - |
 | impostazioni/gesti | 16 | 16 | 9 | - | - | - | 1 | - | - |
 | impostazioni/guida | 26 | - | 9 | - | - | - | 1 | - | - |

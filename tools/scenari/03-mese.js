@@ -3,7 +3,10 @@ const fs = require('fs');
 const path = require('path');
 
 exports.run = async (h) => {
-  const page = await h.apri({ expert: true });
+  /* contesto a tocco per il passo sul tablet; il resto del mese si fa con i comandi da computer */
+  const page = await h.apri({ expert: true, touch: true });
+  const tocco = (v) => h.val((v) => M.Store.setPref('interface.touch', v), v);
+  await tocco('off');
   await h.collaudo('polo');
   const P = () => h.val(() => { const p = M.Store.confirmed(); return { id: p.id, code: p.code, dd: p.dataDate, step: p.cycleStep || 1, dirty: p.dirty, fine: p.sched.finishDay, n: M.Store.db.projects.length }; });
   const p0 = await P();
@@ -18,7 +21,9 @@ exports.run = async (h) => {
   h.uguale('nuova data date 30/09/26', (await P()).dd, '2026-09-30');
   /* inserimento da campo dal modulo del tablet */
   await page.setViewportSize({ width: 820, height: 1180 });
+  await tocco('auto');
   await h.vai('avanzamento/campo');
+  h.controlla('comandi al tocco accesi sul tablet', await h.val(() => document.body.classList.contains('tablet')));
   const act = await h.val(() => { const p = M.Store.confirmed(); const a = p.activities.find((x) => x.as && !x.af && x.type === 'task' && !x.susp && !(x.steps || []).length); return { id: a.id, code: a.code, pct: Number(a.pct) || 0, rd: a.rd }; });
   const form = 'form.fcard[data-id="' + act.id + '"]';
   await page.locator(form).scrollIntoViewIfNeeded();
@@ -28,6 +33,7 @@ exports.run = async (h) => {
   await h.clic(form + ' [data-a="feCheck"]', { wait: 400 });
   await h.clic('[data-a="feSend"]', { wait: 600 });
   await h.foto('modulo-tablet');
+  await tocco('off');
   await page.setViewportSize({ width: 1600, height: 1000 });
   /* approvazione dalla campanella */
   const entry = await h.val((id) => (M.Store.confirmed().progress.filter((e) => e.actId === id && e.status === 'Inviato').pop() || {}).id, act.id);

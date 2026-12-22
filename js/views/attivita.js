@@ -306,6 +306,7 @@
       (draft ? '<span class="pdraft"><b class="fdot" aria-hidden="true"></b><button type="button" class="btn sm" data-a="focusSaveDraft">Salva</button><button type="button" class="btn sm" data-a="focusRevert">Ripristina</button></span>' : '') +
       b('traceToggle', 'trace', 'Traccia', 2, ' aria-pressed="' + !!S.ui.trace.on + '"', 'trace').replace('class="btn sm"', 'class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '"') +
       (view === 'gantt' ? b('viewMenu', 'eye', 'Visualizza', 1, ' aria-haspopup="menu"') : '') +
+      (M.App.isTablet() ? '<button type="button" class="btn sm" data-a="detailSheet" aria-label="Dettagli dell\'attività selezionata" title="Dettagli dell\'attività selezionata"' + (S.ui.sel ? '' : ' disabled') + '>' + UI.ic('dockB', 16) + '</button>' : '') +
       '<button type="button" class="btn sm" data-a="progMore" aria-haspopup="menu" aria-label="Altri comandi" title="Altri comandi">' + UI.ic('more', 16) + '</button></div>';
   }
   function legendHtml(ctx) {
@@ -315,7 +316,6 @@
   /* il Gantt occupa l'altezza che resta nella finestra */
   function fitHeight() {
     const gw = document.getElementById('gw'); if (!gw || M.App.isPhone()) return;
-    if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches) { gw.style.height = ''; return; }
     const top = gw.getBoundingClientRect().top + window.scrollY;
     const sb = document.getElementById('sbar');
     const bottom = (sb ? sb.offsetHeight : 0) + 14;
@@ -388,6 +388,7 @@
     select(id) {
       S.ui.sel = id; S.saveUi();
       if (S.ui.trace.on || S.ui.view === 'net' || !document.getElementById('gl')) { M.App.render(true); return; }
+      const db = document.querySelector('.ptool [data-a="detailSheet"]'); if (db) db.disabled = !id;
       if (!document.querySelector('#gl tr[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]')) reveal(id);
       U.$$('#gl tr[data-id]').forEach((tr) => { const on = tr.getAttribute('data-id') === id; tr.classList.toggle('sel', on); tr.setAttribute('aria-selected', on); });
       const gs = document.getElementById('gsel'), gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
@@ -785,6 +786,8 @@
         (net ? '' : '<button type="button" class="menuit" data-a="barStyles">Stile delle barre</button>'));
     },
     progOvf(el) { const a = el.getAttribute('data-v'); UI.closePop(); const b = document.querySelector('.ptool [data-a="' + a + '"]'); if (b) b.click(); },
+    /* comandi al tocco: apre e chiude il foglio dei dettagli */
+    detailSheet() { if (S.ui.sel) M.Panels.toggle('detail'); },
     progLegend() { const b = document.querySelector('.ptool [data-a="progMore"]'); const f = M.Views.attivita._legend; if (b && f) UI.popover(b, '<b class="pt">Legenda</b>' + f()); },
     quickLinkTgl() { S.setPref('quickLink', S.pref('quickLink') === false, { render: false }); UI.closePop(); UI.toast(S.pref('quickLink') !== false ? 'Le nuove attività della riga rapida si legano alla precedente.' : 'Le nuove attività della riga rapida non si legano.', 'info'); },
     focusMenu(el) { if (UI.popOpenFor(el)) { UI.closePop(); return; } focusMenu(el); },

@@ -57,6 +57,7 @@
       opt('Barra laterale', 'Il bordo si trascina; ' + M.Keys.label('toggleSidebar') + ' la chiude a icone', seg('sidebar.collapsed', [['false', 'Espansa'], ['true', 'Solo icone']], String(!!S.pref('sidebar.collapsed')))) +
       opt('Sottopagine a fisarmonica', 'Una sezione aperta alla volta nella barra laterale', tog('sidebar.accordion', S.pref('sidebar.accordion') !== false, 'Sottopagine a fisarmonica')) +
       opt('Livello', 'Base nasconde i campi avanzati: tipo di durata, tipo di percentuale, curve, Leve, colonne e parametri avanzati', seg('expert', [['false', 'Base'], ['true', 'Esperto']], String(!!S.pref('expert')))) +
+      opt('Comandi al tocco', 'Automatico li accende quando si usa il dito (tablet); con il mouse restano spenti', seg('interface.touch', [['auto', 'Automatico'], ['on', 'Sempre'], ['off', 'Mai']], S.pref('interface.touch') || 'auto')) +
       opt('Promemoria del backup', 'Nella campanella, se il backup è più vecchio e ci sono modifiche', seg('backup.every', [['7', '7 giorni'], ['14', '14 giorni'], ['30', '30 giorni'], ['0', 'Mai']], String(S.pref('backup.every') === undefined ? 14 : S.pref('backup.every')))) +
       opt('Vista telefono', 'Prova l\'app come sul telefono: consultazione, aggiornamento da campo e approvazioni', '<button type="button" class="btn sm" data-a="phonePreview">' + UI.ic('phone', 15) + 'Vista telefono</button>')) +
       box('Barra di stato', '<p class="help">Riga fissa in fondo alla pagina: con più celle selezionate mostra i calcoli; un clic su una voce la copia. Voci da mostrare per i numeri:</p>' +

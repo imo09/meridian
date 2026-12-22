@@ -1,8 +1,8 @@
 /* meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
-const VERSION = 'meridian-7f6d86ebb8';
+const VERSION = 'meridian-a1ea9103f4';
 const ASSETS = [
   'index.html',
-  'css/app.css?v=7df9d62b5f',
+  'css/app.css?v=df9fbf0a3f',
   'fonts/BarlowCondensed-500-latin-ext.woff2',
   'fonts/BarlowCondensed-500-latin.woff2',
   'fonts/BarlowCondensed-600-latin-ext.woff2',
@@ -63,7 +63,7 @@ const ASSETS = [
   'img/icon-maskable-512.png',
   'img/logo.svg',
   'img/maskable.svg',
-  'js/app.js?v=de6ebcdb11',
+  'js/app.js?v=a16bc64127',
   'js/assist-prompts.js?v=2c773bcfde',
   'js/assist.js?v=fbb4c88994',
   'js/brand.js?v=c2e28267fb',
@@ -90,7 +90,7 @@ const ASSETS = [
   'js/migrate.js?v=15f8a43fad',
   'js/nav.js?v=1d5e173161',
   'js/palettes.js?v=e63fe26209',
-  'js/panels.js?v=188691b32d',
+  'js/panels.js?v=4ccdde3266',
   'js/pdf.js?v=b6afab0d24',
   'js/print-layout.js?v=86f30e313c',
   'js/print-packages.js?v=20c0f7b84b',
@@ -111,7 +111,7 @@ const ASSETS = [
   'js/vendor/pdf-lib.min.js',
   'js/views/admin.js?v=5395e09a9a',
   'js/views/assistente.js?v=093b2195bb',
-  'js/views/attivita.js?v=07b4a2a0d2',
+  'js/views/attivita.js?v=de9591c60c',
   'js/views/avanzamento.js?v=b410f6e200',
   'js/views/common.js?v=8fac50b39e',
   'js/views/controllo.js?v=c10f798a7c',
@@ -119,8 +119,8 @@ const ASSETS = [
   'js/views/cronologia.js?v=5aa33e2aa5',
   'js/views/curve-editor.js?v=f2908edfbb',
   'js/views/detail.js?v=02599f1a50',
-  'js/views/impostazioni.js?v=b8b9427737',
-  'js/views/mobile.js?v=44c1d5c570',
+  'js/views/impostazioni.js?v=7404a795b8',
+  'js/views/mobile.js?v=dbd874f32d',
   'js/views/portafoglio.js?v=280718c71a',
   'js/views/reticolo.js?v=ab9ef7ad03',
   'js/views/ricerca.js?v=41adceda0e',
