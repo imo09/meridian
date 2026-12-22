@@ -1,8 +1,8 @@
 /* meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
-const VERSION = 'meridian-e901dd6384';
+const VERSION = 'meridian-624a2d7d85';
 const ASSETS = [
   'index.html',
-  'css/app.css?v=df9fbf0a3f',
+  'css/app.css?v=8a7d77fd32',
   'fonts/BarlowCondensed-500-latin-ext.woff2',
   'fonts/BarlowCondensed-500-latin.woff2',
   'fonts/BarlowCondensed-600-latin-ext.woff2',
@@ -63,7 +63,7 @@ const ASSETS = [
   'img/icon-maskable-512.png',
   'img/logo.svg',
   'img/maskable.svg',
-  'js/app.js?v=a16bc64127',
+  'js/app.js?v=3601b4de2f',
   'js/assist-prompts.js?v=2c773bcfde',
   'js/assist.js?v=fbb4c88994',
   'js/brand.js?v=c2e28267fb',
@@ -111,7 +111,7 @@ const ASSETS = [
   'js/vendor/pdf-lib.min.js',
   'js/views/admin.js?v=3d0bd67706',
   'js/views/assistente.js?v=093b2195bb',
-  'js/views/attivita.js?v=de9591c60c',
+  'js/views/attivita.js?v=71d9fdd483',
   'js/views/avanzamento.js?v=b410f6e200',
   'js/views/common.js?v=3c6ea67538',
   'js/views/controllo.js?v=c10f798a7c',

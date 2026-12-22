@@ -314,13 +314,9 @@
     return UI.legend([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => [M.L('critPath') + ' ' + x.n, VH.pathColor(x.n)])).concat([[M.L('subcrit'), VH.SUBCOLOR], [M.L('baseline') + ' ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], [M.L('loe', 'esteso'), 'var(--g-loe)'], [M.L('dataDate') + ' ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
   }
   /* il Gantt occupa l'altezza che resta nella finestra */
-  function fitHeight() {
-    const gw = document.getElementById('gw'); if (!gw || M.App.isPhone()) return;
-    const top = gw.getBoundingClientRect().top + window.scrollY;
-    const sb = document.getElementById('sbar');
-    const bottom = (sb ? sb.offsetHeight : 0) + 14;
-    gw.style.height = Math.max(300, Math.floor(window.innerHeight - top - bottom)) + 'px';
-  }
+  const fitHeight = () => M.App.fit();
+  /* larghezza della barra verticale della tabella (0 con le barre sovrapposte): il CSS la nasconde sotto il divisore e il Gantt */
+  function barWidth() { const gl = document.getElementById('gl'); if (gl) gl.parentNode.style.setProperty('--sbw', (gl.offsetWidth - gl.clientWidth) + 'px'); }
   /* pulsanti che non entrano nella riga: passano nel menu con i tre puntini */
   function toolOverflow() {
     const t = document.querySelector('.ptool'); if (!t) return;
@@ -328,7 +324,7 @@
     bs.forEach((x) => x.classList.remove('ovf'));
     for (const x of bs) { if (t.scrollWidth <= t.clientWidth + 1) break; x.classList.add('ovf'); }
   }
-  window.addEventListener('resize', () => { if (!document.getElementById('gw')) return; fitHeight(); toolOverflow(); });
+  window.addEventListener('resize', () => { if (!document.getElementById('gw')) return; barWidth(); toolOverflow(); });
 
   function traceBar(ctx, tr) {
     const t = S.ui.trace;
@@ -398,6 +394,7 @@
     after() {
       const gl = document.getElementById('gl'), gr = document.getElementById('gr');
       if (gl && gr) {
+        barWidth();
         let lock = false;
         gl.addEventListener('scroll', () => { if (lock) return; lock = true; gr.scrollTop = gl.scrollTop; lock = false; });
         gr.addEventListener('scroll', () => { if (lock) return; lock = true; gl.scrollTop = gr.scrollTop; lock = false; });
@@ -1522,17 +1519,18 @@
   /* divisore: trascinato cambia la larghezza della tabella; doppio clic: metà, solo tabella, solo Gantt */
   function splitter(gl) {
     const sp = document.getElementById('gsplit'), gw = document.getElementById('gw'); if (!sp || !gw) return;
+    const vis = () => gl.getBoundingClientRect().width - (gl.offsetWidth - gl.clientWidth); /* larghezza in vista, senza la barra coperta */
     const save = (w) => { S.setPref('tableWidth', w, { render: false }); };
     sp.addEventListener('pointerdown', (ev) => {
       if (ev.button !== 0) return; ev.preventDefault();
-      const x0 = ev.clientX, w0 = gl.getBoundingClientRect().width; let w = w0;
+      const x0 = ev.clientX, w0 = vis(); let w = w0;
       sp.classList.add('on');
       const mv = (e) => { w = U.clamp(Math.round(w0 + e.clientX - x0), 0, gw.clientWidth - 10); gl.style.setProperty('--glw', w + 'px'); };
       const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); sp.classList.remove('on'); if (Math.round(w) !== Math.round(w0)) save(Math.round(w)); };
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
     });
     sp.addEventListener('dblclick', () => {
-      const W = gw.clientWidth - 10, cur = gl.getBoundingClientRect().width;
+      const W = gw.clientWidth - 10, cur = vis();
       const w = cur < W * 0.25 ? Math.round(W / 2) : cur > W * 0.75 ? 0 : 99999;
       gl.style.setProperty('--glw', Math.min(w, W) + 'px'); save(w);
     });

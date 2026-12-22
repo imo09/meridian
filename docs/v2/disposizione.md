@@ -2,7 +2,7 @@
 
 Esito di `node tools/disposizione.js`: misure dei comandi in 44 pagine a tre formati (computer 1.366 x 768, grande 1.920 x 1.080, tocco 1.024 x 768). Regole in [revisione.md](revisione.md), sezione 5.
 
-Eseguito il 22/12/2026. **Difetti: 2413.**
+Eseguito il 22/12/2026. **Difetti: 2408.**
 
 | Controllo | Cosa conta | computer | grande | tocco |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Eseguito il 22/12/2026. **Difetti: 2413.**
 | tagliati | menu a tendina e campi troppo stretti per il loro valore | 11 | 0 | 13 |
 | larghe | tabelle più larghe della scheda senza scorrimento dichiarato | 9 | 2 | 15 |
 | barra | barra superiore più alta di 60 px | 0 | 0 | 44 |
-| scorrimento | Programma: la pagina scorre o la tabella mostra la sua barra verticale | 2 | 2 | 1 |
+| scorrimento | Programma: la pagina scorre o la tabella mostra la sua barra verticale | 0 | 0 | 0 |
 | markup | codice HTML scritto come testo | 0 | 0 | 0 |
 
 ## Per pagina (somma dei tre formati)
@@ -21,7 +21,7 @@ Eseguito il 22/12/2026. **Difetti: 2413.**
 | Pagina | altezze | campi | distanze | attaccati | tagliati | larghe | barra | scorrimento | markup |
 |---|---|---|---|---|---|---|---|---|---|
 | portafoglio | 28 | - | 9 | 3 | - | 1 | 1 | - | - |
-| programma/gantt | 18 | - | 9 | - | - | - | 1 | 5 | - |
+| programma/gantt | 18 | - | 9 | - | - | - | 1 | - | - |
 | programma/reticolo | 21 | 2 | 9 | 2 | - | - | 1 | - | - |
 | programma/schedulazione | 36 | 12 | 9 | 9 | - | 2 | 1 | - | - |
 | avanzamento/ciclo | 28 | - | 9 | 3 | - | - | 1 | - | - |
@@ -73,8 +73,6 @@ Altezze, campi e distanze dipendono dalle regole comuni del foglio di stile: il 
 |---|---|---|---|
 | computer | portafoglio | attaccati | 0 px sotto div.tw: button.btn "Nuova copia di simulazione" |
 | computer | portafoglio | larghe | 785 px in 688: Programmi correnti |
-| computer | programma/gantt | scorrimento | la pagina scorre di 26 px |
-| computer | programma/gantt | scorrimento | barra verticale della tabella in vista (15 px) |
 | computer | programma/reticolo | attaccati | 0 px sotto div: button.btn.sm "Immagine" |
 | computer | programma/schedulazione | attaccati | 0 px sotto div.logi: button.btn.sm "Aggiungi legame" |
 | computer | programma/schedulazione | attaccati | 0 px sotto div.logi: button.btn.sm "Apri" |
@@ -105,21 +103,19 @@ Altezze, campi e distanze dipendono dalle regole comuni del foglio di stile: il 
 | computer | scambio/import | attaccati | 0 px sotto div.drop: button.btn "Incolla da Excel" |
 | computer | scambio/assistente | attaccati | 0 px sotto div.as-grid: button.btn.sm "Duplica e modifica" |
 | computer | scambio/assistente | attaccati | 0 px sotto textarea.inp: label.btn "Carica un file" |
-| computer | amministrazione/utenti | tagliati | 48 px: select "Amministratore" |
-| computer | amministrazione/utenti | tagliati | 48 px: select "Controllo costi" |
-| computer | amministrazione/utenti | tagliati | 48 px: select "Capocantiere (campo)" |
-| computer | amministrazione/utenti | tagliati | 48 px: select "Sola lettura" |
-| computer | amministrazione/utenti | larghe | 682 px in 407: Permessi per ruolo i |
+| computer | amministrazione/utenti | tagliati | 53 px: select "Amministratore" |
+| computer | amministrazione/utenti | tagliati | 53 px: select "Controllo costi" |
+| computer | amministrazione/utenti | tagliati | 53 px: select "Capocantiere (campo)" |
+| computer | amministrazione/utenti | tagliati | 53 px: select "Sola lettura" |
+| computer | amministrazione/utenti | larghe | 682 px in 412: Permessi per ruolo i |
 | computer | impostazioni/lessico | attaccati | 0 px sotto p.help: button.btn.sm "Usa questo lessico per i nuo" |
 | grande | portafoglio | attaccati | 0 px sotto div.tw: button.btn "Nuova copia di simulazione" |
-| grande | programma/gantt | scorrimento | la pagina scorre di 26 px |
-| grande | programma/gantt | scorrimento | barra verticale della tabella in vista (15 px) |
 | grande | programma/reticolo | attaccati | 0 px sotto div: button.btn.sm "Immagine" |
 | grande | programma/schedulazione | attaccati | 0 px sotto div.logi: button.btn.sm "Aggiungi legame" |
 | grande | programma/schedulazione | attaccati | 0 px sotto div.logi: button.btn.sm "Apri" |
 | grande | programma/schedulazione | attaccati | 0 px sotto div.logi: a.btn.sm "Vedi scostamenti" |
 | grande | avanzamento/ciclo | attaccati | 0 px sotto dl.kv: a.btn.sm "Cambia nelle opzioni" |
-| grande | controllo/issue-rischi | larghe | 1228 px in 1193: Registro i |
+| grande | controllo/issue-rischi | larghe | 1228 px in 1205: Registro i |
 | grande | controllo/soglie | attaccati | 0 px sotto div.tw: button.btn.sm "+ Soglia" |
 | grande | stampe | attaccati | 0 px sotto div.pr-pk: button.btn.sm "Salva pacchetto..." |
 | grande | struttura/eps | attaccati | 2 px sotto div.tr: button.ibx "Aggiungi figlio" |
@@ -131,12 +127,11 @@ Altezze, campi e distanze dipendono dalle regole comuni del foglio di stile: il 
 | grande | scambio/import | attaccati | 0 px sotto div.drop: button.btn "Incolla da Excel" |
 | grande | scambio/assistente | attaccati | 0 px sotto div.as-grid: button.btn.sm "Duplica e modifica" |
 | grande | scambio/assistente | attaccati | 0 px sotto textarea.inp: label.btn "Carica un file" |
-| grande | amministrazione/utenti | larghe | 682 px in 592: Permessi per ruolo i |
+| grande | amministrazione/utenti | larghe | 682 px in 597: Permessi per ruolo i |
 | grande | impostazioni/lessico | attaccati | 0 px sotto p.help: button.btn.sm "Usa questo lessico per i nuo" |
 | tocco | portafoglio | attaccati | 0 px sotto div.tw: button.btn "Nuova copia di simulazione" |
 | tocco | portafoglio | barra | 108 px |
 | tocco | programma/gantt | barra | 108 px |
-| tocco | programma/gantt | scorrimento | la pagina scorre di 40 px |
 | tocco | programma/reticolo | barra | 108 px |
 | tocco | programma/schedulazione | attaccati | 0 px sotto div.logi: button.btn.sm "Aggiungi legame" |
 | tocco | programma/schedulazione | attaccati | 0 px sotto div.logi: button.btn.sm "Apri" |

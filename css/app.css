@@ -94,9 +94,9 @@ body.phone .pop .pop-x { width: 44px; height: 44px; }
 .band .ii { border-color: var(--warn); color: var(--band-fg); }
 
 /* struttura */
-.app { min-height: 100vh; display: flex; flex-direction: column; }
+.app { min-height: calc(100vh - var(--sbh, 0px)); display: flex; flex-direction: column; }
 .body { display: flex; flex: 1 1 auto; align-items: stretch; }
-.rail { flex: 0 0 var(--rw, 232px); width: var(--rw, 232px); background: var(--rail-bg); border-right: 1px solid var(--line); padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 10px; position: sticky; top: var(--toph, 60px); height: calc(100vh - var(--toph, 60px)); overflow-y: auto; }
+.rail { flex: 0 0 var(--rw, 232px); width: var(--rw, 232px); background: var(--rail-bg); border-right: 1px solid var(--line); padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 10px; position: sticky; top: calc(var(--toph, 60px) + var(--bandh, 0px)); height: calc(100vh - var(--toph, 60px) - var(--bandh, 0px) - var(--sbh, 0px)); overflow-y: auto; }
 .nav { display: flex; flex-direction: column; gap: 8px; }
 .nbox { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 2px 6px 6px; }
 .nbox.shut { padding-bottom: 2px; }
@@ -167,7 +167,7 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 /* zona di lavoro: contenuto, colonna di aggancio a destra, riga in basso, livello delle finestre */
 .work { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; position: relative; align-items: start; }
 .work > .main { grid-column: 1; grid-row: 1; }
-.dock-r { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: var(--toph, 60px); height: calc(100vh - var(--toph, 60px)); display: flex; z-index: 20; }
+.dock-r { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: calc(var(--toph, 60px) + var(--bandh, 0px)); height: calc(100vh - var(--toph, 60px) - var(--bandh, 0px) - var(--sbh, 0px)); display: flex; z-index: 20; }
 .dock-r:empty, .dock-b:empty { display: none; }
 .dock-b { grid-column: 1; grid-row: 2; position: sticky; bottom: 0; z-index: 20; display: flex; flex-direction: column; }
 .floats { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
@@ -406,9 +406,13 @@ body:not(.expert) .adv { display: none !important; }
 .pdot { margin-right: 6px; vertical-align: 0; background: transparent; }
 
 /* tabella e Gantt */
-.gw { display: flex; height: calc(100vh - 230px); min-height: 300px; border-bottom: 1px solid var(--line); }
-.gl { flex: 0 0 auto; width: min(var(--glw, 560px), calc(100% - 10px)); min-width: 0; overflow: auto; position: relative; }
+.gw { display: flex; min-height: 300px; overflow: hidden; border-bottom: 1px solid var(--line); }
+.gl { flex: 0 0 auto; width: calc(min(var(--glw, 560px), 100% - 10px) + var(--sbw, 0px)); min-width: 0; overflow: auto; position: relative; }
 .gr { flex: 1 1 auto; overflow: auto; background: var(--surface); }
+/* una sola barra verticale: quella della tabella (larga --sbw) finisce sotto il divisore e il Gantt; barra orizzontale sempre presente nelle due parti, così l'altezza utile è la stessa */
+#gl { overflow: scroll; margin-right: calc(-1 * var(--sbw, 0px)); scrollbar-gutter: auto; }
+#gr { overflow: scroll; }
+.gsplit, #gr { position: relative; z-index: 2; }
 .gsplit { flex: 0 0 8px; cursor: col-resize; background: var(--line-2); border-left: 1px solid var(--line); border-right: 1px solid var(--line); display: flex; align-items: center; justify-content: center; touch-action: none; }
 .gsplit i { display: block; width: 2px; height: 28px; border-left: 2px dotted var(--muted); }
 .gsplit:hover, .gsplit.on { background: var(--on-bg); }
@@ -498,7 +502,7 @@ body.busy, body.busy * { cursor: progress !important; }
 
 /* reticolo */
 .nettool { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
-.netw { position: relative; height: calc(100vh - 330px); min-height: 420px; background: var(--head); overflow: hidden; border-bottom: 1px solid var(--line); }
+.netw { position: relative; min-height: 300px; background: var(--head); overflow: hidden; border-bottom: 1px solid var(--line); }
 svg.net { display: block; cursor: grab; touch-action: none; user-select: none; }
 svg.net.drag { cursor: grabbing; }
 .nb { cursor: pointer; }
@@ -773,13 +777,14 @@ body.tablet .sbar { height: 40px; }
   .nv { justify-content: center; padding: 0; }
   .nav .cnt { position: absolute; top: 2px; right: 2px; margin: 0; padding: 0 5px; font-size: 11px; }
   .hide-sm { display: none; }
-  .gl { width: var(--glw, 52%); }
+  .gl { width: calc(var(--glw, 52%) + var(--sbw, 0px)); }
 }
 @media (max-width: 820px) {
   .main { padding: 14px 16px 40px; }
   .top { padding: 8px 12px; }
   .band { padding: 8px 12px; top: 0; position: relative; }
-  .gl { width: min(var(--glw, 300px), 46%); }
+  .rail, .dock-r { top: var(--toph, 60px); }
+  .gl { width: calc(min(var(--glw, 300px), 46%) + var(--sbw, 0px)); }
   h1 { font-size: 30px; }
 }
 
@@ -790,8 +795,9 @@ body.tablet .sbar { height: 40px; }
   .rail, .top, .band, .tool, .tracebar, .acts, .tabs, .ii, .detail, #toasts, .minimap, .nettool, .dock-r, .dock-b, .floats, .crumb { display: none !important; }
   .main { padding: 0; }
   .card { border: 0; padding: 0; break-inside: avoid; }
-  .gw { height: auto !important; display: flex; }
+  .gw { height: auto !important; display: flex; overflow: visible; }
   .gl, .gr { overflow: visible !important; height: auto !important; }
+  #gl { margin-right: 0; }
   .gt thead th { position: static; }
 }
 

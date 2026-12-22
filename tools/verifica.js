@@ -43,6 +43,13 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
   const chiuse = await misura();
   if (!chiuse || chiuse.top > 190) errori.push('programma/gantt 1280x720 - la tabella comincia a ' + (chiuse ? chiuse.top : '?') + ' px (massimo 190)');
   await page.screenshot({ path: path.join(out, 'programma_compatto.png') });
+  /* il Programma riempie la finestra e la pagina non scorre (T-113) */
+  for (const [w, h] of [[1366, 768], [1280, 720]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(300);
+    const extra = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    if (extra > 0) errori.push('programma/gantt ' + w + 'x' + h + ' - la pagina scorre di ' + extra + ' px');
+  }
   await page.click('.fbar .fold');
   await page.waitForTimeout(300);
   const aperta = await misura();

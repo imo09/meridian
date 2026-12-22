@@ -162,11 +162,24 @@
       if (M.StatusBar) M.StatusBar.attach(root);
       if (v.after) { try { v.after(); } catch (e) { console.error(e); } }
       M.Panels.after();
+      App.fit();
+      /* pannelli in basso aperti, chiusi o ridimensionati */
+      if (App._fitRo) App._fitRo.disconnect();
+      const dkb = root.querySelector('.dock-b'); if (dkb && window.ResizeObserver) { App._fitRo = new ResizeObserver(() => App.fit()); App._fitRo.observe(dkb); }
       if (M.Storage) M.Storage.fillImages(root);
       if (scr) App.restoreScroll(scr);
       App.saveState();
       if (M.Links) M.Links.flush();
       if (App._bellKeep) { App._bellKeep = false; const b = root.querySelector('[data-a="bellMenu"]'); if (b) M.A.bellMenu(b, null, true); }
+    },
+    /* il Programma riempie la finestra: altezza del Gantt o del Reticolo fino alla barra di stato, così la pagina non scorre */
+    fit() {
+      /* fasce sotto la barra superiore (anteprima, progetto di studio): barra laterale e pannelli si accorciano */
+      document.documentElement.style.setProperty('--bandh', U.sum([...document.querySelectorAll('#app .band')], (b) => b.offsetHeight) + 'px');
+      const el = document.getElementById('gw') || document.querySelector('.netw'); if (!el || App.isPhone()) return;
+      const sb = document.getElementById('sbar'), db = document.querySelector('.dock-b');
+      const sotto = (sb ? sb.offsetHeight : 0) + (db ? db.offsetHeight : 0) + 10;
+      el.style.height = Math.max(300, Math.floor(window.innerHeight - el.getBoundingClientRect().top - window.scrollY - sotto)) + 'px';
     },
     /* finestra separata (#/finestra/<id>): solo il pannello, senza barra superiore né barra laterale */
     renderSolo(root, id) {
@@ -192,7 +205,7 @@
         if (nome === 'band') { const sb = document.querySelector('[data-region="study"]'); if (sb) sb.remove(); }
         const html = nome === 'rail' ? App.rail(App.navKey(App.route())) : App[nome]();
         if (!html) { App.render(true); return; }
-        UI.closePop(); el.outerHTML = html; return;
+        UI.closePop(); el.outerHTML = html; App.fit(); return;
       }
       const v = M.Views[App.viewName()];
       if (!v || !v.regions || !v.regions[nome]) { App.render(true); return; }
@@ -658,6 +671,7 @@
   window.addEventListener('beforeunload', (ev) => { if (S.saveTimer) S.flush(); if (S.inPreview()) { ev.preventDefault(); ev.returnValue = 'Anteprima non confermata'; return 'Anteprima non confermata'; } });
   let lastPhone = null;
   let lastLand = null;
+  window.addEventListener('resize', () => App.fit());
   window.addEventListener('resize', U.debounce(() => {
     const ph = App.isPhone(), ld = App.isLandscape();
     document.body.classList.toggle('tablet', App.isTablet());
