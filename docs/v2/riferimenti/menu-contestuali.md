@@ -49,8 +49,8 @@ Aprire una destinazione porta alla schermata indicata, seleziona l'oggetto corri
 
 | Schermata | Oggetti con menu |
 |---|---|
-| Portafoglio | Progetto (Apri, Copia in BKG, Assegna baseline, Apri in...), nodo EPS (Nuovo progetto qui, Rinomina) |
-| Struttura | Nodo WBS (Nuovo figlio, Rientro, Riduci rientro, Su, Giù, Elimina, Apri in...), calendario, risorsa, codice, tavola, voce di elenco prezzi |
+| Portafoglio | Progetto, nell'albero EPS e nelle tabelle Programmi correnti e Copie e scenari, anche con il pulsante a tre punti in fondo alla riga (Apri, Apri in..., Esporta, separatore, Elimina progetto...), nodo EPS (Nuovo progetto qui, Rinomina) |
+| Struttura | Progetto in EPS e OBS (lo stesso menu del Portafoglio), nodo WBS (Nuovo figlio, Rientro, Riduci rientro, Su, Giù, Elimina, Apri in...), calendario, risorsa, codice, tavola, voce di elenco prezzi |
 | Avanzamento | Riga di inserimento (Segna iniziata, Segna finita, Apri in..., Aggiungi nota) e inserimento da campo (Approva, Respingi) |
 | Costi e ricavi | Riga di costo o di ricavo (Apri attività, Duplica, Elimina), riga di aggregazione (Apri in Gantt filtrato) |
 | Controllo | KPI (Mostra l'elenco che lo genera), issue e rischi (Modifica, Accendi o spegni, Chiudi, Elimina, Apri in...) |

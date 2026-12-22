@@ -501,6 +501,17 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <p><strong>Cosa succede</strong>: il nuovo codice compare subito nella barra in alto, nel Portafoglio e nell'Albero EPS. Le date non cambiano e non serve <kbd>F9</kbd>. La modifica si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
 <div class="box tip"><span class="lab">Buona pratica</span><p>Nel codice metti il lavoro e la <span data-term="dataDate" data-min></span> (es. ED-A_2026-10-31): nell'elenco della barra in alto si riconosce a colpo d'occhio a che punto è il programma.</p></div>
 
+<h4 id="g-portafoglio-progetti-eliminare">Eliminare un progetto</h4>
+<p><strong>Prima di cominciare</strong>: serve il ruolo Amministratore o Pianificatore. L'eliminazione non si annulla e non c'è un cestino.</p>
+<ol class="steps">
+  <li><div>Nel <span class="path">Portafoglio</span> premi i tre punti in fondo alla riga del progetto, in <strong>Programmi correnti</strong> o in <strong>Copie e scenari</strong>, oppure fai clic destro sul progetto nell'<strong>Albero EPS</strong> o in <span class="path">Struttura › EPS e OBS</span>.</div></li>
+  <li><div>Scegli <strong>Elimina progetto...</strong>.</div></li>
+  <li><div>Se il progetto ti può servire ancora, premi <strong>Scarica una copia del progetto</strong>: il file si reimporta da <a href="#g-scambio-progetto">Scambio dati</a>.</div></li>
+  <li><div>Con un programma corrente controlla <strong>Elimina anche</strong>: elenca <span data-term="baseline" data-min></span>, copie e progetti di studio nati da lui. Togli la spunta a quelli da tenere.</div></li>
+  <li><div>Scrivi il codice del progetto (per esempio ED-A_scenario+10%) e premi <strong>Elimina</strong>.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il progetto sparisce con le sue versioni e il suo registro. Se era quello aperto, meridian apre un altro programma corrente. Eliminando una <span data-term="baseline" data-min></span> in uso, i programmi che la usavano restano senza riferimento: la finestra li elenca prima. L'ultimo progetto rimasto e un progetto con un'anteprima aperta non si eliminano.</p>
+
 <h3 id="g-portafoglio-copie"><span class="n">2.3</span>Copie</h3>
 <p>Una copia è un programma completo nel nodo BKG del lavoro. Serve per provare una modifica senza toccare il programma vivo (copia di simulazione) o per fissare il programma a ogni <span data-term="cutoff" data-min></span> e confrontarlo dopo (copia datata). Le copie del lavoro aperto si leggono nel riquadro <strong>Copie e scenari</strong> del Portafoglio, con data di creazione e fine.</p>
 

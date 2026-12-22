@@ -1,8 +1,8 @@
 /* meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
-const VERSION = 'meridian-5facf3dbfc';
+const VERSION = 'meridian-d4369f99bc';
 const ASSETS = [
   'index.html',
-  'css/app.css?v=1faacbd15b',
+  'css/app.css?v=9472247e0f',
   'fonts/BarlowCondensed-500-latin-ext.woff2',
   'fonts/BarlowCondensed-500-latin.woff2',
   'fonts/BarlowCondensed-600-latin-ext.woff2',
@@ -101,7 +101,7 @@ const ASSETS = [
   'js/router.js?v=7508256e6d',
   'js/statusbar.js?v=3bf82a57b5',
   'js/storage.js?v=cf80583e2d',
-  'js/store.js?v=ddd0cf6127',
+  'js/store.js?v=f1899f3393',
   'js/theme.js?v=3b40c48c83',
   'js/transfer.js?v=60bc290e45',
   'js/ui.js?v=a2a2f4f60b',
@@ -122,14 +122,14 @@ const ASSETS = [
   'js/views/esempi.js?v=516c0ebdf7',
   'js/views/impostazioni.js?v=262828e59a',
   'js/views/mobile.js?v=dbd874f32d',
-  'js/views/portafoglio.js?v=76388575c8',
+  'js/views/portafoglio.js?v=60507caca7',
   'js/views/reticolo.js?v=394a8dd9e6',
   'js/views/ricerca.js?v=ee1678918e',
   'js/views/risorse.js?v=627e2057cd',
   'js/views/scambio.js?v=e1f1d28f19',
   'js/views/schedula.js?v=015b76d3ac',
   'js/views/stampe.js?v=a9915b3307',
-  'js/views/struttura.js?v=8ebb5b085c',
+  'js/views/struttura.js?v=12ca0a651b',
   'js/zip.js?v=2b09c67e0d',
   'manifest.webmanifest'
 ];
