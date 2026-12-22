@@ -51,8 +51,8 @@
   M.Views.assistente = {
     title: 'Assistente IA',
     render() {
-      const o = opts(); const p = S.P();
-      const head = '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Assistente IA</h1><p class="sub">Prompt pronti per il tuo assistente, con l\'estratto dei dati del progetto; la risposta si riporta qui e si applica solo dopo l\'anteprima.</p></div><div class="acts">' + UI.i('assistant') + '</div></div>';
+      const o = opts();
+      const head = UI.head({ info: 'assistant', sub: 'Prompt pronti per il tuo assistente, con l\'estratto dei dati del progetto; la risposta si riporta qui e si applica solo dopo l\'anteprima.' });
       const safe = '<div class="as-safe">' + UI.ic('lock', 18) + '<div><p><b>meridian non invia nulla a nessuno: i dati escono dal browser solo quando li copi tu. Prima di copiarli controlla cosa contengono.</b></p><label class="ck"><input type="checkbox" data-c="asOpt" data-k="noCosts"' + (o.noCosts ? ' checked' : '') + '> Togli gli importi</label> <label class="ck"><input type="checkbox" data-c="asOpt" data-k="noNames"' + (o.noNames ? ' checked' : '') + '> Togli i nomi delle persone</label></div></div>';
       return head + safe + '<div class="as-steps">' + step1() + step2() + step3() + '</div>';
     },

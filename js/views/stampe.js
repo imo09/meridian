@@ -64,7 +64,7 @@
     render() {
       const s = st(); const p = S.P();
       const mid = s.items.length ? '<ol class="pr-list" id="pr-list">' + s.items.map(itemCard).join('') + '</ol><p class="help">Trascina gli elementi per cambiarne l\'ordine. Il titolo è quello dell\'indice e del campo {titolo} del modello.</p>' : '<p class="muted">Scegli gli elementi da stampare nella colonna a sinistra' + (M.PrintPkg ? ' oppure un pacchetto' : '') + '.</p>';
-      return '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Stampe</h1><p class="sub">Scegli cosa stampare, in che ordine e con quale modello di pagina: un unico PDF con l\'indice oppure un file per elemento.</p></div></div>' +
+      return UI.head({ ey: p.code + ' - ' + (p.workName || p.name), sub: 'Scegli cosa stampare, in che ordine e con quale modello di pagina: un unico PDF con l\'indice oppure un file per elemento.' }) +
         '<div class="pr-cols"><div class="pr-l">' + leftCol() + '</div><div class="pr-m">' + UI.card('Elementi scelti (' + s.items.length + ')', mid) + '</div><div class="pr-r">' + rightCol() + '</div></div>';
     },
     after() {

@@ -51,12 +51,14 @@
       else parts.push([M.Router.label(r.mod), '#/' + r.mod]);
       if (r.sub && M.Router.subsReady(r.mod).length > 1 && r.mod !== 'impostazioni') parts.push([M.Router.label(r.mod, r.sub), '']);
       else if (r.mod === 'impostazioni' && r.sub) parts.push([M.Router.label(r.mod, r.sub), '']);
+      /* Gantt e Reticolo non hanno l'intestazione di pagina: il titolo è l'ultima voce del percorso */
+      const h1 = r.mod === 'programma' && r.sub !== 'schedulazione';
       const nav = App.navList(), i = App._idx || 0;
       const prev = i > 0 ? nav[i - 1] : null, next = nav[i + 1] || null;
       const kb = (id, d) => M.Keys.label(id) || d;
       const arrow = (dir, e, id, label) => '<button type="button" class="navb" data-a="' + id + '"' + (e ? ' title="' + label + ': ' + esc(e.title) + ' (' + esc(kb(id, '')) + ')" aria-label="' + label + ': ' + esc(e.title) + '"' : ' disabled title="' + label + ': nessuna pagina" aria-label="' + label + '"') + '>' + UI.ic(dir, 15) + '</button>';
       return '<nav class="crumb" aria-label="Percorso">' + arrow('left', prev, 'back', 'Indietro') + arrow('right', next, 'forward', 'Avanti') +
-        '<span class="cpath">' + parts.map(([t, h], k) => (k === parts.length - 1 || !h ? '<b aria-current="page">' + esc(t) + '</b>' : '<a href="' + h + '">' + esc(t) + '</a>')).join(' › ') + '</span></nav>';
+        '<span class="cpath">' + parts.map(([t, h], k) => (k === parts.length - 1 || !h ? (h1 ? '<h1 aria-current="page">' + esc(t) + '</h1>' : '<b aria-current="page">' + esc(t) + '</b>') : '<a href="' + h + '">' + esc(t) + '</a>')).join(' › ') + '</span></nav>';
     },
     /* cronologia della scheda: elenco { idx, title } in sessionStorage, indice corrente in App._idx */
     navList() { try { return JSON.parse(sessionStorage.getItem('meridian.nav') || '[]'); } catch (e) { return []; } },
@@ -483,6 +485,7 @@
         '<hr><button type="button" class="menuit" data-a="info" data-info="dataDate">Cos\'è la ' + esc(M.Lex.low(M.L('dataDate'))) + '</button>');
     },
     /* sotto i 1.280 px guida e impostazioni (e, sotto i 900, la Cronologia) stanno nel menu con i tre punti */
+    headMore(el) { UI.headMore(el); },
     topMore(el) {
       if (UI.popOpenFor(el)) { UI.closePop(); return; }
       const off = ['portafoglio', 'impostazioni'].includes(App.route().mod);

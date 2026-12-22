@@ -163,7 +163,7 @@
         subs.map((k) => '<a href="#/impostazioni/' + k + '" class="' + (k === sec ? 'on' : '') + '"' + (k === sec ? ' aria-current="page"' : '') + '>' + UI.ic(ICONS[k] || 'cog', 16) + esc(M.Router.label('impostazioni', k)) + '</a>').join('') +
         (adm ? '<p class="sgl">Amministrazione</p>' + [['calcolo', 'clock'], ['utenti', 'users'], ['dati', 'exchange']].map(([k, ic]) => '<a href="#/amministrazione/' + k + '">' + UI.ic(ic, 16) + esc(M.Router.label('amministrazione', k)) + '<span class="ext">' + UI.ic('chevR', 12) + '</span></a>').join('') : '') + '</nav>';
       const body = ({ aspetto, interfaccia, scorciatoie, gesti, guida, lessico }[sec] || aspetto)();
-      return '<div class="head"><div><h1>Impostazioni</h1><p class="sub">' + esc(DESC[sec] || '') + '</p></div></div><div class="setw">' + nav + '<div class="setm"><h2 class="h3">' + esc(M.Router.label('impostazioni', sec)) + '</h2>' + body + '</div></div>';
+      return UI.head({ title: M.Router.label('impostazioni', sec), sub: esc(DESC[sec] || '') }) + '<div class="setw">' + nav + '<div class="setm">' + body + '</div></div>';
     },
     after() {
       /* ordine dei moduli: trascinamento nell'elenco */

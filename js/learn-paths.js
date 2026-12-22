@@ -58,7 +58,7 @@
       {
         title: 'Scrivi la {wbs}',
         concept: 'La {wbs|esteso} divide il lavoro in parti da controllare una per una: fasi, zone o lotti. Ogni voce prende date e costi dalle attività che contiene.',
-        action: 'Premi + Nodo e scrivi il nome al posto di Nuovo nodo. Prima di ogni voce nuova premi il codice della radice, così le voci restano allo stesso livello. Scrivine da 3 a 5, per esempio le fasi del lavoro.',
+        action: 'Premi Aggiungi nodo e scrivi il nome al posto di Nuovo nodo. Prima di ogni voce nuova premi il codice della radice, così le voci restano allo stesso livello. Scrivine da 3 a 5, per esempio le fasi del lavoro.',
         hint: 'Apri Struttura › {project} e {wbs}: il riquadro {wbs} è a destra.',
         route: 'struttura/wbs',
         target: () => { const b = q('[data-a="wbsAdd"]'); return b ? b.closest('.card') : null; },

@@ -330,6 +330,21 @@
 
   /* elementi ricorrenti */
   UI.chip = (txt, cls) => '<span class="chip ' + (cls || 'info') + '">' + esc(txt) + '</span>';
+  /* intestazione di pagina, uguale in tutte le viste: { ey, title, info, sub, acts, more }. Senza title vale il nome della sottopagina,
+     senza ey "modulo - codice del progetto" (solo il modulo in Configurazione). sub e acts sono HTML; more: voci del menu Altro { a, t, ic } */
+  UI.head = (o) => {
+    const r = M.App.route(), bx = M.Nav.BOXES.find((b) => b.items.some(([m]) => m === r.mod));
+    const ey = o.ey || M.Router.label(r.mod) + (bx && bx.id !== 'config' ? ' - ' + M.Store.P().code : '');
+    const more = o.more && o.more.length ? '<button type="button" class="ib" data-a="headMore" data-m="' + esc(JSON.stringify(o.more)) + '" aria-haspopup="menu" title="Altro" aria-label="Altre azioni della pagina">' + UI.ic('more', 17) + '</button>' : '';
+    return '<div class="head"><div class="ht"><p class="ey">' + esc(ey) + '</p><div class="h1r"><h1>' + esc(o.title || M.Router.label(r.mod, r.sub)) + '</h1>' + (o.info ? UI.i(o.info) : '') + '</div>' + (o.sub ? '<p class="sub">' + o.sub + '</p>' : '') + '</div>' +
+      (more || o.acts ? '<div class="acts">' + more + (o.acts || '') + '</div>' : '') + '</div>';
+  };
+  /* menu Altro dell'intestazione: si chiude prima di eseguire la voce scelta */
+  UI.headMore = function (el) {
+    if (UI.popOpenFor(el)) { UI.closePop(); return; }
+    UI.popover(el, '<b class="pt">Altro</b>' + JSON.parse(el.getAttribute('data-m')).map((x) => '<button type="button" class="menuit" data-a="' + esc(x.a) + '"><span>' + esc(x.t) + '</span>' + (x.ic ? UI.ic(x.ic, 16) : '') + '</button>').join(''), 'menu');
+    popEl.addEventListener('click', (ev) => { if (ev.target.closest('.menuit')) UI.closePop(); });
+  };
   UI.card = (title, body, o) => { o = o || {}; return '<section class="card ' + (o.cls || '') + '"' + (o.style ? ' style="' + o.style + '"' : '') + (o.id ? ' id="' + o.id + '"' : '') + '>' + (title ? '<div class="card-h"><h2>' + esc(title) + (o.info ? ' ' + UI.i(o.info) : '') + '</h2>' + (o.tools ? '<div class="tools">' + o.tools + '</div>' : '') + '</div>' : '') + body + '</section>'; };
   UI.kpi = (label, val, sub, cls, info) => '<div class="kpi"><p class="ey">' + esc(label) + (info ? ' ' + UI.i(info) : '') + '</p><div class="v ' + (cls || '') + '">' + val + '</div>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>';
   /* o.empty: testo della tabella vuota; o.emptyHtml: lo stesso già in HTML (termini con spiegazione) */

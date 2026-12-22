@@ -86,5 +86,5 @@ Altezze, campi e distanze dipendono dalle regole comuni del foglio di stile: il 
 | tocco | struttura/tavole | tagliati | 29 px: campo "Schema impianto meccanic" |
 | tocco | struttura/tavole | tagliati | 29 px: campo "Schema impianto elettric" |
 | tocco | struttura/tavole | tagliati | 29 px: campo "Sistemazioni esterne" |
-| tocco | struttura/tavole | larghe | 879 px in 874: Registro tavole - ED-A_2026-10-31 i |
+| tocco | struttura/tavole | larghe | 879 px in 874: tabella |
 | tocco | impostazioni/lessico | larghe | 667 px in 618: tabella |

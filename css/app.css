@@ -26,7 +26,7 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 var(--f-b); }
 a { color: var(--primary); } a:hover { color: var(--primary-hover); }
 button { font: inherit; color: inherit; }
-h1 { font: 700 32px/1 var(--f-d); margin: 0; }
+h1 { font: 700 var(--t7)/1 var(--f-d); margin: 0; }
 h2 { font: 600 22px/1.1 var(--f-d); margin: 0; }
 .h3 { font: 600 17px/1.2 var(--f-d); margin: 16px 0 8px; letter-spacing: .02em; }
 .mono { font-family: var(--f-m); font-size: .9em; }
@@ -186,7 +186,8 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .nfavdrop { position: absolute; left: 0; right: 0; top: 0; z-index: 4; box-shadow: 0 4px 12px rgba(0, 0, 0, .12); display: flex; align-items: center; gap: 6px; justify-content: center; min-height: 44px; font-size: 13px; color: var(--muted); border-style: dashed; }
 .nbox.over { border-color: var(--bar); background: var(--on-bg); color: var(--on-fg); }
 .crumb { display: flex; align-items: center; gap: 4px; margin: -8px 0 -6px; font-size: 12.5px; color: var(--muted); }
-.crumb b { color: var(--fg); font-weight: 600; }
+.crumb :is(b, h1) { color: var(--fg); font-weight: 600; }
+.crumb h1 { display: inline; font: inherit; font-weight: 600; }
 .crumb .cpath { margin-left: 8px; }
 .crumb .cpath a { color: var(--muted); text-decoration: none; }
 .crumb .cpath a:hover { color: var(--fg); text-decoration: underline; }
@@ -263,7 +264,11 @@ body.presize-b, body.presize-b * { cursor: row-resize !important; user-select: n
 body.pmoving, body.pmoving * { user-select: none; }
 .main { flex: 1 1 auto; min-width: 0; padding: 20px 24px 48px; display: flex; flex-direction: column; gap: 16px; }
 .main:focus { outline: none; }
-.head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; justify-content: space-between; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4); min-height: 52px; }
+.head .ht { min-width: 0; }
+.head .h1r { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s1); }
+.head .acts { flex: none; flex-wrap: nowrap; }
+@media (max-width: 1180px) { .head { flex-wrap: wrap; } .head .acts { flex: 0 1 auto; flex-wrap: wrap; } }
 .acts { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 /* comandi sotto una tabella, un elenco o un testo: staccati di 12 px */
 :is(.tw, table, ul, ol, dl, textarea, p, .drop, .tags, .list, .logi, .as-grid, .tree) + :is(.acts, .btn, .btn-p, .btn-d) { margin-top: var(--s3); }
@@ -835,7 +840,6 @@ body.tablet .sbar { height: 40px; }
   .band { padding: 8px 12px; top: 0; position: relative; }
   .rail, .dock-r { top: var(--toph, 60px); }
   .gl { width: calc(min(var(--glw, 300px), 46%) + var(--sbw, 0px)); }
-  h1 { font-size: 30px; }
 }
 
 /* stampa: PDF delle viste */
@@ -861,7 +865,6 @@ body.tablet .sbar { height: 40px; }
 .setnav .sgl { font: 600 12px var(--f-c); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 10px 4px; }
 .setnav .ext { margin-left: auto; display: inline-flex; color: var(--muted); }
 .setm { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-.setm > .h3 { margin: 0; }
 .sgrid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: 14px; align-items: start; }
 .sbox { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r3); padding: 12px 16px; }
 .sbox .bt { font: 600 13px var(--f-c); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
@@ -1014,7 +1017,7 @@ g.flash rect { stroke: var(--bar); stroke-width: 3; }
 .main:has(> .ptool) > .crumb [data-a="forward"], .main:has(> .ptool) > .crumb .cpath a { display: none; }
 .main:has(> .ptool) > .crumb .navb { width: 28px; height: 28px; }
 .main:has(> .ptool) > .crumb .cpath { font-size: 0; margin-left: 4px; }
-.main:has(> .ptool) > .crumb b { font-size: 14px; }
+.main:has(> .ptool) > .crumb :is(b, h1) { font-size: 14px; }
 .main:has(> .ptool) > :not(.crumb):not(.ptool) { flex: 1 0 100%; min-width: 0; }
 .ptool + .prog { border-top-left-radius: 0; border-top-right-radius: 0; }
 .ptool { flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; height: 44px; padding: 0 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-width: 1px 1px 0 0; border-radius: 0 var(--r3) 0 0; }

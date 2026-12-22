@@ -32,6 +32,9 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
     await page.goto(BASE + '#/' + r);
     await page.reload();
     await page.waitForTimeout(700);
+    /* un solo titolo per pagina, uguale all'ultima voce del percorso (T-118) */
+    const tit = await page.evaluate(() => ({ h: [...document.querySelectorAll('h1')].map((x) => x.textContent.trim()), p: ((document.querySelector('.crumb [aria-current="page"]') || {}).textContent || '').trim() }));
+    if (tit.h.length !== 1 || tit.h[0] !== tit.p) errori.push(r + ' - titolo di pagina "' + tit.h.join('", "') + '", percorso "' + tit.p + '"');
     await page.screenshot({ path: path.join(out, r.replace(/\//g, '_') + '.png') });
   }
   /* Programma compatto (T-104, T-114): a 1.280 x 720 i comandi stanno su una riga e la tabella comincia entro 140 px */
