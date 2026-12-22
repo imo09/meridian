@@ -277,11 +277,12 @@ Correzioni nate dalla revisione dell'app. Cosa è stato trovato e perché: [revi
 - **Backlog**: REV-12.
 - **Obiettivo**: come T-120, per Costi e ricavi, Risorse e Stampe.
 - **Prima leggi**: mock tavole 4 e 5; `js/views/costi.js`, `js/views/risorse.js`, `js/views/stampe.js`; righe di queste pagine in `docs/v2/disposizione.md`.
-- **File**: modifica `js/views/costi.js`, `js/views/risorse.js`, `js/views/stampe.js`, `css/app.css`.
+- **File**: modifica `js/views/costi.js`, `js/views/risorse.js`, `js/views/stampe.js`, `js/print-templates.js` e `guida/index.html` (passo 4), `css/app.css`.
 - **Passi**:
   1. **Costi e ricavi**: i riquadri in alto usano la stessa struttura a tre fasce di T-120 e sono alti uguali in ogni sottopagina; i segmenti (WBS, Impresa, Materiale...) alti 36 px; in Contratto e varianti importi a destra con la virgola, cestino nella colonna `ra`.
   2. **Risorse**: righe dell'elenco RBS alte 36 px con la pillola "Sovrallocata" allineata a destra; Anagrafica in griglia (mock tavola 4); "Tutte le risorse in Struttura" come pulsante discreto nell'intestazione della scheda.
   3. **Stampe**: tre colonne `300px minmax(0, 1fr) 340px`; "Modifica modello", "Nuovo modello" e "Tutti i modelli" in una sola riga `.acts`; "Salva pacchetto" e "Salva come nuovo" in `.acts` sotto l'elenco; le righe degli elementi stampabili alte 32 px con casella e testo allineati.
+  4. Residuo di B27: nell'editor dei modelli di stampa (`js/print-templates.js`) i comandi "+ Testo", "+ Immagine" e "+ Logo meridian" diventano "Aggiungi testo", "Aggiungi immagine" e "Aggiungi logo meridian" con l'icona `plus`, e la prima voce del menu "+ campo" diventa "Aggiungi campo", come nel resto dell'app dopo T-118. Aggiorna gli stessi nomi in `guida/index.html`, nei paragrafi sui modelli di pagina.
 - **Verifica**: `node tools/disposizione.js` per le dieci pagine: tutti i controlli a 0; un PDF del Report mensile si genera ancora (`21-pacchetti.js` superato).
 - **Commit**: `Riordina Costi e ricavi, Risorse e Stampe secondo le misure comuni`.
 
@@ -338,13 +339,14 @@ Correzioni nate dalla revisione dell'app. Cosa è stato trovato e perché: [revi
 - **Backlog**: REV-15.
 - **Obiettivo**: da 700 a 1.180 px l'app ha la stessa struttura del computer (mock tavola 8): barra laterale a una colonna di icone, tabella e Gantt affiancati, foglio Dettagli ordinato.
 - **Prima leggi**: mock tavola 8; `css/app.css` (blocchi `@media (max-width: 1180px)` e `@media (max-width: 820px)`, regole `.rail`, `.nbox`, `.nboxh`, `.nv`, `.psheet`, `.dpanel`); `js/app.js` (`rail`); `js/panels.js` (`sheetHtml`); `js/views/detail.js` (colonne del pannello); `js/views/mobile.js` (scheda Programma).
-- **File**: modifica `css/app.css`, `js/app.js`, `js/panels.js`, `js/views/detail.js`, `js/views/mobile.js`, `tools/verifica.js`.
+- **File**: modifica `css/app.css`, `js/app.js`, `js/panels.js`, `js/views/detail.js`, `js/views/mobile.js`, `js/views/ricerca.js` (passo 6), `tools/verifica.js`, `tools/test/casi/30-trasversali.js` (passo 6).
 - **Passi**:
   1. Barra laterale sotto i 1.181 px: una colonna da 56 px; i riquadri perdono bordo e sfondo; le intestazioni dei riquadri (con la freccia) non si disegnano, al loro posto una linea di 1 px; ogni voce è un quadrato da 44 px con icona al centro, `title` con il nome e pallino del conteggio in alto a destra.
   2. Programma fino a 820 px: tabella larga al massimo il 46% con le prime tre colonne del Focus in vista (le altre scorrono), Gantt a destra.
   3. Foglio Dettagli (tocco): in alto titolo dell'attività con la pillola di stato, le schede come segmento, la X; contenuto in colonne da almeno 220 px che vanno a capo; il riquadro "Perché è qui" è l'ultima colonna e non copre i campi (errore E-15).
   4. Telefono, scheda Programma: sopra l'elenco la fascia "Sul telefono il programma si consulta. Per aggiornare l'avanzamento vai su Avanzamento.", con Avanzamento come collegamento alla scheda.
   5. `tools/verifica.js`, formato tablet: nel Programma `#gl` e `#gr` hanno lo stesso bordo superiore e `#gl` finisce dove comincia il divisore.
+  6. Residuo di B27: nella ricerca (`js/views/ricerca.js`) Invio premuto entro 120 ms dall'ultima lettera non sceglie nulla, perché l'elenco non è ancora aggiornato. Invio aggiorna subito l'elenco con il testo scritto e apre il primo risultato; l'attesa mentre si scrive resta. Aggiungi un test in `30-trasversali.js`: testo scritto e Invio immediato aprono l'attività cercata.
 - **Non fare**: non cambiare le quattro schede del telefono né il modulo da campo.
 - **Verifica**: `node tools/verifica.js` 0 errori; `node tools/disposizione.js`: nel formato tocco `barra`, `larghe`, `tagliati` e `scorrimento` a 0; immagini `tablet_programma_gantt`, `tablet_struttura_tavole`, `tablet_avanzamento_inserimento`, `telefono_programma` guardate.
 - **Commit**: `Allinea tablet e finestre strette alla struttura del computer`.
@@ -361,7 +363,7 @@ Correzioni nate dalla revisione dell'app. Cosa è stato trovato e perché: [revi
   3. In `tools/collaudo.js` aggiungi a `COMANDI`, dopo `scenari`: `['disposizione', 'node tools/disposizione.js --obbligatorio', 'altezze, distanze e larghezze dei comandi in ogni pagina']` e `['clic', 'node tools/clic.js --obbligatorio', 'ogni comando di ogni pagina senza errori']`.
   4. Backlog: sposta le voci REV della sezione 5 nella sezione 2 come area "REV - Revisione" e, per ognuna, aggiungi in `copertura.md` la riga con i controlli che la coprono (`tools/disposizione.js#<nome del controllo>`, `tools/clic.js#...`, i test 35 e 36, i test aggiunti in 10, 14, 16, 27). `node tools/copertura.js` senza problemi.
   5. Prove reali: in `verifiche-reali.md` e nella pagina `verifiche-reali.html` aggiorna i testi che citano comandi cambiati e aggiungi tre prove: Programma con una sola barra verticale su Windows con il mouse; finestra da 1.000 px con il mouse (si modifica come a tutto schermo); galleria degli esempi e eliminazione di un progetto.
-  6. Guida: aggiorna i paragrafi e le immagini che mostrano barra superiore, Programma e intestazioni (come sono state fatte: riga di T-78 nel diario); `23-ancore.js` superato.
+  6. Guida: aggiorna i paragrafi e le immagini che mostrano barra superiore, Programma e intestazioni (come sono state fatte: riga di T-78 nel diario); `23-ancore.js` superato. Residuo di B27: vanno rifatte tutte le immagini di `guida/img/` in cui si vede la barra superiore, che è ancora quella di prima di T-117.
   7. `python3 tools/build.py`, `node tools/collaudo.js` tutto positivo, commit di fase, richiesta di unione da `v2` a `main` con il titolo `Fase 10: revisione di funzionamento e interfaccia`.
 - **Verifica**: `docs/v2/collaudo.md` tutto positivo con i dieci comandi; `docs/v2/disposizione.md` con "Difetti: 0".
 - **Commit**: `Rende obbligatori i controlli della revisione` e poi `Fase 10: revisione di funzionamento e interfaccia`.
