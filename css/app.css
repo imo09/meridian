@@ -356,6 +356,19 @@ button:disabled, .btn[disabled] { opacity: .5; cursor: not-allowed; }
 .wch span { color: var(--muted); font-size: 13px; }
 .wch:hover, .wch:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 0; }
 .wch:first-child { border-color: var(--accent); }
+/* galleria dei progetti di esempio (T-123) */
+.exg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); margin-top: var(--s3); }
+.ex { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface); }
+.ex h3, .ex p { margin: 0; }
+.ex p { color: var(--muted); font-size: var(--t2); }
+.ex .acts { margin-top: auto; padding-top: var(--s1); }
+.exm { position: relative; height: 52px; border-radius: var(--r2); background: var(--head); overflow: hidden; }
+.exm i { position: absolute; height: 8px; border-radius: 2px; background: var(--g-remaining); }
+.exm i.c { background: var(--g-crit-1); }
+.exm .e0 { top: 8px; }
+.exm .e1 { top: 22px; }
+.exm .e2 { top: 36px; }
+@media (max-width: 699px) { .exg { grid-template-columns: 1fr; } }
 @media (max-width: 699px) { .welc { grid-template-columns: 1fr; } }
 /* termini del lessico: in Completa sottolineati a puntini e cliccabili, negli altri livelli nome esteso al passaggio del mouse */
 .term { display: inline; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }

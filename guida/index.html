@@ -252,6 +252,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <ol class="steps">
   <li><div>Apri l'indirizzo di meridian nel browser.</div></li>
   <li><div>Al primo avvio meridian prepara i dati dimostrativi (ED-A, PK-B, VA-C) e apre il <span class="path">Portafoglio</span>.</div></li>
+  <li><div>Per guardare un progetto già fatto, nella finestra <strong>Benvenuto in meridian</strong> premi <strong>Esplora un progetto di esempio</strong>: si apre la galleria con villetta, polo scolastico, software e convegno (vedi <a href="#g-portafoglio-progetti-esempi">2.2</a>).</div></li>
   <li><div>Usa la barra laterale per passare da un modulo all'altro: <strong>Progetto aperto</strong> raccoglie Programma, Avanzamento, Controllo, Costi e ricavi e Risorse; <strong>Configurazione</strong> raccoglie Struttura, Scambio dati e Amministrazione.</div></li>
   <li><div>Per le preferenze personali premi l'icona a ingranaggio <strong>Impostazioni</strong> nella barra superiore, oppure <kbd>Ctrl+,</kbd>.</div></li>
 </ol>
@@ -479,6 +480,16 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Da qualunque pagina premi il codice nella barra in alto (Cambia progetto) e scegli una voce tra Aperti di recente, Programmi correnti, Copie e scenari (BKG) e Baseline (BASE).</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: tutte le pagine di Programma, Avanzamento, Controllo, Costi e ricavi e Risorse mostrano il programma aperto. La selezione e l'elenco delle modifiche da annullare ripartono da zero.</p>
+
+<h4 id="g-portafoglio-progetti-esempi">Caricare un progetto di esempio</h4>
+<p><strong>Prima di cominciare</strong>: serve un ruolo che può modificare la struttura. I progetti di esempio si aggiungono ai tuoi e non li cambiano.</p>
+<ol class="steps">
+  <li><div>Apri <span class="path">Portafoglio</span> e premi <strong>Esempi</strong>. La stessa galleria si apre dalla finestra di benvenuto e da <span class="path">Amministrazione › Dati e backup</span>, con <strong>Apri la galleria</strong>.</div></li>
+  <li><div>Scegli l'esempio: <strong>Villetta bifamiliare</strong> (25 attività, il più semplice), <strong>Polo scolastico</strong> (800), <strong>Piattaforma gestionale web</strong> (150) o <strong>Convegno nazionale</strong> (60). Con il livello Esperto ci sono anche il progetto di riferimento e quello da 3.000 attività.</div></li>
+  <li><div>Premi <strong>Carica</strong>: sulla scheda compare <strong>caricato</strong>.</div></li>
+  <li><div>Premi <strong>Apri</strong> per andare al Gantt dell'esempio.</div></li>
+</ol>
+<p><strong>Cosa succede</strong>: il progetto entra nel ramo EPS <strong>Esempi</strong>, con la sua <span data-term="baseline" data-min></span> e l'avanzamento già inserito. Per toglierlo riapri la galleria e premi <strong>Togli</strong>: se ne vanno anche la <span data-term="baseline" data-min></span> e le copie fatte da quell'esempio, gli altri progetti restano.</p>
 
 <h4 id="g-portafoglio-progetti-rinominare">Rinominare un programma</h4>
 <p><strong>Prima di cominciare</strong>: apri il programma da rinominare.</p>
@@ -2203,6 +2214,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <tr><td>Backup</td><td>Ogni ruolo</td></tr>
 <tr><td>Ripristina</td><td>Solo Amministratore</td></tr>
 <tr><td>Ripristina demo</td><td>Solo Amministratore</td></tr>
+<tr><td>Apri la galleria (progetti di esempio)</td><td>Ogni ruolo; Carica e Togli solo Amministratore e Pianificatore</td></tr>
 <tr><td>Richiedi di nuovo (archiviazione protetta)</td><td>Ogni ruolo</td></tr>
 </tbody></table></div>
 

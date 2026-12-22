@@ -19,11 +19,11 @@
       T.eq(M.Store.db.activeProject, p.id);
     });
   });
-  T.test('collaudo: install mette i cinque progetti nel ramo EPS Collaudo, remove li toglie e lascia gli altri', () => {
+  T.test('collaudo: install mette i cinque progetti nel ramo EPS Esempi, remove li toglie e lascia gli altri', () => {
     const S = M.Store, prima = S.db.projects.length;
     const ps = M.Collaudo.install();
     T.eq(ps.map((p) => p.epsId), ['eK_c', 'eK_c', 'eK_c', 'eK_c', 'eK_c']);
-    T.ok(S.db.eps.some((e) => e.id === 'eK' && e.name === 'Collaudo'), 'ramo EPS');
+    T.ok(S.db.eps.some((e) => e.id === 'eK' && e.name === 'Esempi'), 'ramo EPS');
     T.ok(S.db.projects.some((p) => p.kind === 'studio' && p.studyOf === 'pK-polo' && p.assumptions.length), 'progetto di studio del Polo');
     const polo = S.proj('pK-polo');
     T.eq(polo.periodHistory.length, 3); T.ok(polo.activities.some((a) => a.susp) && polo.activities.some((a) => a.splitFrom), 'sospensione e attività divisa');
@@ -33,5 +33,29 @@
     T.eq(S.db.projects.length, prima);
     T.ok(!S.db.eps.some((e) => e.id === 'eK'), 'ramo tolto');
     T.ok(!S.db.calendars.some((c) => c.collaudo), 'calendari del collaudo tolti');
+  });
+  T.test('esempi: la villetta ha almeno 20 attività, lessico costruzioni, baseline e avanzamento coerente; si toglie da sola', () => {
+    const S = M.Store, prima = S.db.projects.length;
+    T.eq(M.Collaudo.ESEMPI, ['villetta', 'polo', 'software', 'convegno']);
+    T.ok(M.Collaudo.ESEMPI.concat(M.Collaudo.ESPERTO).every((id) => M.Collaudo.INFO[id] && M.Collaudo.NAMES[id]), 'dati della galleria');
+    T.ok(!M.Collaudo.IDS.includes('villetta'), 'fuori dall\'elenco del collaudo');
+    const [p, conv] = M.Collaudo.install(['villetta', 'convegno']);
+    const acts = p.activities.filter((a) => a.type === 'task');
+    T.eq(acts.length, M.Collaudo.INFO.villetta.n); T.ok(acts.length >= 20, 'almeno 20 attività');
+    T.eq([p.esempio, p.lexicon.base, p.wbs.length, p.priceList.length], ['villetta', 'cos', 6, 15]);
+    T.ok(p.sched.ok && !(p.sched.log || []).some((l) => l.lvl === 'err'), 'si schedula senza errori');
+    const bl = S.baseline(p); T.ok(bl && bl.sched.ok && bl.esempio === 'villetta', 'baseline');
+    const U = M.U, d0 = U.dnOf(p.plannedStart), quota = (U.dnOf(p.dataDate) - d0) / (bl.sched.finishDay - d0);
+    T.ok(quota > 0.27 && quota < 0.4, 'data date a circa un terzo della durata: ' + quota);
+    T.ok(acts.some((a) => a.af) && acts.some((a) => a.as && !a.af) && acts.some((a) => !a.as), 'attività finite, in corso e da iniziare');
+    T.ok(acts.every((a) => (!a.as || a.as <= p.dataDate) && (!a.af || a.af <= p.dataDate)), 'date reali entro la data date');
+    const cal = S.db.calendars.length, n = M.Collaudo.remove(S.db, ['villetta']);
+    T.eq(n, 2, 'la villetta e la sua baseline');
+    T.ok(!M.Collaudo.loaded('villetta') && M.Collaudo.loaded('convegno') === conv, 'il convegno resta');
+    T.eq(S.db.calendars.length, cal, 'i dati comuni restano finché c\'è un esempio');
+    T.ok(S.db.eps.some((e) => e.id === 'eK'), 'il ramo Esempi resta');
+    M.Collaudo.remove(S.db, ['convegno']);
+    T.eq(S.db.projects.length, prima);
+    T.ok(!S.db.eps.some((e) => e.id === 'eK') && !S.db.calendars.some((c) => c.collaudo), 'con l\'ultimo esempio se ne vanno il ramo e i dati comuni');
   });
 })();

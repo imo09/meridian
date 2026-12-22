@@ -53,7 +53,7 @@
       const pending = (act.progress || []).filter((x) => x.status === 'Inviato').length;
       const copies = S.projects((p) => p.status === 'BKG' && p.work === act.work);
       const totalBAC = U.sum(curr, (x) => x.e.BAC), totalEAC = U.sum(curr, (x) => x.e.EAC);
-      return UI.head({ ey: 'Enterprise', info: 'portfolio', sub: 'Programmi correnti di tutti i lavori, letti dal nodo CURR di ogni ramo EPS.', acts: '<button type="button" class="btn" data-a="newEps">Nuovo nodo EPS</button><button type="button" class="btn-p" data-a="newProject">' + UI.ic('plus', 16) + 'Nuovo progetto</button>' }) +
+      return UI.head({ ey: 'Enterprise', info: 'portfolio', sub: 'Programmi correnti di tutti i lavori, letti dal nodo CURR di ogni ramo EPS.', acts: '<button type="button" class="btn" data-a="exGallery">Esempi</button><button type="button" class="btn" data-a="newEps">Nuovo nodo EPS</button><button type="button" class="btn-p" data-a="newProject">' + UI.ic('plus', 16) + 'Nuovo progetto</button>' }) +
         '<div class="kpis">' + UI.kpi('Progetti correnti', String(curr.length), 'uno per lavoro, nodo CURR') +
         UI.kpi('Peggior scostamento fine', worst ? M.Links.num(U.signed(worst.varF) + ' g', 'varFine', worst.p.id) : '-', worst ? esc(worst.p.workName || worst.p.name) + ', rispetto a ' + esc(worst.bl ? worst.bl.code : '') : '', worst && worst.varF < 0 ? 'neg' : '') +
         UI.kpi(L('issue') + ' da chiudere', M.Links.num(String(issues), 'iss'), fromTh + ' generati dalle soglie') +

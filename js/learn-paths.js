@@ -348,11 +348,10 @@
     const pal = S.pref('palette') || 'meridiana';
     const seg = (act, opts, val) => '<span class="seg" role="radiogroup">' + opts.map(([v, t]) => '<button type="button" role="radio" aria-checked="' + (v === val) + '" class="' + (v === val ? 'on' : '') + '" data-a="' + act + '" data-v="' + esc(v) + '">' + esc(t) + '</button>').join('') + '</span>';
     const ch = (k, t, d) => '<button type="button" class="wch" data-a="welcomePick" data-k="' + k + '"><b>' + esc(t) + '</b><span>' + esc(d) + '</span></button>';
-    const demo = S.proj(S.db.activeProject);
     return '<p>meridian pianifica e controlla i lavori direttamente nel browser. Come vuoi cominciare?</p>' +
       '<div class="welc">' +
       ch('plan', 'Crea il tuo primo piano', 'Percorso guidato di circa 15 minuti: un piano vero da zero, un concetto a ogni passo.') +
-      ch('demo', 'Esplora il progetto di esempio', 'Apri il Gantt di ' + (demo ? demo.code : 'ED-A') + ', con avanzamento, costi e rischi già inseriti.') +
+      ch('demo', 'Esplora un progetto di esempio', 'Scegli dalla galleria una villetta, un polo scolastico, un software o un convegno, già pronti da leggere e modificare.') +
       ch('free', 'Inizia libero', 'Vai al Portafoglio. I percorsi guidati restano in Impostazioni › Guida.') + '</div>' +
       '<div class="opt"><span class="ol">Lessico<small>Le parole dei termini tecnici, per i nuovi progetti e per quello aperto</small></span><span class="oc">' + seg('welcomeLex', M.Lex.BASES, lx.base) + '</span></div>' +
       '<div class="opt"><span class="ol">Palette<small>I colori dell\'interfaccia; si cambiano anche in Impostazioni › Aspetto</small></span><span class="oc">' + seg('welcomePal', Object.keys(M.Palettes.list).map((k) => [k, M.Palettes.list[k].name]), pal) + '</span></div>';
@@ -382,7 +381,7 @@
       const k = el.getAttribute('data-k');
       UI.closeModal();
       if (k === 'plan') M.Learn.start('primo-piano');
-      else if (k === 'demo') M.App.go('programma', 'gantt');
+      else if (k === 'demo') { M.App.go('portafoglio'); M.Views.esempi.open(); }
       else M.App.go('portafoglio');
     },
     welcomeLex(el) {

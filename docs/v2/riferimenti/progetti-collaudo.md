@@ -1,11 +1,11 @@
 # Riferimento - progetti di collaudo
 
-Cinque progetti usati dai controlli finali obbligatori (T-94 ... T-97) e dalle prove a mano (T-90), più il progetto da 3.000 attività per le prestazioni (T-86). Tutti si caricano in Amministrazione › Dati › "Carica i progetti di collaudo" e nei test con `T.carica('<id>')`.
+Cinque progetti usati dai controlli finali obbligatori (T-94 ... T-97) e dalle prove a mano (T-90), più il progetto da 3.000 attività per le prestazioni (T-86). Si caricano uno alla volta dalla galleria "Progetti di esempio" (Portafoglio › Esempi, finestra di benvenuto, Amministrazione › Dati e backup), nel ramo EPS "Esempi"; `riferimento` e `grande` compaiono solo con il livello Esperto. Nei test si caricano con `T.carica('<id>')`.
 
 | Id | Nome | Lessico | Dimensione | Come nasce | Serve a |
 |---|---|---|---|---|---|
 | `riferimento` | Progetto di riferimento | project management | 7 attività | scritto a mano nel test (T-94) | numeri esatti calcolati a mano |
-| `villetta` | Villetta bifamiliare | costruzioni | circa 25 attività | creato dall'interfaccia, come farebbe una persona (T-96) | creazione, gesti, percorso guidato |
+| `villetta` | Villetta bifamiliare | costruzioni | circa 25 attività | creato dall'interfaccia, come farebbe una persona (T-96); nella galleria generato da script (T-123) | creazione, gesti, percorso guidato; primo esempio da leggere |
 | `polo` | Polo scolastico | costruzioni | circa 800 attività | generato da script (T-95) | tutte le funzioni su un progetto grande |
 | `software` | Piattaforma gestionale web | project management | circa 150 attività | generato da script (T-95) | progetto non di cantiere, risorse per ruolo, lessico PM |
 | `convegno` | Convegno nazionale di due giorni | project management | circa 60 attività | generato da script (T-95) | date fisse, calendari diversi, acconti e saldi |
@@ -57,6 +57,7 @@ Se il motore restituisce un valore diverso, prima si rifà il calcolo a mano (co
 1. **Struttura**: WBS Scavi e fondazioni, Strutture, Copertura, Impianti, Finiture; calendario 5x8 Italia; lessico costruzioni.
 2. **Contenuto**: circa 25 attività legate soprattutto FS, due SS con lag; elenco prezzi di 15 voci; righe di costo a corpo; una milestone di fine lavori.
 3. **Vita**: baseline; un aggiornamento mensile con due attività iniziate e una finita.
+4. **Nella galleria** (`M.Collaudo.build('villetta')`): stesse WBS, attività e durate dello scenario; legami in sequenza, con impianto idrico-sanitario e massetti che partono sfalsati (SS con lag e FF); un costo a corpo per attività; 15 voci di elenco prezzi usate come ricavi; baseline e due aggiornamenti mensili, con la data date al 30/04/27, circa un terzo della durata. Non fa parte di `M.Collaudo.IDS`, l'elenco dei controlli di collaudo.
 
 ## 3. Polo scolastico
 

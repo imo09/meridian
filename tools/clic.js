@@ -12,7 +12,7 @@ const BASE = 'http://localhost:' + PORT + '/index.html';
 const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'), 'utf8'));
 const OBBL = process.argv.includes('--obbligatorio');
 /* comandi da non premere: cambiano utente o dati di tutta l'app, aprono altre finestre, avviano percorsi guidati */
-const SALTA = /^(resetDemo|backup|phonePreview|soloOpen|panelWindow|testLoad|testRemove|learnStart|pathStart|switchUser|userDel|install)$/;
+const SALTA = /^(resetDemo|backup|phonePreview|soloOpen|panelWindow|learnStart|pathStart|switchUser|userDel|install)$/;
 
 (async () => {
   const srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: ROOT, stdio: 'ignore' });

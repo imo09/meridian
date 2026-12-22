@@ -48,13 +48,14 @@ const OUT = path.join(__dirname, 'out', 'scenari');
         h.page = page;
         return page;
       },
-      /* carica i progetti di collaudo da Amministrazione › Dati e backup e apre quello indicato dal Portafoglio */
+      /* carica un progetto dalla galleria degli esempi (Portafoglio) e lo apre dal Portafoglio */
       async collaudo(id) {
         const page = h.page;
-        await h.vai('amministrazione/dati');
-        await page.click('[data-a="testLoad"]');
-        await page.waitForFunction(() => M.Store.db.projects.some((p) => p.collaudo), null, { timeout: 20000 });
         await h.vai('portafoglio');
+        await page.click('[data-a="exGallery"]');
+        await page.click('.ex [data-a="exLoad"][data-id="' + id + '"]');
+        await page.waitForSelector('.ex [data-a="exOpen"][data-id="' + id + '"]', { timeout: 20000 });
+        await page.click('.modal-f [data-a="closeModal"]');
         await page.click('[data-a="openProject"][data-id="pK-' + id + '"]');
         await page.waitForFunction((pid) => M.Store.db.activeProject === pid, 'pK-' + id);
         await page.waitForTimeout(300);
