@@ -1,6 +1,6 @@
 # 11 - Revisione di funzionamento e interfaccia (fase 10)
 
-Ordine: T-109 (fatto), T-110, T-111, T-112, T-113, T-114, T-115, T-116, T-117, T-118, T-119, T-120, T-121, T-122, T-123, T-124, T-125, T-126. Poi, nel blocco B30, T-127 (fatto), T-128, T-90 e T-89 (gli ultimi due nel file [10-qualita-rilascio.md](10-qualita-rilascio.md)).
+Ordine: T-109 (fatto), T-110, T-111, T-112, T-113, T-114, T-115, T-116, T-117, T-118, T-119, T-120, T-121, T-122, T-123, T-124, T-125, T-126. Poi, nel blocco B30, T-127 (fatto), T-128 (fatto), T-90 e T-89 (gli ultimi due nel file [10-qualita-rilascio.md](10-qualita-rilascio.md)).
 
 Correzioni nate dalla revisione dell'app. Cosa è stato trovato e perché: [revisione.md](../revisione.md). Come deve apparire: [mock-revisione.html](../mock-revisione.html), otto tavole (si apre con `python3 -m http.server 8765` e poi http://localhost:8765/docs/v2/mock-revisione.html).
 

@@ -1,8 +1,9 @@
-/* meridian - disposizione: misura altezze, distanze e larghezze dei comandi in ogni pagina, a quattro formati, e cerca i testi tagliati.
+/* meridian - disposizione: misura altezze, distanze e larghezze dei comandi in ogni pagina, a quattro formati e con i due lessici, e cerca i testi tagliati.
    Regole e valori ammessi: docs/v2/revisione.md (sezione 5) e docs/v2/mock-revisione.html (tavola 1).
    Uso: node tools/disposizione.js                 misura e scrive docs/v2/disposizione.md (esce sempre con 0)
         node tools/disposizione.js --obbligatorio  esce con errore se resta un difetto
-        node tools/disposizione.js --pagina=controllo/soglie --formato=computer   una pagina e un formato soli (non scrive il file) */
+        node tools/disposizione.js --pagina=controllo/soglie --formato=computer   una pagina e un formato soli (non scrive il file)
+        node tools/disposizione.js --lessico=cos   un lessico solo, pm o cos (non scrive il file) */
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
@@ -13,7 +14,10 @@ const BASE = 'http://localhost:' + PORT + '/index.html';
 const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'), 'utf8'));
 const arg = (n) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : null; };
 const OBBL = process.argv.includes('--obbligatorio');
-const SOLO = arg('pagina'), SOLOF = arg('formato');
+const SOLO = arg('pagina'), SOLOF = arg('formato'), SOLOL = arg('lessico');
+/* i termini cambiano lunghezza con il lessico del progetto: ogni formato si prova con tutti e due */
+const LESSICI = [['pm', 'Project management'], ['cos', 'Costruzioni']];
+const INSIEME = 4; /* browser aperti alla volta: di più falsano le misure */
 
 /* formati: i primi tre con le barre di scorrimento classiche (mouse), il quarto al tocco */
 const FORMATI = [
@@ -30,13 +34,15 @@ const CONTROLLI = [
   ['tagliati', 'menu a tendina e campi troppo stretti per il loro valore'],
   ['testi', 'segnaposto, valori, voci scelte nei menu e scritte più larghi o più alti dello spazio visibile'],
   ['larghe', 'tabelle più larghe della scheda senza scorrimento dichiarato'],
+  ['pagina', 'pagina che scorre in orizzontale'],
+  ['grafici', 'testi dei grafici che escono dal loro riquadro'],
   ['barra', 'barra superiore più alta di 60 px'],
   ['scorrimento', 'Programma: la pagina scorre o la tabella mostra la sua barra verticale'],
   ['markup', 'codice HTML scritto come testo']
 ];
 
 function misura(f) {
-  const out = { altezze: [], campi: [], distanze: [], attaccati: [], tagliati: [], testi: [], larghe: [], barra: [], scorrimento: [], markup: [] };
+  const out = { altezze: [], campi: [], distanze: [], attaccati: [], tagliati: [], testi: [], larghe: [], pagina: [], grafici: [], barra: [], scorrimento: [], markup: [] };
   const vis = (el) => { const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && !el.closest('[hidden], [data-misura="libera"]'); };
   const nome = (el) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + ' "' + (el.textContent || el.value || el.getAttribute('aria-label') || el.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 28) + '"';
   const ok = (h) => f.alt.some((a) => Math.abs(h - a) <= 1);
@@ -119,6 +125,13 @@ function misura(f) {
     const card = c.closest('.card'); const h2 = card && card.querySelector('h2');
     out.larghe.push(c.scrollWidth + ' px in ' + c.clientWidth + ': ' + (h2 ? h2.textContent.trim().slice(0, 36) : 'tabella'));
   });
+  /* la pagina non scorre mai di lato */
+  [document.documentElement, main].forEach((e) => { const x = e.scrollWidth - e.clientWidth; if (x > 1 && (e !== main || /auto|scroll/.test(getComputedStyle(main).overflowX))) out.pagina.push('la pagina scorre di lato di ' + x + ' px'); });
+  /* scritte dei grafici dentro il riquadro del disegno */
+  [...main.querySelectorAll('svg text')].filter((t) => pulito(t.textContent) && vis(t)).forEach((t) => {
+    const r = t.getBoundingClientRect(), b = t.ownerSVGElement.getBoundingClientRect(), x = Math.max(r.right - b.right, b.left - r.left, r.bottom - b.bottom, b.top - r.top);
+    if (x > 1) out.grafici.push('scritta "' + pulito(t.textContent).slice(0, 60) + '" fuori di ' + Math.ceil(x) + ' px');
+  });
   /* barra superiore su una riga */
   const top = document.querySelector('.top'); if (top && window.innerWidth >= 700 && top.getBoundingClientRect().height > 61) out.barra.push(Math.round(top.getBoundingClientRect().height) + ' px');
   /* Programma: la pagina non scorre e la tabella non mostra la barra verticale */
@@ -139,47 +152,50 @@ function misura(f) {
   const srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: ROOT, stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 900));
   const righe = []; const tot = {}; const errori = [];
-  /* un browser per formato, tutti insieme: ognuno ha i suoi dati */
+  /* un browser per formato e lessico: ognuno ha i suoi dati */
   const scelti = FORMATI.filter((x) => !SOLOF || x.nome === SOLOF);
   scelti.forEach((f) => { tot[f.nome] = {}; CONTROLLI.forEach(([k]) => { tot[f.nome][k] = 0; }); });
-  await Promise.all(scelti.map(async (f) => {
+  const prove = LESSICI.filter(([l]) => !SOLOL || l === SOLOL).flatMap(([l, nl]) => scelti.map((f) => [f, l, nl]));
+  const prova = async ([f, lessico, nomeL]) => {
     const browser = await chromium.launch(f.tocco ? {} : { args: ['--disable-features=OverlayScrollbar,OverlayScrollbars'], ignoreDefaultArgs: ['--hide-scrollbars'] });
     const ctx = await browser.newContext({ viewport: { width: f.w, height: f.h }, hasTouch: f.tocco });
     const page = await ctx.newPage();
-    page.on('pageerror', (e) => errori.push(f.nome + ' - ' + e.message));
+    page.on('pageerror', (e) => errori.push(f.nome + ', ' + lessico + ' - ' + e.message));
     await page.goto(BASE);
     await page.evaluate(async () => { localStorage.clear(); sessionStorage.clear(); await new Promise((r) => { const q = indexedDB.deleteDatabase('meridian'); q.onsuccess = q.onerror = q.onblocked = () => r(); }); });
     await page.reload();
     await page.waitForFunction(() => window.M && M.Store && M.Store.db && M.App);
     await page.evaluate(() => { M.Store.setPref('learn.offered', true, { render: false }); while (M.UI.modalOpen()) M.UI.closeModal(); return M.Store.flush(); });
+    await page.evaluate((base) => { M.Store.db.projects.forEach((p) => { p.lexicon = { base, custom: (p.lexicon && p.lexicon.custom) || {} }; }); return M.Store.flush(); }, lessico);
     for (const r of pagine.filter((x) => !SOLO || x === SOLO)) {
       await page.goto(BASE + '#/' + r); await page.reload();
       await page.waitForSelector('#main'); await page.evaluate(() => document.fonts.ready.then(() => true)); await page.waitForTimeout(450);
       const m = await page.evaluate(misura, f);
-      CONTROLLI.forEach(([k]) => { tot[f.nome][k] += m[k].length; m[k].forEach((x) => righe.push([f.nome, r, k, x])); });
+      CONTROLLI.forEach(([k]) => { tot[f.nome][k] += m[k].length; m[k].forEach((x) => righe.push([f.nome, nomeL, r, k, x])); });
     }
     await browser.close();
-  }));
+  };
+  await Promise.all(Array.from({ length: INSIEME }, async () => { while (prove.length) await prova(prove.shift()); }));
   srv.kill();
   righe.sort((a, b) => FORMATI.findIndex((f) => f.nome === a[0]) - FORMATI.findIndex((f) => f.nome === b[0]));
   const somma = Object.values(tot).reduce((s, t) => s + Object.values(t).reduce((a, b) => a + b, 0), 0);
   const nomi = Object.keys(tot);
-  const md = ['# meridian 2.0 - disposizione', '', 'Esito di `node tools/disposizione.js`: misure dei comandi in ' + pagine.length + ' pagine a quattro formati (stretto 1.280 x 800, computer 1.366 x 768, grande 1.920 x 1.080, tocco 1.024 x 768). Regole in [revisione.md](revisione.md), sezione 5.', '',
+  const md = ['# meridian 2.0 - disposizione', '', 'Esito di `node tools/disposizione.js`: misure dei comandi in ' + pagine.length + ' pagine a quattro formati (stretto 1.280 x 800, computer 1.366 x 768, grande 1.920 x 1.080, tocco 1.024 x 768), ognuno con i due lessici (Project management e Costruzioni). Regole in [revisione.md](revisione.md), sezione 5.', '',
     'Eseguito il ' + new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) + '. **Difetti: ' + somma + '.**', '',
     '| Controllo | Cosa conta | ' + nomi.join(' | ') + ' |', '|---|---|' + nomi.map(() => '---').join('|') + '|']
     .concat(CONTROLLI.map(([k, d]) => '| ' + k + ' | ' + d + ' | ' + nomi.map((n) => tot[n][k]).join(' | ') + ' |'));
   /* per pagina: somma dei formati; poi l'elenco dei difetti puntuali (quelli di altezza, campo e distanza si leggono con --pagina) */
-  const perPag = {}; righe.forEach(([, r, k]) => { perPag[r] = perPag[r] || {}; perPag[r][k] = (perPag[r][k] || 0) + 1; });
-  md.push('', '## Per pagina (somma dei quattro formati)', '', '| Pagina | ' + CONTROLLI.map(([k]) => k).join(' | ') + ' |', '|---|' + CONTROLLI.map(() => '---').join('|') + '|');
+  const perPag = {}; righe.forEach(([, , r, k]) => { perPag[r] = perPag[r] || {}; perPag[r][k] = (perPag[r][k] || 0) + 1; });
+  md.push('', '## Per pagina (somma dei quattro formati e dei due lessici)', '', '| Pagina | ' + CONTROLLI.map(([k]) => k).join(' | ') + ' |', '|---|' + CONTROLLI.map(() => '---').join('|') + '|');
   Object.keys(perPag).forEach((r) => md.push('| ' + r + ' | ' + CONTROLLI.map(([k]) => perPag[r][k] || '-').join(' | ') + ' |'));
   const SISTEMA = ['altezze', 'campi', 'distanze'];
-  const puntuali = righe.filter((x) => !SISTEMA.includes(x[2]));
+  const puntuali = righe.filter((x) => !SISTEMA.includes(x[3]));
   md.push('', '## Elenco dei difetti puntuali', '', 'Altezze, campi e distanze dipendono dalle regole comuni del foglio di stile: il dettaglio si legge con `node tools/disposizione.js --pagina=<pagina> --formato=computer`.', '');
   if (!puntuali.length) md.push('Nessun difetto.');
-  else { md.push('| Formato | Pagina | Controllo | Cosa |', '|---|---|---|---|'); puntuali.forEach((x) => md.push('| ' + x.map((c) => String(c).replace(/\|/g, '/').replace(/[\u2014\u00b7]/g, '-')).join(' | ') + ' |')); }
-  if (!SOLO && !SOLOF) fs.writeFileSync(path.join(ROOT, 'docs/v2/disposizione.md'), md.join('\n') + '\n');
+  else { md.push('| Formato | Lessico | Pagina | Controllo | Cosa |', '|---|---|---|---|---|'); puntuali.forEach((x) => md.push('| ' + x.map((c) => String(c).replace(/\|/g, '/').replace(/[\u2014\u00b7]/g, '-')).join(' | ') + ' |')); }
+  if (!SOLO && !SOLOF && !SOLOL) fs.writeFileSync(path.join(ROOT, 'docs/v2/disposizione.md'), md.join('\n') + '\n');
   nomi.forEach((n) => console.log(n + ': ' + CONTROLLI.map(([k]) => k + ' ' + tot[n][k]).join(', ')));
-  if (SOLO || SOLOF) righe.forEach((x) => console.log(' - ' + x.join(' | ')));
+  if (SOLO || SOLOF || SOLOL) righe.forEach((x) => console.log(' - ' + x.join(' | ')));
   if (errori.length) console.log('errori di pagina: ' + errori.length + ' - ' + errori.slice(0, 3).join(' | '));
   console.log(somma + ' difetti di disposizione');
   process.exit(OBBL && (somma || errori.length) ? 1 : 0);

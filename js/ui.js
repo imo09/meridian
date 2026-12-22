@@ -374,10 +374,22 @@
 
   /* linee nel tempo: x = indice di categoria */
   /* o.endAbove: nome e valore finale sopra l'ultimo punto, allineati a destra, invece che nel margine destro.
-     o.marksCol: etichette di o.marks in colonna accanto alla linea verticale, fuori dalle curve, con un trattino fino al punto */
+     o.marksCol: etichette di o.marks in colonna accanto alla linea verticale, fuori dalle curve, con un trattino fino al punto (dot: false = senza cerchio).
+     Le etichette a fine curva che non stanno nel margine destro vanno su due righe; se non basta il margine cresce */
+  let penna = null;
+  function textW(s) { if (!penna) penna = document.createElement('canvas').getContext('2d'); penna.font = '700 12px ' + (getComputedStyle(document.documentElement).getPropertyValue('--f-b') || 'sans-serif'); return penna.measureText(s).width * 1.03; }
+  /* divide un testo in due righe il più possibile uguali */
+  function twoLines(s) {
+    const w = String(s).split(' '); let best = [s], bw = textW(s);
+    for (let i = 1; i < w.length; i++) { const r = [w.slice(0, i).join(' '), w.slice(i).join(' ')], x = Math.max(textW(r[0]), textW(r[1])); if (x < bw) { bw = x; best = r; } }
+    return best;
+  }
   UI.lineChart = function (o) {
-    const W = o.w || 760, H = o.h || 320, ml = o.ml || 64, mr = o.mr || 120, mt = 18, mb = 34;
+    const W = o.w || 760, H = o.h || 320, ml = o.ml || 64, mt = 18, mb = 34; let mr = o.mr || 120;
     const n = o.labels.length;
+    const endLines = new Map();
+    o.series.forEach((s) => { const last = s.pts.filter((p) => p && p[1] !== null && p[1] !== undefined).pop(); if (!last || s.label === false) return; const t = s.name + (s.endFmt ? ' ' + s.endFmt(last[1]) : ''); endLines.set(s, o.endAbove || textW(t) <= mr - 8 ? [t] : twoLines(t)); });
+    if (!o.endAbove) endLines.forEach((r) => { mr = Math.max(mr, Math.ceil(Math.max.apply(null, r.map(textW))) + 8); });
     const iw = W - ml - mr, ih = H - mt - mb;
     let maxY = 0, minY = 0;
     o.series.forEach((s) => s.pts.forEach((p) => { if (p && p[1] !== null && p[1] !== undefined) { maxY = Math.max(maxY, p[1]); minY = Math.min(minY, p[1]); } }));
@@ -399,12 +411,15 @@
       s.pts.forEach((p, i) => { if (!p || p[1] === null || p[1] === undefined) { started = false; return; } d += (started ? 'L' : 'M') + X(p[0] !== undefined ? p[0] : i) + ' ' + Y(p[1]); started = true; last = p; });
       g += '<path d="' + d + '" fill="none" style="stroke:' + s.color + '" stroke-width="' + (s.w || 2.5) + '"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + '/>';
       (s.dots || []).forEach((p) => { g += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="4" style="fill:' + s.color + '"/>'; });
-      if (last && s.label !== false) ends.push({ y: Y(last[1]), x: X(last[0]), text: s.name + (s.endFmt ? ' ' + s.endFmt(last[1]) : ''), color: s.color });
+      if (last && s.label !== false) ends.push({ y: Y(last[1]), y0: Y(last[1]), x: X(last[0]), lines: endLines.get(s), color: s.color });
     });
     ends.sort((a, b) => a.y - b.y);
-    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
-    if (o.endAbove) ends.forEach((e) => { g += '<text x="' + e.x + '" y="' + Math.max(mt - 6, e.y - 10) + '" class="lbl" text-anchor="end" style="fill:' + e.color + '">' + esc(e.text) + '</text>'; });
-    else ends.forEach((e) => { g += '<text x="' + (W - mr + 6) + '" y="' + (e.y + 4) + '" class="lbl" style="fill:' + e.color + '">' + esc(e.text) + '</text><line x1="' + e.x + '" x2="' + (W - mr + 2) + '" y1="' + e.y + '" y2="' + e.y + '" style="stroke:' + e.color + '" stroke-dasharray="2 3" stroke-width="1"/>'; });
+    /* y è il centro dell'etichetta: si distanziano verso il basso e, se escono dal riquadro, si torna verso l'alto */
+    const passo = (a, b) => (a.lines.length + b.lines.length) * 7;
+    for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + passo(ends[i - 1], ends[i]));
+    for (let i = ends.length - 1; i >= 0; i--) ends[i].y = Math.min(ends[i].y, i === ends.length - 1 ? H - 4 - ends[i].lines.length * 7 : ends[i + 1].y - passo(ends[i], ends[i + 1]));
+    if (o.endAbove) ends.forEach((e) => { g += '<text x="' + e.x + '" y="' + Math.max(mt - 6, e.y - 10) + '" class="lbl" text-anchor="end" style="fill:' + e.color + '">' + esc(e.lines[0]) + '</text>'; });
+    else ends.forEach((e) => { e.lines.forEach((t, i) => { g += '<text x="' + (W - mr + 6) + '" y="' + (e.y + 4 + (i - (e.lines.length - 1) / 2) * 14) + '" class="lbl" style="fill:' + e.color + '">' + esc(t) + '</text>'; }); g += '<line x1="' + e.x + '" x2="' + (W - mr + 2) + '" y1="' + e.y0 + '" y2="' + e.y + '" style="stroke:' + e.color + '" stroke-dasharray="2 3" stroke-width="1"/>'; });
     if (o.marksCol && (o.marks || []).length) {
       const ms = o.marks.map((m) => ({ m, y: Y(m.y) })).sort((a, b) => a.y - b.y), px = X(o.marks[0].x);
       const w = Math.max.apply(null, ms.map((e) => e.m.label.length)) * 7 + 18, left = px - w >= ml, st = 16;
@@ -414,7 +429,7 @@
       o.series.forEach((s) => { let q = null; s.pts.forEach((p, i) => { if (!p || p[1] === null || p[1] === undefined) { q = null; return; } const c = [X(p[0] !== undefined ? p[0] : i), Y(p[1])]; if (q && c[0] > x0 && q[0] < x1) [Math.max(x0, q[0]), Math.min(x1, c[0])].forEach((x) => ys.push(q[1] + ((c[1] - q[1]) * (x - q[0])) / ((c[0] - q[0]) || 1))); q = c; }); });
       const top = Math.min.apply(null, ys) - 12 - (ms.length - 1) * st;
       const y0 = top >= mt + 22 ? top : Math.min(Math.max.apply(null, ys) + 20, mt + ih - 6 - (ms.length - 1) * st);
-      ms.forEach((e, i) => { const y = y0 + i * st, x = left ? px - 14 : px + 14; g += '<line x1="' + (left ? x + 3 : x - 3) + '" y1="' + (y - 4) + '" x2="' + px + '" y2="' + e.y + '" style="stroke:' + e.m.color + '" stroke-width="1"/><circle cx="' + px + '" cy="' + e.y + '" r="4.5" style="fill:' + e.m.color + ';stroke:var(--surface)" stroke-width="1.5"/><text x="' + x + '" y="' + y + '" class="lbl" text-anchor="' + (left ? 'end' : 'start') + '" style="fill:' + e.m.color + '">' + esc(e.m.label) + '</text>'; });
+      ms.forEach((e, i) => { const y = y0 + i * st, x = left ? px - 14 : px + 14; g += '<line x1="' + (left ? x + 3 : x - 3) + '" y1="' + (y - 4) + '" x2="' + px + '" y2="' + e.y + '" style="stroke:' + e.m.color + '" stroke-width="1"/>' + (e.m.dot === false ? '' : '<circle cx="' + px + '" cy="' + e.y + '" r="4.5" style="fill:' + e.m.color + ';stroke:var(--surface)" stroke-width="1.5"/>') + '<text x="' + x + '" y="' + y + '" class="lbl" text-anchor="' + (left ? 'end' : 'start') + '" style="fill:' + e.m.color + '">' + esc(e.m.label) + '</text>'; });
     } else (o.marks || []).forEach((m) => { g += '<circle cx="' + X(m.x) + '" cy="' + Y(m.y) + '" r="4.5" style="fill:' + m.color + ';stroke:var(--surface)" stroke-width="1.5"/><text x="' + (X(m.x) + (m.dx || -8)) + '" y="' + (Y(m.y) + (m.dy || -8)) + '" class="lbl" text-anchor="' + (m.anchor || 'end') + '" style="fill:' + m.color + '">' + esc(m.label) + '</text>'; });
     return g + '</svg>';
   };

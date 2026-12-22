@@ -52,7 +52,7 @@ Aggiornato al 21/12/2026.
 | B27 | T-116, T-117, T-118, T-119 | Misure comuni; barra superiore su una riga; intestazione di pagina e nomi dei comandi; tabelle, moduli, numeri e file | 295 | - |
 | B28 | T-120, T-121, T-122 | Applicazione pagina per pagina: Avanzamento e Controllo; Costi e ricavi, Risorse, Stampe; Struttura, Scambio dati, Amministrazione, Impostazioni | 285 | - |
 | B29 | T-123, T-124, T-125, T-126 | Progetti di esempio in vista; elimina progetto; tablet e finestre strette; controlli della revisione nel collaudo | 280 | fase 10 |
-| B30 | T-127 (fatto), T-128, T-90, T-89 | Ultimi testi tagliati; lessico Costruzioni corretto in tutta l'app; prove su dispositivi reali (con te), rilascio della 2.0 | 240 | fase 9 |
+| B30 | T-127 (fatto), T-128 (fatto), T-90, T-89 | Ultimi testi tagliati; lessico Costruzioni corretto in tutta l'app; prove su dispositivi reali (con te), rilascio della 2.0 | 240 | fase 9 |
 
 ## 4. Cosa guardare a fine fase (facoltativo, consigliato)
 

@@ -124,4 +124,4 @@ Aggiornato al 22/12/2026.
 | REV-15 | `tools/verifica.js#tabella e Gantt non alla stessa altezza`; `tools/verifica.js#stretta`; `tools/test/casi/30-trasversali.js#testo scritto e Invio immediato` |
 | REV-16 | `tools/collaudo.js#node tools/disposizione.js --obbligatorio`; `tools/collaudo.js#node tools/clic.js --obbligatorio` |
 | REV-17 | `tools/disposizione.js#['testi', 'segnaposto, valori, voci scelte nei menu e scritte`; `tools/collaudo.js#node tools/disposizione.js --obbligatorio` |
-| REV-18 | `docs/v2/istruzioni/11-revisione.md#T-128 Lessico Costruzioni corretto in tutta l'app` |
+| REV-18 | `tools/regole.js#RE_ARTICOLI`; `tools/disposizione.js#const LESSICI = `; `tools/collaudo.js#node tools/disposizione.js --obbligatorio` |

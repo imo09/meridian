@@ -257,8 +257,10 @@
       else if (c.dirty) status = '<button type="button" class="chip warn big btnchip tst" data-a="schedPanel" aria-label="Da ricalcolare: apri il pannello Schedulazione" title="Da ricalcolare: apri il pannello Schedulazione">' + UI.ic('refresh', 14) + '<span>Da ricalcolare</span></button>' + UI.i('dirty');
       if (S.S().recalcMode === 'preview') status += '<span class="chip info big tmode">Ricalcolo in anteprima</span>';
       const u = S.user();
+      /* termini lunghi (lessico Costruzioni): la riga si abbrevia, il testo intero resta nel suggerimento */
+      const corta = (M.L('dataDate') + M.L('baseline')).length > 20, blT = bl ? bl.code : corta ? 'da assegnare' : 'nessuna';
       const proj = '<span class="psw"><button type="button" class="prjb" data-a="projMenu" aria-haspopup="menu" aria-label="Progetto aperto: ' + esc(c.code) + '. Cambia progetto" title="Cambia progetto">' + '<span>' + esc(c.code) + '</span>' + UI.ic('chevD', 13) + '</button>' +
-        '<small title="' + esc(M.L('dataDate') + ' ' + U.fd(p.dataDate) + ' - ' + M.L('baseline') + ' ' + (bl ? bl.code : 'nessuna')) + '"><a href="#/avanzamento/ciclo" title="Apri il ciclo del mese">' + esc(M.L('dataDate')) + ' ' + U.fd(p.dataDate) + '</a> - ' + esc(M.L('baseline')) + ' ' + esc(bl ? bl.code : 'nessuna') + '</small></span>';
+        '<small title="' + esc(M.L('dataDate') + ' ' + U.fd(p.dataDate) + ' - ' + M.L('baseline') + ' ' + blT) + '"><a href="#/avanzamento/ciclo" title="Apri il ciclo del mese">' + (corta ? 'Agg.' : esc(M.L('dataDate'))) + ' ' + U.fd(p.dataDate) + '</a> - ' + (corta ? 'Rif.' : esc(M.L('baseline'))) + ' ' + esc(blT) + '</small></span>';
       const ini = u.name.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
       return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="meridian, torna al portafoglio">' + M.Brand.lockup(17, 'dark', { by: true }) + '</a>' +
         proj + App.lockPill() + status + '<span class="sp"></span>' + App.topTools() +

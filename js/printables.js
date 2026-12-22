@@ -98,7 +98,7 @@
         if (pi) out.push(pagebreak());
         out.push(svgB(g.svg, g.W, g.geom.HH + pr.length * g.geom.ROWH, { split: 'x', left, rowH: g.geom.ROWH, headH: g.geom.HH, nrows: pr.length, fitPages: Number(o.fitPages) || 0, crop }));
       });
-      if (o.legend !== false) out.push(text('Legenda: barre piene per le attività, rosse per le critiche; tratteggio della ' + low('baseline') + (o.baseline ? ' sotto le barre' : ' se mostrata') + '; linea tratteggiata alla ' + low('dataDate') + ' ' + U.fd(ctx.p.dataDate) + '.', { size: 8 }));
+      if (o.legend !== false) out.push(text('Legenda: barre piene per le attività, rosse per le critiche; tratteggio per ' + low('baseline') + (o.baseline ? ' sotto le barre' : ' (se scelto)') + '; linea tratteggiata alla ' + low('dataDate') + ' ' + U.fd(ctx.p.dataDate) + '.', { size: 8 }));
       return out;
     });
   }
@@ -145,8 +145,8 @@
       const paths = (ctx.s.paths || []).slice(0, 6);
       const act = M.Risk.active(p);
       return [title(p.code + ' - ' + (p.workName || p.name)),
-        text(L('dataDate') + ' ' + U.fd(p.dataDate) + ', ' + low('baseline') + ' ' + (ctx.bl ? ctx.bl.code : 'non assegnata') + '.', { size: 9 }),
-        kpis([{ label: 'Fine prevista', value: U.fd(f), note: bf !== null ? 'rispetto alla ' + low('baseline') + ' ' + U.signed(dv || 0) + ' g' : '' }, { label: L('spi'), value: U.num(e.SPI) }, { label: L('cpi'), value: U.num(e.CPI) }, { label: L('bac'), value: U.keur(e.BAC) }, { label: L('eac'), value: U.keur(e.EAC), note: L('vac') + ' ' + U.keur(e.VAC) }, { label: L('ev'), value: U.keur(e.EV), note: e.BAC ? U.pct((e.EV / e.BAC) * 100) + ' del ' + L('bac') : '' }, { label: L('contingency'), value: U.keur(M.Risk.reserve(p)), note: act.length + ' elementi accesi' }, { label: 'Attività', value: String(p.activities.filter((a) => a.type !== 'wbs').length) }]),
+        text(L('dataDate') + ' ' + U.fd(p.dataDate) + ', ' + low('baseline') + ' ' + (ctx.bl ? ctx.bl.code : 'da assegnare') + '.', { size: 9 }),
+        kpis([{ label: 'Fine prevista', value: U.fd(f), note: bf !== null ? 'rispetto a ' + low('baseline') + ' ' + U.signed(dv || 0) + ' g' : '' }, { label: L('spi'), value: U.num(e.SPI) }, { label: L('cpi'), value: U.num(e.CPI) }, { label: L('bac'), value: U.keur(e.BAC) }, { label: L('eac'), value: U.keur(e.EAC), note: L('vac') + ' ' + U.keur(e.VAC) }, { label: L('ev'), value: U.keur(e.EV), note: e.BAC ? U.pct((e.EV / e.BAC) * 100) + ' del ' + L('bac') : '' }, { label: L('contingency'), value: U.keur(M.Risk.reserve(p)), note: act.length + ' elementi accesi' }, { label: 'Attività', value: String(p.activities.filter((a) => a.type !== 'wbs').length) }]),
         title(L('critPath') + ': catene principali'),
         table([col('Percorso', 0.8), col('Attività', 0.8, 'right'), col('Durata (g)', 0.9, 'right'), col('Inizio', 1), col('Fine', 1), col(L('tf') + ' (g)', 0.9, 'right'), col('Prima e ultima attività', 3)],
           paths.map((x) => ['P' + x.n, I(x.count), I(x.length), D(x.start), D(x.finish - 1), I(x.float), actCode(p, x.members[0]) + ' ... ' + actCode(p, x.members[x.members.length - 1])]), { title: 'Percorsi critici' }),
@@ -156,7 +156,7 @@
     } });
 
   register({ id: 'gantt', label: 'Gantt', paper: 'A3', orient: 'landscape', excel: true,
-    opts: [{ k: 'focusId', label: 'Focus', type: 'select', values: focusValues, def: '' }, { k: 'zoom', label: 'Scala del tempo', type: 'select', values: () => ZOOMS, def: '' }, { k: 'fitPages', label: 'Adatta a N pagine in larghezza', type: 'number', def: 1 }, { k: 'wbsBreak', label: () => 'Interruzione di pagina per ' + L('wbs'), type: 'check', def: false }, { k: 'baseline', label: () => 'Mostra la ' + low('baseline'), type: 'check', def: false }, { k: 'summary', label: () => 'Solo i riassuntivi ' + L('wbs'), type: 'check', def: false }, { k: 'legend', label: 'Legenda', type: 'check', def: true }],
+    opts: [{ k: 'focusId', label: 'Focus', type: 'select', values: focusValues, def: '' }, { k: 'zoom', label: 'Scala del tempo', type: 'select', values: () => ZOOMS, def: '' }, { k: 'fitPages', label: 'Adatta a N pagine in larghezza', type: 'number', def: 1 }, { k: 'wbsBreak', label: () => 'Interruzione di pagina per ' + L('wbs'), type: 'check', def: false }, { k: 'baseline', label: () => 'Mostra ' + low('baseline'), type: 'check', def: false }, { k: 'summary', label: () => 'Solo i riassuntivi ' + L('wbs'), type: 'check', def: false }, { k: 'legend', label: 'Legenda', type: 'check', def: true }],
     blocks(o, ctx) { return ganttBlocks(o, ctx); } });
 
   register({ id: 'lookahead', label: 'Look-ahead di cantiere', paper: 'A3', orient: 'landscape', excel: true,
@@ -203,7 +203,7 @@
     blocks(o, ctx) {
       const F = VH.fieldsAll();
       const rows = ctx.p.activities.filter((a) => a.type !== 'wbs').map((a) => ({ a, v: F.varFinish.get(ctx, a) })).filter((x) => x.v !== null && (!o.only || x.v < 0)).sort((x, y) => x.v - y.v);
-      return [text('Variazione della fine rispetto alla ' + low('baseline') + ' ' + (ctx.bl ? ctx.bl.code : '(non assegnata)') + ', in giorni lavorativi: negativa = in ritardo.'),
+      return [text('Variazione della fine rispetto a ' + low('baseline') + ' ' + (ctx.bl ? ctx.bl.code : '(da assegnare)') + ', in giorni lavorativi: negativa = in ritardo.'),
         table([col('ID', 0.8), col('Attività', 3.4), col(L('wbs'), 1), col('Fine ' + low('baseline'), 1), col('Fine', 1), col('Variazione (g)', 1, 'right'), col('Stato', 1)],
           rows.map((x) => [x.a.code, x.a.name, VH.wbsPath(ctx, x.a.wbsId), D(F.blFinish.get(ctx, x.a)), D(F.finish.get(ctx, x.a)), I(x.v), VH.status(x.a)]), { title: 'Scostamenti', empty: 'Nessuno scostamento' })];
     } });
@@ -242,7 +242,7 @@
       const MF = p.mustFinish ? U.dnOf(p.mustFinish) : null, f = fin(ctx);
       return [kpis([{ label: 'Risultato', value: U.keur(d.res1), note: d.rev1 ? U.pct((d.res1 / d.rev1) * 100) + ' dei ricavi' : '' }, { label: 'Risultato con opportunità e rischi', value: U.keur(d.fin1) }, { label: L('contingency'), value: U.keur(M.Risk.reserve(p)) }, { label: 'Fine prevista', value: U.fd(f), note: MF ? 'contrattuale ' + U.fd(MF) + ', ' + U.signed(wdays(ctx, MF, f) || 0) + ' g' : '' }]),
         table([col('', 2.6), col('Budget iniziale', 1, 'right'), col('Previsione attuale', 1, 'right'), col('Variazione', 1, 'right')],
-          [r(L('revTotal'), d.rev0, d.rev1), r('Costi totali', d.cost0, d.cost1), r('Risultato', d.res0, d.res1), r('Opportunità accese', null, d.opp), r('Rischi accesi', null, -d.thr), r(L('issue') + ' accesi', null, -d.iss), r('Risultato con opportunità e rischi', d.fin0, d.fin1)], { title: 'Prospetto', groups: [2, 6] }),
+          [r(L('revTotal'), d.rev0, d.rev1), r('Costi totali', d.cost0, d.cost1), r('Risultato', d.res0, d.res1), r('Opportunità accese', null, d.opp), r('Rischi accesi', null, -d.thr), r(L('issue') + ' (voci accese)', null, -d.iss), r('Risultato con opportunità e rischi', d.fin0, d.fin1)], { title: 'Prospetto', groups: [2, 6] }),
         title('Dal ricavo al risultato'), chart(C.waterfall(d)),
         title('Curve cumulate (k€)'), chart(evCurves(ctx, 1000, 360))];
     } });
