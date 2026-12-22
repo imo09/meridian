@@ -61,7 +61,7 @@
     review(text) {
       let dati;
       try { dati = M.Assist.parseReply(text); } catch (e) { UI.toast('Risposta non letta: ' + e.message + '.', 'bad'); return null; }
-      if (!S.can('exchange') && !S.can('progress')) { UI.toast('Il tuo ruolo non permette di riportare aggiornamenti.', 'warn'); return null; }
+      if (!S.can('exchange') && !S.can('progress')) { UI.toast(S.lockText(S.lock('exchange')), 'warn'); return null; }
       const rv = { dati, approval: !S.can('approve') || !!st().approval };
       rv.res = M.Assist.check(S.P(), dati, { approval: rv.approval });
       rv.sel = rv.res.items.filter((x) => x.esito !== 'rifiutata' && !x.nochange).map((x) => x.i);

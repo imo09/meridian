@@ -1059,7 +1059,7 @@
     const ctx = VH.ctx(); const a = ctx.byId.get(c.id); if (!a) return false;
     const e = editOf(c.col, a);
     if (!e) { UI.toast(roWhy(c.col, a), 'info'); return false; }
-    if (!S.can(M.Views.detail.fieldCap(e.key || c.col))) { UI.toast('Il tuo ruolo non permette questa modifica.', 'warn'); return false; }
+    if (S.deny(M.Views.detail.fieldCap(e.key || c.col))) return false;
     const td = document.querySelector(cellSel(c.id, c.col)); if (!td) return false;
     let v = e.value(ctx, a); v = v === undefined || v === null ? '' : v;
     let html;
@@ -1121,7 +1121,7 @@
       const e = editOf(t.k, a);
       if (!e) { skipped.push({ id: t.id, k: t.k, why: roWhy(t.k, a) }); return; }
       const key = e.key || t.k;
-      if (!S.can(M.Views.detail.fieldCap(key))) { skipped.push({ id: t.id, k: t.k, why: 'il tuo ruolo non permette questa modifica' }); return; }
+      const lk = S.lock(M.Views.detail.fieldCap(key)); if (lk) { skipped.push({ id: t.id, k: t.k, why: S.lockText(lk) }); return; }
       let v = t.v;
       if (e.type === 'select') { const o = optionFor(e, ctx, v); if (o === null) { skipped.push({ id: t.id, k: t.k, why: (f[t.k] || {}).label + ': valore "' + v + '" non riconosciuto' }); return; } v = o; }
       ok.push({ id: t.id, k: t.k, v, e, key });
@@ -1612,7 +1612,7 @@
     if (!rdrag) return; const g = grpTarget(e); const ids = rdrag; rdrag = null;
     document.querySelectorAll('#gl .dropon, #gl .drag').forEach((x) => x.classList.remove('dropon', 'drag'));
     if (!g) return; e.preventDefault();
-    if (!S.can('schedule')) { UI.toast('Il tuo ruolo non permette questa modifica.', 'warn'); return; }
+    if (S.deny('schedule')) return;
     const codes = ids.map(codeOf).join(', ');
     if (g.wbs) {
       const w = (S.P().wbs || []).find((x) => x.id === g.wbs); if (!w) return;

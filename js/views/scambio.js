@@ -251,7 +251,7 @@
   }
   /* avanzamento dal telefono (meridian-campo): anteprima riga per riga, poi Importa aggiunge gli inserimenti da approvare */
   function fieldPreview(dati, name) {
-    if (!S.can('exchange') && !S.can('approve')) { UI.toast('Il tuo ruolo non permette di importare.', 'warn'); return; }
+    if (!S.can('exchange') && !S.can('approve')) { UI.toast(S.lockText(S.lock('exchange')), 'warn'); return; }
     const AV = M.Views.avanzamento;
     const chk = AV.fieldFileCheck(dati);
     const rows = chk.rows.map((r) => {
@@ -269,7 +269,7 @@
   }
   /* progetto meridian (.json): importa come copia e mostra cosa è stato aggiunto e cosa saltato */
   async function transferImport(dati) {
-    if (!S.can('exchange')) { UI.toast('Il tuo ruolo non permette di importare.', 'warn'); return; }
+    if (S.deny('exchange')) return;
     const r = await M.Transfer.importProject(dati);
     const NAMES = { calendars: 'Calendari', resources: 'Risorse', codeTypes: 'Tipi di codice', udfTypes: 'Campi personalizzati', curves: 'Curve', costAccounts: 'Conti di costo' };
     const group = (list) => (list.length ? '<ul>' + Object.keys(NAMES).map((k) => { const xs = list.filter((x) => x.kind === k); return xs.length ? '<li><b>' + NAMES[k] + '</b>: ' + xs.map((x) => esc(x.name)).join(', ') + '</li>' : ''; }).join('') + '</ul>' : '<p class="muted">nessuno</p>');

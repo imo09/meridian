@@ -2,7 +2,7 @@
 
 Esito di `node tools/disposizione.js`: misure dei comandi in 44 pagine a tre formati (computer 1.366 x 768, grande 1.920 x 1.080, tocco 1.024 x 768). Regole in [revisione.md](revisione.md), sezione 5.
 
-Eseguito il 21/12/2026. **Difetti: 2431.**
+Eseguito il 22/12/2026. **Difetti: 2431.**
 
 | Controllo | Cosa conta | computer | grande | tocco |
 |---|---|---|---|---|

@@ -79,6 +79,14 @@ body.phone .pop .pop-x { width: 44px; height: 44px; }
 .schedp .big { font-size: 22px; }
 .schedlog { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
 .chip.big { font-size: 13px; padding: 5px 12px; }
+/* pillola di stato: modifica attiva o sola lettura con il motivo */
+.est { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; font: 700 12px var(--f-b); border: 1px solid transparent; white-space: nowrap; background: var(--top-2); }
+/* con la pillola la barra resta su una riga: prima si restringono la ricerca e il selettore del progetto (T-117 rivede la barra) */
+@media (min-width: 1181px) { .top > .psw { flex: 100 1 170px; max-width: fit-content; } .top > .psw small { max-width: 336px; } .top > .gsrch { flex: 100 1 130px; width: auto; min-width: 130px; max-width: 320px; } }
+@media (min-width: 1181px) and (max-width: 1400px) { .top > .gsrch { max-width: 220px; } }
+.pop .acts { margin-top: 10px; }
+.est.ed { color: var(--g-loe); border-color: var(--g-remaining); }
+.est.ro { color: var(--band); border-color: var(--band-line); cursor: pointer; }
 .btnchip { border: 0; cursor: pointer; }
 
 /* banda anteprima */

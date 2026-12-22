@@ -218,6 +218,15 @@
       const hist = ['portafoglio', 'impostazioni'].includes(hr) ? '' : '<button type="button" class="tib' + (M.Panels.isOpen('history') ? ' on' : '') + '" data-a="historyPanel" title="Cronologia delle immissioni (' + esc(M.Keys.label('history')) + ')" aria-label="Cronologia delle immissioni">' + UI.ic('hist', 17) + '</button>';
       return '<span class="tgrp">' + b('undo', 'undo', u, 'Annulla') + b('redo', 'redo', r, 'Ripeti') + '</span>' + hist;
     },
+    /* pillola di stato: si può modificare o no, e perché (al clic il motivo e il rimedio) */
+    lockWhy() { const c = S.confirmed(); return S.phone ? 'phone' : S.remotePreview ? 'remote' : c.status === 'BASE' ? 'baseline' : !S.role().caps.length ? 'role' : null; },
+    lockPill() {
+      const lk = App.lockWhy();
+      const b = (icon, text) => '<button type="button" class="est ro" data-a="lockInfo" aria-haspopup="dialog" title="Perché e come si rimedia">' + UI.ic(icon, 14) + esc(text) + '</button>';
+      if (lk) return b('lock', 'Sola lettura: ' + { phone: 'vista telefono', remote: 'anteprima altrove', baseline: M.Lex.low(M.L('baseline')), role: 'ruolo' }[lk]);
+      if (!S.role().caps.includes('schedule')) return b('edit', 'Modifica parziale');
+      return '<span class="est ed">' + UI.ic('edit', 14) + 'Modifica attiva</span>';
+    },
     top() {
       const c = S.confirmed(), p = S.P();
       const bl = S.baseline(p);
@@ -225,13 +234,12 @@
       if (S.inPreview()) status = '<span class="chip warn big">Anteprima non confermata</span>';
       else if (c.dirty) status = '<button type="button" class="chip warn big btnchip" data-a="schedPanel" title="Apri il pannello Schedulazione">Da ricalcolare</button>' + UI.i('dirty');
       if (S.S().recalcMode === 'preview') status += '<span class="chip info big hide-sm">Ricalcolo in anteprima</span>';
-      if (c.status === 'BASE') status += '<span class="chip info big">Baseline: sola lettura</span>';
       const u = S.user();
       const proj = '<span class="psw"><button type="button" class="prjb" data-a="projMenu" aria-haspopup="menu" aria-label="Progetto aperto: ' + esc(c.code) + '. Cambia progetto" title="Cambia progetto">' + esc(c.code) + UI.ic('chevD', 13) + '</button>' +
         '<small title="' + esc(M.L('dataDate') + ' ' + U.fd(p.dataDate) + ' - ' + M.L('baseline') + ' ' + (bl ? bl.code : 'nessuna')) + '"><a href="#/avanzamento/ciclo" title="Apri il ciclo del mese">' + esc(M.L('dataDate')) + ' ' + U.fd(p.dataDate) + '</a> - ' + esc(M.L('baseline')) + ' ' + esc(bl ? bl.code : 'nessuna') + '</small></span>' + UI.i('dataDate');
       const ini = u.name.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
       return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="meridian, torna al portafoglio">' + M.Brand.lockup(17, 'dark', { by: true }) + '</a>' +
-        proj + status + '<span class="sp"></span>' + App.topTools() +
+        proj + App.lockPill() + status + '<span class="sp"></span>' + App.topTools() +
         '<span class="schedb"><button type="button" class="sbtn" data-a="f9" title="' + (S.inPreview() ? 'Conferma l\'anteprima' : 'Schedula') + ' (' + esc(M.Keys.label('schedule') || 'F9') + ')">' + UI.ic('clock', 16) + (S.inPreview() ? 'Conferma' : 'Schedula') + ' <kbd>' + esc(M.Keys.label('schedule') || 'F9') + '</kbd></button><button type="button" class="sbtn schedarr" data-a="schedPanel" title="Risultato, log e parametri della schedulazione" aria-label="Apri il pannello Schedulazione">' + UI.ic('chevD', 16) + '</button></span>' + UI.i('f9') +
         App.topBell() +
         '<button type="button" class="tib' + (M.Panels.isOpen('guide') ? ' on' : '') + '" data-a="guidePage" title="Guida: il paragrafo di questa pagina (' + esc(M.Keys.label('help') || 'F1') + ')" aria-label="Guida: il paragrafo di questa pagina"><b aria-hidden="true">?</b></button>' +
@@ -400,7 +408,7 @@
     f9(el) {
       if (S.inPreview()) return M.A.previewConfirm();
       const c = S.confirmed();
-      if (!S.can('schedule', c)) { UI.toast('Il tuo ruolo non permette di schedulare.', 'warn'); return; }
+      if (S.deny('schedule', c)) return;
       if (S.S().noteRequired && !(el && el.note)) {
         UI.prompt('Nota della versione', 'Cosa cambia in questa versione (obbligatoria)', '', (note) => { if (!String(note || '').trim()) { UI.toast('La nota della versione è obbligatoria.', 'warn'); return; } M.A.f9({ note: String(note).trim() }); }, { ok: 'Schedula' });
         return;
@@ -499,9 +507,25 @@
       if (App.isPhone()) { S.ui.mTab = 'programma'; S.ui.mOpen = el.getAttribute('data-id') || null; S.saveUi(); App.render(); return; }
       App.go('avanzamento', 'inserimento', { att: el.getAttribute('data-att') });
     },
+    /* clic sulla pillola di stato: motivo della sola lettura e rimedio */
+    lockInfo(el) {
+      if (UI.popOpenFor(el)) { UI.closePop(); return; }
+      const lk = App.lockWhy(), c = S.confirmed();
+      const pop = (title, text, acts) => UI.popover(el, '<b class="pt">' + esc(title) + '</b>' + text + '<div class="acts">' + (acts || '') + '<button type="button" class="btn sm" data-a="closePop">Chiudi</button></div>');
+      if (lk === 'phone') { pop('Finestra stretta: vista telefono', '<p>Sotto i 700 px di larghezza meridian mostra la vista da telefono, che consulta e aggiorna l\'avanzamento ma non modifica il programma. Allarga la finestra per tornare a lavorare.</p>'); return; }
+      if (lk === 'remote') { pop('Anteprima aperta in un\'altra finestra', '<p>' + esc(S.lockText('remote')) + '</p>'); return; }
+      if (lk === 'baseline') {
+        const cur = S.projects((p) => p.status === 'CURR' && p.work === c.work)[0];
+        pop('Questo progetto è in sola lettura: ' + M.Lex.low(M.L('baseline')), '<p>' + esc(c.code) + ' è un riferimento salvato: non si modifica, per non cambiare i confronti.' + (cur ? ' Per lavorare apri il programma corrente.' : '') + '</p>', cur ? '<button type="button" class="btn-p sm" data-a="projPick" data-id="' + esc(cur.id) + '">Apri ' + esc(cur.code) + '</button>' : '');
+        return;
+      }
+      const caps = M.Views.admin.CAPS.filter(([k]) => S.role().caps.includes(k));
+      pop(caps.length ? 'Modifica parziale' : 'Ruolo in sola lettura', '<p>Il ruolo ' + esc(S.role().name) + (caps.length ? ' permette solo:</p><ul class="plain">' + caps.map(([, l]) => '<li>' + esc(l) + '</li>').join('') + '</ul>' : ' consulta senza modificare.</p>'), '<button type="button" class="btn-p sm" data-a="lockUser">Cambia utente</button>');
+    },
+    lockUser() { UI.closePop(); const b = document.querySelector('.top [data-a="userMenu"]'); if (b) M.A.userMenu(b); },
     userMenu(el) {
       const u = S.user();
-      const html = '<b class="pt">Utente attivo</b><p class="small">I permessi dipendono dal ruolo e dal ramo OBS. Cambia utente per provare i ruoli.</p>' + S.db.users.map((x) => '<button type="button" class="menuit' + (x.id === u.id ? ' on' : '') + '" data-a="switchUser" data-id="' + x.id + '">' + esc(x.name) + ' <small>' + esc((S.ROLES[x.role] || {}).name || x.role) + '</small></button>').join('') + '<hr>' +
+      const html = '<b class="pt">Utente attivo: ' + esc(u.name + ' - ' + S.role().name) + '</b><p class="small">I permessi dipendono dal ruolo e dal ramo OBS. Cambia utente per provare i ruoli.</p>' + S.db.users.map((x) => '<button type="button" class="menuit' + (x.id === u.id ? ' on' : '') + '" data-a="switchUser" data-id="' + x.id + '">' + esc(x.name) + ' <small>' + esc((S.ROLES[x.role] || {}).name || x.role) + '</small></button>').join('') + '<hr>' +
         '<a class="menuit" href="#/impostazioni">Impostazioni <small>' + esc(M.Keys.label('settings')) + '</small></a><a class="menuit" href="#/amministrazione">Amministrazione</a>';
       UI.popover(el, html);
     },

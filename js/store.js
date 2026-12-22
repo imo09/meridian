@@ -115,13 +115,28 @@
     S() { return this.db.settings; },
     user() { return this.db.users.find((u) => u.id === this.db.currentUser) || this.db.users[0]; },
     role() { return ROLES[this.user().role] || ROLES.viewer; },
-    can(cap, p) {
-      if (this.phone || this.remotePreview) return false;
-      if (!this.role().caps.includes(cap)) return false;
+    /* motivo per cui una modifica non passa: null se passa, altrimenti 'phone', 'remote', 'role', 'baseline' */
+    lock(cap, p, o) {
+      if (this.phone) return 'phone';
+      if (this.remotePreview) return 'remote';
+      if (!this.role().caps.includes(cap)) return 'role';
+      if (o && o.global) return null;
       p = p || this.confirmed();
-      if (p && p.status === 'BASE' && cap !== 'baseline' && cap !== 'admin') return false;
-      return true;
+      if (p && p.status === 'BASE' && cap !== 'baseline' && cap !== 'admin') return 'baseline';
+      return null;
     },
+    can(cap, p) { return !this.lock(cap, p); },
+    /* dati comuni (EPS, nuovo progetto, calendari, risorse, codici, curve, periodi): non dipendono dal progetto aperto */
+    canGlobal(cap) { return !this.lock(cap, null, { global: true }); },
+    lockText(why, p) {
+      p = p || this.confirmed();
+      if (why === 'phone') return 'La vista telefono non modifica il programma: allarga la finestra oltre 700 px, oppure usa Avanzamento.';
+      if (why === 'remote') return 'C\'è un\'anteprima aperta nella finestra principale: conferma o annulla lì.';
+      if (why === 'baseline') return p.code + ' è in sola lettura (' + M.Lex.low(M.L('baseline')) + '): apri il programma corrente per modificare.';
+      return 'Il ruolo ' + this.role().name + ' non permette questa modifica. Cambia utente dal menu in alto a destra.';
+    },
+    /* vero se la modifica non passa: mostra il messaggio con il motivo */
+    deny(cap, p, o) { const w = this.lock(cap, p, o); if (!w) return false; if (M.UI) M.UI.toast(this.lockText(w, p), 'warn'); return true; },
     obsAllows(p) {
       const u = this.user();
       if (u.role === 'admin') return true;
@@ -177,7 +192,7 @@
       if (!o.origin && M.Learn && M.Learn.active()) o = Object.assign({}, o, { origin: 'apprendimento' });
       const cap = o.cap || 'schedule';
       const c = this.confirmed();
-      if (!this.can(cap, c)) { if (M.UI) M.UI.toast('Il tuo ruolo non permette questa modifica.', 'warn'); return false; }
+      if (this.deny(cap, c)) return false;
       const affects = o.affects !== false;
       const wantPreview = affects && (this.inPreview() || o.preview || this.S().recalcMode === 'preview');
       if (wantPreview) {

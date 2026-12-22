@@ -395,7 +395,7 @@
     },
     whatIfStudy() {
       const c = S.confirmed(); const extra = (U.$('#wi-extra') || {}).value || '';
-      if (!S.can('schedule') && !S.can('baseline')) { UI.toast('Il tuo ruolo non permette di creare progetti.', 'warn'); return; }
+      if (!S.canGlobal('schedule') && !S.canGlobal('baseline')) { UI.toast(S.lockText(S.lock('schedule', null, { global: true })), 'warn'); return; }
       const st = M.Risk.createStudy(c, extra); UI.closeModal();
       UI.toast('Progetto di studio ' + st.code + ' creato nel nodo BKG con ' + st.assumptions.length + (st.assumptions.length === 1 ? ' assunzione.' : ' assunzioni.'), 'ok', { action: { label: 'Apri', run: () => { S.setActive(st.id); M.App.go('programma', 'gantt'); } } });
       M.App.render(true);

@@ -189,7 +189,7 @@
       if (!ed) return; const c = ed.curve;
       UI.prompt('Salva la curva in libreria', 'Nome della curva', /^Personalizzata/.test(c.name || '') ? '' : c.name, (name) => {
         name = String(name || '').trim(); if (!name) { UI.toast('Il nome è obbligatorio.', 'warn'); return; }
-        if (!S.can('structure') && !S.can('cost')) { UI.toast('Il tuo ruolo non permette di cambiare la libreria.', 'warn'); return; }
+        if (!S.canGlobal('structure') && !S.canGlobal('cost')) { UI.toast(S.lockText(S.lock('structure', null, { global: true })), 'warn'); return; }
         const item = { id: U.uid('cv'), name, start: c.start || 0, end: c.end || 0, points: c.points.slice() };
         S.db.curves = (S.db.curves || []).concat([item]); S.save();
         if (S.logDb) S.logDb('Curva "' + name + '" salvata in libreria', [{ type: 'curve', id: item.id, code: name, field: '+', before: null, after: name }]);

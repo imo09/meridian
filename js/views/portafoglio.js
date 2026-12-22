@@ -82,7 +82,7 @@
       }, { help: 'Il nome dice cosa contiene, ad esempio ED-A_2026-10-31_scenario+10%.' });
     },
     newEps() {
-      if (!S.can('structure')) { UI.toast('Il tuo ruolo non permette di modificare l\'EPS.', 'warn'); return; }
+      if (S.deny('structure', null, { global: true })) return;
       UI.modal({ title: 'Nuovo nodo EPS per un lavoro', info: 'eps', body: '<label class="fld">Codice lavoro<input class="inp" id="ne-code" placeholder="Es. SC-D"></label><label class="fld">Nome<input class="inp" id="ne-name" placeholder="Es. Scuola D"></label><label class="fld"><span>Responsabile (' + UI.term('obs', 'OBS') + ')</span>' + UI.sel('noop', S.db.obs.map((o) => [o.id, o.name]), 'o2', 'id="ne-obs"') + '</label><p class="help">meridian crea il nodo del lavoro con i tre sottonodi BASE, CURR e BKG.</p>', foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="newEpsOk">Crea</button>' });
     },
     newEpsOk() {
@@ -95,7 +95,7 @@
       S.save(); UI.closeModal(); UI.toast('Nodo EPS ' + code + ' creato.', 'ok'); M.App.render(true);
     },
     newProject() {
-      if (!S.can('structure')) { UI.toast('Il tuo ruolo non permette di creare progetti.', 'warn'); return; }
+      if (S.deny('structure', null, { global: true })) return;
       const works = S.db.eps.filter((e) => e.kind === 'node' && e.parent);
       UI.modal({ title: 'Nuovo progetto', info: 'projDefaults', body: '<div class="grid2"><label class="fld"><span>Lavoro (nodo ' + UI.term('eps', 'EPS') + ')</span>' + UI.sel('noop', works.map((w) => [w.code, w.code + ' ' + w.name]), works[0] && works[0].code, 'id="np-work"') + '</label><label class="fld">Codice ' + low('project') + '<input class="inp" id="np-code" placeholder="Es. SC-D_' + U.isoOf(U.todayDn()) + '"></label><label class="fld">Nome<input class="inp" id="np-name"></label><label class="fld">' + L('plannedStart') + '<input class="inp" type="date" id="np-start" value="' + U.isoOf(U.todayDn()) + '"></label><label class="fld">' + L('mustFinish') + ' (facoltativa)<input class="inp" type="date" id="np-mf"></label><label class="fld">Calendario' + UI.sel('noop', S.db.calendars.map((c) => [c.id, c.name]), 'cal5', 'id="np-cal"') + '</label></div><p class="help">Il progetto nasce nel nodo CURR con una ' + L('wbs') + ' radice e due ' + low('milestone') + '. Per caricare un programma esistente usa Scambio dati.</p>', foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="newProjectOk">Crea progetto</button>' });
     },

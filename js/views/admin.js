@@ -4,12 +4,16 @@
   const U = M.U, UI = M.UI, S = M.Store, esc = U.esc;
   const CAPS = [['schedule', 'Programma: attività, legami, F9'], ['structure', 'Struttura: EPS, calendari, risorse, codici'], ['cost', 'Costi e soglie'], ['progress', 'Inserimento avanzamento'], ['approve', 'Approvazioni e ciclo'], ['baseline', 'Baseline'], ['exchange', 'Import ed export'], ['admin', 'Amministrazione']];
 
+  /* amministratori rimasti senza l'utente di indice dato */
+  const adminsLeft = (senza) => S.db.users.filter((u, i) => i !== senza && u.role === 'admin').length;
+  const ONE_ADMIN = 'Serve almeno un amministratore: prima dai il ruolo a un altro utente.';
+
   function tabUsers() {
     const isAdm = S.can('admin');
     const d = isAdm ? '' : ' disabled';
-    const rows = S.db.users.map((u, i) => '<tr><td><input class="inp sm" value="' + esc(u.name) + '" data-c="userF" data-i="' + i + '" data-k="name"' + d + '></td><td>' + UI.sel('userF', Object.entries(S.ROLES).map(([k, v]) => [k, v.name]), u.role, 'data-i="' + i + '" data-k="role"' + d) + '</td><td>' + UI.sel('userF', S.db.obs.map((o) => [o.id, o.name]), u.obs, 'data-i="' + i + '" data-k="obs"' + d) + '</td><td>' + S.db.projects.filter((p) => p.status === 'CURR' && (u.role === 'admin' || obsOk(u, p))).map((p) => '<span class="mono small">' + esc(p.work) + '</span>').join(', ') + '</td><td>' + (u.id === S.db.currentUser ? UI.chip('attivo', 'ok') : '<button type="button" class="btn sm" data-a="switchUser" data-id="' + u.id + '">Usa</button>') + (isAdm && u.id !== S.db.currentUser ? '<button type="button" class="ibx" data-a="userDel" data-i="' + i + '" aria-label="Elimina utente">' + UI.ic('trash', 15) + '</button>' : '') + '</td></tr>');
-    const matrix = '<div class="tw"><table class="tb compact"><thead><tr><th>Permesso</th>' + Object.values(S.ROLES).map((r) => '<th>' + esc(r.name) + '</th>').join('') + '</tr></thead><tbody>' + CAPS.map(([k, l]) => '<tr><td>' + esc(l) + '</td>' + Object.values(S.ROLES).map((r) => '<td>' + (r.caps.includes(k) ? UI.ic('check', 16) : '') + '</td>').join('') + '</tr>').join('') + '<tr><td>Telefono</td>' + Object.values(S.ROLES).map(() => '<td class="small">sola lettura</td>').join('') + '</tr></tbody></table></div>';
-    return '<div class="row">' + UI.card('Utenti', UI.table(['Nome', 'Ruolo', 'Ramo ' + UI.term('obs', 'OBS'), 'Progetti visibili', ''], rows) + (isAdm ? '<div class="acts"><button type="button" class="btn sm" data-a="userAdd">+ Utente</button></div>' : '') + '<p class="help">In questa versione gli utenti servono a provare ruoli e permessi sullo stesso dispositivo. Con più schede del browser aperte, meridian simula più utenti e segnala i conflitti di conferma.</p>', { info: 'roles', style: 'flex:2 1 560px' }) + UI.card('Permessi per ruolo', matrix + '<p class="help">I permessi dipendono dal ruolo e dal ramo OBS, non dal dispositivo. Sul tablet il capocantiere inserisce avanzamento, note e foto; le modifiche strutturali diventano proposte.</p>', { info: 'roles', style: 'flex:1 1 420px' }) + '</div>';
+    const rows = S.db.users.map((u, i) => '<tr><td><input class="inp sm" value="' + esc(u.name) + '" data-c="userF" data-i="' + i + '" data-k="name"' + d + '></td><td>' + UI.sel('userF', Object.entries(S.ROLES).map(([k, v]) => [k, v.name]), u.role, 'data-i="' + i + '" data-k="role"' + (u.role === 'admin' && !adminsLeft(i) ? ' disabled' : d)) + '</td><td>' + UI.sel('userF', S.db.obs.map((o) => [o.id, o.name]), u.obs, 'data-i="' + i + '" data-k="obs"' + d) + '</td><td>' + S.db.projects.filter((p) => p.status === 'CURR' && (u.role === 'admin' || obsOk(u, p))).map((p) => '<span class="mono small">' + esc(p.work) + '</span>').join(', ') + '</td><td>' + (u.id === S.db.currentUser ? UI.chip('attivo', 'ok') : '<button type="button" class="btn sm" data-a="switchUser" data-id="' + u.id + '">Usa</button>') + (isAdm && u.id !== S.db.currentUser ? '<button type="button" class="ibx" data-a="userDel" data-i="' + i + '" aria-label="Elimina utente">' + UI.ic('trash', 15) + '</button>' : '') + '</td></tr>');
+    const matrix = '<div class="tw"><table class="tb compact"><thead><tr><th>Permesso</th>' + Object.values(S.ROLES).map((r) => '<th>' + esc(r.name) + '</th>').join('') + '</tr></thead><tbody>' + CAPS.map(([k, l]) => '<tr><td>' + esc(l) + '</td>' + Object.values(S.ROLES).map((r) => '<td>' + (r.caps.includes(k) ? UI.ic('check', 16) : '') + '</td>').join('') + '</tr>').join('') + '<tr><td>Vista telefono (sotto 700 px)</td>' + Object.values(S.ROLES).map(() => '<td class="small">sola lettura</td>').join('') + '</tr></tbody></table></div>';
+    return '<div class="row">' + UI.card('Utenti', UI.table(['Nome', 'Ruolo', 'Ramo ' + UI.term('obs', 'OBS'), 'Progetti visibili', ''], rows) + (S.db.users.filter((u) => u.role === 'admin').length === 1 ? '<p class="help">' + UI.ic('lock', 14) + ' Il ruolo dell\'unico amministratore non si cambia e l\'utente non si elimina: serve almeno un amministratore.</p>' : '') + (isAdm ? '<div class="acts"><button type="button" class="btn sm" data-a="userAdd">+ Utente</button></div>' : '') + '<p class="help">In questa versione gli utenti servono a provare ruoli e permessi sullo stesso dispositivo. Con più schede del browser aperte, meridian simula più utenti e segnala i conflitti di conferma.</p>', { info: 'roles', style: 'flex:2 1 560px' }) + UI.card('Permessi per ruolo', matrix + '<p class="help">I permessi dipendono dal ruolo e dal ramo OBS, non dal dispositivo. Sul tablet il capocantiere inserisce avanzamento, note e foto; le modifiche strutturali diventano proposte.</p>', { info: 'roles', style: 'flex:1 1 420px' }) + '</div>';
   }
   function obsOk(u, p) { let cur = S.db.obs.find((o) => o.id === p.obsId); while (cur) { if (cur.id === u.obs) return true; cur = S.db.obs.find((o) => o.id === cur.parent); } return !p.obsId; }
 
@@ -44,7 +48,7 @@
   }
 
   M.Views.admin = {
-    title: 'Amministrazione',
+    title: 'Amministrazione', CAPS,
     render() {
       const t = M.App.route().sub;
       const body = ({ utenti: tabUsers, calcolo: tabSettings, dati: tabData }[t] || tabUsers)();
@@ -67,7 +71,7 @@
 
   Object.assign(M.A, {
     userAdd() { S.db.users.push({ id: U.uid('u'), name: 'Nuovo utente', role: 'viewer', obs: 'o2' }); S.save(); M.App.render(true); },
-    userDel(el) { const u = S.db.users[Number(el.getAttribute('data-i'))]; if (!u) return; UI.confirm('Eliminare l\'utente "' + u.name + '"?', 'Gli utenti sono comuni a tutti i progetti: l\'eliminazione non si annulla con Annulla.', 'Elimina', () => { S.db.users.splice(S.db.users.indexOf(u), 1); S.save(); M.App.render(true); }, true); },
+    userDel(el) { const i = Number(el.getAttribute('data-i')), u = S.db.users[i]; if (!u) return; if (u.role === 'admin' && !adminsLeft(i)) { UI.toast(ONE_ADMIN, 'warn'); M.App.render(true); return; } UI.confirm('Eliminare l\'utente "' + u.name + '"?', 'Gli utenti sono comuni a tutti i progetti: l\'eliminazione non si annulla con Annulla.', 'Elimina', () => { S.db.users.splice(S.db.users.indexOf(u), 1); S.save(); M.App.render(true); }, true); },
     /* il file comprende le immagini caricate nei modelli di pagina (campo assets); senza archivio delle immagini resta solo il database */
     async backup() {
       UI.closePop();
@@ -95,7 +99,7 @@
     resetDemo() { UI.confirm('Ripristinare i dati dimostrativi?', 'Tutti i dati di questo browser verranno sostituiti dal dataset di esempio. Scarica prima un backup se ti servono.', 'Ripristina demo', () => { S.reset(); M.Cal.invalidate(); UI.toast('Dati dimostrativi ripristinati.', 'ok'); M.App.go('portafoglio'); }, true); }
   });
   Object.assign(M.C, {
-    userF(el) { if (!S.can('admin')) return; const u = S.db.users[Number(el.getAttribute('data-i'))]; u[el.getAttribute('data-k')] = el.value; S.save(); M.App.render(true); },
+    userF(el) { if (!S.can('admin')) return; const i = Number(el.getAttribute('data-i')), u = S.db.users[i], k = el.getAttribute('data-k'); if (k === 'role' && u.role === 'admin' && el.value !== 'admin' && !adminsLeft(i)) { UI.toast(ONE_ADMIN, 'warn'); M.App.render(true); return; } u[k] = el.value; S.save(); M.App.render(true); },
     dcmaF(el) { if (!S.can('admin')) return; S.db.settings.dcma[el.getAttribute('data-k')] = Number(el.value) || 0; S.save(); },
     winF(el) { if (!S.can('admin')) return; S.db.settings.window[el.getAttribute('data-k')] = Math.max(0, Number(el.value) || 0); S.save(); },
   });
