@@ -28,8 +28,10 @@
     return ids;
   }
 
-  function layout(ctx, ids) {
+  function layout(ctx, all) {
     const p = ctx.p;
+    /* solo id di attività che esistono: la selezione può restare su un'attività tolta */
+    const ids = new Set([...all].filter((id) => ctx.byId.has(id)));
     const rels = p.rels.filter((r) => ids.has(r.pred) && ids.has(r.succ));
     const preds = new Map(); ids.forEach((id) => preds.set(id, []));
     rels.forEach((r) => preds.get(r.succ).push(r.pred));

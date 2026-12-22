@@ -330,7 +330,8 @@
   UI.chip = (txt, cls) => '<span class="chip ' + (cls || 'info') + '">' + esc(txt) + '</span>';
   UI.card = (title, body, o) => { o = o || {}; return '<section class="card ' + (o.cls || '') + '"' + (o.style ? ' style="' + o.style + '"' : '') + (o.id ? ' id="' + o.id + '"' : '') + '>' + (title ? '<div class="card-h"><h2>' + esc(title) + (o.info ? ' ' + UI.i(o.info) : '') + '</h2>' + (o.tools ? '<div class="tools">' + o.tools + '</div>' : '') + '</div>' : '') + body + '</section>'; };
   UI.kpi = (label, val, sub, cls, info) => '<div class="kpi"><p class="ey">' + esc(label) + (info ? ' ' + UI.i(info) : '') + '</p><div class="v ' + (cls || '') + '">' + val + '</div>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>';
-  UI.table = (heads, rows, o) => { o = o || {}; return '<div class="tw"><table class="tb ' + (o.cls || '') + '"' + (o.grid ? ' data-grid="' + esc(o.grid) + '"' : '') + '><thead><tr>' + heads.map((h) => { const hh = typeof h === 'string' ? { t: h } : h; const ty = hh.type || (hh.n ? 'num' : ''); return '<th' + (hh.n ? ' class="n"' : '') + (ty ? ' data-t="' + ty + '"' : '') + '>' + hh.t + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + heads.length + '" class="empty">' + esc(o.empty || 'Nessun dato') + '</td></tr>') + '</tbody></table></div>'; };
+  /* o.empty: testo della tabella vuota; o.emptyHtml: lo stesso già in HTML (termini con spiegazione) */
+  UI.table = (heads, rows, o) => { o = o || {}; return '<div class="tw"><table class="tb ' + (o.cls || '') + '"' + (o.grid ? ' data-grid="' + esc(o.grid) + '"' : '') + '><thead><tr>' + heads.map((h) => { const hh = typeof h === 'string' ? { t: h } : h; const ty = hh.type || (hh.n ? 'num' : ''); return '<th' + (hh.n ? ' class="n"' : '') + (ty ? ' data-t="' + ty + '"' : '') + '>' + hh.t + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + heads.length + '" class="empty">' + (o.emptyHtml || esc(o.empty || 'Nessun dato')) + '</td></tr>') + '</tbody></table></div>'; };
   UI.light = (l) => (l ? '<span class="dotl ' + l + '" aria-label="' + ({ ok: 'verde', warn: 'giallo', bad: 'rosso' })[l] + '"></span>' : '');
   UI.sel = (name, opts, val, attrs) => '<select class="inp" ' + (attrs || '') + ' data-c="' + name + '">' + opts.map((o) => { const oo = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(oo[0]) + '"' + (String(oo[0]) === String(val) ? ' selected' : '') + '>' + esc(oo[1]) + '</option>'; }).join('') + '</select>';
   UI.dayCls = (v) => (v < 0 ? 'neg' : v > 0 ? 'pos' : '');
@@ -340,6 +341,8 @@
   UI.niceMax = niceMax;
 
   /* linee nel tempo: x = indice di categoria */
+  /* o.endAbove: nome e valore finale sopra l'ultimo punto, allineati a destra, invece che nel margine destro.
+     o.marksCol: etichette di o.marks in colonna accanto alla linea verticale, fuori dalle curve, con un trattino fino al punto */
   UI.lineChart = function (o) {
     const W = o.w || 760, H = o.h || 320, ml = o.ml || 64, mr = o.mr || 120, mt = 18, mb = 34;
     const n = o.labels.length;
@@ -368,8 +371,19 @@
     });
     ends.sort((a, b) => a.y - b.y);
     for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
-    ends.forEach((e) => { g += '<text x="' + (W - mr + 6) + '" y="' + (e.y + 4) + '" class="lbl" style="fill:' + e.color + '">' + esc(e.text) + '</text><line x1="' + e.x + '" x2="' + (W - mr + 2) + '" y1="' + e.y + '" y2="' + e.y + '" style="stroke:' + e.color + '" stroke-dasharray="2 3" stroke-width="1"/>'; });
-    (o.marks || []).forEach((m) => { g += '<circle cx="' + X(m.x) + '" cy="' + Y(m.y) + '" r="4.5" style="fill:' + m.color + ';stroke:var(--surface)" stroke-width="1.5"/><text x="' + (X(m.x) + (m.dx || -8)) + '" y="' + (Y(m.y) + (m.dy || -8)) + '" class="lbl" text-anchor="' + (m.anchor || 'end') + '" style="fill:' + m.color + '">' + esc(m.label) + '</text>'; });
+    if (o.endAbove) ends.forEach((e) => { g += '<text x="' + e.x + '" y="' + Math.max(mt - 6, e.y - 10) + '" class="lbl" text-anchor="end" style="fill:' + e.color + '">' + esc(e.text) + '</text>'; });
+    else ends.forEach((e) => { g += '<text x="' + (W - mr + 6) + '" y="' + (e.y + 4) + '" class="lbl" style="fill:' + e.color + '">' + esc(e.text) + '</text><line x1="' + e.x + '" x2="' + (W - mr + 2) + '" y1="' + e.y + '" y2="' + e.y + '" style="stroke:' + e.color + '" stroke-dasharray="2 3" stroke-width="1"/>'; });
+    if (o.marksCol && (o.marks || []).length) {
+      const ms = o.marks.map((m) => ({ m, y: Y(m.y) })).sort((a, b) => a.y - b.y), px = X(o.marks[0].x);
+      const w = Math.max.apply(null, ms.map((e) => e.m.label.length)) * 7 + 18, left = px - w >= ml, st = 16;
+      const x0 = left ? px - w : px, x1 = left ? px : px + w;
+      /* altezza occupata dalle curve sotto la colonna: le etichette vanno sopra oppure, se non ci stanno, sotto */
+      const ys = ms.map((e) => e.y);
+      o.series.forEach((s) => { let q = null; s.pts.forEach((p, i) => { if (!p || p[1] === null || p[1] === undefined) { q = null; return; } const c = [X(p[0] !== undefined ? p[0] : i), Y(p[1])]; if (q && c[0] > x0 && q[0] < x1) [Math.max(x0, q[0]), Math.min(x1, c[0])].forEach((x) => ys.push(q[1] + ((c[1] - q[1]) * (x - q[0])) / ((c[0] - q[0]) || 1))); q = c; }); });
+      const top = Math.min.apply(null, ys) - 12 - (ms.length - 1) * st;
+      const y0 = top >= mt + 22 ? top : Math.min(Math.max.apply(null, ys) + 20, mt + ih - 6 - (ms.length - 1) * st);
+      ms.forEach((e, i) => { const y = y0 + i * st, x = left ? px - 14 : px + 14; g += '<line x1="' + (left ? x + 3 : x - 3) + '" y1="' + (y - 4) + '" x2="' + px + '" y2="' + e.y + '" style="stroke:' + e.m.color + '" stroke-width="1"/><circle cx="' + px + '" cy="' + e.y + '" r="4.5" style="fill:' + e.m.color + ';stroke:var(--surface)" stroke-width="1.5"/><text x="' + x + '" y="' + y + '" class="lbl" text-anchor="' + (left ? 'end' : 'start') + '" style="fill:' + e.m.color + '">' + esc(e.m.label) + '</text>'; });
+    } else (o.marks || []).forEach((m) => { g += '<circle cx="' + X(m.x) + '" cy="' + Y(m.y) + '" r="4.5" style="fill:' + m.color + ';stroke:var(--surface)" stroke-width="1.5"/><text x="' + (X(m.x) + (m.dx || -8)) + '" y="' + (Y(m.y) + (m.dy || -8)) + '" class="lbl" text-anchor="' + (m.anchor || 'end') + '" style="fill:' + m.color + '">' + esc(m.label) + '</text>'; });
     return g + '</svg>';
   };
 

@@ -2,7 +2,7 @@
 
 Esito di `node tools/disposizione.js`: misure dei comandi in 44 pagine a tre formati (computer 1.366 x 768, grande 1.920 x 1.080, tocco 1.024 x 768). Regole in [revisione.md](revisione.md), sezione 5.
 
-Eseguito il 22/12/2026. **Difetti: 2419.**
+Eseguito il 22/12/2026. **Difetti: 2413.**
 
 | Controllo | Cosa conta | computer | grande | tocco |
 |---|---|---|---|---|
@@ -11,10 +11,10 @@ Eseguito il 22/12/2026. **Difetti: 2419.**
 | distanze | pulsanti vicini a una distanza diversa da 4, 8, 12 o 16 px | 143 | 143 | 143 |
 | attaccati | comandi a meno di 8 px dall'elemento che sta sopra | 18 | 18 | 17 |
 | tagliati | menu a tendina e campi troppo stretti per il loro valore | 11 | 0 | 13 |
-| larghe | tabelle più larghe della scheda senza scorrimento dichiarato | 10 | 3 | 16 |
+| larghe | tabelle più larghe della scheda senza scorrimento dichiarato | 9 | 2 | 15 |
 | barra | barra superiore più alta di 60 px | 0 | 0 | 44 |
 | scorrimento | Programma: la pagina scorre o la tabella mostra la sua barra verticale | 2 | 2 | 1 |
-| markup | codice HTML scritto come testo | 1 | 1 | 1 |
+| markup | codice HTML scritto come testo | 0 | 0 | 0 |
 
 ## Per pagina (somma dei tre formati)
 
@@ -33,7 +33,7 @@ Eseguito il 22/12/2026. **Difetti: 2419.**
 | controllo/issue-rischi | 43 | 4 | 9 | - | - | 3 | 1 | - | - |
 | controllo/soglie | 26 | 20 | 9 | 3 | - | - | 1 | - | - |
 | costi/sintesi | 23 | - | 9 | - | - | 1 | 1 | - | - |
-| costi/ricavi | 23 | - | 9 | - | - | 3 | 1 | - | 3 |
+| costi/ricavi | 23 | - | 9 | - | - | - | 1 | - | - |
 | costi/curve | 22 | - | 9 | - | - | - | 1 | - | - |
 | costi/materiali | 22 | 2 | 9 | - | - | - | 1 | - | - |
 | costi/cashflow | 22 | - | 9 | - | - | - | 1 | - | - |
@@ -84,17 +84,15 @@ Altezze, campi e distanze dipendono dalle regole comuni del foglio di stile: il 
 | computer | avanzamento/inserimento | larghe | 1483 px in 1033: Inserimenti da campo i |
 | computer | controllo/issue-rischi | larghe | 1228 px in 750: Registro i |
 | computer | controllo/soglie | attaccati | 0 px sotto div.tw: button.btn.sm "+ Soglia" |
-| computer | costi/ricavi | larghe | 2403 px in 1033: Ricavi per voce |
-| computer | costi/ricavi | markup | Nessuna riga di ricavo: la valore prodotto a ricavo è stimata dal valo |
 | computer | risorse/assegnazioni | larghe | 862 px in 748: Assegnazioni i |
 | computer | stampe | attaccati | 0 px sotto div.pr-pk: button.btn.sm "Salva pacchetto..." |
 | computer | struttura/eps | attaccati | 2 px sotto div.tr: button.ibx "Aggiungi figlio" |
 | computer | struttura/wbs | larghe | 707 px in 599: WBS i |
 | computer | struttura/calendari | attaccati | 0 px sotto div.tags: button.btn.sm "Aggiungi periodo non lavorat" |
-| computer | struttura/risorse | tagliati | 22 px: select "Labor" |
+| computer | struttura/risorse | tagliati | 22 px: select "Manodopera" |
 | computer | struttura/risorse | tagliati | 53 px: select "5x8 Italia 2026-27" |
-| computer | struttura/risorse | tagliati | 22 px: select "Nonlabor" |
-| computer | struttura/risorse | tagliati | 22 px: select "Material" |
+| computer | struttura/risorse | tagliati | 22 px: select "Mezzi" |
+| computer | struttura/risorse | tagliati | 22 px: select "Materiali" |
 | computer | struttura/risorse | larghe | 979 px in 763: Risorse (RBS) i |
 | computer | struttura/codici | attaccati | 0 px sotto p.ey: button.ibx "Rimuovi" |
 | computer | struttura/codici | attaccati | 0 px sotto div.tags: button.btn.sm "Aggiungi valore" |
@@ -123,8 +121,6 @@ Altezze, campi e distanze dipendono dalle regole comuni del foglio di stile: il 
 | grande | avanzamento/ciclo | attaccati | 0 px sotto dl.kv: a.btn.sm "Cambia nelle opzioni" |
 | grande | controllo/issue-rischi | larghe | 1228 px in 1193: Registro i |
 | grande | controllo/soglie | attaccati | 0 px sotto div.tw: button.btn.sm "+ Soglia" |
-| grande | costi/ricavi | larghe | 2403 px in 1587: Ricavi per voce |
-| grande | costi/ricavi | markup | Nessuna riga di ricavo: la valore prodotto a ricavo è stimata dal valo |
 | grande | stampe | attaccati | 0 px sotto div.pr-pk: button.btn.sm "Salva pacchetto..." |
 | grande | struttura/eps | attaccati | 2 px sotto div.tr: button.ibx "Aggiungi figlio" |
 | grande | struttura/calendari | attaccati | 0 px sotto div.tags: button.btn.sm "Aggiungi periodo non lavorat" |
@@ -164,9 +160,7 @@ Altezze, campi e distanze dipendono dalle regole comuni del foglio di stile: il 
 | tocco | controllo/soglie | barra | 108 px |
 | tocco | costi/sintesi | larghe | 880 px in 874: Aggregazione dei costi i |
 | tocco | costi/sintesi | barra | 108 px |
-| tocco | costi/ricavi | larghe | 2403 px in 874: Ricavi per voce |
 | tocco | costi/ricavi | barra | 108 px |
-| tocco | costi/ricavi | markup | Nessuna riga di ricavo: la valore prodotto a ricavo è stimata dal valo |
 | tocco | costi/curve | barra | 108 px |
 | tocco | costi/materiali | barra | 108 px |
 | tocco | costi/cashflow | barra | 108 px |
@@ -184,10 +178,10 @@ Altezze, campi e distanze dipendono dalle regole comuni del foglio di stile: il 
 | tocco | struttura/wbs | barra | 108 px |
 | tocco | struttura/calendari | attaccati | 0 px sotto div.tags: button.btn.sm "Aggiungi periodo non lavorat" |
 | tocco | struttura/calendari | barra | 108 px |
-| tocco | struttura/risorse | tagliati | 40 px: select "Labor" |
+| tocco | struttura/risorse | tagliati | 40 px: select "Manodopera" |
 | tocco | struttura/risorse | tagliati | 53 px: select "5x8 Italia 2026-27" |
-| tocco | struttura/risorse | tagliati | 40 px: select "Nonlabor" |
-| tocco | struttura/risorse | tagliati | 40 px: select "Material" |
+| tocco | struttura/risorse | tagliati | 40 px: select "Mezzi" |
+| tocco | struttura/risorse | tagliati | 40 px: select "Materiali" |
 | tocco | struttura/risorse | larghe | 1005 px in 874: Risorse (RBS) i |
 | tocco | struttura/risorse | barra | 108 px |
 | tocco | struttura/codici | attaccati | 0 px sotto div.tags: button.btn.sm "Aggiungi valore" |

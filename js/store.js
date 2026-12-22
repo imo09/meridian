@@ -109,7 +109,15 @@
     remotePreview: false,
     on(f) { this.listeners.push(f); },
     emit(why) { this.listeners.forEach((f) => f(why)); },
-    reset() { this.db = M.Demo.build(); M.Migrate.run(this.db); this.preview = null; this.undo = []; this.redo = []; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.save(); },
+    /* toglie dalla selezione le attività che non esistono più (annulla, ripristini, fine dell'anteprima) */
+    fixSel() {
+      const p = this.P(); const has = (id) => !!(p && p.activities.some((a) => a.id === id));
+      if (this.ui.sel && !has(this.ui.sel)) this.ui.sel = null;
+      if (this.ui.cell && !has(this.ui.cell.id)) this.ui.cell = null;
+      if (Array.isArray(this.ui.multi)) { const m = this.ui.multi.filter(has); this.ui.multi = m.length > 1 ? m : []; }
+      this.saveUi();
+    },
+    reset() { this.db = M.Demo.build(); M.Migrate.run(this.db); this.preview = null; this.undo = []; this.redo = []; this.fixSel(); try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.save(); },
 
     /* accesso */
     S() { return this.db.settings; },
@@ -244,6 +252,7 @@
       else this.save();
       this[to].push({ label: e.label, logId: lg ? lg.id : e.logId, snap: curSnap });
       if (this[to].length > 40) this[to].shift();
+      this.fixSel();
       return e;
     },
     undoLast(o) {
@@ -287,7 +296,7 @@
       this.persistPreview();
     },
     persistPreview() { try { sessionStorage.setItem(PVKEY, JSON.stringify(this.preview)); } catch (e) { /* */ } },
-    cancelPreview() { this.preview = null; this.conflict = null; this.undo = []; this.redo = []; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.emit('preview-end'); },
+    cancelPreview() { this.preview = null; this.conflict = null; this.undo = []; this.redo = []; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.fixSel(); this.emit('preview-end'); },
     /* differenze tra anteprima e ultimo schedule confermato */
     previewDiff() {
       if (!this.inPreview()) return null;
@@ -329,6 +338,7 @@
       try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ }
       this.undo = []; this.redo = [];
       this.save();
+      this.fixSel();
       this.emit('preview-end');
       return { ok: true };
     },

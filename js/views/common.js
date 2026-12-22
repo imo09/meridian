@@ -9,6 +9,12 @@
   VH.durTypeLabel = (k) => L('dt' + (k || 'FDU'));
   VH.PCT_TYPES = () => [['phys', L('physPct')], ['dur', L('durPct')], ['units', L('unitsPct')], ['qty', 'Quantità (righe di costo)']];
   VH.pctTypeLabel = (k) => ({ phys: L('physPct'), dur: L('durPct'), units: L('unitsPct'), qty: 'Quantità' })[k || 'phys'];
+  /* tipi di risorsa: il valore salvato resta Labor, Nonlabor, Material; nei titoli di gruppo toglie il tipo tra parentesi */
+  const RES_TYPES = { Labor: 'Manodopera', Nonlabor: 'Mezzi', Material: 'Materiali' };
+  VH.RES_TYPES = () => Object.keys(RES_TYPES).map((k) => [k, RES_TYPES[k]]);
+  VH.resTypeLabel = (t) => RES_TYPES[t] || String(t || '').replace(/\s*\((Labor|Nonlabor|Material)\)$/, '');
+  /* livello di calendari e codici */
+  VH.scopeLabel = (k) => ({ global: 'comune', project: 'di progetto', resource: 'di risorsa' })[k] || k || '';
   VH.RESPONSES = () => ['Avoid', 'Mitigate', 'Transfer', 'Accept', 'Exploit', 'Enhance', 'Share'].map((k) => [k, L('resp' + k)]);
   VH.responseLabel = (k) => (M.Lex.TERMS['resp' + k] ? L('resp' + k) : k || '');
   /* tipo di driver del calcolo: il valore 'Data date' si mostra con il lessico */

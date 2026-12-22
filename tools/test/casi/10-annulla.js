@@ -41,3 +41,14 @@ T.test('in anteprima si annulla una modifica alla volta', () => {
   T.eq(S.P().activities[0].od, od + 1);
   S.cancelPreview();
 });
+T.test('Annulla dopo una nuova attività toglie la selezione', () => {
+  const S = M.Store, wid = S.P().activities[0].wbsId, sel0 = S.ui.sel;
+  S.mutate((w) => { w.activities.push({ id: 'prova-sel', code: 'Z9999', name: 'Prova', wbsId: wid, type: 'task', od: 5, calId: w.calId, costs: [], assign: [] }); });
+  S.ui.sel = 'prova-sel'; S.ui.cell = { id: 'prova-sel', col: 'name' }; S.ui.multi = ['prova-sel', S.P().activities[0].id];
+  S.undoLast({ quiet: true });
+  T.eq([S.ui.sel, S.ui.cell, S.ui.multi], [null, null, []]);
+  /* anche con una selezione rimasta su un'attività che non esiste il reticolo si disegna */
+  const net0 = Object.assign({}, S.ui.net);
+  ['', 'wbs'].forEach((g) => { S.ui.net = Object.assign({}, net0, { group: g }); S.ui.sel = 'prova-sel'; T.ok(/class="nb"/.test(M.Views.reticolo.render(M.VH.ctx(S.P()))), 'reticolo con gruppi "' + g + '"'); });
+  S.ui.net = net0; S.ui.sel = sel0; S.saveUi();
+});
