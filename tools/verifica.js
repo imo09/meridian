@@ -34,14 +34,14 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
     await page.waitForTimeout(700);
     await page.screenshot({ path: path.join(out, r.replace(/\//g, '_') + '.png') });
   }
-  /* Programma compatto (T-104): a 1.280 x 720 con le righe chiuse la tabella comincia entro 190 px; con una riga aperta il Gantt resta alto almeno 300 px */
+  /* Programma compatto (T-104, T-114): a 1.280 x 720 i comandi stanno su una riga e la tabella comincia entro 140 px */
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(BASE + '#/programma/gantt');
   await page.reload();
   await page.waitForTimeout(700);
-  const misura = () => page.evaluate(() => { const gl = document.getElementById('gl'), gr = document.getElementById('gr'); return gl && gr ? { top: Math.round(gl.getBoundingClientRect().top), h: Math.round(Math.min(gr.getBoundingClientRect().bottom, window.innerHeight) - gr.getBoundingClientRect().top) } : null; });
-  const chiuse = await misura();
-  if (!chiuse || chiuse.top > 190) errori.push('programma/gantt 1280x720 - la tabella comincia a ' + (chiuse ? chiuse.top : '?') + ' px (massimo 190)');
+  const misura = () => page.evaluate(() => { const gl = document.getElementById('gl'); return gl ? { top: Math.round(gl.getBoundingClientRect().top) } : null; });
+  const tabella = await misura();
+  if (!tabella || tabella.top > 140) errori.push('programma/gantt 1280x720 - la tabella comincia a ' + (tabella ? tabella.top : '?') + ' px (massimo 140)');
   await page.screenshot({ path: path.join(out, 'programma_compatto.png') });
   /* il Programma riempie la finestra e la pagina non scorre (T-113) */
   for (const [w, h] of [[1366, 768], [1280, 720]]) {
@@ -50,12 +50,9 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
     const extra = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
     if (extra > 0) errori.push('programma/gantt ' + w + 'x' + h + ' - la pagina scorre di ' + extra + ' px');
   }
-  await page.click('.fbar .fold');
-  await page.waitForTimeout(300);
-  const aperta = await misura();
-  if (!aperta || aperta.h < 300) errori.push('programma/gantt 1280x720 - con la riga Focus aperta il Gantt è alto ' + (aperta ? aperta.h : '?') + ' px (minimo 300)');
+  await page.click('.ptool [data-a="focusPop"]');
   await page.screenshot({ path: path.join(out, 'programma_focus_aperti.png') });
-  await page.click('.fbar .fold');
+  await page.keyboard.press('Escape');
   /* telefono, tablet (T-103) e finestra stretta (T-111): immagini e controlli di larghezza, bersagli e testo */
   const formati = [
     { nome: 'telefono', w: 390, h: 844, testo: true, tocco: true },

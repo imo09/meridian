@@ -51,6 +51,10 @@ exports.run = async (h) => {
   h.uguale('riga rapida senza legame automatico', await h.val(() => M.Store.pref('quickLink')), false);
   const wid = await h.val((nomi) => nomi.map((n) => M.Store.P().wbs.find((w) => w.name === n).id), WBS);
   for (let g = 0; g < WBS.length; g++) {
+    /* la riga rapida sta solo nell'ultimo gruppo: negli altri si apre con il + sull'intestazione */
+    const piu = '#gl .gadd[data-id="' + wid[g] + '"]';
+    await page.hover('#gl tr.grp:has(.gadd[data-id="' + wid[g] + '"])');
+    await page.click(piu); await page.waitForTimeout(150);
     for (const [nome, dur] of ATT[g]) {
       const q = '#gl tr.qrow[data-wbs="' + wid[g] + '"] .qin';
       await page.click(q);

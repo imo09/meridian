@@ -2,14 +2,14 @@
 
 Esito di `node tools/disposizione.js`: misure dei comandi in 44 pagine a tre formati (computer 1.366 x 768, grande 1.920 x 1.080, tocco 1.024 x 768). Regole in [revisione.md](revisione.md), sezione 5.
 
-Eseguito il 22/12/2026. **Difetti: 2408.**
+Eseguito il 22/12/2026. **Difetti: 2407.**
 
 | Controllo | Cosa conta | computer | grande | tocco |
 |---|---|---|---|---|
-| altezze | comandi con un'altezza fuori dalle due ammesse | 537 | 537 | 106 |
-| campi | campi e menu a tendina con un'altezza fuori dalle due ammesse | 326 | 326 | 0 |
+| altezze | comandi con un'altezza fuori dalle due ammesse | 538 | 538 | 107 |
+| campi | campi e menu a tendina con un'altezza fuori dalle due ammesse | 325 | 325 | 0 |
 | distanze | pulsanti vicini a una distanza diversa da 4, 8, 12 o 16 px | 143 | 143 | 143 |
-| attaccati | comandi a meno di 8 px dall'elemento che sta sopra | 18 | 18 | 17 |
+| attaccati | comandi a meno di 8 px dall'elemento che sta sopra | 17 | 17 | 17 |
 | tagliati | menu a tendina e campi troppo stretti per il loro valore | 11 | 0 | 13 |
 | larghe | tabelle più larghe della scheda senza scorrimento dichiarato | 9 | 2 | 15 |
 | barra | barra superiore più alta di 60 px | 0 | 0 | 44 |
@@ -21,8 +21,8 @@ Eseguito il 22/12/2026. **Difetti: 2408.**
 | Pagina | altezze | campi | distanze | attaccati | tagliati | larghe | barra | scorrimento | markup |
 |---|---|---|---|---|---|---|---|---|---|
 | portafoglio | 28 | - | 9 | 3 | - | 1 | 1 | - | - |
-| programma/gantt | 18 | - | 9 | - | - | - | 1 | - | - |
-| programma/reticolo | 21 | 2 | 9 | 2 | - | - | 1 | - | - |
+| programma/gantt | 21 | - | 9 | - | - | - | 1 | - | - |
+| programma/reticolo | 21 | - | 9 | - | - | - | 1 | - | - |
 | programma/schedulazione | 36 | 12 | 9 | 9 | - | 2 | 1 | - | - |
 | avanzamento/ciclo | 28 | - | 9 | 3 | - | - | 1 | - | - |
 | avanzamento/inserimento | 26 | 28 | 12 | - | - | 4 | 1 | - | - |
@@ -73,7 +73,6 @@ Altezze, campi e distanze dipendono dalle regole comuni del foglio di stile: il 
 |---|---|---|---|
 | computer | portafoglio | attaccati | 0 px sotto div.tw: button.btn "Nuova copia di simulazione" |
 | computer | portafoglio | larghe | 785 px in 688: Programmi correnti |
-| computer | programma/reticolo | attaccati | 0 px sotto div: button.btn.sm "Immagine" |
 | computer | programma/schedulazione | attaccati | 0 px sotto div.logi: button.btn.sm "Aggiungi legame" |
 | computer | programma/schedulazione | attaccati | 0 px sotto div.logi: button.btn.sm "Apri" |
 | computer | programma/schedulazione | attaccati | 0 px sotto div.logi: a.btn.sm "Vedi scostamenti" |
@@ -110,7 +109,6 @@ Altezze, campi e distanze dipendono dalle regole comuni del foglio di stile: il 
 | computer | amministrazione/utenti | larghe | 682 px in 412: Permessi per ruolo i |
 | computer | impostazioni/lessico | attaccati | 0 px sotto p.help: button.btn.sm "Usa questo lessico per i nuo" |
 | grande | portafoglio | attaccati | 0 px sotto div.tw: button.btn "Nuova copia di simulazione" |
-| grande | programma/reticolo | attaccati | 0 px sotto div: button.btn.sm "Immagine" |
 | grande | programma/schedulazione | attaccati | 0 px sotto div.logi: button.btn.sm "Aggiungi legame" |
 | grande | programma/schedulazione | attaccati | 0 px sotto div.logi: button.btn.sm "Apri" |
 | grande | programma/schedulazione | attaccati | 0 px sotto div.logi: a.btn.sm "Vedi scostamenti" |

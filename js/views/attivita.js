@@ -127,7 +127,7 @@
       if (row.q) return quickHtml(row, cks.length);
       if (row.g) {
         const sm = groupSummary(ctx, row.members);
-        return '<tr class="grp l' + Math.min(row.lvl, 4) + '" data-ctx="grp" data-id="' + esc(row.id) + '"><td colspan="' + Math.min(2, cks.length) + '" style="padding-left:' + (6 + row.lvl * 14) + 'px"><button type="button" class="tg" data-a="toggleGroup" data-id="' + esc(row.id) + '" aria-expanded="' + !row.col + '" aria-label="' + (row.col ? 'Espandi' : 'Comprimi') + ' ' + esc(row.label) + '">' + UI.ic(row.col ? 'chevR' : 'chevD', 13) + '</button>' + esc(row.label) + ' <span class="cntg">' + row.members.length + '</span></td>' + cks.slice(2).map((k) => {
+        return '<tr class="grp l' + Math.min(row.lvl, 4) + '" data-ctx="grp" data-id="' + esc(row.id) + '"><td colspan="' + Math.min(2, cks.length) + '" style="padding-left:' + (6 + row.lvl * 14) + 'px"><button type="button" class="tg" data-a="toggleGroup" data-id="' + esc(row.id) + '" aria-expanded="' + !row.col + '" aria-label="' + (row.col ? 'Espandi' : 'Comprimi') + ' ' + esc(row.label) + '">' + UI.ic(row.col ? 'chevR' : 'chevD', 13) + '</button>' + esc(row.label) + ' <span class="cntg">' + row.members.length + '</span>' + (quickOn(tr) && String(row.id).indexOf('w:') === 0 && row.id !== 'w:none' ? '<button type="button" class="gadd" data-a="quickGroup" data-id="' + esc(row.id.slice(2)) + '" aria-label="Nuova attività in ' + esc(row.label) + '" title="Nuova attività in ' + esc(row.label) + '">' + UI.ic('plus', 13) + '</button>' : '') + '</td>' + cks.slice(2).map((k) => {
           const f = fields[k];
           let v = '';
           if (k === 'start') v = U.fd(sm.start); else if (k === 'finish') v = U.fd(sm.finish); else if (k === 'tf') v = sm.tf === null ? '' : U.int(sm.tf); else if (k === 'od') v = sm.start !== null && sm.finish !== null ? U.int(M.Cal.between(ctx.pcal, sm.start, sm.finish + 1)) : ''; else if (k === 'pct') v = sm.pct === null ? '' : U.pct(sm.pct); else if (k === 'budget') v = U.num(sm.bud); else if (k === 'ev') v = U.num(sm.ev); else if (k === 'ac') v = U.num(sm.ac); else if (k === 'pv') v = U.num(sm.pv); else if (k === 'etc') v = U.num(sm.rem);
@@ -281,30 +281,45 @@
     return { svg: full, head, body, X, t0, W, geom, drawRows };
   }
 
-  /* riga dei percorsi critici: chiusa mostra numero e scelta attiva, aperta i pulsanti dei percorsi */
-  function pathsBar(ctx) {
-    const s = ctx.s; if (!s.paths) return '';
-    const open = !!S.pref('programma.critOpen');
-    const sp = (M.Focus.effective().filter || {}).special || '';
-    const cur = /^path:/.test(sp) ? 'P' + sp.slice(5) : 'Tutti';
-    const fold = '<button type="button" class="fold" data-a="progFold" data-k="critOpen" aria-expanded="' + open + '" aria-label="' + (open ? 'Chiudi' : 'Apri') + ' la riga dei percorsi critici" title="' + (open ? 'Chiudi' : 'Apri') + '">' + UI.ic('chevD', 14) + '</button>';
-    if (!open) return '<div class="pathsbar closed"><b>Percorsi critici: ' + s.paths.length + '</b><button type="button" class="pchip on sm" data-a="progFold" data-k="critOpen" title="Apri per scegliere un percorso">' + esc(cur) + '</button>' + fold + '</div>';
+  /* percorsi critici: pulsanti dei percorsi, sub-critiche e criterio (contenuto del selettore "Critici") */
+  const pathSpecial = () => (M.Focus.effective().filter || {}).special || '';
+  function pathsHtml(ctx) {
+    const s = ctx.s, sp = pathSpecial();
     const crit = S.S().criticalMode === 'TF' ? M.L('tf', 'esteso') + ' ≤ ' + S.S().tfThreshold : M.L('longest');
-    return '<div class="pathsbar"><b>Percorsi critici: ' + s.paths.length + '</b>' + UI.i('paths') + s.paths.map((x) => '<button type="button" class="pchip' + (sp === 'path:' + x.n ? ' on' : '') + '" data-a="filterPath" data-n="' + x.n + '" title="Filtra il percorso ' + x.n + '"><i style="background:' + VH.pathColor(x.n) + '"></i>P' + x.n + ': ' + x.count + ' att., ' + U.int(x.length) + ' g, ' + M.L('tf') + ' ' + U.int(x.float) + '</button>').join('') + (S.S().subOn ? '<span class="pchip static"><i style="background:' + VH.SUBCOLOR + '"></i>Sub-critiche (float ≤ ' + S.S().subThreshold + ' g): ' + s.subCount + '</span>' + UI.i('subcrit') : '') + '<span class="muted small">Criterio: ' + crit + '</span>' + UI.i('critical') + '<span class="sp"></span>' + fold + '</div>';
+    return '<div class="plist">' + s.paths.map((x) => '<button type="button" class="pchip' + (sp === 'path:' + x.n ? ' on' : '') + '" data-a="filterPath" data-n="' + x.n + '" aria-pressed="' + (sp === 'path:' + x.n) + '" title="Filtra il percorso ' + x.n + '"><i style="background:' + VH.pathColor(x.n) + '"></i>P' + x.n + ': ' + x.count + ' att., ' + U.int(x.length) + ' g, ' + M.L('tf') + ' ' + U.int(x.float) + '</button>').join('') + '</div>' +
+      (S.S().subOn ? '<p class="prow"><span class="pchip static"><i style="background:' + VH.SUBCOLOR + '"></i>Sub-critiche (float ≤ ' + S.S().subThreshold + ' g): ' + s.subCount + '</span>' + UI.i('subcrit') + '</p>' : '') + '<p class="prow muted small">Criterio: ' + crit + UI.i('critical') + '</p>';
   }
+  /* riquadro di un selettore della barra: largo 420 px, dentro la finestra */
+  function pickPop(el, html) {
+    if (UI.popOpenFor(el)) { UI.closePop(); return; }
+    UI.popover(el, html, 'ppick');
+    const p = document.querySelector('.pop.ppick'); if (!p) return;
+    const w = Math.min(420, window.innerWidth - 16);
+    p.style.width = w + 'px';
+    p.style.left = Math.max(8, Math.min(parseFloat(p.style.left), window.scrollX + window.innerWidth - w - 8)) + 'px';
+  }
+  /* dopo una scelta la pagina si ridisegna: il fuoco torna sul comando usato */
+  const refocus = (q) => { const b = document.querySelector('.ptool ' + q); if (b && !b.disabled) b.focus(); };
 
   /* barra degli strumenti del Programma: una riga sola di pulsanti piccoli (data-ovf: ordine in cui passano nel menu con i tre puntini) */
-  function progTool(view) {
+  function progTool(view, ctx) {
     const canEdit = S.can('schedule');
     const draft = view === 'gantt' && M.Focus.hasDraft();
+    const act = M.Focus.active(), tmp = draft && S.ui.focusDraft.tempName, fname = tmp || act.name;
+    const foc = view !== 'gantt' ? '' : '<button type="button" class="pick on' + (tmp ? ' tmp' : '') + '" data-a="focusPop" aria-haspopup="dialog" title="Cambia Focus: ' + esc(fname) + '" aria-label="Focus: ' + esc(fname) + (draft ? ', modifiche non salvate' : '') + '"><small>Focus</small><i class="pdot" style="background:' + esc(act.color || 'var(--c-1)') + '"></i><b>' + esc(fname) + '</b>' + (draft ? '<b class="fdot" title="Modifiche non salvate" aria-hidden="true"></b>' : '') + UI.ic('chevD', 13) + '</button>';
+    const paths = ctx.s.paths, sp = pathSpecial(), pn = /^path:/.test(sp) ? 'P' + sp.slice(5) : '';
+    const cri = paths ? '<button type="button" class="pick' + (pn ? ' on' : '') + '" data-a="critPop" aria-haspopup="dialog" title="Percorsi critici: ' + paths.length + (pn ? ', filtro sul percorso ' + pn : '') + '" aria-label="Percorsi critici: ' + paths.length + (pn ? ', filtro sul percorso ' + pn : '') + '"><small>Critici</small><b>' + paths.length + '</b>' + UI.ic('chevD', 13) + '</button>' : '';
+    /* scala del tempo: meno (livello più largo), livello corrente, più (livello più fitto) */
+    const zs = Object.keys(ZOOM), z = M.Focus.effective().zoom || 'month', zi = zs.indexOf(z);
+    const seg = view !== 'gantt' ? '' : '<div class="seg zseg" role="group" aria-label="Scala del tempo"><button type="button" class="btn sm" data-a="zoomStep" data-v="1" aria-label="Riduci la scala del tempo" title="Riduci"' + (zi === zs.length - 1 ? ' disabled' : '') + '>' + UI.ic('minus', 14) + '</button><button type="button" class="btn sm zlab" data-a="zoomMenu" aria-haspopup="menu" title="Scala del tempo" aria-label="Scala del tempo: ' + ZOOM[z].label + '">' + ZOOM[z].label + '</button><button type="button" class="btn sm" data-a="zoomStep" data-v="-1" aria-label="Ingrandisci la scala del tempo" title="Ingrandisci"' + (zi === 0 ? ' disabled' : '') + '>' + UI.ic('plus', 14) + '</button></div>';
     /* key: codice di M.Keys, la combinazione compare nel suggerimento e nel menu con i tre puntini */
     const b = (a, ic, t, ovf, extra, key) => { const k = key ? M.Keys.label(key) : ''; return '<button type="button" class="btn sm" data-a="' + a + '" data-ovf="' + ovf + '"' + (k ? ' data-kb="' + esc(k) + '"' : '') + ' title="' + esc(t) + (k ? ' (' + esc(k) + ')' : '') + '" aria-label="' + esc(t) + '"' + (extra || '') + '>' + UI.ic(ic, 16) + '<span class="bt">' + esc(t) + '</span></button>'; };
     const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : '';
     return '<div class="ptool" role="toolbar" aria-label="Comandi del programma">' +
-      (canEdit ? b('addAct', 'plus', 'Attività', 3, '', 'insert') + b('pasteOpen', 'paste', 'Incolla da Excel', 4) : '') + changes +
+      (canEdit ? b('addAct', 'plus', 'Attività', 3, '', 'insert') + b('pasteOpen', 'paste', 'Incolla da Excel', 4) + (foc || cri ? '<span class="vr" aria-hidden="true"></span>' : '') : '') + foc + cri + changes +
       '<span class="sp"></span>' +
       (draft ? '<span class="pdraft"><b class="fdot" aria-hidden="true"></b><button type="button" class="btn sm" data-a="focusSaveDraft">Salva</button><button type="button" class="btn sm" data-a="focusRevert">Ripristina</button></span>' : '') +
-      b('traceToggle', 'trace', 'Traccia', 2, ' aria-pressed="' + !!S.ui.trace.on + '"', 'trace').replace('class="btn sm"', 'class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '"') +
+      seg + b('traceToggle', 'trace', 'Traccia', 2, ' aria-pressed="' + !!S.ui.trace.on + '"', 'trace').replace('class="btn sm"', 'class="btn sm' + (S.ui.trace.on ? ' on trace' : '') + '"') +
       (view === 'gantt' ? b('viewMenu', 'eye', 'Visualizza', 1, ' aria-haspopup="menu"') : '') +
       (M.App.isTablet() ? '<button type="button" class="btn sm" data-a="detailSheet" aria-label="Dettagli dell\'attività selezionata" title="Dettagli dell\'attività selezionata"' + (S.ui.sel ? '' : ' disabled') + '>' + UI.ic('dockB', 16) + '</button>' : '') +
       '<button type="button" class="btn sm" data-a="progMore" aria-haspopup="menu" aria-label="Altri comandi" title="Altri comandi">' + UI.ic('more', 16) + '</button></div>';
@@ -317,12 +332,13 @@
   const fitHeight = () => M.App.fit();
   /* larghezza della barra verticale della tabella (0 con le barre sovrapposte): il CSS la nasconde sotto il divisore e il Gantt */
   function barWidth() { const gl = document.getElementById('gl'); if (gl) gl.parentNode.style.setProperty('--sbw', (gl.offsetWidth - gl.clientWidth) + 'px'); }
-  /* pulsanti che non entrano nella riga: passano nel menu con i tre puntini */
+  /* comandi che non entrano nella riga, un passo alla volta finché basta: sola icona, nome del Focus più corto, scala, pulsanti e Salva/Ripristina nel menu con i tre puntini */
   function toolOverflow() {
     const t = document.querySelector('.ptool'); if (!t) return;
     const bs = [...t.querySelectorAll('[data-ovf]')].sort((x, y) => Number(x.getAttribute('data-ovf')) - Number(y.getAttribute('data-ovf')));
-    bs.forEach((x) => x.classList.remove('ovf'));
-    for (const x of bs) { if (t.scrollWidth <= t.clientWidth + 1) break; x.classList.add('ovf'); }
+    const passi = bs.map((x) => [x, 'ico']).concat([[t, 'stretto'], [t.querySelector('.zseg'), 'ovf']], bs.map((x) => [x, 'ovf']), [[t.querySelector('.pdraft'), 'ovf'], [t, 'minimo']]).filter(([x]) => x);
+    passi.forEach(([x, c]) => x.classList.remove(c));
+    for (const [x, c] of passi) { if (t.scrollWidth <= t.clientWidth + 1) return; x.classList.add(c); }
   }
   window.addEventListener('resize', () => { if (!document.getElementById('gw')) return; barWidth(); toolOverflow(); });
 
@@ -356,8 +372,9 @@
       let content;
       if (view === 'net') content = M.Views.reticolo.render(ctx, tr);
       else {
+        quickKeep = [];
         const vrows = withQuick(rows, tr);
-        M.Views.attivita.rows = vrows;
+        M.Views.attivita.rows = vrows; M.Views.attivita._rows0 = rows;
         ROWH = rowHeight(M.Focus.effective().gantt || {});
         const gl0 = document.getElementById('gl');
         let top0 = gl0 ? gl0.scrollTop : 0; const h0 = gl0 ? gl0.clientHeight : Math.max(600, window.innerHeight - 300);
@@ -371,15 +388,9 @@
         void ([['Consuntivo', 'var(--g-actual)'], ['Rimanente', 'var(--g-remaining)']].concat((ctx.s.paths || []).map((x) => [M.L('critPath') + ' ' + x.n, VH.pathColor(x.n)])).concat([[M.L('subcrit'), VH.SUBCOLOR], [M.L('baseline') + ' ' + (ctx.bl ? ctx.bl.code : ''), 'var(--g-baseline)', 'height:5px'], [M.L('loe', 'esteso'), 'var(--g-loe)'], [M.L('dataDate') + ' ' + U.fd(p.dataDate), 'none', 'border-left:2px dashed var(--dd);width:2px;border-radius:0']]).concat(S.ui.trace.on ? [['Traccia indietro', 'var(--g-trace-back)'], ['Traccia avanti', 'var(--g-trace-fwd)']] : []));
       }
       void canEdit; void changes;
-      return progTool(view) +
-        '<section class="card pad0 prog' + (fc.gantt.rowH === 'compatta' ? ' rowc' : '') + '">' + (view === 'gantt' ? '<div data-region="pfocus">' + focusBar(p) + '</div>' : '') +
-        (S.ui.trace.on ? traceBar(ctx, tr) : '') + '<div data-region="ppaths">' + pathsBar(ctx) + '</div>' + content + '</section>';
+      return progTool(view, ctx) +
+        '<section class="card pad0 prog' + (fc.gantt.rowH === 'compatta' ? ' rowc' : '') + '">' + (S.ui.trace.on ? traceBar(ctx, tr) : '') + content + '</section>';
     },
-    regions: {
-      pfocus() { return focusBar(S.P()); },
-      ppaths() { return pathsBar(VH.ctx()); }
-    },
-    afterRegion() { fitHeight(); },
     /* seleziona un'attività senza ridisegnare la pagina */
     select(id) {
       S.ui.sel = id; S.saveUi();
@@ -390,11 +401,13 @@
       const gs = document.getElementById('gsel'), gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
       if (gs) { if (gb) { gs.setAttribute('y', gb.getAttribute('data-y')); gs.removeAttribute('visibility'); } else gs.setAttribute('visibility', 'hidden'); }
       M.Views.detail.refresh();
+      quickOpen = null; setTimeout(quickMove, 0);
     },
     after() {
       const gl = document.getElementById('gl'), gr = document.getElementById('gr');
       if (gl && gr) {
-        barWidth();
+        /* l'altezza prima dello scorrimento: senza, le due parti sono alte quanto il contenuto e non scorrono */
+        barWidth(); fitHeight();
         let lock = false;
         gl.addEventListener('scroll', () => { if (lock) return; lock = true; gr.scrollTop = gl.scrollTop; lock = false; });
         gr.addEventListener('scroll', () => { if (lock) return; lock = true; gl.scrollTop = gr.scrollTop; lock = false; });
@@ -443,7 +456,7 @@
     sortBy(el) { const k = el.getAttribute('data-k'); const s0 = M.Focus.effective().sort || {}; let sort; if (s0.col === k) sort = s0.dir > 0 ? { col: k, dir: -1 } : { col: null, dir: 1 }; else sort = { col: k, dir: 1 }; M.Focus.setDraft({ sort }); },
     tgl(el) { const k = { showBL: 'baseline', showLinks: 'links', showProgLine: 'progLine' }[el.getAttribute('data-k')]; if (!k) return; const g = M.Focus.effective().gantt || {}; M.Focus.setDraft({ gantt: { [k]: !g[k] } }); },
     viewSel(el) { M.App.go('programma', el.getAttribute('data-v') === 'net' ? 'reticolo' : 'gantt'); },
-    filterPath(el) { const f = 'path:' + el.getAttribute('data-n'); const fl = M.Focus.effective().filter || {}; M.Focus.setDraft({ filter: { logic: fl.logic || 'E', conds: fl.conds || [], special: fl.special === f ? '' : f } }); },
+    filterPath(el) { const f = 'path:' + el.getAttribute('data-n'); const fl = M.Focus.effective().filter || {}; M.Focus.setDraft({ filter: { logic: fl.logic || 'E', conds: fl.conds || [], special: fl.special === f ? '' : f } }); refocus('[data-a="critPop"]'); },
     traceToggle() { S.ui.trace.on = !S.ui.trace.on; if (S.ui.trace.on && !S.ui.sel) { const c = S.P().sched; const crit = c && c.paths && c.paths[0]; if (crit) S.ui.sel = crit.members[crit.members.length - 1]; } S.saveUi(); M.App.render(true); },
     addAct() {
       const p = S.P();
@@ -654,24 +667,16 @@
   const GROUPS = () => [['wbs', 'WBS'], ['none', 'Nessuno'], ['path', 'Percorso critico'], ['driverType', 'Tipo di driver'], ['status', 'Stato']].concat((S.db.codeTypes || []).map((t) => ['code_' + t.id, 'Codice ' + t.name]));
   const SPECIALS = (p) => [['', 'Nessuno']].concat(FILTERS.filter(([k]) => k !== 'all')).concat([['la14', 'Look-ahead 2 settimane'], ['la28', 'Look-ahead 4 settimane'], ['warnings', 'Con avvisi del log'], ['mine', 'Modificate da me'], ['moved', 'Spostate dall\'anteprima']])
     .concat(((p.sched || {}).paths || []).map((x) => ['path:' + x.n, 'Percorso critico ' + x.n])).concat((p.drawings || []).map((d) => ['dw:' + d.id, 'Tavola ' + d.code]));
-  function focusBar(p) {
+  /* elenco dei Focus (contenuto del selettore "Focus"): un pulsante e un menu per ognuno, riordino trascinando, Salva focus */
+  function focusHtml() {
     const act = M.Focus.active(), draft = M.Focus.hasDraft(), tmp = draft && S.ui.focusDraft.tempName;
-    const list = M.Focus.list(p);
-    const open = !!S.pref('programma.focusOpen');
-    const fold = '<button type="button" class="fold" data-a="progFold" data-k="focusOpen" aria-expanded="' + open + '" aria-label="' + (open ? 'Chiudi' : 'Apri') + ' la riga dei Focus" title="' + (open ? 'Chiudi' : 'Apri') + '">' + UI.ic('chevD', 14) + '</button>';
-    const temp = draft && tmp ? '<span class="lz on ftemp" title="Focus temporaneo">' + esc(tmp) + '<button type="button" class="ibx" data-a="focusRevert" aria-label="Togli il Focus temporaneo ' + esc(tmp) + '">' + UI.ic('x', 13) + '</button></span>' : '';
-    if (!open) {
-      return '<div class="fbar closed" role="toolbar" aria-label="Focus"><span class="flab">Focus</span>' +
-        '<button type="button" class="lz on" data-a="focusList" aria-haspopup="menu" title="Cambia Focus"><i style="background:' + esc(act.color || 'var(--c-1)') + '"></i>' + esc(act.name) + (draft ? '<b class="fdot" title="Modifiche non salvate" aria-label="modifiche non salvate"></b>' : '') + UI.ic('chevD', 12) + '</button>' + temp +
-        (list.length > 1 ? '<button type="button" class="fmorec" data-a="progFold" data-k="focusOpen" title="Mostra tutti i Focus">+' + (list.length - 1) + '</button>' : '') + fold + '</div>';
-    }
+    const temp = tmp ? '<span class="lz on ftemp" title="Focus temporaneo">' + esc(tmp) + '<button type="button" class="ibx" data-a="focusRevert" aria-label="Togli il Focus temporaneo ' + esc(tmp) + '">' + UI.ic('x', 13) + '</button></span>' : '';
     const chip = (f, i) => {
       const on = f.id === act.id;
-      return '<span class="fchip' + (on ? ' on' : '') + '" draggable="true" data-ctx="focus" data-id="' + esc(f.id) + '" data-fid="' + esc(f.id) + '"><button type="button" class="lz' + (on ? ' on' : '') + '" data-a="focusPick" data-id="' + esc(f.id) + '" aria-pressed="' + on + '" title="' + esc(f.name) + (i < 9 ? ' (' + esc(M.Keys.label('focus' + (i + 1))) + ')' : '') + '"><i style="background:' + esc(f.color || 'var(--c-1)') + '"></i>' + esc(f.name) + (on && draft ? '<b class="fdot" title="Modifiche non salvate" aria-label="modifiche non salvate"></b>' : '') + '</button>' +
+      return '<span class="fchip' + (on ? ' on' : '') + '" draggable="true" data-ctx="focus" data-id="' + esc(f.id) + '" data-fid="' + esc(f.id) + '"><button type="button" class="lz' + (on ? ' on' : '') + '" data-a="focusPick" data-id="' + esc(f.id) + '" aria-pressed="' + on + '" title="' + esc(f.name) + '"><i style="background:' + esc(f.color || 'var(--c-1)') + '"></i><span class="fnm">' + esc(f.name) + '</span>' + (on && draft ? '<b class="fdot" title="Modifiche non salvate" aria-label="modifiche non salvate"></b>' : '') + (i < 9 ? '<kbd>' + esc(M.Keys.label('focus' + (i + 1))) + '</kbd>' : '') + '</button>' +
         '<button type="button" class="fmore" data-a="focusMenu" data-id="' + esc(f.id) + '" aria-haspopup="menu" aria-label="Menu del Focus ' + esc(f.name) + '">' + UI.ic('more', 14) + '</button></span>' + (on ? temp : '');
     };
-    return '<div class="fbar" role="toolbar" aria-label="Focus"><span class="flab">Focus ' + UI.i('layout') + '</span><div class="flist">' + list.map(chip).join('') +
-      '<button type="button" class="lz add" data-a="focusSaveNew">' + UI.ic('plus', 13) + 'Salva focus</button></div>' + fold + '</div>';
+    return '<div class="flist">' + M.Focus.list().map(chip).join('') + '</div><button type="button" class="lz add" data-a="focusSaveNew">' + UI.ic('plus', 13) + 'Salva focus</button>';
   }
   function viewMenu(el) {
     const fc = M.Focus.effective(), g = fc.gantt || {};
@@ -759,26 +764,22 @@
   }
 
   Object.assign(M.A, {
-    focusPick(el) { M.Focus.apply(el.getAttribute('data-id')); },
-    /* righe Focus e Percorsi critici: aperte o chiuse, ricordate per utente; si ridisegna solo la riga */
-    progFold(el) {
-      const k = el.getAttribute('data-k'); const v = !S.pref('programma.' + k);
-      S.setPref('programma.' + k, v, { render: false });
-      M.App.renderRegion(k === 'focusOpen' ? 'pfocus' : 'ppaths');
-      const b = document.querySelector('[data-a="progFold"].fold[data-k="' + k + '"]'); if (b) b.focus();
-    },
-    /* elenco a discesa dei Focus con la riga chiusa */
-    focusList(el) {
-      if (UI.popOpenFor(el)) { UI.closePop(); return; }
-      const act = M.Focus.active();
-      UI.popover(el, '<b class="pt">Focus</b>' + M.Focus.list().map((f, i) => '<button type="button" class="menuit' + (f.id === act.id ? ' on' : '') + '" role="menuitemradio" aria-checked="' + (f.id === act.id) + '" data-a="focusPick" data-id="' + esc(f.id) + '"><i class="pdot" style="background:' + esc(f.color || 'var(--c-1)') + '"></i> ' + esc(f.name) + (i < 9 ? ' <kbd>' + esc(M.Keys.label('focus' + (i + 1))) + '</kbd>' : '') + '</button>').join(''));
-    },
+    focusPick(el) { M.Focus.apply(el.getAttribute('data-id')); refocus('[data-a="focusPop"]'); },
+    /* selettori della barra: Focus e percorsi critici */
+    focusPop(el) { pickPop(el, '<b class="pt">Focus ' + UI.i('layout') + '</b>' + focusHtml()); },
+    critPop(el) { const ctx = VH.ctx(); if (ctx.s.paths) pickPop(el, '<b class="pt">Percorsi critici: ' + ctx.s.paths.length + ' ' + UI.i('paths') + '</b>' + pathsHtml(ctx)); },
+    /* scala del tempo: un livello in più o in meno, oppure scelta dal menu */
+    zoomStep(el) { const v = Number(el.getAttribute('data-v')); zoomBy(v); refocus('[data-a="zoomStep"][data-v="' + v + '"]'); },
+    zoomMenu(el) { if (UI.popOpenFor(el)) { UI.closePop(); return; } UI.popover(el, '<b class="pt">Scala del tempo</b>' + zoomItems()); },
+    zoomSet(el) { zoomTo(el.getAttribute('data-v')); refocus('[data-a="zoomMenu"]'); },
+    /* apre la riga rapida nel gruppo */
+    quickGroup(el) { quickShow(el.getAttribute('data-id')); },
     /* menu con i tre puntini: comandi che non entrano nella riga, Esporta la vista, Legenda, Stile delle barre */
     progMore(el) {
       if (UI.popOpenFor(el)) { UI.closePop(); return; }
       const hid = [...document.querySelectorAll('.ptool [data-ovf].ovf')].map((b) => '<button type="button" class="menuit" data-a="progOvf" data-v="' + esc(b.getAttribute('data-a')) + '">' + esc(b.getAttribute('aria-label')) + (b.getAttribute('data-kb') ? ' <small>' + esc(b.getAttribute('data-kb')) + '</small>' : '') + '</button>').join('');
-      const net = S.ui.view === 'net';
-      UI.popover(el, '<b class="pt">Altri comandi</b>' + hid + '<button type="button" class="menuit" data-a="exportView">Esporta la vista</button>' +
+      const net = S.ui.view === 'net', zs = document.querySelector('.ptool .zseg'), pd = document.querySelector('.ptool .pdraft.ovf');
+      UI.popover(el, '<b class="pt">Altri comandi</b>' + (pd ? '<button type="button" class="menuit" data-a="focusSaveDraft">Salva il Focus</button><button type="button" class="menuit" data-a="focusRevert">Ripristina il Focus</button>' : '') + hid + (zs && !zs.offsetWidth ? '<p class="small muted fsc">Scala del tempo</p>' + zoomItems() + '<p class="small muted fsc">Vista</p>' : '') + '<button type="button" class="menuit" data-a="exportView">Esporta la vista</button>' +
         (net ? '' : '<button type="button" class="menuit" data-a="progLegend">Legenda</button>') +
         (net ? '' : '<button type="button" class="menuit" data-a="barStyles">Stile delle barre</button>'));
     },
@@ -1274,20 +1275,57 @@
   M.Keys.register({ id: 'cellEsc', group: 'Tabella', label: 'Annulla la modifica della cella', keys: ['Escape'], first: true, inField: true, when: onEdit, run: cellCancel });
 
   /* ---------- inserimento rapido, selezione multipla, comandi in blocco ---------- */
-  /* righe rapide in fondo a ogni gruppo WBS (solo per il disegno: buildRows resta com'è) */
+  /* riga rapida (solo per il disegno: buildRows resta com'è): nel gruppo dell'attività selezionata, in quello aperto con il pulsante + e sempre in fondo all'ultimo gruppo */
+  let quickOpen = null, quickKeep = [];
+  const quickOn = (tr) => !tr && S.can('schedule') && (M.Focus.effective().group || 'wbs') === 'wbs' && !M.App.isPhone();
   function withQuick(rows, tr) {
-    if (tr || !S.can('schedule') || (M.Focus.effective().group || 'wbs') !== 'wbs' || M.App.isPhone()) return rows;
+    if (!quickOn(tr)) return rows;
     const out = rows.slice();
+    const sel = S.ui.sel && rows.find((r) => r.a && r.a.id === S.ui.sel);
+    const want = new Set(quickKeep.concat([quickOpen, sel ? sel.a.wbsId : null]));
+    let ultimo = true;
     for (let i = out.length - 1; i >= 0; i--) {
       const g = out[i]; if (!g.g || g.col || String(g.id).indexOf('w:') !== 0 || g.id === 'w:none') continue;
       const wid = g.id.slice(2);
       let last = -1;
       for (let j = i + 1; j < out.length && !(out[j].g && out[j].lvl <= g.lvl); j++) if (out[j].a && out[j].a.wbsId === wid) last = j;
       const hasSub = out[i + 1] && out[i + 1].g && out[i + 1].lvl > g.lvl;
-      if (last < 0 && hasSub) continue; /* nodo che contiene solo altri nodi */
+      if (last < 0 && hasSub && quickOpen !== wid) continue; /* nodo che contiene solo altri nodi */
+      const si = ultimo || want.has(wid); ultimo = false;
+      if (!si) continue;
       out.splice(last >= 0 ? last + 1 : i + 1, 0, { q: true, wbsId: wid, lvl: g.lvl + 1, after: last >= 0 ? out[last].a.id : null, label: g.label });
     }
     return out;
+  }
+  /* dopo una selezione la riga rapida si sposta nel gruppo scelto: si ridisegnano solo righe e barre e la riga selezionata resta dov'è sullo schermo.
+     Se in alto non c'è spazio per compensare, la riga rapida di prima resta fino al prossimo disegno */
+  function quickMove() {
+    const V = M.Views.attivita, gl = document.getElementById('gl'), gr = document.getElementById('gr');
+    if (!gl || !gr || editing || S.ui.trace.on || !V._rows0 || inQuick()) return;
+    const q = (l) => l.filter((r) => r.q).map((r) => r.wbsId), at = (l) => l.findIndex((r) => r.a && r.a.id === S.ui.sel);
+    const was = q(V.rows); const i0 = at(V.rows); if (i0 < 0) return;
+    quickKeep = [];
+    let rows = withQuick(V._rows0, null), top = gl.scrollTop + (at(rows) - i0) * ROWH;
+    if (top < 0) { quickKeep = was; rows = withQuick(V._rows0, null); top = gl.scrollTop + (at(rows) - i0) * ROWH; }
+    if (q(rows).join() === was.join()) return;
+    const ctx = VH.ctx(), win = winFor(top, gl.clientHeight, rows.length), gh = ganttHtml(ctx, rows, null, win);
+    V.rows = rows; V.geom = gh.geom; V._draw = gh.drawRows; V._win = win;
+    tableHtml(ctx, rows, null, cols(), win);
+    /* le righe già disegnate restano le stesse: cambiano solo la riga rapida e gli spazi sopra e sotto */
+    const tb = gl.querySelector('tbody'), old = new Map([...tb.querySelectorAll('tr[data-id]')].map((x) => [x.getAttribute('data-id'), x]));
+    tb.innerHTML = V._tbody(win);
+    tb.querySelectorAll('tr[data-id]').forEach((x) => { const o = old.get(x.getAttribute('data-id')); if (o) x.replaceWith(o); });
+    const sv = gr.querySelector(':scope > svg.gantt'); sv.outerHTML = gh.body;
+    gl.scrollTop = top; gr.scrollTop = gl.scrollTop;
+    if (M.Gesture) M.Gesture.attach(gr.querySelector(':scope > svg.gantt'));
+    multiMark(); M.CellSel.mark(); cellMark();
+  }
+  /* pulsante + sull'intestazione di un gruppo: apre la riga rapida in quel gruppo e ci mette il cursore */
+  function quickShow(wid) {
+    quickOpen = wid; S.ui.collapsed['w:' + wid] = false; S.saveUi(); M.App.render(true);
+    const gl = document.getElementById('gl'), i = (M.Views.attivita.rows || []).findIndex((r) => r.q && r.wbsId === wid); if (!gl || i < 0) return;
+    const y = i * ROWH; if (y < gl.scrollTop || y + ROWH * 3 > gl.scrollTop + gl.clientHeight) { gl.scrollTop = Math.max(0, y - gl.clientHeight / 2); vUpdate(true); }
+    const f = document.querySelector('#gl tr.qrow[data-wbs="' + (window.CSS && CSS.escape ? CSS.escape(wid) : wid) + '"] .qin'); if (f) f.focus({ preventScroll: true });
   }
   function quickHtml(row, n) {
     return '<tr class="qrow" data-wbs="' + esc(row.wbsId) + '" data-after="' + esc(row.after || '') + '"><td colspan="' + n + '" style="padding-left:' + (8 + row.lvl * 14) + 'px"><span class="qplus" aria-hidden="true">+</span><input class="qin" data-q="name" placeholder="Nuova attività in ' + esc(row.label) + '" aria-label="Nome della nuova attività in ' + esc(row.label) + '"><input class="qdur" data-q="dur" inputmode="numeric" placeholder="g" aria-label="Durata in giorni"></td></tr>';
@@ -1300,7 +1338,7 @@
     const code = VH.newActivity(S.P()).code;
     let nid = null;
     S.mutate((w) => { const a = VH.newActivity(w, { wbsId: wid, name, od: dur }); w.activities.push(a); nid = a.id; if (link && w.activities.some((x) => x.id === after)) w.rels.push({ id: U.uid('r'), pred: after, succ: a.id, type: 'FS', lag: 0 }); }, { label: 'Nuova attività ' + code + ' ' + name, preview: !!S.ui.trace.on });
-    if (nid) { S.ui.sel = nid; S.saveUi(); M.App.render(true); }
+    if (nid) { S.ui.sel = nid; quickOpen = null; S.saveUi(); M.App.render(true); }
     setTimeout(() => { const q = document.querySelector('#gl tr.qrow[data-wbs="' + (window.CSS && CSS.escape ? CSS.escape(wid) : wid) + '"] .qin'); if (q) q.focus(); }, 30);
   }
   /* selezione multipla in S.ui.multi, nell'ordine in cui si scelgono le righe */
@@ -1578,20 +1616,24 @@
   });
   document.addEventListener('pointerdown', cardHide, true);
   document.addEventListener('scroll', cardHide, true);
+  /* cambia la scala del tempo con ferma la data alla distanza dx dal bordo del Gantt (senza dx: il centro) */
+  function zoomTo(k, dx) {
+    const gr = document.getElementById('gr'); if (!gr || !ZOOM[k] || k === (M.Focus.effective().zoom || 'month')) { UI.closePop(); return; }
+    if (dx === undefined) dx = gr.clientWidth / 2;
+    const g0 = M.Views.attivita.geom, day = g0 ? g0.t0 + (gr.scrollLeft + dx) / g0.px : null;
+    M.Views.attivita._scrolled = true;
+    M.Focus.setDraft({ zoom: k });
+    const g1 = M.Views.attivita.geom, gr1 = document.getElementById('gr');
+    if (gr1 && g1 && day !== null) gr1.scrollLeft = Math.max(0, (day - g1.t0) * g1.px - dx);
+  }
+  function zoomBy(d, dx) { const keys = Object.keys(ZOOM); zoomTo(keys[U.clamp(keys.indexOf(M.Focus.effective().zoom || 'month') + d, 0, keys.length - 1)], dx); }
+  const zoomItems = () => { const z = M.Focus.effective().zoom || 'month'; return Object.entries(ZOOM).map(([k, v]) => '<button type="button" class="menuit' + (z === k ? ' on' : '') + '" role="menuitemradio" aria-checked="' + (z === k) + '" data-a="zoomSet" data-v="' + k + '">' + v.label + (z === k ? UI.ic('check', 15) : '') + '</button>').join(''); };
   /* Ctrl+rotella: livello di scala precedente o successivo, con ferma la data sotto il puntatore */
   document.addEventListener('wheel', (ev) => {
     if (!ev.ctrlKey) return;
     const gr = ev.target.closest && ev.target.closest('#gr'); if (!gr || !inGantt()) return;
     ev.preventDefault();
-    const keys = Object.keys(ZOOM); const cur = M.Focus.effective().zoom || 'month';
-    const i = keys.indexOf(cur), j = U.clamp(i + (ev.deltaY < 0 ? -1 : 1), 0, keys.length - 1);
-    if (i === j) return;
-    const g0 = M.Views.attivita.geom; const dx = ev.clientX - gr.getBoundingClientRect().left;
-    const day = g0 ? g0.t0 + (gr.scrollLeft + dx) / g0.px : null;
-    M.Views.attivita._scrolled = true;
-    M.Focus.setDraft({ zoom: keys[j] });
-    const g1 = M.Views.attivita.geom, gr1 = document.getElementById('gr');
-    if (gr1 && g1 && day !== null) gr1.scrollLeft = Math.max(0, (day - g1.t0) * g1.px - dx);
+    zoomBy(ev.deltaY < 0 ? -1 : 1, ev.clientX - gr.getBoundingClientRect().left);
   }, { passive: false });
   /* avvisi sulla riga: testo dell'avviso e azione di correzione */
   function rowWarn(el, id) {
@@ -1652,7 +1694,7 @@
     e.preventDefault();
     const to = M.Focus.list().findIndex((f) => f.id === c.getAttribute('data-fid'));
     const id = fdrag; fdrag = null;
-    if (M.Focus.move(id, to)) M.App.render(true);
+    if (M.Focus.move(id, to)) { M.App.render(true); const b = document.querySelector('.ptool [data-a="focusPop"]'); if (b) M.A.focusPop(b); }
   });
   document.addEventListener('dragend', () => { if (fdrag) { fdrag = null; document.querySelectorAll('.fchip.drag').forEach((x) => x.classList.remove('drag')); } });
   /* Alt+1 ... Alt+9: i primi nove Focus */

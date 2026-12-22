@@ -68,8 +68,8 @@
       {
         title: 'Scrivi le attività',
         concept: 'Le attività sono il lavoro da fare, ognuna dentro una voce della {wbs}. Basta un nome chiaro, con un verbo e un oggetto: per esempio Getto fondazioni.',
-        action: 'In fondo a ogni gruppo fai clic sulla riga + Nuova attività, scrivi il nome, premi Tab, scrivi la durata in giorni e premi Invio. Ne servono almeno 5. Un elenco copiato da Excel si incolla con la cella attiva nella riga rapida.',
-        hint: 'Apri Programma › Gantt: le righe + Nuova attività stanno in fondo a ogni gruppo.',
+        action: 'Passa sull\'intestazione di un gruppo e premi il pulsante +: in fondo al gruppo si apre la riga Nuova attività. Scrivi il nome, premi Tab, scrivi la durata in giorni e premi Invio. Ne servono almeno 5. Un elenco copiato da Excel si incolla con la cella attiva nella riga rapida.',
+        hint: 'Apri Programma › Gantt: la riga Nuova attività c\'è sempre in fondo all\'ultimo gruppo, negli altri si apre con il pulsante + dell\'intestazione.',
         route: 'programma/gantt',
         target: () => {
           const p = plan(), root = p && p.wbs.find((w) => !w.parent);

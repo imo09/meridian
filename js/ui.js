@@ -22,6 +22,7 @@
     monitor: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
     down: '<path d="M12 4v12M6 10l6 6 6-6M5 20h14"/>',
     up: '<path d="M12 20V8M6 14l6-6 6 6M5 4h14"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
@@ -182,6 +183,8 @@
   /* popover generico */
   let popEl = null, popFor = null, popOpener = null;
   UI.popover = function (anchor, html, cls) {
+    /* la posizione si legge prima di chiudere: il comando può stare nel riquadro aperto (menu di un Focus, icona i) */
+    const r = anchor.getBoundingClientRect();
     UI.closePop();
     popOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : anchor;
     popEl = document.createElement('div');
@@ -191,7 +194,6 @@
     popEl.innerHTML = '<button type="button" class="pop-x" data-a="closePop" aria-label="Chiudi">' + UI.ic('x', 16) + '</button>' + html;
     document.body.appendChild(popEl);
     popFor = anchor;
-    const r = anchor.getBoundingClientRect();
     const pw = Math.min(360, window.innerWidth - 16);
     popEl.style.width = pw + 'px';
     let left = r.left + window.scrollX - 12;

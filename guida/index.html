@@ -290,7 +290,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Per vedere come appare sul telefono mentre sei al computer, apri <span class="path">Impostazioni › Interfaccia</span> e premi <strong>Vista telefono</strong>; per uscire premi <strong>Torna alla vista completa</strong>.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: gli inserimenti inviati arrivano al pianificatore come gli altri e cambiano il programma solo dopo l'approvazione; le schede Sintesi, Programma e Altro mostrano sempre la versione confermata.</p>
-<div class="box note"><span class="lab">Nota</span><p>Sul tablet meridian è completo: il pannello Dettagli sale dal basso e si chiude trascinandolo giù, un doppio tocco modifica una cella, la maniglia della cella attiva seleziona un intervallo e sul Gantt si tiene premuto per un attimo prima di trascinare (un tocco lungo apre il menu).</p></div>
+<div class="box note"><span class="lab">Nota</span><p>Sul tablet meridian è completo: il pannello Dettagli si apre dal basso con il suo pulsante nella barra del Programma o con un doppio tocco su una barra e si chiude trascinandolo giù; un doppio tocco modifica una cella, la maniglia della cella attiva seleziona un intervallo e sul Gantt si tiene premuto per un attimo prima di trascinare (un tocco lungo apre il menu). I comandi per il dito si accendono da soli: per tenerli sempre accesi o sempre spenti usa <strong>Comandi al tocco</strong> in <span class="path">Impostazioni › Interfaccia</span>.</p></div>
 
 <h3 id="g-primi-passi-dati"><span class="n">1.2</span>Dati nel browser e backup</h3>
 <p>meridian non usa un server: tutti i dati stanno nell'archivio del browser di questo dispositivo (IndexedDB) e si salvano da soli dopo ogni modifica. Con più schede aperte, ogni scheda riceve subito i salvataggi delle altre. Il backup è l'unico modo per avere una copia fuori dal browser.</p>
@@ -378,7 +378,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Passo 1: nel <span class="path">Portafoglio</span> premi <strong>Nuovo progetto</strong>, scrivi codice, nome e data di inizio, lascia il calendario <strong>5x8 Italia 2026-27</strong> e premi <strong>Crea progetto</strong>.</div></li>
   <li><div>Passo 2: in <span class="path">Struttura › <span data-term="project"></span> e <span data-term="wbs"></span></span> controlla il campo <strong>Calendario</strong> e premi <strong>Avanti</strong> nella scheda.</div></li>
   <li><div>Passo 3: nel riquadro <a href="#g-gl-wbs"><span data-term="wbs"></span></a> premi <strong>+ Nodo</strong> e scrivi il nome al posto di <strong>Nuovo nodo</strong>. Prima di ogni voce nuova premi il codice della radice, così le voci restano allo stesso livello. Scrivine da 3 a 5.</div></li>
-  <li><div>Passo 4: in <span class="path">Programma › Gantt</span>, in fondo ai gruppi, fai clic sulle righe <strong>+ Nuova attività</strong>: scrivi il nome, premi <kbd>Tab</kbd>, scrivi la durata e premi <kbd>Invio</kbd>. Servono almeno 5 attività.</div></li>
+  <li><div>Passo 4: in <span class="path">Programma › Gantt</span> passa sull'intestazione di un gruppo e premi il pulsante <strong>+</strong>: nella riga <strong>Nuova attività</strong> che si apre in fondo al gruppo scrivi il nome, premi <kbd>Tab</kbd>, scrivi la durata e premi <kbd>Invio</kbd>. Servono almeno 5 attività.</div></li>
   <li><div>Passo 5: nella colonna <strong>Dur.</strong> fai clic sulla cella, scrivi i giorni e premi <kbd>Invio</kbd>, finché ogni attività ha una <a href="#g-gl-od"><span data-term="od" data-min></span></a> maggiore di zero.</div></li>
   <li><div>Passo 6: premi <kbd>F9</kbd> per vedere le barre delle attività nuove (chiudi il pannello <strong>Dettagli</strong> se le copre), poi trascina la barra di un'attività sulla barra di quella che segue, fino ad almeno 4 legami <a href="#g-gl-relFS"><span data-term="relFS"></span></a>.</div></li>
   <li><div>Passo 7: premi <kbd>F9</kbd> e guarda nel Gantt le barre del <a href="#g-gl-critPath"><span data-term="critPath" data-min></span></a>.</div></li>
@@ -419,7 +419,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h3 id="g-portafoglio-eps"><span class="n">2.1</span><span data-term="eps"></span> e nodi BASE, CURR, BKG</h3>
 <p>L'<a href="#g-gl-eps"><span data-term="eps" data-min></span></a> ordina tutti i programmi. Sotto la radice Enterprise c'è un nodo per ogni lavoro (es. ED-A Edificio A) e ogni lavoro ha tre sottonodi:</p>
 <ul>
-  <li><b>BASE</b>: i riferimenti approvati (<a href="#g-gl-baseline"><span data-term="baseline" data-min></span></a>). Si aprono in sola lettura: nella barra in alto compare <strong>Baseline: sola lettura</strong>. Se ne aggiungono con <strong>Salva <span data-term="baseline" data-min></span></strong> in <span class="path">Controllo › <span data-term="baseline"></span></span> (vedi <a href="#g-controllo-baseline">6.2</a>).</li>
+  <li><b>BASE</b>: i riferimenti approvati (<a href="#g-gl-baseline"><span data-term="baseline" data-min></span></a>). Si aprono in sola lettura: nella barra in alto la pillola di stato passa da <strong>Modifica attiva</strong> a <strong>Sola lettura: baseline</strong>; con un clic spiega il motivo e propone il comando <strong>Apri</strong> con il codice del programma corrente. Se ne aggiungono con <strong>Salva <span data-term="baseline" data-min></span></strong> in <span class="path">Controllo › <span data-term="baseline"></span></span> (vedi <a href="#g-controllo-baseline">6.2</a>).</li>
   <li><b>CURR</b>: il programma vivo, uno per lavoro. È quello che il Portafoglio legge e confronta.</li>
   <li><b>BKG</b>: copie datate, scenari e progetti di studio. Qui si prova senza toccare il programma vivo.</li>
 </ul>
@@ -748,15 +748,15 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h2 class="ch"><span class="n">4</span>Programma</h2>
 <div class="read">
 <h3 id="g-programma-gantt"><span class="n">4.1</span>Gantt</h3>
-<p>Il Gantt affianca la tabella delle attività al diagramma a barre sul tempo. Si apre da <span class="path">Programma › Gantt</span>; in cima c'è la barra degli strumenti con <strong>+ Attività</strong>, <strong>Incolla da Excel</strong>, <strong>Traccia</strong>, <strong>Visualizza</strong> e il menu con i tre puntini <strong>Altri comandi</strong>.</p>
+<p>Il Gantt affianca la tabella delle attività al diagramma a barre sul tempo. Si apre da <span class="path">Programma › Gantt</span>; in cima c'è una sola riga di comandi: <strong>Attività</strong>, <strong>Incolla da Excel</strong>, i selettori <strong>Focus</strong> e <strong>Critici</strong>, la scala del tempo, <strong>Traccia</strong>, <strong>Visualizza</strong> e il menu con i tre puntini <strong>Altri comandi</strong>. Se la finestra è stretta alcuni pulsanti restano con la sola icona o passano nel menu.</p>
 <figure><div class="fig"><img src="img/programma-gantt-barre-data-date.png" alt="Gantt del lavoro ED-A: a sinistra la tabella con ID, nome, durata, inizio e fine raggruppata per gruppi di lavoro; a destra le barre, tagliate dalla linea verticale tratteggiata DD 31/10/26."></div><figcaption><b>Barre e <span data-term="dataDate" data-min></span>.</b> A1020 ha la parte eseguita prima della linea tratteggiata e il rimanente, critico, dopo; la barra sottile sotto ciascuna riporta le date di <span data-term="baseline" data-min></span>.</figcaption></figure>
 <p>Come si leggono le barre: la parte già eseguita e la parte rimanente hanno colori diversi; le attività sul <a href="#g-gl-critPath"><span data-term="critPath" data-min></span></a> prendono il colore del loro percorso (P1, P2...), un'attività <a href="#g-gl-subcrit"><span data-term="subcrit" data-min></span></a> ha un colore proprio; la barra sottile sotto ogni attività, se accesa, riporta le date di <a href="#g-gl-baseline"><span data-term="baseline" data-min></span></a>; le righe di gruppo hanno una barra scura con le estremità piegate. La linea verticale tratteggiata con l'etichetta DD è la <a href="#g-gl-dataDate"><span data-term="dataDate" data-min></span></a>. Fermando il mouse su una barra per un attimo compare una scheda con date, durate, scorrimento, "perché è qui" e confronto con il riferimento.</p>
 
 <h4 id="g-programma-gantt-scala">Cambiare la scala del tempo</h4>
 <p><strong>Prima di cominciare</strong>: apri <span class="path">Programma › Gantt</span>.</p>
 <ol class="steps">
-  <li><div>Premi <strong>Visualizza</strong> nella barra degli strumenti. Se la finestra è stretta, il pulsante si trova nel menu con i tre puntini <strong>Altri comandi</strong>.</div></li>
-  <li><div>In <strong>Scala del tempo</strong> scegli <strong>Giorni</strong>, <strong>Settimane</strong>, <strong>Mesi</strong>, <strong>Trimestri</strong> o <strong>Anni</strong>.</div></li>
+  <li><div>Nella barra degli strumenti premi <strong>+</strong> o <strong>-</strong> accanto al nome della scala per passare al livello più fitto o più largo. Se la finestra è stretta, la scala si trova nel menu con i tre puntini <strong>Altri comandi</strong>.</div></li>
+  <li><div>Per andare a un livello preciso premi il nome della scala, per esempio <strong>Mesi</strong>, e scegli <strong>Giorni</strong>, <strong>Settimane</strong>, <strong>Mesi</strong>, <strong>Trimestri</strong> o <strong>Anni</strong>.</div></li>
   <li><div>Per riportare in vista la <span data-term="dataDate" data-min></span>, con il puntatore sul Gantt premi <kbd>d</kbd>: la linea si porta a circa un terzo della larghezza.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: cambia solo la vista, non i dati. La scala fa parte del <a href="#g-programma-focus">Focus</a> attivo, che mostra il pallino delle modifiche non salvate. Con <kbd>Ctrl</kbd> e la rotella del mouse sul Gantt si passa al livello precedente o successivo tenendo ferma la data sotto il puntatore; <kbd>Maiusc+F</kbd> adatta la scala all'attività selezionata.</p>
@@ -770,15 +770,15 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <p><strong>Cosa succede</strong>: il Gantt si ridisegna subito. La legenda elenca con i loro colori consuntivo, rimanente, ogni percorso critico, <span data-term="subcrit" data-min></span>, <span data-term="baseline" data-min></span>, <span data-term="loe" data-forma="esteso" data-min></span> e <span data-term="dataDate" data-min></span>. Etichette delle barre, altezza delle righe e griglia si scelgono con il clic destro sul Gantt (vedi <a href="#g-programma-menu">Menu contestuali</a>).</p>
 
 <h3 id="g-programma-focus"><span class="n">4.2</span>Focus</h3>
-<p>Un <a href="#g-gl-focus">Focus</a> è una vista salvata del Programma: filtro, raggruppamento, ordinamento, colonne, scala del tempo e opzioni del Gantt. Sotto la barra degli strumenti la riga <strong>Focus</strong> mostra il Focus attivo; per non togliere spazio al Gantt è chiusa, e la freccia a destra la apre con tutti i Focus. La riga sotto, <strong>Percorsi critici</strong>, si apre e si chiude allo stesso modo. Lo stato aperto o chiuso delle due righe resta per il tuo utente.</p>
+<p>Un <a href="#g-gl-focus">Focus</a> è una vista salvata del Programma: filtro, raggruppamento, ordinamento, colonne, scala del tempo e opzioni del Gantt. Nella barra degli strumenti il selettore <strong>Focus</strong> mostra il Focus attivo e con un clic apre l'elenco di tutti i Focus. Il selettore <strong>Critici</strong> accanto dice quanti sono i percorsi critici: con un clic li elenca, e scegliendone uno il Programma mostra solo quello.</p>
 
 <h4 id="g-programma-focus-cambiare">Cambiare Focus</h4>
 <p><strong>Prima di cominciare</strong>: apri <span class="path">Programma › Gantt</span>.</p>
 <ol class="steps">
-  <li><div>Nella riga <strong>Focus</strong> premi il pulsante del Focus attivo (all'inizio <strong>Programma completo</strong>).</div></li>
+  <li><div>Nella barra degli strumenti premi il selettore <strong>Focus</strong> (all'inizio <strong>Programma completo</strong>).</div></li>
   <li><div>Nell'elenco scegli un altro Focus, per esempio <strong>Percorso critico</strong> o <strong>Look-ahead 2 settimane</strong>.</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: tabella e Gantt mostrano solo le righe e le colonne del Focus scelto; i dati non cambiano. I primi nove Focus dell'elenco si aprono anche con <kbd>Alt+1</kbd> ... <kbd>Alt+9</kbd>, pure a riga chiusa. Il contatore <strong>+N</strong> accanto dice quanti altri Focus ci sono.</p>
+<p><strong>Cosa succede</strong>: tabella e Gantt mostrano solo le righe e le colonne del Focus scelto; i dati non cambiano. I primi nove Focus dell'elenco si aprono anche con <kbd>Alt+1</kbd> ... <kbd>Alt+9</kbd>.</p>
 
 <h4 id="g-programma-focus-salvare">Salvare le modifiche in un Focus</h4>
 <p><strong>Prima di cominciare</strong>: cambia qualcosa nella vista, per esempio la scala del tempo o le colonne.</p>
@@ -787,7 +787,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Premi <strong>Salva</strong>. Se il Focus è predefinito si apre la finestra <strong>Salva focus</strong>: scrivi il <strong>Nome</strong>, scegli il <strong>Colore</strong> e l'<strong>Ambito</strong> (<strong>Personale</strong>, <strong>Di progetto</strong> o <strong>Globale</strong>) e premi <strong>Salva</strong>.</div></li>
   <li><div>Per buttare via le modifiche premi invece <strong>Ripristina</strong>.</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: un Focus tuo si aggiorna; da un predefinito nasce un Focus nuovo, che diventa quello attivo e si aggiunge all'elenco. I predefiniti restano sempre come sono. Con la riga aperta, <strong>+ Salva focus</strong> salva la vista corrente come Focus nuovo e i Focus si riordinano trascinandoli.</p>
+<p><strong>Cosa succede</strong>: un Focus tuo si aggiorna; da un predefinito nasce un Focus nuovo, che diventa quello attivo e si aggiunge all'elenco. I predefiniti restano sempre come sono. Nell'elenco del selettore, <strong>Salva focus</strong> salva la vista corrente come Focus nuovo e i Focus si riordinano trascinandoli.</p>
 <div class="box tip"><span class="lab">Buona pratica</span><p>Usa l'ambito <strong>Personale</strong> per le viste di lavoro e <strong>Di progetto</strong> per quelle che tutto il gruppo deve vedere uguali, come la vista per le riunioni di avanzamento.</p></div>
 
 <h3 id="g-programma-tabella"><span class="n">4.3</span>Tabella</h3>
@@ -805,11 +805,11 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h4 id="g-programma-tabella-rapida">Inserire attività dalla riga rapida</h4>
 <p><strong>Prima di cominciare</strong>: il raggruppamento deve essere per <span data-term="wbs"></span>.</p>
 <ol class="steps">
-  <li><div>In fondo al gruppo, per esempio FON Fondazioni, fai clic sulla riga <strong>+ Nuova attività in FON Fondazioni</strong>.</div></li>
+  <li><div>Passa sull'intestazione del gruppo, per esempio FON Fondazioni, e premi il pulsante <strong>+</strong>: in fondo al gruppo si apre la riga <strong>Nuova attività in FON Fondazioni</strong>. La riga c'è già nel gruppo dell'attività selezionata e in fondo all'ultimo gruppo.</div></li>
   <li><div>Scrivi il nome, premi <kbd>Tab</kbd>, scrivi la durata in giorni e premi <kbd>Invio</kbd>.</div></li>
   <li><div>Il cursore resta sulla riga rapida: scrivi la prossima attività o premi <kbd>Esc</kbd>.</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: l'attività nasce nella <span data-term="wbs"></span> del gruppo con un codice nuovo e, se in <strong>Visualizza</strong> è spuntata <strong>Lega le nuove attività alla precedente</strong> (scelta predefinita), è legata <span data-term="relFS"></span> all'ultima attività del gruppo. In alternativa <strong>+ Attività</strong> nella barra degli strumenti, o <kbd>Ins</kbd>, crea un'attività sotto quella selezionata, legata <span data-term="relFS"></span>, da completare nel pannello dettagli.</p>
+<p><strong>Cosa succede</strong>: l'attività nasce nella <span data-term="wbs"></span> del gruppo con un codice nuovo e, se in <strong>Visualizza</strong> è spuntata <strong>Lega le nuove attività alla precedente</strong> (scelta predefinita), è legata <span data-term="relFS"></span> all'ultima attività del gruppo. In alternativa <strong>Attività</strong> nella barra degli strumenti, o <kbd>Ins</kbd>, crea un'attività sotto quella selezionata, legata <span data-term="relFS"></span>, da completare nel pannello dettagli.</p>
 
 <h4 id="g-programma-tabella-righe">Lavorare su più righe</h4>
 <p><strong>Prima di cominciare</strong>: le righe si scelgono dalla colonna <strong>ID</strong>.</p>
@@ -843,7 +843,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h4 id="g-programma-layout-condizioni">Filtrare con condizioni e raggruppare</h4>
 <p><strong>Prima di cominciare</strong>: apri la riga <strong>Focus</strong> con la freccia a destra.</p>
 <ol class="steps">
-  <li><div>Premi i tre puntini accanto al nome del Focus e scegli <strong>Modifica</strong> (per un predefinito <strong>Modifica una copia</strong>).</div></li>
+  <li><div>Apri il selettore <strong>Focus</strong>, premi i tre puntini accanto al nome del Focus e scegli <strong>Modifica</strong> (per un predefinito <strong>Modifica una copia</strong>).</div></li>
   <li><div>In <strong>Condizioni</strong> scegli <strong>Tutte (E)</strong> o <strong>Almeno una (O)</strong> e premi <strong>Condizione</strong> per aggiungere campo, operatore e valore; in alternativa scegli un <strong>Filtro rapido</strong> (es. <strong>Critiche</strong>, <strong>In corso</strong>, <strong>Prossimi 60 giorni</strong>).</div></li>
   <li><div>In <strong>Raggruppa per</strong> scegli <strong><span data-term="wbs"></span></strong>, <strong>Nessuno</strong>, <strong>Percorso critico</strong>, <strong>Tipo di driver</strong>, <strong>Stato</strong> o un codice; in <strong>Ordina per</strong> il campo e il verso.</div></li>
   <li><div>Premi <strong>Salva e applica</strong>.</div></li>
