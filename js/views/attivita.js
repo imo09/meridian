@@ -1092,11 +1092,14 @@
   M.Views.attivita.cellCommit = function (id, col, v) {
     const p = S.P(); const a = p.activities.find((x) => x.id === id); if (!a) return 'Attività inesistente.';
     const e = editOf(col, a); if (!e) return 'Questa cella non si modifica.';
+    /* data calcolata confermata senza cambiarla: non è una modifica */
+    if (e.done && v && U.parseDate(v) === U.parseDate(e.value(VH.ctx(), a))) return null;
     const err = e.check(p, a, v); if (err) return err;
     const key = e.key || col;
     if (M.Views.detail.fieldWarn && e.key) M.Views.detail.fieldWarn(p, key, v);
     let e2 = null;
     const ok = S.mutate((w) => { const x = w.activities.find((y) => y.id === id); if (x) e2 = e.apply(w, x, v); }, { origin: 'manuale', cap: M.Views.detail.fieldCap(key), affects: M.Views.detail.fieldAffects(key), preview: !!S.ui.trace.on });
+    if (!e2 && ok && e.done) UI.toast(e.done(S.P(), S.P().activities.find((x) => x.id === id)), 'info', { action: { label: 'Annulla', run: () => { S.undoLast(); M.App.render(true); } } });
     return e2 || (ok ? null : 'Modifica non permessa.');
   };
   M.Views.attivita.cellMove = cellMove;

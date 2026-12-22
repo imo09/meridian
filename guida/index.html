@@ -801,6 +801,12 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Conferma con <kbd>Invio</kbd> (scende alla riga sotto), <kbd>Maiusc+Invio</kbd> (sale) o <kbd>Tab</kbd> e <kbd>Maiusc+Tab</kbd> (destra e sinistra). <kbd>Esc</kbd> annulla la cella.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: il valore cambia e lascia una riga nella Cronologia delle immissioni; <kbd>Ctrl+Z</kbd> lo annulla. Un valore non valido, come una fine reale prima dell'inizio, lascia la cella aperta in rosso con il motivo. Su una cella in sola lettura, come <span data-term="tf"></span>, <kbd>F2</kbd> mostra un messaggio che spiega da dove viene il valore.</p>
+<p>Anche le date calcolate si possono scrivere; un messaggio dice che cosa è cambiato e ha il pulsante <strong>Annulla</strong>, e le date nuove si vedono dopo <kbd>F9</kbd>:</p>
+<ul>
+  <li><b>Inizio</b> di un'attività non iniziata: nasce il vincolo "Inizio non prima del" con la data scritta. Se l'attività è iniziata cambia il suo <span data-term="as" data-min></span>.</li>
+  <li><b>Fine</b> di un'attività non iniziata: cambia la durata originale, contando i giorni lavorativi dall'inizio alla data scritta.</li>
+  <li><b>Fine</b> di un'attività in corso: cambia la durata rimanente, contando i giorni lavorativi dalla <span data-term="dataDate" data-min></span> alla data scritta. Le attività finite restano in sola lettura.</li>
+</ul>
 
 <h4 id="g-programma-tabella-rapida">Inserire attività dalla riga rapida</h4>
 <p><strong>Prima di cominciare</strong>: il raggruppamento deve essere per <span data-term="wbs"></span>.</p>
