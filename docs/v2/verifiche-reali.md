@@ -4,7 +4,7 @@ Prove a mano dove i controlli automatici non arrivano. Prima di cominciare: Port
 
 Ogni problema trovato diventa una voce nuova in [backlog.md](backlog.md) (codice dell'area e priorità) e, se blocca il rilascio, un task correttivo prima di T-89.
 
-Stato: **da eseguire**. Le stesse prove, con le spiegazioni passo per passo, sono nella pagina [verifiche-reali.html](verifiche-reali.html) (sul sito: meridian.nautargo.com/docs/v2/verifiche-reali.html): si spunta l'esito di ogni prova, si scrivono le note e alla fine si copia, scarica o stampa il resoconto. Preparato il 21/12/2026, dopo il collaudo automatico di T-97.
+Stato: **da eseguire**. Le prove si fanno con la pagina [verifiche-reali.html](verifiche-reali.html) (sul sito: meridian.nautargo.com/docs/v2/verifiche-reali.html): 100 prove numerate, 36 essenziali, che comprendono queste e le funzioni di ogni pagina dell'app. Per ognuna si legge dove andare, che cosa fare e che cosa aspettarsi; si spunta, si scrivono le note e alla fine si copia o si scarica il resoconto. Il resoconto riporta per intero le prove da correggere: da lì nascono le voci del backlog e gli esiti di queste tabelle. Preparato il 21/12/2026, dopo il collaudo automatico di T-97.
 
 ## 1. Browser sui computer
 

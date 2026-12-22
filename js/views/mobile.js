@@ -17,7 +17,7 @@
     const act = p.activities.filter((a) => a.as && !a.af && a.type !== 'loe' && a.type !== 'wbs');
     const next = p.activities.filter((a) => !a.as && a.type !== 'wbs' && (s.acts[a.id] || {}).crit).sort((a, b) => s.acts[a.id].es - s.acts[b.id].es).slice(0, 3);
     const late = dBL !== null && dBL < 0;
-    const fine = '<section class="mcd mfin"><p class="ey">Fine prevista</p><div class="big' + (late ? ' neg' : '') + '">' + U.fd(s.finishDay) + '</div><p>' + (dBL !== null ? '<b class="' + UI.dayCls(dBL) + '">' + U.signed(dBL) + ' g</b> sulla ' + low('baseline') + ' (' + U.fd(ctx.bls.finishDay) + '): ' + (dBL < 0 ? 'in ritardo' : dBL > 0 ? 'in anticipo' : 'in linea') : 'Nessuna ' + low('baseline') + ' per il confronto') + '</p></section>';
+    const fine = '<section class="mcd mfin"><p class="ey">Fine prevista</p><div class="big' + (late ? ' neg' : '') + '">' + U.fd(s.finishDay) + '</div><p>' + (dBL !== null ? '<b class="' + UI.dayCls(dBL) + '">' + U.signed(dBL) + ' g</b> rispetto a ' + low('baseline') + ' (' + U.fd(ctx.bls.finishDay) + '): ' + (dBL < 0 ? 'in ritardo' : dBL > 0 ? 'in anticipo' : 'in linea') : 'Senza riferimento per il confronto') + '</p></section>';
     const ind = '<div class="mkg">' +
       kpi(UI.term('spi'), U.num(e.SPI), e.SPI < 0.95 ? 'neg' : e.SPI < 1 ? 'wrn' : 'pos', e.SPI < 0.95 ? 'In ritardo' : e.SPI < 1 ? 'Poco in ritardo' : 'In linea con il piano') +
       kpi(UI.term('cpi'), U.num(e.CPI), e.CPI < 0.95 ? 'neg' : e.CPI < 1 ? 'wrn' : 'pos', e.CPI < 0.95 ? 'Sopra il budget' : e.CPI < 1 ? 'Poco sopra il budget' : 'Nel budget') + '</div>';
@@ -28,8 +28,8 @@
     const stato = '<section class="mcd"><h2 class="mh">Stato del programma</h2><ul class="mli">' +
       row('Ultima schedulazione', s.ranAt ? U.fts(s.ranAt) : '', p.dirty ? UI.chip('Da ricalcolare', 'warn') : UI.chip('Aggiornato', 'ok')) +
       row('Avvisi della schedulazione', '', '<b class="mn' + (s.warnings ? ' wrn' : '') + '">' + (s.warnings || 0) + '</b>') +
-      row(L('issue') + ' aperti', '', '<b class="mn' + (iss ? ' neg' : '') + '">' + iss + '</b>') +
-      row('Prossimo ' + low('cutoff'), '', '<b class="mn">' + U.fd(p.nextCutoff) + '</b>') + '</ul></section>';
+      row(L('issue') + ': voci aperte', '', '<b class="mn' + (iss ? ' neg' : '') + '">' + iss + '</b>') +
+      row(L('cutoff', 'esteso') + ' successiva', '', '<b class="mn">' + U.fd(p.nextCutoff) + '</b>') + '</ul></section>';
     return fine + ind + lists + stato;
   }
 
@@ -136,7 +136,7 @@
     const iss = (ctx.p.issues || []).filter((i) => i.status !== 'Chiuso');
     return '<h2 class="mh">Controllo</h2><div class="mkg">' + k.map((x) => { const ev = M.Info.EVI[x]; const l = ev.light(e); return kpi(UI.term(ev.lx, ev.short) + ' ' + UI.i(x, true), ['SPI', 'CPI', 'TCPI'].includes(x) ? U.num(e[x]) : U.keur(e[x]), l === 'bad' ? 'neg' : l === 'warn' ? 'wrn' : '', esc(ev.say(e))); }).join('') + '</div>' +
       '<section class="mcd"><h2 class="mh">Soglie superate</h2><ul class="mli">' + (hs.length ? hs.map((h) => row(esc(name[h.t.param] + ' ' + fmt(h.t, h.v)), 'Soglia ' + esc(h.t.op + ' ' + fmt(h.t, h.t.value)) + (h.where ? ' su ' + esc(h.where) : ''), UI.chip(h.t.prio, h.t.prio === 'Alta' ? 'bad' : h.t.prio === 'Media' ? 'warn' : 'info'))).join('') : empty('Nessuna soglia superata.')) + '</ul></section>' +
-      '<section class="mcd"><h2 class="mh">' + L('issue') + ' aperti</h2><ul class="mli">' + (iss.length ? iss.map((i) => row('<span class="mono">' + esc(i.id) + '</span> ' + esc(i.title), esc(i.status || ''), UI.chip(i.prio, i.prio === 'Alta' ? 'bad' : i.prio === 'Media' ? 'warn' : 'info'), i.id + ' ' + i.title)).join('') : empty('Nessun ' + low('issue') + ' aperto.')) + '</ul></section>';
+      '<section class="mcd"><h2 class="mh">' + L('issue') + ': voci aperte</h2><ul class="mli">' + (iss.length ? iss.map((i) => row('<span class="mono">' + esc(i.id) + '</span> ' + esc(i.title), esc(i.status || ''), UI.chip(i.prio, i.prio === 'Alta' ? 'bad' : i.prio === 'Media' ? 'warn' : 'info'), i.id + ' ' + i.title)).join('') : empty('Nessuna voce aperta.')) + '</ul></section>';
   }
   /* Assistente IA sul telefono: scelta del prompt, Copia prompt e dati, Condividi */
   function assistente() {

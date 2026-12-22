@@ -458,10 +458,10 @@
     if (blSched && blSched.acts) {
       const due = acts.filter((a) => { const b = blSched.acts[a.blId || a.id]; return b && b.ef !== undefined && b.ef - 1 <= DD && a.type !== 'loe'; });
       const missed = due.filter((a) => !a.af);
-      out.push({ id: 'missed', name: 'Attività mancate', what: 'Previste finite nella ' + lo('baseline') + ', non finite', th: '≤ ' + U.num(th.missed) + '%', val: U.pct(pct(missed.length, due.length)) + ' (' + missed.length + ')', ok: pct(missed.length, due.length) <= th.missed, acts: missed.map((a) => a.id) });
+      out.push({ id: 'missed', name: 'Attività mancate', what: 'Previste finite secondo ' + lo('baseline') + ', non finite', th: '≤ ' + U.num(th.missed) + '%', val: U.pct(pct(missed.length, due.length)) + ' (' + missed.length + ')', ok: pct(missed.length, due.length) <= th.missed, acts: missed.map((a) => a.id) });
       const done = acts.filter((a) => a.af && a.type !== 'loe').length;
       const bei = due.length ? done / due.length : 1;
-      out.push({ id: 'bei', name: 'BEI', what: 'Concluse / previste concluse nella ' + lo('baseline'), th: '≥ ' + U.num(th.bei), val: U.num(bei), ok: bei >= th.bei });
+      out.push({ id: 'bei', name: 'BEI', what: 'Concluse / previste concluse secondo ' + lo('baseline'), th: '≥ ' + U.num(th.bei), val: U.num(bei), ok: bei >= th.bei });
     }
     /* Critical path test: si allunga di 600 g la prima critica e si verifica che la fine si sposti di altrettanto */
     const cand = open.find((a) => S[a.id] && S[a.id].crit && !isMile(a) && a.type !== 'loe');

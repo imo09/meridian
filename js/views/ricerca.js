@@ -107,7 +107,7 @@
   /* campo della barra superiore */
   M.Views.ricerca = {
     /* sotto i 1.280 px si vede il pulsante con la lente: il campo si apre su tutta la barra */
-    field() { return '<button type="button" class="tib tnarrow" data-a="searchOpen" title="Cerca (' + esc(M.Keys.label('search') || 'Ctrl+F') + ')" aria-label="Cerca attività, Focus, pagine e comandi">' + UI.ic('search', 17) + '</button><span class="gsrch" role="search">' + UI.ic('search', 15) + '<input id="gsearch" type="search" autocomplete="off" placeholder="Cerca attività, Focus, pagine e comandi" aria-label="Cerca attività, Focus, pagine e comandi" aria-controls="gsearch-res" aria-expanded="false" aria-autocomplete="list"><kbd>' + esc(M.Keys.label('search') || 'Ctrl+F') + '</kbd></span>'; },
+    field() { return '<button type="button" class="tib tnarrow" data-a="searchOpen" title="Cerca (' + esc(M.Keys.label('search') || 'Ctrl+F') + ')" aria-label="Cerca attività, Focus, pagine e comandi">' + UI.ic('search', 17) + '</button><span class="gsrch" role="search">' + UI.ic('search', 15) + '<input id="gsearch" type="search" autocomplete="off" placeholder="Cerca" title="Cerca attività, Focus, pagine e comandi" aria-label="Cerca attività, Focus, pagine e comandi" aria-controls="gsearch-res" aria-expanded="false" aria-autocomplete="list"><kbd>' + esc(M.Keys.label('search') || 'Ctrl+F') + '</kbd></span>'; },
     results, norm, close
   };
   /* porta il cursore nel campo; se è nascosto (finestra stretta) lo apre al posto degli altri comandi */
