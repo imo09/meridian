@@ -8,6 +8,8 @@
   /* pannello di ogni zona in primo piano e pannello non fissato aperto sopra il contenuto (non si salvano) */
   const active = { right: null, bottom: null };
   let over = null;
+  /* foglio dei dettagli (comandi al tocco): si apre solo a richiesta e si chiude al cambio di pagina (non si salva) */
+  let sheetOpen = false, sheetAt = null;
   const DEF = { dock: 'right', pinned: true, size: 320, collapsed: false, open: false, pos: null };
   const DOCKS = [['right', 'dockR', 'Aggancia a destra'], ['bottom', 'dockB', 'Aggancia in basso'], ['float', 'float', 'Finestra nella pagina']];
 
@@ -34,6 +36,7 @@
       return st;
     },
     open(id, o) {
+      if (Panels.inSheet(id)) { sheetOpen = true; sheetAt = null; if (!o || o.render !== false) Panels.refresh(); return; }
       const st = Panels.state(id);
       const z = st.dock === 'bottom' ? 'bottom' : 'right';
       if (st.pinned) active[z] = id;
@@ -41,9 +44,9 @@
       if (!st.pinned && st.dock !== 'float' && st.dock !== 'window') over = id;
       if (!o || o.render !== false) Panels.refresh();
     },
-    close(id) { if (over === id) over = null; Panels.set(id, { open: false }); },
-    toggle(id) { const st = Panels.state(id); if (st.open && !st.collapsed && (st.pinned || over === id || st.dock === 'float')) Panels.close(id); else Panels.open(id); },
-    isOpen(id) { return !!Panels.state(id).open; },
+    close(id) { if (Panels.inSheet(id)) { sheetOpen = false; Panels.refresh(); return; } if (over === id) over = null; Panels.set(id, { open: false }); },
+    toggle(id) { if (Panels.inSheet(id)) { if (sheetOpen) Panels.close(id); else Panels.open(id); return; } const st = Panels.state(id); if (st.open && !st.collapsed && (st.pinned || over === id || st.dock === 'float')) Panels.close(id); else Panels.open(id); },
+    isOpen(id) { return Panels.inSheet(id) ? sheetOpen : !!Panels.state(id).open; },
     /* riaggancia nella finestra principale un pannello che era in una finestra separata */
     back(id, closeWin) {
       const st = Panels.state(id);
@@ -65,14 +68,21 @@
       return z;
     },
 
-    /* tablet: il pannello Dettagli è un foglio che sale dal basso, qualunque sia l'aggancio scelto (la preferenza non cambia) */
+    /* comandi al tocco: il pannello Dettagli è un foglio che sale dal basso, qualunque sia l'aggancio scelto (la preferenza non cambia) */
     sheet() { return !!(M.App && M.App.isTablet && M.App.isTablet()); },
+    closeBtn(id) { return reg[id] && reg[id].canClose ? btn('panelClose', 'x', 'Chiudi' + kb(id), ' data-id="' + id + '"') : ''; },
+    inSheet(id) { return id === 'detail' && Panels.sheet() && Panels.state(id).dock !== 'window'; },
     /* HTML delle zone di aggancio: { right, bottom, float } */
     render(route) {
       const z = Panels.visible(route);
       let sh = '';
       if (Panels.sheet()) {
-        ['right', 'bottom', 'float'].forEach((k) => { if (z[k].includes('detail')) { z[k] = z[k].filter((x) => x !== 'detail'); sh = sheetHtml('detail'); } });
+        ['right', 'bottom', 'float'].forEach((k) => { z[k] = z[k].filter((x) => x !== 'detail'); });
+        const r = route || (M.App ? M.App.route() : {}), at = r.mod + '/' + (r.sub || '');
+        if (sheetAt && sheetAt !== at) sheetOpen = false;
+        sheetAt = at;
+        let ok = false; try { ok = Panels.inSheet('detail') && sheetOpen && reg.detail.when(r); } catch (e) { /* */ }
+        if (ok) sh = sheetHtml('detail');
       }
       if (over && !z.right.concat(z.bottom).includes(over)) over = null;
       const away = z.window.map((id) => '<div class="pwinph" data-panel="' + id + '"><span>' + UI().ic(reg[id].icon, 15) + '<b>' + esc(reg[id].title) + '</b></span><small>In una finestra separata</small><button type="button" class="btn sm" data-a="panelBack" data-id="' + id + '">Riporta qui</button></div>').join('');
@@ -163,11 +173,12 @@
     const ps = st.pos || { x: Math.max(0, W - 420), y: 24, w: 380, h: Math.min(460, H - 140) };
     return '<section class="pnl pfloat' + (st.collapsed ? ' min' : '') + '" data-panel="' + id + '" data-dock="float" style="left:' + ps.x + 'px;top:' + ps.y + 'px;width:' + ps.w + 'px;' + (st.collapsed ? '' : 'height:' + ps.h + 'px') + '">' + head(id, st) + body(id) + '<div class="pcorner" data-pcorner="' + id + '" title="Trascina per ridimensionare"></div></section>';
   }
-  /* foglio del tablet: maniglia in cima (trascina giù per chiudere), titolo e Chiudi; 60% dell'altezza */
+  /* foglio del tablet: maniglia in cima (trascina giù per chiudere), titolo e Chiudi; 46% dell'altezza. Un pannello con sheetHead disegna da sé la riga del titolo (closeBtn è il pulsante Chiudi) */
   function sheetHtml(id) {
     const p = reg[id];
+    const close = Panels.closeBtn(id);
     return '<section class="pnl psheet" data-panel="' + id + '" data-dock="sheet" role="dialog" aria-label="' + esc(p.title) + '"><div class="pshg" data-psheet="' + id + '" title="Trascina giù per chiudere"><i></i></div>' +
-      '<header class="pnlh"><span class="pnlt">' + UI().ic(p.icon, 15) + '<b>' + esc(p.title) + '</b></span><span class="dockb">' + (p.canClose ? btn('panelClose', 'x', 'Chiudi' + kb(id), ' data-id="' + id + '"') : '') + '</span></header>' + body(id) + '</section>';
+      (p.sheetHead ? '' : '<header class="pnlh"><span class="pnlt">' + UI().ic(p.icon, 15) + '<b>' + esc(p.title) + '</b></span><span class="dockb">' + close + '</span></header>') + body(id) + '</section>';
   }
   function clampSize(z, v) {
     const max = Math.round((z === 'bottom' ? window.innerHeight : window.innerWidth) / 2);

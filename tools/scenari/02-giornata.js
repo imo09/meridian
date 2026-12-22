@@ -31,15 +31,15 @@ exports.run = async (h) => {
   await trova(A.code);
   h.uguale('Ctrl+F trova ' + A.code + ' e la seleziona', await h.val(() => M.Store.ui.sel), A.id);
   await h.foto('ricerca');
-  /* Focus: righe Focus e Percorsi critici chiuse; si aprono, si sceglie il Focus Impianti, si richiudono */
-  h.controlla('riga Focus chiusa all\'apertura', await h.val(() => !!document.querySelector('.fbar.closed')));
-  await h.clic('.fbar .fold');
+  /* Focus: dal selettore della barra si sceglie il Focus Impianti, poi si torna al Programma completo */
+  h.controlla('una sola riga di comandi sopra la tabella', await h.val(() => document.getElementById('gl').getBoundingClientRect().top - document.querySelector('.ptool').getBoundingClientRect().bottom < 2));
+  await h.clic('[data-a="focusPop"]');
   await h.clic('[data-a="focusPick"][data-id="KP-F2"]', { wait: 500 });
   const imp = await h.val(() => M.Views.attivita.rows.filter((r) => r.a).map((r) => r.a.name));
   h.controlla('Focus Impianti: solo attività con "Impianto" nel nome', imp.length > 20 && imp.every((n) => /Impianto/.test(n)), imp.length + ' righe');
+  h.controlla('il selettore mostra il Focus Impianti', /Impianti/.test(await h.val(() => document.querySelector('[data-a="focusPop"]').textContent)));
+  await h.clic('[data-a="focusPop"]');
   await h.clic('[data-a="focusPick"][data-id="full"]', { wait: 500 });
-  await h.clic('.fbar .fold');
-  h.controlla('riga Focus richiusa', await h.val(() => !!document.querySelector('.fbar.closed')));
   /* modifica di una cella: durata di A */
   const l0 = await log();
   await trova(A.code);

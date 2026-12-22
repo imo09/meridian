@@ -9,6 +9,12 @@
   VH.durTypeLabel = (k) => L('dt' + (k || 'FDU'));
   VH.PCT_TYPES = () => [['phys', L('physPct')], ['dur', L('durPct')], ['units', L('unitsPct')], ['qty', 'Quantità (righe di costo)']];
   VH.pctTypeLabel = (k) => ({ phys: L('physPct'), dur: L('durPct'), units: L('unitsPct'), qty: 'Quantità' })[k || 'phys'];
+  /* tipi di risorsa: il valore salvato resta Labor, Nonlabor, Material; nei titoli di gruppo toglie il tipo tra parentesi */
+  const RES_TYPES = { Labor: 'Manodopera', Nonlabor: 'Mezzi', Material: 'Materiali' };
+  VH.RES_TYPES = () => Object.keys(RES_TYPES).map((k) => [k, RES_TYPES[k]]);
+  VH.resTypeLabel = (t) => RES_TYPES[t] || String(t || '').replace(/\s*\((Labor|Nonlabor|Material)\)$/, '');
+  /* livello di calendari e codici */
+  VH.scopeLabel = (k) => ({ global: 'comune', project: 'di progetto', resource: 'di risorsa' })[k] || k || '';
   VH.RESPONSES = () => ['Avoid', 'Mitigate', 'Transfer', 'Accept', 'Exploit', 'Enhance', 'Share'].map((k) => [k, L('resp' + k)]);
   VH.responseLabel = (k) => (M.Lex.TERMS['resp' + k] ? L('resp' + k) : k || '');
   /* tipo di driver del calcolo: il valore 'Data date' si mostra con il lessico */
@@ -131,7 +137,23 @@
   const DT = () => M.Views.detail;
   const ED = (type, key, o) => Object.assign({ type, key, value: (c, a) => a[key], check: (p, a, v) => DT().fieldError(p, a, key, v), apply: (w, a, v) => DT().applyField(a, key, v, w) }, o || {});
   const pctCalc = (a) => (a.steps && a.steps.length && a.stepsDrive !== false && (a.pctType || 'phys') === 'phys') || (a.pctType && a.pctType !== 'phys');
+  /* date scritte in Inizio e Fine: diventano un vincolo, una data reale o una durata */
+  const iso = (d) => (d === null || d === undefined ? '' : U.isoOf(d));
+  const calOf = (p, a) => S.cal(a.calId || p.calId) || CPM.DEFAULT_CAL;
+  /* primo giorno da contare fino alla fine scritta: inizio calcolato o, in corso, il giorno dopo la data date (o la ripresa se è sospesa) */
+  const finFrom = (p, a) => { if (!a.as) return VH.dates(VH.ctx(p), a).start; const d = U.dnOf(p.dataDate) + 1; return a.susp && a.susp.to ? Math.max(d, U.dnOf(a.susp.to)) : d; };
+  const finDays = (p, a, v) => { const d0 = finFrom(p, a), d1 = U.parseDate(v); return d1 < d0 ? 0 : M.Cal.workDaysIn(calOf(p, a), d0, d1); };
   const EDIT = {
+    start: ED('date', null, { when: (a) => a.type !== 'wbs' && a.type !== 'loe' && !a.af, whyNot: 'calcolato per riassuntivi e attività di supporto; per le attività finite si cambia l\'inizio reale',
+      value: (c, a) => iso(VH.dates(c, a).start),
+      check: (p, a, v) => (U.parseDate(v) === null ? 'Data non valida' : a.as ? DT().fieldError(p, a, 'as', v) : null),
+      apply: (w, a, v) => { if (a.as) return DT().applyField(a, 'as', v, w); a.cstr = { t: 'SNET', d: iso(U.parseDate(v)) }; return null; },
+      done: (p, a) => a.code + ': ' + (a.as ? low('as') + ' ' + U.fd(U.dnOf(a.as)) : 'vincolo ' + CPM.CSTR.SNET + ' ' + U.fd(U.dnOf(a.cstr.d))) }),
+    finish: ED('date', null, { when: (a) => a.type !== 'wbs' && a.type !== 'loe' && !CPM.isMile(a) && !a.af, whyNot: 'calcolata per milestone, riassuntivi e attività di supporto; per le attività finite si cambia la fine reale',
+      value: (c, a) => iso(VH.dates(c, a).finish),
+      check: (p, a, v) => (U.parseDate(v) === null ? 'Data non valida' : finFrom(p, a) === null || finFrom(p, a) === undefined ? 'Prima calcola il programma con F9' : finDays(p, a, v) < 1 ? 'La fine deve essere dopo l\'inizio' : null),
+      apply: (w, a, v) => DT().applyField(a, a.as ? 'rd' : 'od', finDays(w, a, v), w),
+      done: (p, a) => { const n = a.as ? a.rd : a.od; return a.code + ': ' + (a.as ? 'durata rimanente ' : 'durata ') + n + ' g (fine ' + U.fd(M.Cal.add(calOf(p, a), finFrom(p, a), n) - 1) + ' dopo F9)'; } }),
     code: ED('text', 'code'), name: ED('text', 'name'),
     od: ED('number', 'od', { when: (a) => !CPM.isMile(a) && a.type !== 'loe' && a.type !== 'wbs', whyNot: 'milestone, attività di supporto e riassuntivi hanno la durata calcolata' }),
     rd: ED('number', 'rd', { when: (a) => !!a.as && !a.af && !CPM.isMile(a), value: (c, a) => (a.rd !== undefined ? a.rd : a.od), whyNot: 'solo per le attività in corso (non per le milestone)' }),
@@ -156,7 +178,7 @@
     budget: 'eur', pv: 'eur', ev: 'eur', ac: 'eur', etc: 'eur', spi: 'num', cpi: 'num', revAmt: 'eur', revProd: 'eur', revMargin: 'eur' };
   /* perché una colonna non si modifica nella cella */
   const SCHED = 'calcolato dalla schedulazione: si cambia con durate, legami e vincoli';
-  const RO = { start: SCHED, finish: SCHED, es: SCHED, ef: SCHED, ls: SCHED, lf: SCHED, tf: SCHED, ff: SCHED, near: SCHED, crit: SCHED, path: SCHED, driverPred: SCHED, driverType: SCHED, drivenCount: SCHED, margin: SCHED,
+  const RO = { es: SCHED, ef: SCHED, ls: SCHED, lf: SCHED, tf: SCHED, ff: SCHED, near: SCHED, crit: SCHED, path: SCHED, driverPred: SCHED, driverType: SCHED, drivenCount: SCHED, margin: SCHED,
     status: 'segue le date reali: si cambia con inizio e fine reali', type: 'si cambia nel pannello dettagli, scheda Generale', pctType: 'si cambia nel pannello dettagli, scheda Stato', durType: 'si cambia nel pannello dettagli, scheda Generale',
     succs: 'si scrive nella colonna Predecessori delle attività che seguono', blStart: 'viene dalla baseline', blFinish: 'viene dalla baseline', varStart: 'confronto con la baseline', varFinish: 'confronto con la baseline',
     budget: 'si cambia dalle righe di costo e dalle risorse nel pannello dettagli', pv: 'calcolato dai costi e dalle date', ev: 'calcolato dai costi e dall\'avanzamento', ac: 'si cambia con i consuntivi delle righe di costo e delle risorse', etc: 'calcolato dai costi e dall\'avanzamento',

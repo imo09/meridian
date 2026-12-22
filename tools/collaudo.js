@@ -1,5 +1,5 @@
 /* meridian - collaudo unico, obbligatorio prima del rilascio: esegue in ordine verifica, regole, test, contrasti, palette, prestazioni,
-   scenari e copertura; scrive docs/v2/collaudo.md con data, esito di ogni comando, tempi e problemi; esce con errore se uno fallisce. */
+   scenari, disposizione, clic e copertura; scrive docs/v2/collaudo.md con data, esito di ogni comando, tempi e problemi; esce con errore se uno fallisce. */
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -13,6 +13,8 @@ const COMANDI = [
   ['palette', 'node tools/palette.js', 'pagine principali nelle cinque palette'],
   ['prestazioni', 'node tools/prestazioni.js', 'tempi sul progetto da 3.000 attività'],
   ['scenari', 'node tools/scenari.js', 'scenari completi usati come una persona'],
+  ['disposizione', 'node tools/disposizione.js --obbligatorio', 'altezze, distanze e larghezze dei comandi in ogni pagina'],
+  ['clic', 'node tools/clic.js --obbligatorio', 'ogni comando di ogni pagina senza errori'],
   ['copertura', 'node tools/copertura.js', 'ogni voce del backlog ha i suoi controlli']
 ];
 

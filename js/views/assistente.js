@@ -28,7 +28,7 @@
   function step1() {
     const pr = current();
     const list = M.Assist.prompts().map(card).join('');
-    return UI.card('1. Cosa vuoi fare', '<div class="as-grid">' + list + '</div><div class="acts"><button type="button" class="btn sm" data-a="asDup">' + UI.ic('copy', 14) + 'Duplica e modifica</button>' + (pr.origin === 'personale' ? '<button type="button" class="btn sm" data-a="asEdit">' + UI.ic('edit', 14) + 'Modifica</button><button type="button" class="btn sm" data-a="asDel">' + UI.ic('trash', 14) + 'Elimina</button>' + (S.can('admin') ? '<button type="button" class="btn sm" data-a="asShare">Condividi con tutti</button>' : '') : '') + (pr.origin === 'condiviso' && S.can('admin') ? '<button type="button" class="btn sm" data-a="asUnshare">Togli dai condivisi</button>' : '') + '<span class="sp"></span><button type="button" class="btn sm" data-a="asExport">' + UI.ic('down', 14) + 'Esporta i prompt</button><label class="btn sm">' + UI.ic('up', 14) + 'Importa i prompt<input type="file" accept=".json" data-c="asImport" hidden></label></div>', { info: 'assistant' });
+    return UI.card('1. Cosa vuoi fare', '<div class="as-grid">' + list + '</div><div class="acts"><button type="button" class="btn sm" data-a="asDup">' + UI.ic('copy', 14) + 'Duplica e modifica</button>' + (pr.origin === 'personale' ? '<button type="button" class="btn sm" data-a="asEdit">' + UI.ic('edit', 14) + 'Modifica</button><button type="button" class="btn sm" data-a="asDel">' + UI.ic('trash', 14) + 'Elimina</button>' + (S.can('admin') ? '<button type="button" class="btn sm" data-a="asShare">Condividi con tutti</button>' : '') : '') + (pr.origin === 'condiviso' && S.can('admin') ? '<button type="button" class="btn sm" data-a="asUnshare">Togli dai condivisi</button>' : '') + '<button type="button" class="btn sm" data-a="asExport">' + UI.ic('down', 14) + 'Esporta i prompt</button><label class="btn sm">' + UI.ic('up', 14) + 'Importa i prompt<input type="file" accept=".json" data-c="asImport" hidden></label></div>', { info: 'assistant' });
   }
   function step2() {
     const pr = current(); const c = chosen(pr); const f = filled(); const sz = M.Assist.size(f.full);
@@ -51,9 +51,9 @@
   M.Views.assistente = {
     title: 'Assistente IA',
     render() {
-      const o = opts(); const p = S.P();
-      const head = '<div class="head"><div><p class="ey">' + esc(p.code) + ' - ' + esc(p.workName || p.name) + '</p><h1>Assistente IA</h1><p class="sub">Prompt pronti per il tuo assistente, con l\'estratto dei dati del progetto; la risposta si riporta qui e si applica solo dopo l\'anteprima.</p></div><div class="acts">' + UI.i('assistant') + '</div></div>';
-      const safe = '<div class="as-safe">' + UI.ic('lock', 18) + '<div><p><b>meridian non invia nulla a nessuno: i dati escono dal browser solo quando li copi tu. Prima di copiarli controlla cosa contengono.</b></p><label class="ck"><input type="checkbox" data-c="asOpt" data-k="noCosts"' + (o.noCosts ? ' checked' : '') + '> Togli gli importi</label> <label class="ck"><input type="checkbox" data-c="asOpt" data-k="noNames"' + (o.noNames ? ' checked' : '') + '> Togli i nomi delle persone</label></div></div>';
+      const o = opts();
+      const head = UI.head({ info: 'assistant', sub: 'Prompt pronti per il tuo assistente, con l\'estratto dei dati del progetto; la risposta si riporta qui e si applica solo dopo l\'anteprima.' });
+      const safe = '<div class="as-safe">' + UI.ic('lock', 18) + '<div><p><b>meridian non invia nulla a nessuno: i dati escono dal browser solo quando li copi tu. Prima di copiarli controlla cosa contengono.</b></p><div class="acts as-opts"><label class="ck"><input type="checkbox" data-c="asOpt" data-k="noCosts"' + (o.noCosts ? ' checked' : '') + '> Togli gli importi</label><label class="ck"><input type="checkbox" data-c="asOpt" data-k="noNames"' + (o.noNames ? ' checked' : '') + '> Togli i nomi delle persone</label></div></div></div>';
       return head + safe + '<div class="as-steps">' + step1() + step2() + step3() + '</div>';
     },
     copy,
@@ -61,7 +61,7 @@
     review(text) {
       let dati;
       try { dati = M.Assist.parseReply(text); } catch (e) { UI.toast('Risposta non letta: ' + e.message + '.', 'bad'); return null; }
-      if (!S.can('exchange') && !S.can('progress')) { UI.toast('Il tuo ruolo non permette di riportare aggiornamenti.', 'warn'); return null; }
+      if (!S.can('exchange') && !S.can('progress')) { UI.toast(S.lockText(S.lock('exchange')), 'warn'); return null; }
       const rv = { dati, approval: !S.can('approve') || !!st().approval };
       rv.res = M.Assist.check(S.P(), dati, { approval: rv.approval });
       rv.sel = rv.res.items.filter((x) => x.esito !== 'rifiutata' && !x.nochange).map((x) => x.i);

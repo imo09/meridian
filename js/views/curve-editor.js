@@ -147,7 +147,7 @@
       title: o.title || 'Curva previsionale', xwide: true, sticky: true,
       body: '<div class="cvpre" role="list" aria-label="Preset e curve della libreria">' + presetList() + '</div>' +
         '<p class="cvsum">Curva <b id="cv-name">' + esc(c0.name) + '</b>: distribuisce ' + what + '.</p>' +
-        '<div class="cvtools"><span class="lbl">Dettaglio</span><span class="seg"><button type="button" class="btn sm on" data-a="cvDet" data-v="10">10 tratti</button><button type="button" class="btn sm" data-a="cvDet" data-v="20">20 tratti</button></span><span class="help">Trascina i cerchi (o usa ↑ e ↓, con Maiusc di 5 punti); i quadratini ai bordi sono le quote al primo e all\'ultimo giorno.</span></div>' +
+        '<div class="cvtools"><span class="lbl">Dettaglio</span><span class="seg sm"><button type="button" class="btn sm on" data-a="cvDet" data-v="10">10 tratti</button><button type="button" class="btn sm" data-a="cvDet" data-v="20">20 tratti</button></span><span class="help">Trascina i cerchi (o usa ↑ e ↓, con Maiusc di 5 punti); i quadratini ai bordi sono le quote al primo e all\'ultimo giorno.</span></div>' +
         '<svg id="cv-svg" class="chart cvchart" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Curva cumulata con i cursori">' + chart() + '</svg>' +
         '<div class="tw"><table class="tb cvt"><thead><tr><th>Periodo</th><th class="n">Giorni lav.</th><th class="n">% del periodo</th><th class="n">Importo</th><th class="n">% cumulata</th><th class="n">Importo cumulato</th></tr></thead><tbody id="cv-tb">' + tbody() + '</tbody></table></div>',
       foot: '<button type="button" class="btn" data-a="cvReset">Ripristina il preset</button><button type="button" class="btn" data-a="cvSave">Salva in libreria...</button><span class="sp"></span><button type="button" class="btn" data-a="closeModal">Annulla</button>' + (o.onApply ? '<button type="button" class="btn-p" data-a="cvApply">Applica</button>' : ''),
@@ -189,7 +189,7 @@
       if (!ed) return; const c = ed.curve;
       UI.prompt('Salva la curva in libreria', 'Nome della curva', /^Personalizzata/.test(c.name || '') ? '' : c.name, (name) => {
         name = String(name || '').trim(); if (!name) { UI.toast('Il nome è obbligatorio.', 'warn'); return; }
-        if (!S.can('structure') && !S.can('cost')) { UI.toast('Il tuo ruolo non permette di cambiare la libreria.', 'warn'); return; }
+        if (!S.canGlobal('structure') && !S.canGlobal('cost')) { UI.toast(S.lockText(S.lock('structure', null, { global: true })), 'warn'); return; }
         const item = { id: U.uid('cv'), name, start: c.start || 0, end: c.end || 0, points: c.points.slice() };
         S.db.curves = (S.db.curves || []).concat([item]); S.save();
         if (S.logDb) S.logDb('Curva "' + name + '" salvata in libreria', [{ type: 'curve', id: item.id, code: name, field: '+', before: null, after: name }]);

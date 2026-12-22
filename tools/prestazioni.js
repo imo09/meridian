@@ -131,7 +131,7 @@ const ms = (x) => { const [i, d] = x.toFixed(2).split('.'); return i.replace(/\B
       const t0 = performance.now();
       location.hash = '#/costi/sintesi';
       await fine;
-      if (!document.querySelector('.main h1') || !/Costi/.test(document.querySelector('.main h1').textContent)) throw new Error('Sintesi non aperta');
+      if (!document.querySelector('.main h1') || document.querySelector('.main h1').textContent.trim() !== 'Sintesi') throw new Error('Sintesi non aperta');
       v.push(performance.now() - t0);
     }
     return v;

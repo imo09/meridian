@@ -1,11 +1,22 @@
-/* meridian - progetti di collaudo generati da script, sempre uguali (seme fisso): riferimento, polo, software, convegno, grande */
+/* meridian - progetti di esempio e di collaudo generati da script, sempre uguali (seme fisso): villetta, polo, software, convegno, riferimento, grande */
 (function (M) {
   'use strict';
   const U = M.U;
   const IDS = ['riferimento', 'polo', 'software', 'convegno', 'grande'];
-  const NAMES = { riferimento: 'Progetto di riferimento', polo: 'Polo scolastico', software: 'Piattaforma gestionale web', convegno: 'Convegno nazionale di due giorni', grande: 'Progetto da 3.000 attività' };
-  /* ramo EPS dei progetti di collaudo */
-  const EPS = [{ id: 'eK', code: 'COLL', name: 'Collaudo', kind: 'node' }, { id: 'eK_c', code: 'COLL.CURR', name: 'CURR', kind: 'CURR' }, { id: 'eK_b', code: 'COLL.BASE', name: 'BASE', kind: 'BASE' }, { id: 'eK_k', code: 'COLL.BKG', name: 'BKG', kind: 'BKG' }];
+  /* galleria degli esempi: i primi per tutti, gli altri solo con il livello Esperto */
+  const ESEMPI = ['villetta', 'polo', 'software', 'convegno'];
+  const ESPERTO = ['riferimento', 'grande'];
+  const INFO = {
+    villetta: { name: 'Villetta bifamiliare', n: 25, lex: 'cos', desc: 'Il primo piano da leggere e modificare.' },
+    polo: { name: 'Polo scolastico', n: 800, lex: 'cos', desc: 'Tutte le funzioni su un progetto grande.' },
+    software: { name: 'Piattaforma gestionale web', n: 150, lex: 'pm', desc: 'Risorse per ruolo, rilasci.' },
+    convegno: { name: 'Convegno nazionale', n: 60, lex: 'pm', desc: 'Date fisse, acconti e saldi.' },
+    riferimento: { name: 'Progetto di riferimento', n: 7, lex: 'pm', desc: 'Numeri esatti, da rifare a mano.' },
+    grande: { name: 'Progetto da 3.000 attività', n: 3000, lex: 'pm', desc: 'Per provare la velocità.' }
+  };
+  const NAMES = { villetta: 'Villetta bifamiliare', riferimento: 'Progetto di riferimento', polo: 'Polo scolastico', software: 'Piattaforma gestionale web', convegno: 'Convegno nazionale di due giorni', grande: 'Progetto da 3.000 attività' };
+  /* ramo EPS degli esempi (il codice resta COLL) */
+  const EPS = [{ id: 'eK', code: 'COLL', name: 'Esempi', kind: 'node' }, { id: 'eK_c', code: 'COLL.CURR', name: 'CURR', kind: 'CURR' }, { id: 'eK_b', code: 'COLL.BASE', name: 'BASE', kind: 'BASE' }, { id: 'eK_k', code: 'COLL.BKG', name: 'BKG', kind: 'BKG' }];
   const KINDS = ['calendars', 'resources', 'codeTypes', 'curves'];
 
   /* generatore pseudocasuale con seme fisso */
@@ -467,13 +478,58 @@
     return [p, bl];
   }
 
+  /* ---------- Villetta bifamiliare (sezione 2): lo stesso progetto che lo scenario 01 crea a mano ---------- */
+  const VIL = [
+    ['Scavi e fondazioni', [['Tracciamento', 2, 1200], ['Scavo di sbancamento', 4, 9800], ['Magrone', 2, 3400], ['Getto fondazioni', 5, 25000], ['Impermeabilizzazione fondazioni', 3, 4600]]],
+    ['Strutture', [['Pilastri piano terra', 6, 11500], ['Solaio piano terra', 7, 25000], ['Pilastri primo piano', 6, 11500], ['Solaio primo piano', 7, 23500], ['Murature perimetrali', 10, 28000]]],
+    ['Copertura', [['Struttura del tetto', 6, 19500], ['Isolamento della copertura', 3, 7200], ['Manto di copertura', 5, 25000], ['Lattonerie', 2, 3900]]],
+    ['Impianti', [['Impianto elettrico', 12, 21000], ['Impianto idrico-sanitario', 10, 17500], ['Impianto di riscaldamento', 10, 22000], ['Fotovoltaico', 4, 13500], ['Collaudo impianti', 2, 1800]]],
+    ['Finiture', [['Intonaci', 10, 18500], ['Massetti', 5, 8200], ['Pavimenti e rivestimenti', 10, 24500], ['Serramenti', 4, 29000], ['Tinteggiature', 6, 9500], ['Pulizia e consegna', 2, 1600]]]
+  ];
+  /* lavorazioni che partono sfalsate con la precedente: nome e giorni di ritardo sull'inizio */
+  const VIL_SS = { 'Impianto idrico-sanitario': 3, 'Massetti': 6 };
+  function villetta(db, rnd) {
+    const root = 'KV-W', wbs = [{ id: root, code: 'VIL', name: 'Villetta bifamiliare', parent: null }], acts = [], rels = [], priceList = [];
+    const st = A('KV000', 'V0000', 'Inizio lavori', root, { type: 'start' });
+    acts.push(st);
+    let prev = st, n = 0;
+    VIL.forEach(([g, list], gi) => {
+      const w = { id: root + (gi + 1), code: String(gi + 1), name: g, parent: root };
+      wbs.push(w);
+      list.forEach(([name, od, eur]) => {
+        n++;
+        const a = A('KV' + String(n).padStart(3, '0'), 'V' + String(n * 10).padStart(4, '0'), name, w.id, { od });
+        a.costs.push(cost(a.id + '-c', name, 'a corpo', 1, eur));
+        /* quindici voci di elenco prezzi, sulle lavorazioni da almeno 9.000 euro */
+        if (eur >= 9000 && priceList.length < 15) {
+          const k = priceList.length + 1;
+          priceList.push({ id: 'KV-P' + k, code: 'V' + String(k).padStart(2, '0'), desc: name, um: 'a corpo', price: Math.round(eur * 1.18 / 100) * 100 });
+          a.rev.push({ id: a.id + '-r', itemId: 'KV-P' + k, qty: 1, curve: 'attivita' });
+        }
+        acts.push(a);
+        const lag = VIL_SS[name];
+        if (lag) { rels.push(R(prev, a, 'SS', lag)); rels.push(R(prev, a, 'FF', 0)); } else rels.push(R(prev, a));
+        prev = a;
+      });
+    });
+    const fin = A('KV999', 'V9990', 'Fine lavori', root, { type: 'finish' });
+    acts.push(fin); rels.push(R(prev, fin));
+    const p = project({
+      id: 'pK-villetta', code: 'VIL', name: NAMES.villetta, work: 'VIL', workName: NAMES.villetta, calId: 'kc5', lexicon: { base: 'cos', custom: {} },
+      plannedStart: '2027-03-01', dataDate: '2027-02-28', nextCutoff: '2027-03-31', contractValue: priceList.reduce((t, x) => t + x.price, 0), wbs, activities: acts, rels, priceList
+    });
+    const bl = baseline(p, db);
+    ['2027-03-31', '2027-04-30'].forEach((DD) => aggiorna(p, bl, db, DD, rnd, { store: true }));
+    return [p, bl];
+  }
+
   /* ---------- progetto da 3.000 attività ---------- */
   function grande() {
     const p = M.Demo.big(3000, { project: { id: 'pK-grande', code: 'BIG-3000', name: NAMES.grande, work: 'BIG', workName: NAMES.grande, status: 'CURR', epsId: 'eK_c', collaudo: true } });
     return [p];
   }
 
-  const BUILD = { riferimento, polo, software, convegno, grande };
+  const BUILD = { villetta, riferimento, polo, software, convegno, grande };
 
   /* costruisce progetto e dati comuni; nessuna modifica al database passato. Restituisce { project, projects, shared } (i progetti senza i risultati del calcolo) */
   function build(id, db) {
@@ -484,16 +540,17 @@
     if (!wdb.calendars.some((c) => c.id === M.CPM.CAL24.id)) wdb.calendars = wdb.calendars.concat([Object.assign({}, M.CPM.CAL24, { collaudo: true })]);
     if (id === 'riferimento') sh.calendars.push(Object.assign({}, M.CPM.CAL24, { collaudo: true }));
     const projects = BUILD[id](wdb, mulberry32(2027));
-    projects.forEach((p) => { delete p.sched; });
+    projects.forEach((p) => { delete p.sched; p.collaudo = true; p.esempio = id; });
     return { project: projects[0], projects, shared: sh };
   }
 
-  /* aggiunge al database i progetti indicati (tutti se mancano), i dati comuni e il ramo EPS Collaudo; restituisce i progetti principali */
+  /* aggiunge al database i progetti indicati (tutti se mancano), i dati comuni e il ramo EPS Esempi; restituisce i progetti principali */
   function install(ids, db) {
     const S = M.Store; db = db || S.db;
     ids = ids || IDS;
     const root = (db.eps.find((e) => !e.parent) || {}).id || null;
     EPS.forEach((e, i) => { if (!db.eps.some((x) => x.id === e.id)) db.eps.push(Object.assign({ parent: i ? 'eK' : root, collaudo: true }, e)); });
+    db.eps.forEach((e) => { if (e.id === 'eK') e.name = EPS[0].name; });
     const out = [];
     ids.forEach((id) => {
       const b = build(id, db);
@@ -507,19 +564,27 @@
     });
     return out;
   }
-  /* toglie i progetti di collaudo, il ramo EPS e i dati comuni che nessun altro progetto usa */
-  function remove(db) {
+  /* progetti nati da un esempio: quello, la sua baseline e le copie fatte da lì (il codice pK- vale per i dati creati prima del campo esempio) */
+  const natoDa = (p, id) => !!p.collaudo && (p.esempio ? p.esempio === id : String(p.id).indexOf('pK-' + id) === 0);
+  /* progetto principale di un esempio, se è caricato */
+  const loaded = (id, db) => ((db || M.Store.db).projects.find((p) => p.id === 'pK-' + id) || null);
+  /* toglie i progetti degli esempi indicati (tutti se manca l'elenco); con l'ultimo se ne vanno anche il ramo EPS e i dati comuni che nessun altro progetto usa */
+  function remove(db, ids) {
     const S = M.Store; db = db || S.db;
-    const n = db.projects.filter((p) => p.collaudo).length;
-    db.projects = db.projects.filter((p) => !p.collaudo);
-    db.eps = db.eps.filter((e) => !e.collaudo && !EPS.some((x) => x.id === e.id));
-    const used = new Set();
-    db.projects.forEach((p) => { used.add(p.calId); p.activities.forEach((a) => { if (a.calId) used.add(a.calId); (a.assign || []).forEach((x) => used.add(x.resId)); Object.keys(a.codes || {}).forEach((k) => used.add(k)); }); });
-    KINDS.forEach((k) => { db[k] = (db[k] || []).filter((x) => !x.collaudo || used.has(x.id)); });
+    const via = new Set(db.projects.filter((p) => p.collaudo && (!ids || ids.some((id) => natoDa(p, id)))).map((p) => p.id));
+    db.projects = db.projects.filter((p) => !via.has(p.id));
+    db.projects.forEach((p) => { Object.keys(p.baselines || {}).forEach((k) => { if (via.has(p.baselines[k])) p.baselines[k] = ''; }); });
+    if (!db.projects.some((p) => p.collaudo)) {
+      const eps = new Set(db.projects.map((p) => p.epsId));
+      if (!EPS.some((e) => eps.has(e.id))) db.eps = db.eps.filter((e) => !e.collaudo && !EPS.some((x) => x.id === e.id));
+      const used = new Set();
+      db.projects.forEach((p) => { used.add(p.calId); p.activities.forEach((a) => { if (a.calId) used.add(a.calId); (a.assign || []).forEach((x) => used.add(x.resId)); Object.keys(a.codes || {}).forEach((k) => used.add(k)); }); });
+      KINDS.forEach((k) => { db[k] = (db[k] || []).filter((x) => !x.collaudo || used.has(x.id)); });
+    }
     if (M.Cal && M.Cal.invalidate) M.Cal.invalidate();
     if (!db.projects.some((p) => p.id === db.activeProject)) db.activeProject = (db.projects.find((p) => p.status === 'CURR') || db.projects[0] || {}).id;
-    return n;
+    return via.size;
   }
 
-  M.Collaudo = { IDS, NAMES, build, install, remove, mulberry32 };
+  M.Collaudo = { IDS, NAMES, ESEMPI, ESPERTO, INFO, build, install, remove, loaded, mulberry32 };
 })(window.M = window.M || {});

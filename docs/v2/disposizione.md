@@ -1,0 +1,28 @@
+# meridian 2.0 - disposizione
+
+Esito di `node tools/disposizione.js`: misure dei comandi in 44 pagine a tre formati (computer 1.366 x 768, grande 1.920 x 1.080, tocco 1.024 x 768). Regole in [revisione.md](revisione.md), sezione 5.
+
+Eseguito il 22/12/2026. **Difetti: 0.**
+
+| Controllo | Cosa conta | computer | grande | tocco |
+|---|---|---|---|---|
+| altezze | comandi con un'altezza fuori dalle due ammesse | 0 | 0 | 0 |
+| campi | campi e menu a tendina con un'altezza fuori dalle due ammesse | 0 | 0 | 0 |
+| distanze | pulsanti vicini a una distanza diversa da 4, 8, 12 o 16 px | 0 | 0 | 0 |
+| attaccati | comandi a meno di 8 px dall'elemento che sta sopra | 0 | 0 | 0 |
+| tagliati | menu a tendina e campi troppo stretti per il loro valore | 0 | 0 | 0 |
+| larghe | tabelle più larghe della scheda senza scorrimento dichiarato | 0 | 0 | 0 |
+| barra | barra superiore più alta di 60 px | 0 | 0 | 0 |
+| scorrimento | Programma: la pagina scorre o la tabella mostra la sua barra verticale | 0 | 0 | 0 |
+| markup | codice HTML scritto come testo | 0 | 0 | 0 |
+
+## Per pagina (somma dei tre formati)
+
+| Pagina | altezze | campi | distanze | attaccati | tagliati | larghe | barra | scorrimento | markup |
+|---|---|---|---|---|---|---|---|---|---|
+
+## Elenco dei difetti puntuali
+
+Altezze, campi e distanze dipendono dalle regole comuni del foglio di stile: il dettaglio si legge con `node tools/disposizione.js --pagina=<pagina> --formato=computer`.
+
+Nessun difetto.

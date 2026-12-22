@@ -163,6 +163,11 @@
         const body = side === 'cols' ? '<div class="dcols">' + COLS.map((k) => '<div class="dcol"><p class="ct">' + TABS.find((x) => x[0] === k)[1] + '</p>' + PANES[k](ctx, a) + '</div>').join('') + '</div>' : PANES[side](ctx, a);
         return '<div class="detail dpanel bottom"><div class="dtop">' + M.Views.detail.head(ctx, a) + tabs + '</div>' + body + '</div>';
       }
+      if (M.Panels.inSheet('detail')) {
+        const r = ctx.s.acts[a.id], critica = r && r.crit;
+        const seg = TABS.map(([k, l]) => '<button type="button" class="' + (k === tab ? 'on' : '') + '" role="tab" aria-selected="' + (k === tab) + '" data-a="detTab" data-t="' + k + '">' + l + cnt(a, k) + '</button>').join('');
+        return '<div class="detail dpanel sheet"><div class="dtop"><h3><span><span class="mono acc">' + esc(a.code) + '</span> ' + esc(a.name) + '</span> ' + (critica ? UI.chip('Critica' + (r.tf < 0 ? ', ' + r.tf + ' g' : ''), 'bad') : VH.statusChip(a, r)) + (S.confirmed().dirty ? ' <span class="chip warn">Da ricalcolare</span>' : '') + '</h3><div class="seg" role="tablist" aria-label="Dettagli attività">' + seg + '</div>' + M.Panels.closeBtn('detail') + '</div>' + PANES[tab](ctx, a) + '</div>';
+      }
       return '<div class="detail dpanel">' + M.Views.detail.head(ctx, a) + '<div class="tabs dtabs" role="tablist" aria-label="Dettagli attività">' + TABS.map(([k, l]) => tabBtn(k, l, k === tab)).join('') + '</div>' + PANES[tab](ctx, a) + '</div>';
     }
   };
@@ -173,7 +178,7 @@
 
   /* il pannello: disponibile nei moduli con le attività quando ce n'è una selezionata */
   M.Panels.register({
-    id: 'detail', title: 'Dettagli', icon: 'info',
+    id: 'detail', title: 'Dettagli', icon: 'info', sheetHead: true,
     def: { dock: 'right', pinned: true, size: 320, open: true },
     when: (r) => MODS.includes(r.mod) && !!S.ui.sel && !!cur(S.P()),
     render: () => M.Views.detail.render(VH.ctx()),

@@ -58,7 +58,7 @@
       {
         title: 'Scrivi la {wbs}',
         concept: 'La {wbs|esteso} divide il lavoro in parti da controllare una per una: fasi, zone o lotti. Ogni voce prende date e costi dalle attività che contiene.',
-        action: 'Premi + Nodo e scrivi il nome al posto di Nuovo nodo. Prima di ogni voce nuova premi il codice della radice, così le voci restano allo stesso livello. Scrivine da 3 a 5, per esempio le fasi del lavoro.',
+        action: 'Premi Aggiungi nodo (il segno più in alto nel riquadro) e scrivi il nome al posto di Nuovo nodo. Prima di ogni voce nuova premi il codice della radice, così le voci restano allo stesso livello. Scrivine da 3 a 5, per esempio le fasi del lavoro.',
         hint: 'Apri Struttura › {project} e {wbs}: il riquadro {wbs} è a destra.',
         route: 'struttura/wbs',
         target: () => { const b = q('[data-a="wbsAdd"]'); return b ? b.closest('.card') : null; },
@@ -68,8 +68,8 @@
       {
         title: 'Scrivi le attività',
         concept: 'Le attività sono il lavoro da fare, ognuna dentro una voce della {wbs}. Basta un nome chiaro, con un verbo e un oggetto: per esempio Getto fondazioni.',
-        action: 'In fondo a ogni gruppo fai clic sulla riga + Nuova attività, scrivi il nome, premi Tab, scrivi la durata in giorni e premi Invio. Ne servono almeno 5. Un elenco copiato da Excel si incolla con la cella attiva nella riga rapida.',
-        hint: 'Apri Programma › Gantt: le righe + Nuova attività stanno in fondo a ogni gruppo.',
+        action: 'Passa sull\'intestazione di un gruppo e premi il pulsante +: in fondo al gruppo si apre la riga Nuova attività. Scrivi il nome, premi Tab, scrivi la durata in giorni e premi Invio. Ne servono almeno 5. Un elenco copiato da Excel si incolla con la cella attiva nella riga rapida.',
+        hint: 'Apri Programma › Gantt: la riga Nuova attività c\'è sempre in fondo all\'ultimo gruppo, negli altri si apre con il pulsante + dell\'intestazione.',
         route: 'programma/gantt',
         target: () => {
           const p = plan(), root = p && p.wbs.find((w) => !w.parent);
@@ -348,11 +348,10 @@
     const pal = S.pref('palette') || 'meridiana';
     const seg = (act, opts, val) => '<span class="seg" role="radiogroup">' + opts.map(([v, t]) => '<button type="button" role="radio" aria-checked="' + (v === val) + '" class="' + (v === val ? 'on' : '') + '" data-a="' + act + '" data-v="' + esc(v) + '">' + esc(t) + '</button>').join('') + '</span>';
     const ch = (k, t, d) => '<button type="button" class="wch" data-a="welcomePick" data-k="' + k + '"><b>' + esc(t) + '</b><span>' + esc(d) + '</span></button>';
-    const demo = S.proj(S.db.activeProject);
     return '<p>meridian pianifica e controlla i lavori direttamente nel browser. Come vuoi cominciare?</p>' +
       '<div class="welc">' +
       ch('plan', 'Crea il tuo primo piano', 'Percorso guidato di circa 15 minuti: un piano vero da zero, un concetto a ogni passo.') +
-      ch('demo', 'Esplora il progetto di esempio', 'Apri il Gantt di ' + (demo ? demo.code : 'ED-A') + ', con avanzamento, costi e rischi già inseriti.') +
+      ch('demo', 'Esplora un progetto di esempio', 'Scegli dalla galleria una villetta, un polo scolastico, un software o un convegno, già pronti da leggere e modificare.') +
       ch('free', 'Inizia libero', 'Vai al Portafoglio. I percorsi guidati restano in Impostazioni › Guida.') + '</div>' +
       '<div class="opt"><span class="ol">Lessico<small>Le parole dei termini tecnici, per i nuovi progetti e per quello aperto</small></span><span class="oc">' + seg('welcomeLex', M.Lex.BASES, lx.base) + '</span></div>' +
       '<div class="opt"><span class="ol">Palette<small>I colori dell\'interfaccia; si cambiano anche in Impostazioni › Aspetto</small></span><span class="oc">' + seg('welcomePal', Object.keys(M.Palettes.list).map((k) => [k, M.Palettes.list[k].name]), pal) + '</span></div>';
@@ -382,7 +381,7 @@
       const k = el.getAttribute('data-k');
       UI.closeModal();
       if (k === 'plan') M.Learn.start('primo-piano');
-      else if (k === 'demo') M.App.go('programma', 'gantt');
+      else if (k === 'demo') { M.App.go('portafoglio'); M.Views.esempi.open(); }
       else M.App.go('portafoglio');
     },
     welcomeLex(el) {

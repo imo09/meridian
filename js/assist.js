@@ -190,7 +190,6 @@
   const GROUPS = { avanzamento: 'Avanzamento', modifica: 'Modifiche', attivita: 'Attività nuove', legame: 'Legami', rischio: 'Rischi', issue: 'Issue', prezzo: 'Elenco prezzi', nota: 'Note' };
   const CAP = { avanzamento: 'progress', nota: 'progress', modifica: 'schedule', attivita: 'schedule', legame: 'schedule', prezzo: 'cost', rischio: 'ir', issue: 'ir' };
   const can = (cap) => (cap === 'ir' ? S.can('baseline') || S.can('cost') || S.can('schedule') : S.can(cap));
-  const capName = { progress: 'avanzamento', schedule: 'programma', cost: 'costi', ir: 'issue e rischi' };
   const actBy = (w, code) => w.activities.find((a) => a.code === String(code || '').trim() && a.type !== 'wbs');
   const nextId = (list, pre, base, pad) => { let n = base; (list || []).forEach((x) => { const m = new RegExp('^' + pre + '-(\\d+)$').exec(x.id || ''); if (m) n = Math.max(n, Number(m[1])); }); return pre + '-' + String(n + 1).padStart(pad, '0'); };
   const isoOk = (v) => v === null || v === undefined || v === '' || (/^\d{4}-\d{2}-\d{2}$/.test(String(v)) && U.parseDate(String(v)) !== null);
@@ -206,7 +205,7 @@
     const R = (target, motivo) => ({ target, changes: [], esito: 'rifiutata', motivo });
     const k = op && op.op;
     if (!GROUPS[k]) return R(String(k || '?'), 'operazione non riconosciuta (si accettano: ' + Object.keys(GROUPS).join(', ') + ')');
-    if (!can(CAP[k])) return R(op.code || op.title || '', 'il tuo ruolo non permette modifiche di ' + capName[CAP[k]]);
+    if (!can(CAP[k])) return R(op.code || op.title || '', S.lockText(S.lock(CAP[k])));
     if (k === 'avanzamento' || k === 'modifica' || k === 'nota') {
       const a = actBy(w, op.code); if (!a) return R(String(op.code || ''), 'attività inesistente');
       const tg = a.code + ' ' + a.name;

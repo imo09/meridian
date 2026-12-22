@@ -109,19 +109,42 @@
     remotePreview: false,
     on(f) { this.listeners.push(f); },
     emit(why) { this.listeners.forEach((f) => f(why)); },
-    reset() { this.db = M.Demo.build(); M.Migrate.run(this.db); this.preview = null; this.undo = []; this.redo = []; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.save(); },
+    /* toglie dalla selezione le attività che non esistono più (annulla, ripristini, fine dell'anteprima) */
+    fixSel() {
+      const p = this.P(); const has = (id) => !!(p && p.activities.some((a) => a.id === id));
+      if (this.ui.sel && !has(this.ui.sel)) this.ui.sel = null;
+      if (this.ui.cell && !has(this.ui.cell.id)) this.ui.cell = null;
+      if (Array.isArray(this.ui.multi)) { const m = this.ui.multi.filter(has); this.ui.multi = m.length > 1 ? m : []; }
+      this.saveUi();
+    },
+    reset() { this.db = M.Demo.build(); M.Migrate.run(this.db); this.preview = null; this.undo = []; this.redo = []; this.fixSel(); try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.save(); },
 
     /* accesso */
     S() { return this.db.settings; },
     user() { return this.db.users.find((u) => u.id === this.db.currentUser) || this.db.users[0]; },
     role() { return ROLES[this.user().role] || ROLES.viewer; },
-    can(cap, p) {
-      if (this.phone || this.remotePreview) return false;
-      if (!this.role().caps.includes(cap)) return false;
+    /* motivo per cui una modifica non passa: null se passa, altrimenti 'phone', 'remote', 'role', 'baseline' */
+    lock(cap, p, o) {
+      if (this.phone) return 'phone';
+      if (this.remotePreview) return 'remote';
+      if (!this.role().caps.includes(cap)) return 'role';
+      if (o && o.global) return null;
       p = p || this.confirmed();
-      if (p && p.status === 'BASE' && cap !== 'baseline' && cap !== 'admin') return false;
-      return true;
+      if (p && p.status === 'BASE' && cap !== 'baseline' && cap !== 'admin') return 'baseline';
+      return null;
     },
+    can(cap, p) { return !this.lock(cap, p); },
+    /* dati comuni (EPS, nuovo progetto, calendari, risorse, codici, curve, periodi): non dipendono dal progetto aperto */
+    canGlobal(cap) { return !this.lock(cap, null, { global: true }); },
+    lockText(why, p) {
+      p = p || this.confirmed();
+      if (why === 'phone') return 'La vista telefono non modifica il programma: allarga la finestra oltre 700 px, oppure usa Avanzamento.';
+      if (why === 'remote') return 'C\'è un\'anteprima aperta nella finestra principale: conferma o annulla lì.';
+      if (why === 'baseline') return p.code + ' è in sola lettura (' + M.Lex.low(M.L('baseline')) + '): apri il programma corrente per modificare.';
+      return 'Il ruolo ' + this.role().name + ' non permette questa modifica. Cambia utente dal menu in alto a destra.';
+    },
+    /* vero se la modifica non passa: mostra il messaggio con il motivo */
+    deny(cap, p, o) { const w = this.lock(cap, p, o); if (!w) return false; if (M.UI) M.UI.toast(this.lockText(w, p), 'warn'); return true; },
     obsAllows(p) {
       const u = this.user();
       if (u.role === 'admin') return true;
@@ -177,7 +200,7 @@
       if (!o.origin && M.Learn && M.Learn.active()) o = Object.assign({}, o, { origin: 'apprendimento' });
       const cap = o.cap || 'schedule';
       const c = this.confirmed();
-      if (!this.can(cap, c)) { if (M.UI) M.UI.toast('Il tuo ruolo non permette questa modifica.', 'warn'); return false; }
+      if (this.deny(cap, c)) return false;
       const affects = o.affects !== false;
       const wantPreview = affects && (this.inPreview() || o.preview || this.S().recalcMode === 'preview');
       if (wantPreview) {
@@ -229,6 +252,7 @@
       else this.save();
       this[to].push({ label: e.label, logId: lg ? lg.id : e.logId, snap: curSnap });
       if (this[to].length > 40) this[to].shift();
+      this.fixSel();
       return e;
     },
     undoLast(o) {
@@ -272,7 +296,7 @@
       this.persistPreview();
     },
     persistPreview() { try { sessionStorage.setItem(PVKEY, JSON.stringify(this.preview)); } catch (e) { /* */ } },
-    cancelPreview() { this.preview = null; this.conflict = null; this.undo = []; this.redo = []; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.emit('preview-end'); },
+    cancelPreview() { this.preview = null; this.conflict = null; this.undo = []; this.redo = []; try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ } this.fixSel(); this.emit('preview-end'); },
     /* differenze tra anteprima e ultimo schedule confermato */
     previewDiff() {
       if (!this.inPreview()) return null;
@@ -314,6 +338,7 @@
       try { sessionStorage.removeItem(PVKEY); } catch (e) { /* */ }
       this.undo = []; this.redo = [];
       this.save();
+      this.fixSel();
       this.emit('preview-end');
       return { ok: true };
     },
@@ -351,13 +376,40 @@
       const n = this.db.eps.find((e) => e.parent === node.id && e.kind === kind);
       return n ? n.id : node.id;
     },
-    deleteProject(id) {
-      const i = this.db.projects.findIndex((p) => p.id === id);
-      if (i < 0) return;
-      this.db.projects.splice(i, 1);
-      this.db.projects.forEach((p) => { if (p.baselines) Object.keys(p.baselines).forEach((k) => { if (p.baselines[k] === id) p.baselines[k] = ''; }); });
-      if (this.db.activeProject === id) this.db.activeProject = (this.db.projects.find((p) => p.status === 'CURR') || this.db.projects[0]).id;
+    /* progetti legati a uno da eliminare. Programma corrente: le baseline che usano solo lui e le sue copie, le copie BKG dello stesso lavoro
+       e i progetti di studio nati da lui. Baseline: i progetti che la usano. Altri: nessuno */
+    projectChildren(id) {
+      const p = this.proj(id); if (!p) return [];
+      const uses = (x, bl) => Object.values(x.baselines || {}).includes(bl);
+      const all = this.db.projects.filter((x) => x.id !== id);
+      if (p.status === 'BASE') return all.filter((x) => uses(x, id));
+      if (p.status !== 'CURR') return [];
+      const copies = all.filter((x) => x.studyOf === id || (x.status === 'BKG' && !x.studyOf && x.work === p.work));
+      const fam = new Set([id].concat(copies.map((x) => x.id)));
+      const bls = all.filter((x) => x.status === 'BASE' && uses(p, x.id) && all.every((y) => fam.has(y.id) || !uses(y, x.id)));
+      return bls.concat(copies);
+    },
+    /* motivo per cui un progetto non si elimina: 'last' (l'ultimo rimasto), 'preview' (anteprima aperta) o null */
+    deleteLock(ids) {
+      const via = new Set([].concat(ids));
+      if (this.preview && via.has(this.preview.projectId)) return 'preview';
+      return this.db.projects.every((p) => via.has(p.id)) ? 'last' : null;
+    },
+    /* elimina un progetto e, con o.children (elenco di id), anche quelli; false se non si può */
+    deleteProject(id, o) {
+      const p = this.proj(id); if (!p) return false;
+      const gone = [p].concat(((o && o.children) || []).filter((x) => x !== id).map((x) => this.proj(x)).filter(Boolean));
+      const via = new Set(gone.map((x) => x.id));
+      if (this.deleteLock([...via])) return false;
+      this.db.projects = this.db.projects.filter((x) => !via.has(x.id));
+      this.db.projects.forEach((x) => { if (x.baselines) Object.keys(x.baselines).forEach((k) => { if (via.has(x.baselines[k])) x.baselines[k] = ''; }); });
+      if (via.has(this.db.activeProject)) this.db.activeProject = (this.projects((x) => x.status === 'CURR')[0] || this.projects()[0] || this.db.projects[0]).id;
+      this.undo = []; this.redo = [];
+      this.fixSel();
+      this.logDb('Elimina progetto ' + p.code, gone.map((x) => ({ type: 'proj', id: x.id, code: x.code, field: '-', before: x.name || x.code, after: null })));
       this.save();
+      this.emit('project');
+      return true;
     },
 
     /* coda offline degli inserimenti da campo */

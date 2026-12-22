@@ -236,6 +236,19 @@
     T.ok(!mai.length, 'scorciatoie mai eseguibili nelle situazioni provate: ' + mai.join(', '));
   });
 
+  T.test('trasversali: ricerca, testo scritto e Invio immediato aprono la prima attività trovata', async () => {
+    const S = M.Store;
+    T.reset(); await vai('programma/gantt'); S.ui.sel = null;
+    const a = S.P().activities.filter((x) => x.type === 'task')[3], g = document.getElementById('gsearch'), k = M.Keys.list().find((x) => x.id === 'searchGo');
+    if (!g.getClientRects().length) M.A.searchOpen(); else g.focus();
+    if (document.activeElement !== g) g.focus();
+    g.value = a.code; g.dispatchEvent(new Event('input', { bubbles: true }));
+    T.ok(k.when(), 'Invio attivo prima dei 120 ms'); k.run();
+    await dorme(200);
+    T.eq(S.ui.sel, a.id, 'attività aperta');
+    T.ok(!document.getElementById('gsearch-res'), 'l\'elenco non si riapre');
+  });
+
   T.test('trasversali: ogni pacchetto di stampa produce un PDF con almeno una pagina', async () => {
     const ko = [];
     for (const pk of M.PrintPkg.list()) {

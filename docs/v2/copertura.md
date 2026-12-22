@@ -2,7 +2,7 @@
 
 Ogni voce della sezione 2 di [backlog.md](backlog.md) con i controlli che la verificano. Un controllo si scrive come `percorso#testo`: il file (dalla radice del repository) e il testo che vi si trova, cioè il nome del test in `tools/test/casi/`, il controllo di uno scenario in `tools/scenari/`, la misura o la regola di uno strumento in `tools/`, oppure la voce della prova a mano di T-90 nella scheda. `node tools/copertura.js` controlla che ogni codice abbia almeno un controllo e che ogni controllo citato esista.
 
-Aggiornato al 21/12/2026.
+Aggiornato al 22/12/2026.
 
 | Codice | Controlli |
 |---|---|
@@ -44,7 +44,7 @@ Aggiornato al 21/12/2026.
 | RIC-02 | `tools/test/casi/30-trasversali.js#ogni scorciatoia si esegue almeno una volta` |
 | FOC-01 | `tools/test/casi/11-focus.js#il Focus Percorso critico restituisce le attività critiche` |
 | FOC-02 | `tools/scenari/02-giornata.js#Focus Impianti`; `tools/test/casi/11-focus.js#bozza, Focus attivo e conversione dei layout` |
-| FOC-03 | `tools/verifica.js#1280x720`; `tools/scenari/02-giornata.js#riga Focus chiusa all` |
+| FOC-03 | `tools/verifica.js#1280x720`; `tools/scenari/02-giornata.js#il selettore mostra il Focus Impianti` |
 | MEN-01 | `tools/test/casi/30-trasversali.js#ogni voce di menu contestuale si esegue senza errori`; `tools/scenari/02-giornata.js#sospensione con ripresa` |
 | MEN-02 | `tools/scenari/02-giornata.js#porta la voce` |
 | LES-01 | `tools/test/casi/12-lessico.js#ogni termine ha le due forme nei due lessici` |
@@ -107,3 +107,19 @@ Aggiornato al 21/12/2026.
 | QUA-09 | `docs/v2/istruzioni/10-qualita-rilascio.md#Avviso di nuova versione` |
 | MOB-01 | `tools/verifica.js#telefono`; `docs/v2/istruzioni/10-qualita-rilascio.md#telefono e tablet: i punti di T-103` |
 | MOB-02 | `tools/test/casi/33-scambio-campo.js#una seconda importazione dello stesso file non crea doppioni`; `docs/v2/istruzioni/10-qualita-rilascio.md#lo scambio con il computer di T-108` |
+| REV-01 | `tools/test/casi/35-permessi.js#con una baseline aperta il motivo è la baseline`; `tools/test/casi/35-permessi.js#la pillola della barra superiore dice lo stato` |
+| REV-02 | `tools/test/casi/35-permessi.js#i dati comuni restano modificabili`; `tools/test/casi/35-permessi.js#il ruolo Sola lettura blocca per ruolo` |
+| REV-03 | `tools/verifica.js#comandi al tocco accesi senza tocco`; `tools/verifica.js#comandi al tocco spenti con il tocco` |
+| REV-04 | `tools/test/casi/10-annulla.js#Annulla dopo una nuova attività toglie la selezione`; `tools/test/casi/16-ricavi.js#la tabella vuota dei ricavi non mostra codice`; `tools/disposizione.js#markup`; `tools/clic.js#clic` |
+| REV-05 | `tools/disposizione.js#scorrimento`; `docs/v2/verifiche-reali.md#Programma con una sola barra verticale` |
+| REV-06 | `tools/disposizione.js#distanze`; `tools/scenari/02-giornata.js#il selettore mostra il Focus Impianti` |
+| REV-07 | `tools/test/casi/14-celle.js#data scritta in Inizio: vincolo SNET con quella data`; `tools/test/casi/14-celle.js#data scritta in Fine: cambia la durata` |
+| REV-08 | `tools/disposizione.js#altezze`; `tools/disposizione.js#distanze`; `tools/disposizione.js#campi` |
+| REV-09 | `tools/disposizione.js#barra` |
+| REV-10 | `tools/disposizione.js#attaccati`; `tools/verifica.js#titolo di pagina` |
+| REV-11 | `tools/disposizione.js#tagliati`; `tools/disposizione.js#larghe` |
+| REV-12 | `tools/disposizione.js#altezze`; `tools/disposizione.js#larghe`; `tools/verifica.js#pagine` |
+| REV-13 | `tools/test/casi/27-collaudo.js#la villetta ha almeno 20 attività`; `docs/v2/verifiche-reali.md#Galleria degli esempi` |
+| REV-14 | `tools/test/casi/36-elimina.js#una copia BKG toglie un solo progetto`; `tools/test/casi/36-elimina.js#un programma corrente con i figli`; `docs/v2/verifiche-reali.md#eliminazione di un progetto con il codice` |
+| REV-15 | `tools/verifica.js#tabella e Gantt non alla stessa altezza`; `tools/verifica.js#stretta`; `tools/test/casi/30-trasversali.js#testo scritto e Invio immediato` |
+| REV-16 | `tools/collaudo.js#node tools/disposizione.js --obbligatorio`; `tools/collaudo.js#node tools/clic.js --obbligatorio` |

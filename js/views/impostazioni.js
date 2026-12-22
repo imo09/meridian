@@ -53,16 +53,17 @@
       '<button type="button" class="ibx" data-a="ordMove" data-k="' + it.mod + '" data-d="1" aria-label="Sposta giù: ' + esc(it.label) + '"' + (i < order.length - 1 ? '' : ' disabled') + '>' + UI.ic('down', 14) + '</button></li>').join('') + '</ol>';
     return '<div class="sgrid">' + box('Pannelli e barre',
       opt('Pannello dettagli', 'In basso le schede si affiancano in colonne', seg('dock', [['right', 'A destra'], ['bottom', 'In basso'], ['float', 'Finestra nella pagina']], dock, 'setDock')) +
-      opt('Finestra separata del browser', 'Per un secondo monitor, sincronizzata con la selezione', dock === 'window' ? '<button type="button" class="btn sm" data-a="setDockBack">Riporta nella finestra principale</button>' : '<button type="button" class="btn sm" data-a="setDockWin">' + UI.ic('win', 15) + 'Apri il pannello dettagli</button>') +
+      opt('Finestra separata del browser', 'Per un secondo monitor, sincronizzata con la selezione', dock === 'window' ? '<button type="button" class="btn" data-a="setDockBack">Riporta nella finestra principale</button>' : '<button type="button" class="btn" data-a="setDockWin">' + UI.ic('win', 15) + 'Apri il pannello dettagli</button>') +
       opt('Barra laterale', 'Il bordo si trascina; ' + M.Keys.label('toggleSidebar') + ' la chiude a icone', seg('sidebar.collapsed', [['false', 'Espansa'], ['true', 'Solo icone']], String(!!S.pref('sidebar.collapsed')))) +
       opt('Sottopagine a fisarmonica', 'Una sezione aperta alla volta nella barra laterale', tog('sidebar.accordion', S.pref('sidebar.accordion') !== false, 'Sottopagine a fisarmonica')) +
       opt('Livello', 'Base nasconde i campi avanzati: tipo di durata, tipo di percentuale, curve, Leve, colonne e parametri avanzati', seg('expert', [['false', 'Base'], ['true', 'Esperto']], String(!!S.pref('expert')))) +
+      opt('Comandi al tocco', 'Automatico li accende quando si usa il dito (tablet); con il mouse restano spenti', seg('interface.touch', [['auto', 'Automatico'], ['on', 'Sempre'], ['off', 'Mai']], S.pref('interface.touch') || 'auto')) +
       opt('Promemoria del backup', 'Nella campanella, se il backup è più vecchio e ci sono modifiche', seg('backup.every', [['7', '7 giorni'], ['14', '14 giorni'], ['30', '30 giorni'], ['0', 'Mai']], String(S.pref('backup.every') === undefined ? 14 : S.pref('backup.every')))) +
-      opt('Vista telefono', 'Prova l\'app come sul telefono: consultazione, aggiornamento da campo e approvazioni', '<button type="button" class="btn sm" data-a="phonePreview">' + UI.ic('phone', 15) + 'Vista telefono</button>')) +
+      opt('Vista telefono', 'Prova l\'app come sul telefono: consultazione, aggiornamento da campo e approvazioni', '<button type="button" class="btn" data-a="phonePreview">' + UI.ic('phone', 15) + 'Vista telefono</button>')) +
       box('Barra di stato', '<p class="help">Riga fissa in fondo alla pagina: con più celle selezionate mostra i calcoli; un clic su una voce la copia. Voci da mostrare per i numeri:</p>' +
         '<div class="ckcol">' + [['conteggio', 'Conteggio'], ['somma', 'Somma'], ['media', 'Media'], ['min', 'Min'], ['max', 'Max'], ['mediana', 'Mediana'], ['diff', 'Differenza (il primo meno gli altri)'], ['prod', 'Prodotto'], ['rapp', 'Rapporto (primo diviso secondo)'], ['var', 'Variazione % (dal primo al secondo)']].map(([k, l]) => '<label class="ck"><input type="checkbox" data-c="sbItemPref" data-k="' + k + '"' + ((S.pref('statusBar.items') || ['conteggio', 'somma', 'media', 'min', 'max']).includes(k) ? ' checked' : '') + '> ' + esc(l) + '</label>').join('') + '</div>' +
         opt('Campo di calcolo', 'Espressioni tra le celle selezionate (A, B, C) e tra date, con ' + esc(M.Keys.label('calc') || '=') + ' o il pulsante fx', tog('statusBar.calc', S.pref('statusBar.calc') !== false, 'Mostra il campo di calcolo'))) +
-      box('Ordine dei moduli', ord + '<p class="help">Trascina per riordinare, anche direttamente nella barra laterale.</p><div class="acts"><button type="button" class="btn sm" data-a="resetLayout">Ripristina disposizione predefinita</button></div>') + '</div>';
+      box('Ordine dei moduli', ord + '<p class="help">Trascina per riordinare, anche direttamente nella barra laterale.</p><div class="acts"><button type="button" class="btn" data-a="resetLayout">Ripristina disposizione predefinita</button></div>') + '</div>';
   }
 
   /* ---------- Scorciatoie ---------- */
@@ -89,7 +90,7 @@
   }
   function scorciatoie() {
     const list = groups(S.ui.keyQ);
-    return '<div class="acts kbar"><input class="inp" type="search" placeholder="Cerca un comando o una combinazione" value="' + esc(S.ui.keyQ || '') + '" data-i="keyQ" aria-label="Cerca un comando o una combinazione"><button type="button" class="btn sm" data-a="keyPrint">' + UI.ic('print', 15) + 'Stampa elenco</button><button type="button" class="btn sm" data-a="keyReset">Ripristina predefinite</button></div>' +
+    return '<div class="acts kbar"><input class="inp" type="search" placeholder="Cerca un comando o una combinazione" value="' + esc(S.ui.keyQ || '') + '" data-i="keyQ" aria-label="Cerca un comando o una combinazione"><button type="button" class="btn" data-a="keyPrint">' + UI.ic('print', 15) + 'Stampa elenco</button><button type="button" class="btn" data-a="keyReset">Ripristina predefinite</button></div>' +
       '<div class="kgrid">' + (list.length ? keyTables(list, true) : '<p class="muted">Nessun comando trovato.</p>') + '</div>';
   }
 
@@ -128,7 +129,7 @@
     return all.map((p) => {
       const s = M.Learn.state(p.id);
       const chip = s.state === 'corso' ? UI.chip('In corso, passo ' + (s.step + 1) + ' di ' + p.steps.length, 'warn') : s.state === 'finito' ? UI.chip('Finito', 'ok') : UI.chip('Da fare', 'info');
-      const btn = s.state === 'corso' ? '<button type="button" class="btn-p sm" data-a="learnResume" data-id="' + esc(p.id) + '">Riprendi</button>' : '<button type="button" class="btn sm" data-a="learnStart" data-id="' + esc(p.id) + '">Avvia</button>';
+      const btn = s.state === 'corso' ? '<button type="button" class="btn-p" data-a="learnResume" data-id="' + esc(p.id) + '">Riprendi</button>' : '<button type="button" class="btn" data-a="learnStart" data-id="' + esc(p.id) + '">Avvia</button>';
       return opt(p.title, M.Lex.fill(p.desc || ''), chip + ' ' + btn);
     }).join('');
   }
@@ -145,7 +146,7 @@
     });
     return box('', opt('Lessico del progetto', 'Project management: termini dei manuali di gestione dei progetti. Costruzioni: parole del cantiere.', can ? seg('lexBase', M.Lex.BASES, lx.base, 'lexBase') : esc((M.Lex.BASES.find((b) => b[0] === lx.base) || M.Lex.BASES[0])[1])) +
         '<p class="help">Vale per il progetto ' + esc(p.code) + '.' + (can ? '' : ' Per cambiarlo serve il permesso di modificare la struttura.') + '</p>' +
-        (can ? '<div class="acts"><button type="button" class="btn sm" data-a="lexDefault"' + (def === lx.base ? ' disabled' : '') + '>Usa questo lessico per i nuovi progetti</button><span class="help">Per i nuovi progetti: ' + esc((M.Lex.BASES.find((b) => b[0] === def) || M.Lex.BASES[0])[1]) + '.</span></div>' : '')) +
+        (can ? '<div class="acts"><button type="button" class="btn" data-a="lexDefault"' + (def === lx.base ? ' disabled' : '') + '>Usa questo lessico per i nuovi progetti</button><span class="help">Per i nuovi progetti: ' + esc((M.Lex.BASES.find((b) => b[0] === def) || M.Lex.BASES[0])[1]) + '.</span></div>' : '')) +
       box('Termini', UI.table(['Forma breve', 'Forma estesa', 'Personalizzata', ''], rows, { cls: 'compact' }) + (can && Object.keys(custom).length ? '<div class="acts"><button type="button" class="btn sm" data-a="lexResetAll">Ripristina tutto</button></div>' : ''));
   }
   const lexSave = (base, custom) => { const p = S.P(); M.Lex.set(p, base || (p.lexicon || {}).base || 'pm', custom); };
@@ -162,7 +163,7 @@
         subs.map((k) => '<a href="#/impostazioni/' + k + '" class="' + (k === sec ? 'on' : '') + '"' + (k === sec ? ' aria-current="page"' : '') + '>' + UI.ic(ICONS[k] || 'cog', 16) + esc(M.Router.label('impostazioni', k)) + '</a>').join('') +
         (adm ? '<p class="sgl">Amministrazione</p>' + [['calcolo', 'clock'], ['utenti', 'users'], ['dati', 'exchange']].map(([k, ic]) => '<a href="#/amministrazione/' + k + '">' + UI.ic(ic, 16) + esc(M.Router.label('amministrazione', k)) + '<span class="ext">' + UI.ic('chevR', 12) + '</span></a>').join('') : '') + '</nav>';
       const body = ({ aspetto, interfaccia, scorciatoie, gesti, guida, lessico }[sec] || aspetto)();
-      return '<div class="head"><div><h1>Impostazioni</h1><p class="sub">' + esc(DESC[sec] || '') + '</p></div></div><div class="setw">' + nav + '<div class="setm"><h2 class="h3">' + esc(M.Router.label('impostazioni', sec)) + '</h2>' + body + '</div></div>';
+      return UI.head({ title: M.Router.label('impostazioni', sec), sub: esc(DESC[sec] || '') }) + '<div class="setw">' + nav + '<div class="setm">' + body + '</div></div>';
     },
     after() {
       /* ordine dei moduli: trascinamento nell'elenco */

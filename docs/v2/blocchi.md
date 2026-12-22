@@ -1,6 +1,6 @@
 # meridian 2.0 - lavoro a blocchi
 
-Il lavoro della 2.0 è diviso in 24 blocchi: **una sessione (chat) per blocco**, poi si apre una sessione nuova. I blocchi seguono l'ordine dei task (con le eccezioni del [README](README.md)) e sono dimensionati per stare dentro una sessione senza riassunti automatici del contesto.
+Il lavoro della 2.0 è diviso in 30 blocchi: **una sessione (chat) per blocco**, poi si apre una sessione nuova. I blocchi seguono l'ordine dei task (con le eccezioni del [README](README.md)) e sono dimensionati per stare dentro una sessione senza riassunti automatici del contesto.
 
 Aggiornato al 21/12/2026.
 
@@ -46,7 +46,13 @@ Aggiornato al 21/12/2026.
 | B21 | T-84, T-107, T-85, T-86, T-87, T-88 | Aggiornamento mensile guidato; immediatezza in tutta l'app, prestazioni, accessibilità e contrasti, test del motore | 275 | fase 8 (con T-84) |
 | B22 | T-103 | Telefono e tablet con le ipotesi confermate: soglie, quattro schede, Programma con Gantt in orizzontale, modulo da campo e approvazioni sul telefono; tablet con foglio dei dettagli, bersagli da 40 px, tabella e gesti al dito; verifiche a tre formati | 260 | - |
 | B23 | T-108, T-94, T-95, T-96 | Scambio dell'avanzamento tra telefono e computer con un file; progetto di riferimento, generatori dei progetti di collaudo, scenari completi automatici | 280 | - |
-| B24 | T-97, T-90, T-89 | Controlli trasversali, copertura, collaudo unico; prove su dispositivi reali (con te), rilascio della 2.0 | 230 | fase 9 |
+| B24 | T-97 | Controlli trasversali, copertura, collaudo unico. Chiuso il 21/12/2026: T-90 e T-89 passano al blocco B30, dopo la revisione | 110 | - |
+| B25 | T-109 (fatto), T-110, T-111, T-112 | Revisione: strumento di misura; stato di modifica e permessi; comandi al tocco solo con il dito; errori trovati | 265 | - |
+| B26 | T-113, T-114, T-115 | Programma: una sola barra verticale e altezza piena; comandi su una riga; date scritte in Inizio e Fine | 205 | - |
+| B27 | T-116, T-117, T-118, T-119 | Misure comuni; barra superiore su una riga; intestazione di pagina e nomi dei comandi; tabelle, moduli, numeri e file | 295 | - |
+| B28 | T-120, T-121, T-122 | Applicazione pagina per pagina: Avanzamento e Controllo; Costi e ricavi, Risorse, Stampe; Struttura, Scambio dati, Amministrazione, Impostazioni | 285 | - |
+| B29 | T-123, T-124, T-125, T-126 | Progetti di esempio in vista; elimina progetto; tablet e finestre strette; controlli della revisione nel collaudo | 280 | fase 10 |
+| B30 | T-90, T-89 | Prove su dispositivi reali (con te), rilascio della 2.0 | 120 | fase 9 |
 
 ## 4. Cosa guardare a fine fase (facoltativo, consigliato)
 
@@ -58,4 +64,5 @@ Aggiornato al 21/12/2026.
 6. **Fase 6 (B15)**: curve con cursori, ricavi, rischi, risultato di commessa.
 7. **Fase 7 (B17)**: Centro stampe e un PDF del report mensile; un aggiornamento fatto passando dall'Assistente IA.
 8. **Fase 8 (B21)**: guida, info rapida, percorsi guidati.
-9. **Fase 9 (B24)**: esito del collaudo in `docs/v2/collaudo.md` e prove sui dispositivi. Dopo B22 e B23 conviene provare l'app su un telefono e un tablet veri, con il giro telefono, computer, approvazione.
+9. **Fase 9 (B24, poi B30)**: esito del collaudo in `docs/v2/collaudo.md`; le prove sui dispositivi (T-90) e il rilascio (T-89) sono nel blocco B30, dopo la revisione.
+10. **Fase 10 (B25 ... B29)**: la revisione descritta in [revisione.md](revisione.md), con i mock in [mock-revisione.html](mock-revisione.html). Dopo B25: stato di modifica nella barra superiore e modifica possibile anche in una finestra stretta. Dopo B26: Programma con una sola barra verticale. Dopo B27: pulsanti e campi con le stesse altezze. Dopo B29: galleria degli esempi, eliminazione di un progetto, `docs/v2/disposizione.md` a zero difetti.

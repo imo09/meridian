@@ -251,7 +251,7 @@
   }
   /* avanzamento dal telefono (meridian-campo): anteprima riga per riga, poi Importa aggiunge gli inserimenti da approvare */
   function fieldPreview(dati, name) {
-    if (!S.can('exchange') && !S.can('approve')) { UI.toast('Il tuo ruolo non permette di importare.', 'warn'); return; }
+    if (!S.can('exchange') && !S.can('approve')) { UI.toast(S.lockText(S.lock('exchange')), 'warn'); return; }
     const AV = M.Views.avanzamento;
     const chk = AV.fieldFileCheck(dati);
     const rows = chk.rows.map((r) => {
@@ -269,7 +269,7 @@
   }
   /* progetto meridian (.json): importa come copia e mostra cosa è stato aggiunto e cosa saltato */
   async function transferImport(dati) {
-    if (!S.can('exchange')) { UI.toast('Il tuo ruolo non permette di importare.', 'warn'); return; }
+    if (S.deny('exchange')) return;
     const r = await M.Transfer.importProject(dati);
     const NAMES = { calendars: 'Calendari', resources: 'Risorse', codeTypes: 'Tipi di codice', udfTypes: 'Campi personalizzati', curves: 'Curve', costAccounts: 'Conti di costo' };
     const group = (list) => (list.length ? '<ul>' + Object.keys(NAMES).map((k) => { const xs = list.filter((x) => x.kind === k); return xs.length ? '<li><b>' + NAMES[k] + '</b>: ' + xs.map((x) => esc(x.name)).join(', ') + '</li>' : ''; }).join('') + '</ul>' : '<p class="muted">nessuno</p>');
@@ -296,18 +296,34 @@
   M.Views.scambio = {
     title: 'Scambio dati',
     render() {
-      const p = S.P(); const t = M.App.route().sub === 'import' ? 'import' : 'export';
+      const t = M.App.route().sub === 'import' ? 'import' : 'export';
       const can = S.can('exchange');
-      const exp = '<div class="row">' + UI.card('Excel e CSV', '<ul class="actions"><li><span><b>Vista attività corrente</b>: colonne, filtri e raggruppamenti come a schermo</span><button type="button" class="btn sm" data-a="exportView">Excel</button></li><li><span><b>Modello completo</b>: attività, legami, assegnazioni, righe di costo, avanzamento (reimportabile)</span><button type="button" class="btn sm" data-a="exportTemplate">Excel</button></li><li><span><b>Attività in CSV</b> (separatore punto e virgola)</span><button type="button" class="btn sm" data-a="exportCsv">CSV</button></li><li><span><b>Righe di costo</b></span><button type="button" class="btn sm" data-a="costExport">Excel</button></li><li><span><b>Elenco prezzi</b> (reimportabile) e modello vuoto da compilare</span><span class="acts"><button type="button" class="btn sm" data-a="pricesExport">Excel</button><button type="button" class="btn sm" data-a="pricesTemplate">Modello</button></span></li></ul>', { info: 'export', style: 'flex:1 1 420px' }) +
-        UI.card('Progetto meridian', '<ul class="actions"><li><span><b>Progetto meridian (.json)</b>: il progetto con i calendari, le risorse, i codici, le curve e i conti di costo che usa; si reimporta come copia</span><button type="button" class="btn sm" data-a="exportJson">JSON</button></li></ul>', { style: 'flex:1 1 320px' }) +
-        UI.card('Formati di scambio', '<ul class="actions"><li><span><b>XER</b>: progetto, calendari, WBS, attività, legami, risorse, assegnazioni, spese, codici</span><button type="button" class="btn sm" data-a="exportXer">XER</button></li><li><span><b>PMXML (XML)</b>, versione semplificata: progetto, WBS, attività, legami e calendari</span><button type="button" class="btn sm" data-a="exportP6xml">XML</button></li><li><span><b>MSPDI (XML)</b>: progetto, attività, legami e calendari. I file .mpp non sono supportati.</span><button type="button" class="btn sm" data-a="exportMsp">XML</button></li></ul><p class="help">Ogni export segnala cosa non è rappresentabile. Nessuna promessa di round trip perfetto con XER.</p>', { info: 'export', style: 'flex:1 1 420px' }) +
-        UI.card('PDF e immagini', '<ul class="actions"><li><span><b>PDF della vista</b>: apre il Centro stampe con il Gantt o il reticolo della vista corrente</span><button type="button" class="btn sm" data-a="printView">PDF</button></li><li><span><b>Immagine del Gantt</b> (PNG)</span><button type="button" class="btn sm" data-a="ganttPng">PNG</button></li><li><span><b>Immagine del reticolo</b>: dal Reticolo, pulsante Immagine</span><a class="btn sm" href="#/programma/reticolo">Apri</a></li></ul>', { style: 'flex:1 1 320px' }) + '</div>';
-      const imp = UI.card('Import guidato', '<div class="drop" id="drop"><p>' + UI.ic('up', 28) + '</p><p><b>Trascina qui un file</b> oppure scegli</p><input type="file" id="imp-file" accept=".xer,.xml,.xlsx,.csv,.txt,.json,.pdf" aria-label="Scegli il file da importare"' + (can ? '' : ' disabled') + '><p class="help">XER, MSPDI (XML), Excel (.xlsx), CSV, progetto meridian (.json), PDF di meridian con i dati del progetto e risposte dell\'Assistente IA (meridian-aggiornamento, con anteprima), avanzamento dal telefono (meridian-campo, con anteprima). Mappatura delle colonne, anteprima, errori per cella, simulazione a vuoto, unione per ID attività o nuovo progetto, report finale di ciò che non è stato importato.</p></div><div class="acts"><button type="button" class="btn" data-a="pasteOpen"' + (can ? '' : ' disabled') + '>' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') + '</div>', { info: 'import' }) +
+      /* elenco di azioni: titolo e descrizione a sinistra, pulsanti con la stessa larghezza a destra */
+      const go = (a, t) => '<button type="button" class="btn" data-a="' + a + '">' + UI.ic('down', 16) + t + '</button>';
+      const li = (t, d, b) => '<li><span><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</span>' + b + '</li>';
+      const list = (rows) => '<ul class="actions wide">' + rows.join('') + '</ul>';
+      const exp = '<div class="row">' + UI.card('Excel e CSV', list([
+        li('Vista attività corrente', 'Colonne, filtri e raggruppamenti come a schermo', go('exportView', 'Excel')),
+        li('Modello completo', 'Attività, legami, assegnazioni, righe di costo, avanzamento: si reimporta', go('exportTemplate', 'Excel')),
+        li('Attività in CSV', 'Separatore punto e virgola', go('exportCsv', 'CSV')),
+        li('Righe di costo', 'Tutte le righe delle attività, con budget e consuntivo', go('costExport', 'Excel')),
+        li('Elenco prezzi', 'Si reimporta; il modello è vuoto, da compilare', go('pricesTemplate', 'Modello') + go('pricesExport', 'Excel'))]), { info: 'export', style: 'flex:1 1 420px' }) +
+        UI.card('Formati di scambio', list([
+          li('XER', 'Progetto, calendari, WBS, attività, legami, risorse, assegnazioni, spese, codici', go('exportXer', 'XER')),
+          li('PMXML (XML)', 'Versione semplificata: progetto, WBS, attività, legami e calendari', go('exportP6xml', 'XML')),
+          li('MSPDI (XML)', 'Progetto, attività, legami e calendari. I file .mpp non sono supportati', go('exportMsp', 'XML'))]) + '<p class="help">Ogni export segnala cosa non è rappresentabile. Nessuna promessa di round trip perfetto con XER.</p>', { info: 'export', style: 'flex:1 1 420px' }) +
+        UI.card('PDF e immagini', list([
+          li('PDF della vista', 'Apre il Centro stampe con il Gantt o il reticolo della vista corrente', go('printView', 'PDF')),
+          li('Immagine del Gantt', 'File PNG', go('ganttPng', 'PNG')),
+          li('Immagine del reticolo', 'Dal Reticolo, pulsante Immagine', '<a class="btn" href="#/programma/reticolo">Apri il Reticolo</a>')]), { style: 'flex:1 1 420px' }) +
+        UI.card('Progetto meridian', list([
+          li('Progetto meridian (.json)', 'Il progetto con i calendari, le risorse, i codici, le curve e i conti di costo che usa; si reimporta come copia', go('exportJson', 'JSON'))]), { style: 'flex:1 1 420px' }) + '</div>';
+      const imp = UI.card('', '<div class="drop" id="drop"><p>' + UI.ic('up', 28) + '</p><p><b>Trascina qui un file</b> oppure</p>' + UI.file('imp-file', { accept: '.xer,.xml,.xlsx,.csv,.txt,.json,.pdf', disabled: !can }) + '<p class="help">XER, MSPDI (XML), Excel (.xlsx), CSV, progetto meridian (.json), PDF di meridian con i dati del progetto e risposte dell\'Assistente IA (meridian-aggiornamento, con anteprima), avanzamento dal telefono (meridian-campo, con anteprima). Mappatura delle colonne, anteprima, errori per cella, simulazione a vuoto, unione per ID attività o nuovo progetto, report finale di ciò che non è stato importato.</p></div><div class="acts"><button type="button" class="btn" data-a="pasteOpen"' + (can ? '' : ' disabled') + '>' + UI.ic('paste') + 'Incolla da Excel</button>' + UI.i('paste') + '</div>') +
         UI.card('Ritorno da Excel', '<p>Esporta una vista o il modello, modifica i campi in Excel e reimporta: meridian abbina le righe per ID attività e aggiorna solo i campi presenti. I campi calcolati (date Early e Late, float) vengono ignorati.</p><p class="help">Per eliminare attività usa meridian: l\'import aggiorna o aggiunge, non cancella.</p>');
       /* l'ultimo export usato è in evidenza (S.pref('recent.lastChoices').export) */
       const last = M.App.recall('export');
-      const expL = last ? exp.replace('class="btn sm" data-a="' + last + '"', 'class="btn-p sm" data-a="' + last + '" title="Ultimo export usato"') : exp;
-      return '<div class="head"><div><p class="ey">' + esc(p.code) + '</p><h1>Scambio dati</h1><p class="sub">Import, export e copia-incolla con Excel, CSV e i formati XER, PMXML e MSPDI.</p></div></div>' + (t === 'export' ? '<div data-exp="1">' + expL + '</div>' : imp);
+      const expL = last ? exp.replace('class="btn" data-a="' + last + '"', 'class="btn-p" data-a="' + last + '" title="Ultimo export usato"') : exp;
+      return UI.head(t === 'export' ? { sub: 'Il progetto, le sue tabelle e le sue viste in file da aprire altrove o da reimportare.' } : { info: 'import', sub: 'Da un file o da un copia-incolla al progetto, con l\'anteprima prima di confermare.' }) + (t === 'export' ? '<div data-exp="1">' + expL + '</div>' : imp);
     },
     after() {
       const ex = document.querySelector('[data-exp]');

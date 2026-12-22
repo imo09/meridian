@@ -22,6 +22,7 @@
     monitor: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
     down: '<path d="M12 4v12M6 10l6 6 6-6M5 20h14"/>',
     up: '<path d="M12 20V8M6 14l6-6 6 6M5 4h14"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
@@ -182,6 +183,8 @@
   /* popover generico */
   let popEl = null, popFor = null, popOpener = null;
   UI.popover = function (anchor, html, cls) {
+    /* la posizione si legge prima di chiudere: il comando può stare nel riquadro aperto (menu di un Focus, icona i) */
+    const r = anchor.getBoundingClientRect();
     UI.closePop();
     popOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : anchor;
     popEl = document.createElement('div');
@@ -191,7 +194,6 @@
     popEl.innerHTML = '<button type="button" class="pop-x" data-a="closePop" aria-label="Chiudi">' + UI.ic('x', 16) + '</button>' + html;
     document.body.appendChild(popEl);
     popFor = anchor;
-    const r = anchor.getBoundingClientRect();
     const pw = Math.min(360, window.innerWidth - 16);
     popEl.style.width = pw + 'px';
     let left = r.left + window.scrollX - 12;
@@ -328,11 +330,42 @@
 
   /* elementi ricorrenti */
   UI.chip = (txt, cls) => '<span class="chip ' + (cls || 'info') + '">' + esc(txt) + '</span>';
+  /* intestazione di pagina, uguale in tutte le viste: { ey, title, info, sub, acts, more }. Senza title vale il nome della sottopagina,
+     senza ey "modulo - codice del progetto" (solo il modulo in Configurazione). sub e acts sono HTML; more: voci del menu Altro { a, t, ic } */
+  UI.head = (o) => {
+    const r = M.App.route(), bx = M.Nav.BOXES.find((b) => b.items.some(([m]) => m === r.mod));
+    const ey = o.ey || M.Router.label(r.mod) + (bx && bx.id !== 'config' ? ' - ' + M.Store.P().code : '');
+    const more = o.more && o.more.length ? '<button type="button" class="ib" data-a="headMore" data-m="' + esc(JSON.stringify(o.more)) + '" aria-haspopup="menu" title="Altro" aria-label="Altre azioni della pagina">' + UI.ic('more', 17) + '</button>' : '';
+    return '<div class="head"><div class="ht"><p class="ey">' + esc(ey) + '</p><div class="h1r"><h1>' + esc(o.title || M.Router.label(r.mod, r.sub)) + '</h1>' + (o.info ? UI.i(o.info) : '') + '</div>' + (o.sub ? '<p class="sub">' + o.sub + '</p>' : '') + '</div>' +
+      (more || o.acts ? '<div class="acts">' + more + (o.acts || '') + '</div>' : '') + '</div>';
+  };
+  /* menu Altro dell'intestazione: si chiude prima di eseguire la voce scelta */
+  UI.headMore = function (el) {
+    if (UI.popOpenFor(el)) { UI.closePop(); return; }
+    UI.popover(el, '<b class="pt">Altro</b>' + JSON.parse(el.getAttribute('data-m')).map((x) => '<button type="button" class="menuit" data-a="' + esc(x.a) + '"><span>' + esc(x.t) + '</span>' + (x.ic ? UI.ic(x.ic, 16) : '') + '</button>').join(''), 'menu');
+    popEl.addEventListener('click', (ev) => { if (ev.target.closest('.menuit')) UI.closePop(); });
+  };
   UI.card = (title, body, o) => { o = o || {}; return '<section class="card ' + (o.cls || '') + '"' + (o.style ? ' style="' + o.style + '"' : '') + (o.id ? ' id="' + o.id + '"' : '') + '>' + (title ? '<div class="card-h"><h2>' + esc(title) + (o.info ? ' ' + UI.i(o.info) : '') + '</h2>' + (o.tools ? '<div class="tools">' + o.tools + '</div>' : '') + '</div>' : '') + body + '</section>'; };
   UI.kpi = (label, val, sub, cls, info) => '<div class="kpi"><p class="ey">' + esc(label) + (info ? ' ' + UI.i(info) : '') + '</p><div class="v ' + (cls || '') + '">' + val + '</div>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>';
-  UI.table = (heads, rows, o) => { o = o || {}; return '<div class="tw"><table class="tb ' + (o.cls || '') + '"' + (o.grid ? ' data-grid="' + esc(o.grid) + '"' : '') + '><thead><tr>' + heads.map((h) => { const hh = typeof h === 'string' ? { t: h } : h; const ty = hh.type || (hh.n ? 'num' : ''); return '<th' + (hh.n ? ' class="n"' : '') + (ty ? ' data-t="' + ty + '"' : '') + '>' + hh.t + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + heads.length + '" class="empty">' + esc(o.empty || 'Nessun dato') + '</td></tr>') + '</tbody></table></div>'; };
+  /* o.scroll: tabella larga che scorre dentro la scheda, con la prima colonna ferma */
+  /* o.empty: testo della tabella vuota; o.emptyHtml: lo stesso già in HTML (termini con spiegazione) */
+  UI.table = (heads, rows, o) => { o = o || {}; return '<div class="tw"' + (o.scroll ? ' data-scroll="1"' : '') + '><table class="tb ' + (o.cls || '') + '"' + (o.grid ? ' data-grid="' + esc(o.grid) + '"' : '') + '><thead><tr>' + heads.map((h) => { const hh = typeof h === 'string' ? { t: h } : h; const ty = hh.type || (hh.n ? 'num' : ''); return '<th' + (hh.n ? ' class="n"' : '') + (ty ? ' data-t="' + ty + '"' : '') + '>' + hh.t + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + heads.length + '" class="empty">' + (o.emptyHtml || esc(o.empty || 'Nessun dato')) + '</td></tr>') + '</tbody></table></div>'; };
   UI.light = (l) => (l ? '<span class="dotl ' + l + '" aria-label="' + ({ ok: 'verde', warn: 'giallo', bad: 'rosso' })[l] + '"></span>' : '');
-  UI.sel = (name, opts, val, attrs) => '<select class="inp" ' + (attrs || '') + ' data-c="' + name + '">' + opts.map((o) => { const oo = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(oo[0]) + '"' + (String(oo[0]) === String(val) ? ' selected' : '') + '>' + esc(oo[1]) + '</option>'; }).join('') + '</select>';
+  /* numero in un campo, con la virgola come nel resto dell'app; si legge con UI.numOf */
+  UI.numIn = (val, attrs, dec, cls) => { const d = dec === undefined ? 2 : dec; return '<input class="inp n' + (cls ? ' ' + cls : '') + '" inputmode="decimal" autocomplete="off" data-dec="' + d + '" value="' + esc(val === '' || val === null || val === undefined ? '' : U.num(Number(val) || 0, d)) + '" ' + (attrs || '') + '>'; };
+  /* valore scritto nel campo (vuoto = 0): riscrive il campo con la virgola; testo non numerico: avvisa, rimette il valore di prima e dà null */
+  UI.numOf = (el) => {
+    const t = String(el.value).trim(), n = t === '' ? 0 : U.parseNum(t);
+    if (Number.isNaN(n)) { el.value = el.defaultValue; UI.toast('"' + t + '" non è un numero: scrivi per esempio 1.250,50.', 'warn'); return null; }
+    if (el.hasAttribute('data-dec')) { el.value = U.num(n, Number(el.getAttribute('data-dec'))); el.defaultValue = el.value; }
+    return n;
+  };
+  /* scelta di un file con un pulsante dell'app: { accept, label, name, multiple, capture, disabled }; il nome scelto compare accanto (js/app.js) */
+  UI.file = (id, o) => {
+    o = o || {};
+    return '<span class="filew"><label class="btn"' + (o.disabled ? ' aria-disabled="true"' : '') + '>' + UI.ic('up', 16) + esc(o.label || 'Scegli un file') + '<input type="file" class="sr"' + (id ? ' id="' + esc(id) + '"' : '') + (o.name ? ' name="' + esc(o.name) + '"' : '') + (o.accept ? ' accept="' + esc(o.accept) + '"' : '') + (o.capture ? ' capture="' + esc(o.capture) + '"' : '') + (o.multiple ? ' multiple' : '') + (o.disabled ? ' disabled' : '') + '></label><span class="fname" aria-live="polite">Nessun file scelto</span></span>';
+  };
+  UI.sel = (name, opts, val, attrs, cls) => '<select class="inp' + (cls ? ' ' + cls : '') + '" ' + (attrs || '') + ' data-c="' + name + '">' + opts.map((o) => { const oo = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(oo[0]) + '"' + (String(oo[0]) === String(val) ? ' selected' : '') + '>' + esc(oo[1]) + '</option>'; }).join('') + '</select>';
   UI.dayCls = (v) => (v < 0 ? 'neg' : v > 0 ? 'pos' : '');
 
   /* ---------- grafici SVG ---------- */
@@ -340,6 +373,8 @@
   UI.niceMax = niceMax;
 
   /* linee nel tempo: x = indice di categoria */
+  /* o.endAbove: nome e valore finale sopra l'ultimo punto, allineati a destra, invece che nel margine destro.
+     o.marksCol: etichette di o.marks in colonna accanto alla linea verticale, fuori dalle curve, con un trattino fino al punto */
   UI.lineChart = function (o) {
     const W = o.w || 760, H = o.h || 320, ml = o.ml || 64, mr = o.mr || 120, mt = 18, mb = 34;
     const n = o.labels.length;
@@ -368,8 +403,19 @@
     });
     ends.sort((a, b) => a.y - b.y);
     for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
-    ends.forEach((e) => { g += '<text x="' + (W - mr + 6) + '" y="' + (e.y + 4) + '" class="lbl" style="fill:' + e.color + '">' + esc(e.text) + '</text><line x1="' + e.x + '" x2="' + (W - mr + 2) + '" y1="' + e.y + '" y2="' + e.y + '" style="stroke:' + e.color + '" stroke-dasharray="2 3" stroke-width="1"/>'; });
-    (o.marks || []).forEach((m) => { g += '<circle cx="' + X(m.x) + '" cy="' + Y(m.y) + '" r="4.5" style="fill:' + m.color + ';stroke:var(--surface)" stroke-width="1.5"/><text x="' + (X(m.x) + (m.dx || -8)) + '" y="' + (Y(m.y) + (m.dy || -8)) + '" class="lbl" text-anchor="' + (m.anchor || 'end') + '" style="fill:' + m.color + '">' + esc(m.label) + '</text>'; });
+    if (o.endAbove) ends.forEach((e) => { g += '<text x="' + e.x + '" y="' + Math.max(mt - 6, e.y - 10) + '" class="lbl" text-anchor="end" style="fill:' + e.color + '">' + esc(e.text) + '</text>'; });
+    else ends.forEach((e) => { g += '<text x="' + (W - mr + 6) + '" y="' + (e.y + 4) + '" class="lbl" style="fill:' + e.color + '">' + esc(e.text) + '</text><line x1="' + e.x + '" x2="' + (W - mr + 2) + '" y1="' + e.y + '" y2="' + e.y + '" style="stroke:' + e.color + '" stroke-dasharray="2 3" stroke-width="1"/>'; });
+    if (o.marksCol && (o.marks || []).length) {
+      const ms = o.marks.map((m) => ({ m, y: Y(m.y) })).sort((a, b) => a.y - b.y), px = X(o.marks[0].x);
+      const w = Math.max.apply(null, ms.map((e) => e.m.label.length)) * 7 + 18, left = px - w >= ml, st = 16;
+      const x0 = left ? px - w : px, x1 = left ? px : px + w;
+      /* altezza occupata dalle curve sotto la colonna: le etichette vanno sopra oppure, se non ci stanno, sotto */
+      const ys = ms.map((e) => e.y);
+      o.series.forEach((s) => { let q = null; s.pts.forEach((p, i) => { if (!p || p[1] === null || p[1] === undefined) { q = null; return; } const c = [X(p[0] !== undefined ? p[0] : i), Y(p[1])]; if (q && c[0] > x0 && q[0] < x1) [Math.max(x0, q[0]), Math.min(x1, c[0])].forEach((x) => ys.push(q[1] + ((c[1] - q[1]) * (x - q[0])) / ((c[0] - q[0]) || 1))); q = c; }); });
+      const top = Math.min.apply(null, ys) - 12 - (ms.length - 1) * st;
+      const y0 = top >= mt + 22 ? top : Math.min(Math.max.apply(null, ys) + 20, mt + ih - 6 - (ms.length - 1) * st);
+      ms.forEach((e, i) => { const y = y0 + i * st, x = left ? px - 14 : px + 14; g += '<line x1="' + (left ? x + 3 : x - 3) + '" y1="' + (y - 4) + '" x2="' + px + '" y2="' + e.y + '" style="stroke:' + e.m.color + '" stroke-width="1"/><circle cx="' + px + '" cy="' + e.y + '" r="4.5" style="fill:' + e.m.color + ';stroke:var(--surface)" stroke-width="1.5"/><text x="' + x + '" y="' + y + '" class="lbl" text-anchor="' + (left ? 'end' : 'start') + '" style="fill:' + e.m.color + '">' + esc(e.m.label) + '</text>'; });
+    } else (o.marks || []).forEach((m) => { g += '<circle cx="' + X(m.x) + '" cy="' + Y(m.y) + '" r="4.5" style="fill:' + m.color + ';stroke:var(--surface)" stroke-width="1.5"/><text x="' + (X(m.x) + (m.dx || -8)) + '" y="' + (Y(m.y) + (m.dy || -8)) + '" class="lbl" text-anchor="' + (m.anchor || 'end') + '" style="fill:' + m.color + '">' + esc(m.label) + '</text>'; });
     return g + '</svg>';
   };
 

@@ -225,7 +225,8 @@
     const d = defs[kind];
     if (!d) { st.idle = true; return false; }
     const cap = typeof d.cap === 'function' ? d.cap(st) : d.cap || 'schedule';
-    if (!S.can(cap)) { st.denied = true; G.tip('<b>Gesto non disponibile</b><br>Il tuo ruolo non permette questa modifica.', ev); return false; }
+    const lk = S.lock(cap);
+    if (lk) { st.denied = true; G.tip('<b>Gesto non disponibile</b><br>' + U.esc(S.lockText(lk)), ev); return false; }
     if (d.allow) { const why = d.allow(st); if (why !== true && why) { st.denied = true; G.tip('<b>Gesto non disponibile</b><br>' + U.esc(why), ev); return false; } }
     document.body.classList.add('gesturing');
     M.Keys.capture((k) => { if (k.key === 'Escape') { k.preventDefault(); G.cancel(); } });

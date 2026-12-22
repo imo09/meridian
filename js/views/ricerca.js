@@ -59,7 +59,7 @@
   }
 
   function input() { return document.getElementById('gsearch'); }
-  function close() { if (box) { box.remove(); box = null; } items = []; cur = -1; const i = input(); if (i) i.setAttribute('aria-expanded', 'false'); }
+  function close() { clearTimeout(timer); if (box) { box.remove(); box = null; } items = []; cur = -1; const i = input(); if (i) i.setAttribute('aria-expanded', 'false'); }
   function place() {
     const i = input(); if (!i || !box) return;
     const r = i.getBoundingClientRect();
@@ -106,22 +106,40 @@
 
   /* campo della barra superiore */
   M.Views.ricerca = {
-    field() { return '<span class="gsrch" role="search">' + UI.ic('search', 15) + '<input id="gsearch" type="search" autocomplete="off" placeholder="Cerca attività, Focus, pagine e comandi" aria-label="Cerca attività, Focus, pagine e comandi" aria-controls="gsearch-res" aria-expanded="false" aria-autocomplete="list"><kbd>' + esc(M.Keys.label('search') || 'Ctrl+F') + '</kbd></span>'; },
+    /* sotto i 1.280 px si vede il pulsante con la lente: il campo si apre su tutta la barra */
+    field() { return '<button type="button" class="tib tnarrow" data-a="searchOpen" title="Cerca (' + esc(M.Keys.label('search') || 'Ctrl+F') + ')" aria-label="Cerca attività, Focus, pagine e comandi">' + UI.ic('search', 17) + '</button><span class="gsrch" role="search">' + UI.ic('search', 15) + '<input id="gsearch" type="search" autocomplete="off" placeholder="Cerca attività, Focus, pagine e comandi" aria-label="Cerca attività, Focus, pagine e comandi" aria-controls="gsearch-res" aria-expanded="false" aria-autocomplete="list"><kbd>' + esc(M.Keys.label('search') || 'Ctrl+F') + '</kbd></span>'; },
     results, norm, close
   };
+  /* porta il cursore nel campo; se è nascosto (finestra stretta) lo apre al posto degli altri comandi */
+  /* Invio: l'elenco si aggiorna subito con il testo scritto, senza aspettare i 120 ms della battitura */
+  function vai() {
+    clearTimeout(timer);
+    const i = input(), v = i ? i.value : '';
+    if (i && document.activeElement === i && (!box || v !== lastQ)) { show(v); if (!norm(v)) return; }
+    exec(cur);
+  }
+  const scritto = () => { const i = input(); return !!i && document.activeElement === i && !!norm(i.value); };
+  function apri() {
+    const i = input(); if (!i) return;
+    if (!i.getClientRects().length) { const t = i.closest('.top'); if (t) t.classList.add('searching'); }
+    i.focus(); i.select(); show(i.value);
+  }
+  function richiudi() { const t = document.querySelector('.top.searching'); if (t) t.classList.remove('searching'); }
+  M.A.searchOpen = apri;
 
   document.addEventListener('input', (ev) => { if (ev.target.id !== 'gsearch') return; clearTimeout(timer); const v = ev.target.value; timer = setTimeout(() => show(v), 120); });
   document.addEventListener('focusin', (ev) => { if (ev.target.id === 'gsearch') show(ev.target.value); });
   /* il focus esce dal campo (Tab): l'elenco si chiude, così Invio torna alla pagina */
-  document.addEventListener('focusout', (ev) => { if (ev.target.id !== 'gsearch') return; setTimeout(() => { const a = document.activeElement; if (box && !(a && (a.id === 'gsearch' || (a.closest && a.closest('#gsearch-res'))))) close(); }, 0); });
+  document.addEventListener('focusout', (ev) => { if (ev.target.id !== 'gsearch') return; setTimeout(() => { const a = document.activeElement; if (box && !(a && (a.id === 'gsearch' || (a.closest && a.closest('#gsearch-res'))))) close(); if (!(a && (a.id === 'gsearch' || (a.closest && a.closest('#gsearch-res'))))) richiudi(); }, 0); });
   document.addEventListener('pointerdown', (ev) => { if (!box) return; if (ev.target.closest('#gsearch-res') || ev.target.id === 'gsearch') return; close(); });
   document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('.sri'); if (b) exec(Number(b.getAttribute('data-n'))); });
   window.addEventListener('resize', () => place());
 
   const open = () => !!box;
-  M.Keys.register({ id: 'search', group: 'Generale', label: 'Cerca attività, Focus, pagine e comandi', keys: ['Ctrl+f'], inField: true, when: () => !M.App.isPhone() && !!input(), run: () => { const i = input(); i.focus(); i.select(); show(i.value); } });
+  M.Keys.register({ id: 'search', group: 'Generale', label: 'Cerca attività, Focus, pagine e comandi', keys: ['Ctrl+f'], inField: true, when: () => !M.App.isPhone() && !!input(), run: apri });
   M.Keys.register({ id: 'searchDown', hidden: true, first: true, group: 'Ricerca', label: 'Risultato successivo', keys: ['ArrowDown'], inField: true, when: open, run: () => { if (items.length) { cur = (cur + 1) % items.length; mark(); } } });
   M.Keys.register({ id: 'searchUp', hidden: true, first: true, group: 'Ricerca', label: 'Risultato precedente', keys: ['ArrowUp'], inField: true, when: open, run: () => { if (items.length) { cur = (cur - 1 + items.length) % items.length; mark(); } } });
-  M.Keys.register({ id: 'searchGo', hidden: true, first: true, group: 'Ricerca', label: 'Apri il risultato', keys: ['Enter'], inField: true, when: open, run: () => exec(cur) });
-  M.Keys.register({ id: 'searchClose', hidden: true, first: true, group: 'Ricerca', label: 'Chiudi la ricerca', keys: ['Escape'], inField: true, when: open, run: () => { close(); const i = input(); if (i) i.blur(); } });
+  M.Keys.register({ id: 'searchGo', hidden: true, first: true, group: 'Ricerca', label: 'Apri il risultato', keys: ['Enter'], inField: true, when: () => open() || scritto(), run: vai });
+  /* vale anche con il campo aperto sulla barra e nessun risultato */
+  M.Keys.register({ id: 'searchClose', hidden: true, first: true, group: 'Ricerca', label: 'Chiudi la ricerca', keys: ['Escape'], inField: true, when: () => open() || !!document.querySelector('.top.searching'), run: () => { close(); const i = input(); if (i) i.blur(); richiudi(); } });
 })(window.M = window.M || {});

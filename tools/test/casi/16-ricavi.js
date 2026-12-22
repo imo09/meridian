@@ -43,3 +43,15 @@ T.test('con righe di ricavo: totale dalle righe, avviso oltre lo 0,50% dal contr
   const byV = M.Revenue.aggregate(p, ctx, 'voce');
   T.eq([byV.length, byV[0].amount], [1, 2000]);
 });
+T.test('la tabella vuota dei ricavi non mostra codice', () => {
+  const S = M.Store, h0 = location.hash, id = S.P().id;
+  const p = S.P(), rev = p.activities.map((a) => a.rev);
+  p.activities.forEach((a) => { delete a.rev; });
+  location.hash = '#/costi/ricavi';
+  const html = M.Views.costi.render(M.VH.ctx(p));
+  p.activities.forEach((a, i) => { if (rev[i]) a.rev = rev[i]; });
+  location.hash = h0;
+  T.eq(S.P().id, id);
+  T.ok(html.includes('Nessuna riga di ricavo'), 'tabella vuota presente');
+  T.ok(!html.includes('&lt;button'), 'nessun codice a schermo');
+});
