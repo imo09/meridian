@@ -11,7 +11,7 @@
 
   function calendars() {
     return [
-      { id: 'cal5', name: '5x8 Italia 2026-27', type: 'global', week: [8, 8, 8, 8, 8, 0, 0], hoursDay: 8, recurring: Cal.italianRecurring.slice(), holidays: Cal.pasquette(2025, 2030).concat(['2026-08-10..2026-08-21', '2027-08-09..2027-08-20']), workdays: [], note: 'Calendario Global: ereditato da tutti i progetti' },
+      { id: 'cal5', name: '5x8 Italia 2026-27', type: 'global', week: [8, 8, 8, 8, 8, 0, 0], hoursDay: 8, recurring: Cal.italianRecurring.slice(), holidays: Cal.pasquette(2025, 2030).concat(['2026-08-10..2026-08-21', '2027-08-09..2027-08-20']), workdays: [], note: 'Calendario comune: vale per tutti i progetti' },
       { id: 'cal6', name: '6x8 Strutture', type: 'project', week: [8, 8, 8, 8, 8, 8, 0], hoursDay: 8, recurring: Cal.italianRecurring.slice(), holidays: Cal.pasquette(2025, 2030), workdays: [] },
       { id: 'cal7', name: '7x24 Maturazione getti', type: 'global', week: [24, 24, 24, 24, 24, 24, 24], hoursDay: 24, recurring: [], holidays: [], workdays: [] }
     ];

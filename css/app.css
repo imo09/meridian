@@ -368,6 +368,7 @@ abbr.term-h { text-decoration: none; cursor: help; }
 
 /* chip e stati */
 .chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.chip.wrap { white-space: normal; border-radius: var(--r2); }
 .ok { background: var(--ok-bg); color: var(--ok); } .warn { background: var(--warn-bg); color: var(--warn); } .bad { background: var(--bad-bg); color: var(--bad); } .info { background: var(--on-bg); color: var(--on-fg); } .neutral { background: var(--head); color: var(--muted); }
 .chip.tbk { background: var(--trace-back-bg); color: var(--g-trace-back); } .chip.tfw { background: var(--trace-fwd-bg); color: var(--g-trace-fwd); }
 .dotl { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
@@ -395,6 +396,23 @@ table.tb { border-collapse: collapse; width: 100%; font-size: 14px; }
 .tb tr.sel td { background: var(--sel); }
 .tb tr.tot td { background: var(--head); }
 .tb tr.grp td { background: var(--head); }
+/* tabella dichiarata larga (UI.table con scroll): prima colonna ferma, ombra a destra finché c'è altro da vedere */
+.tw[data-scroll] { background: linear-gradient(to left, var(--surface) 40%, transparent) right / 36px 100% no-repeat local, linear-gradient(to left, color-mix(in srgb, var(--fg) 22%, transparent), transparent) right / 14px 100% no-repeat scroll; }
+.tw[data-scroll] tr > :first-child:not([colspan]) { position: sticky; left: 0; z-index: 1; }
+/* righe di gruppo su tutta la larghezza: resta fermo il titolo */
+.tw[data-scroll] tr.grp > td[colspan]:first-child > :first-child { position: sticky; left: var(--s2); }
+:where(.tw[data-scroll]) :where(td:first-child:not([colspan])) { background: var(--surface); }
+/* le altre tabelle stanno nella scheda: se manca spazio i testi vanno a capo, i numeri no */
+.main .tw:not([data-scroll]) .tb :is(th, td:not(.n, .mono, .ra)) { white-space: normal; }
+/* campi larghi quanto la colonna, mai sotto il loro valore */
+.tb td .inp { width: 100%; min-width: 96px; max-width: none; }
+table.tb tbody td select.inp:not(.xs) { min-width: 120px; }
+.tb td .inp:is(.xs, .xxs) { min-width: 64px; }
+.tb td .inl { display: flex; align-items: center; gap: var(--s2); }
+.tb td .inl > :not(.inp) { flex: none; }
+/* colonna delle azioni: stretta, a destra */
+.tb td.ra { text-align: right; width: 1%; white-space: nowrap; }
+.tb td.ra > * + * { margin-left: var(--s1); }
 .tb td.empty { color: var(--muted); text-align: center; padding: 18px; }
 .tb tr.skip td { opacity: .45; }
 .cellerr { background: var(--bad-bg) !important; }
@@ -402,7 +420,10 @@ table.tb { border-collapse: collapse; width: 100%; font-size: 14px; }
 dl.kv { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 7px 16px; margin: 0; font-size: 14px; align-items: center; }
 dl.kv dt { color: var(--muted); }
 dl.kv dd { margin: 0; font-weight: 600; }
-dl.kv.wide { grid-template-columns: minmax(130px, max-content) minmax(0, 1fr); }
+/* modulo: etichette in una colonna fissa, campo e unità di misura sulla stessa riga */
+dl.kv.wide { grid-template-columns: 180px minmax(0, 1fr); gap: var(--s3) var(--s4); }
+.help + dl.kv { margin-top: var(--s3); }
+dl.kv.wide > dd { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 
 /* moduli */
 .inp, select { height: var(--ctl); border: 1px solid var(--line); border-radius: var(--r2); padding: 0 var(--s3); font: 400 var(--t3) var(--f-b); color: var(--fg); background: var(--surface); }
@@ -412,6 +433,12 @@ dl.kv.wide { grid-template-columns: minmax(130px, max-content) minmax(0, 1fr); }
 .inp.md { padding: 0 var(--s2); width: 260px; }
 .inp.xs { padding: 0 6px; width: 76px; }
 .inp.xxs { padding: 0 var(--s1); font-size: var(--t1); width: 48px; }
+.inp.n { text-align: right; font-variant-numeric: tabular-nums; }
+.inp.w1 { width: 96px; flex: none; } .inp.w2 { width: 200px; flex: 0 1 auto; min-width: 0; } .inp.w3 { width: 100%; max-width: 420px; }
+/* scelta di un file: pulsante dell'app e nome accanto; il campo del browser è nascosto alla vista ma resta raggiungibile con Tab */
+.filew { display: inline-flex; align-items: center; gap: var(--s3); max-width: 100%; }
+.filew .btn { position: relative; } .filew .btn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; } .filew .btn[aria-disabled="true"] { opacity: .5; cursor: default; }
+.fname { font-size: var(--t2); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .inp[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-bg); }
 .inp:disabled { background: var(--head); color: var(--muted); }
 .inp:where(textarea) { height: auto; min-height: 72px; padding: var(--s2) var(--s3); resize: vertical; }
@@ -533,6 +560,8 @@ body.tablet #gl table { touch-action: manipulation; }
 body.tablet #gr svg { touch-action: none; }
 .gb.garm { filter: drop-shadow(0 0 3px var(--focus)) drop-shadow(0 0 1px var(--focus)); }
 #gl td.cedit { padding: 0; overflow: visible; position: relative; } #gl td.cedit .cin { width: 100%; height: 100%; min-height: 24px; border: 2px solid var(--focus); padding: 0 4px; font: inherit; background: var(--surface); color: var(--fg); box-sizing: border-box; }
+/* il campo della data è più largo della colonna: le si sovrappone, senza spostare le altre */
+#gl td.cedit .cin[type="date"] { position: absolute; left: 0; top: 0; z-index: 4; width: auto; min-width: 100%; }
 #gl td.cerr .cin { border-color: var(--bad); background: var(--bad-bg); } #gl td .cmsg { position: absolute; right: 0; top: 100%; z-index: 5; white-space: normal; min-width: 200px; padding: 4px 8px; border-radius: var(--r1); background: var(--bad); color: var(--bad-bg); font-size: 12px; }
 #gl tr.grp.dropon td { background: var(--sel); box-shadow: inset 0 -2px 0 var(--bar); } #gl tr.ar.drag td { opacity: .5; }
 .stsw { display: flex; flex-wrap: wrap; gap: 6px; } .stsw label { display: inline-flex; } .stsw input { position: absolute; opacity: 0; } .stsw i { width: 24px; height: 24px; border-radius: var(--r1); border: 2px solid var(--line); display: block; } .stsw input:checked + i { outline: 2px solid var(--focus); outline-offset: 1px; } .stsw .none { background: var(--surface); position: relative; } .stsw .none::after { content: ''; position: absolute; left: 2px; right: 2px; top: 9px; border-top: 2px solid var(--muted); transform: rotate(-45deg); }
@@ -697,7 +726,7 @@ ul.checks li span { color: var(--fg); }
 /* import */
 .drop { border: 2px dashed var(--line); border-radius: var(--r3); padding: 22px; text-align: center; background: var(--head); }
 .drop.over { background: var(--on-bg); border-color: var(--primary); color: var(--on-fg); }
-.drop input[type=file] { margin: 8px auto; }
+.drop .filew { margin: var(--s2) 0; }
 .mapgrid { overflow: auto; max-height: 46vh; border: 1px solid var(--line); border-radius: var(--r2); margin-top: 10px; }
 .mapgrid th { position: sticky; top: 0; }
 .colpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 12px; max-height: 50vh; overflow: auto; }
@@ -822,6 +851,8 @@ ul.checks li span { color: var(--fg); }
 :is(body.tablet, body.phone) :is(button, select, a.btn, a.btn-p, a.btn-d):not(.lnk, .ii, .term, .thb, .rwarn, .klink, .prjb, .fold, .pchip, .lz, .fmorec, .tg, .gadd, .sbb) { min-height: var(--ctl-s); min-width: var(--ctl-s); }
 :is(body.tablet, body.phone) :is(.term, .thb, .rwarn, .klink, .prjb, .fold, .pchip, .lz, .fmorec, .tg, .gadd, .sbb) { position: relative; }
 :is(body.tablet, body.phone) :is(.term, .thb, .rwarn, .klink, .prjb, .fold, .pchip, .lz, .fmorec, .tg, .gadd, .sbb)::after { content: ''; position: absolute; inset: -14px -16px; }
+/* nell'ultima colonna l'area di tocco si allarga verso sinistra: altrimenti la tabella scorre a vuoto */
+:is(body.tablet, body.phone) .tb :is(th, td):last-child :is(.klink, .term)::after { right: -6px; left: -28px; }
 body.tablet :is(.menuit, .ctxi) { min-height: var(--ctl-s); align-items: center; }
 body.tablet .sbar { height: 40px; }
 

@@ -1090,7 +1090,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <p><strong>Prima di cominciare</strong>: per l'aggiornamento mensile la <span data-term="dataDate" data-min></span> si porta avanti anche dal <a href="#g-avanzamento-ciclo">ciclo mensile</a>.</p>
 <ol class="steps">
   <li><div>Apri <span class="path">Programma › Schedulazione</span>.</div></li>
-  <li><div>Nel riquadro <strong>Parametri</strong> cambia quello che serve: <span data-term="dataDate"></span>, <span data-term="mustFinish"></span>, <strong>Attività critiche</strong> (<span data-term="longest"></span>, oppure <span data-term="tf" data-forma="esteso"></span> minore o uguale a una soglia), <strong>Soglia sub-critico (g)</strong>; con il livello Esperto anche <strong>Attività fuori sequenza</strong> e <strong>Calendario per i lag</strong>.</div></li>
+  <li><div>Nel riquadro <strong>Parametri</strong> cambia quello che serve: <span data-term="dataDate"></span>, <span data-term="mustFinish"></span>, <strong>Attività critiche</strong> (<span data-term="longest"></span>, oppure <span data-term="tf" data-forma="esteso"></span> minore o uguale a una soglia), <strong>Soglia sub-critico</strong>; con il livello Esperto anche <strong>Attività fuori sequenza</strong> e <strong>Calendario per i lag</strong>.</div></li>
   <li><div>Lancia <kbd>F9</kbd>.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: le parti rimanenti delle attività partono dalla nuova <span data-term="dataDate" data-min></span>; un'opzione cambiata vale dalla prossima schedulazione. Nel riquadro <strong>Risultato e log</strong> leggi la fine calcolata e il confronto: nel progetto dimostrativo fine 14/10/27, -10 g sulla fine prevista in <span data-term="baseline" data-min></span> (30/09/27), con due percorsi critici, A1020 → A1030 → A1060 → A1070 → M1999 e A1085 → A1090 → M1999. Un clic su un'attività del percorso la apre nel Gantt.</p>
@@ -2163,7 +2163,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <ol class="steps">
   <li><div>Apri <span class="path">Amministrazione › Calcolo e regole</span>.</div></li>
   <li><div>In <strong>Criterio delle attività critiche</strong> scegli <strong><span data-term="longest"></span></strong> (predefinito) oppure <strong><span data-term="tf" data-forma="esteso"></span> minore o uguale a</strong>, e in questo caso scrivi la <strong>Soglia total float (criterio TF)</strong> in giorni.</div></li>
-  <li><div>Con <strong>Livello sub-critico</strong> acceso, scrivi la <strong>Soglia sub-critico (g)</strong> (10 nei dati dimostrativi).</div></li>
+  <li><div>Con <strong>Livello sub-critico</strong> acceso, scrivi la <strong>Soglia sub-critico</strong> (10 nei dati dimostrativi).</div></li>
   <li><div>Lancia <kbd>F9</kbd> sul lavoro aperto.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: meridian risponde <strong>Opzione aggiornata. Lancia F9 per applicarla.</strong> Dalla schedulazione successiva cambiano quali attività sono <a href="#g-gl-crit">critiche</a> e <a href="#g-gl-subcrit">sub-critiche</a> e quindi i <a href="#g-gl-critPath">percorsi critici</a>; le date non cambiano.</p>

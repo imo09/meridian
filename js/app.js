@@ -631,6 +631,8 @@
     }
     if (!ev.target.closest('.pop') && !ev.target.closest('[data-a="info"]') && !ev.target.closest('[data-a="term"]')) UI.closePop();
   });
+  /* nome del file scelto accanto al pulsante di UI.file */
+  document.addEventListener('change', (ev) => { const w = ev.target.type === 'file' && ev.target.closest('.filew'); if (w) w.querySelector('.fname').textContent = [...ev.target.files].map((f) => f.name).join(', ') || 'Nessun file scelto'; });
   document.addEventListener('change', (ev) => { const el = ev.target.closest('[data-c]'); if (el) dispatch(M.C, el.getAttribute('data-c'), el, ev); });
   const inputDeb = U.debounce((el, ev) => dispatch(M.I, el.getAttribute('data-i'), el, ev), 220);
   document.addEventListener('input', (ev) => { const el = ev.target.closest('[data-i]'); if (el) inputDeb(el, ev); });

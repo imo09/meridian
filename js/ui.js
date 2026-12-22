@@ -347,10 +347,25 @@
   };
   UI.card = (title, body, o) => { o = o || {}; return '<section class="card ' + (o.cls || '') + '"' + (o.style ? ' style="' + o.style + '"' : '') + (o.id ? ' id="' + o.id + '"' : '') + '>' + (title ? '<div class="card-h"><h2>' + esc(title) + (o.info ? ' ' + UI.i(o.info) : '') + '</h2>' + (o.tools ? '<div class="tools">' + o.tools + '</div>' : '') + '</div>' : '') + body + '</section>'; };
   UI.kpi = (label, val, sub, cls, info) => '<div class="kpi"><p class="ey">' + esc(label) + (info ? ' ' + UI.i(info) : '') + '</p><div class="v ' + (cls || '') + '">' + val + '</div>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>';
+  /* o.scroll: tabella larga che scorre dentro la scheda, con la prima colonna ferma */
   /* o.empty: testo della tabella vuota; o.emptyHtml: lo stesso già in HTML (termini con spiegazione) */
-  UI.table = (heads, rows, o) => { o = o || {}; return '<div class="tw"><table class="tb ' + (o.cls || '') + '"' + (o.grid ? ' data-grid="' + esc(o.grid) + '"' : '') + '><thead><tr>' + heads.map((h) => { const hh = typeof h === 'string' ? { t: h } : h; const ty = hh.type || (hh.n ? 'num' : ''); return '<th' + (hh.n ? ' class="n"' : '') + (ty ? ' data-t="' + ty + '"' : '') + '>' + hh.t + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + heads.length + '" class="empty">' + (o.emptyHtml || esc(o.empty || 'Nessun dato')) + '</td></tr>') + '</tbody></table></div>'; };
+  UI.table = (heads, rows, o) => { o = o || {}; return '<div class="tw"' + (o.scroll ? ' data-scroll="1"' : '') + '><table class="tb ' + (o.cls || '') + '"' + (o.grid ? ' data-grid="' + esc(o.grid) + '"' : '') + '><thead><tr>' + heads.map((h) => { const hh = typeof h === 'string' ? { t: h } : h; const ty = hh.type || (hh.n ? 'num' : ''); return '<th' + (hh.n ? ' class="n"' : '') + (ty ? ' data-t="' + ty + '"' : '') + '>' + hh.t + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + heads.length + '" class="empty">' + (o.emptyHtml || esc(o.empty || 'Nessun dato')) + '</td></tr>') + '</tbody></table></div>'; };
   UI.light = (l) => (l ? '<span class="dotl ' + l + '" aria-label="' + ({ ok: 'verde', warn: 'giallo', bad: 'rosso' })[l] + '"></span>' : '');
-  UI.sel = (name, opts, val, attrs) => '<select class="inp" ' + (attrs || '') + ' data-c="' + name + '">' + opts.map((o) => { const oo = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(oo[0]) + '"' + (String(oo[0]) === String(val) ? ' selected' : '') + '>' + esc(oo[1]) + '</option>'; }).join('') + '</select>';
+  /* numero in un campo, con la virgola come nel resto dell'app; si legge con UI.numOf */
+  UI.numIn = (val, attrs, dec, cls) => { const d = dec === undefined ? 2 : dec; return '<input class="inp n' + (cls ? ' ' + cls : '') + '" inputmode="decimal" autocomplete="off" data-dec="' + d + '" value="' + esc(val === '' || val === null || val === undefined ? '' : U.num(Number(val) || 0, d)) + '" ' + (attrs || '') + '>'; };
+  /* valore scritto nel campo (vuoto = 0): riscrive il campo con la virgola; testo non numerico: avvisa, rimette il valore di prima e dà null */
+  UI.numOf = (el) => {
+    const t = String(el.value).trim(), n = t === '' ? 0 : U.parseNum(t);
+    if (Number.isNaN(n)) { el.value = el.defaultValue; UI.toast('"' + t + '" non è un numero: scrivi per esempio 1.250,50.', 'warn'); return null; }
+    if (el.hasAttribute('data-dec')) { el.value = U.num(n, Number(el.getAttribute('data-dec'))); el.defaultValue = el.value; }
+    return n;
+  };
+  /* scelta di un file con un pulsante dell'app: { accept, label, name, multiple, capture, disabled }; il nome scelto compare accanto (js/app.js) */
+  UI.file = (id, o) => {
+    o = o || {};
+    return '<span class="filew"><label class="btn"' + (o.disabled ? ' aria-disabled="true"' : '') + '>' + UI.ic('up', 16) + esc(o.label || 'Scegli un file') + '<input type="file" class="sr"' + (id ? ' id="' + esc(id) + '"' : '') + (o.name ? ' name="' + esc(o.name) + '"' : '') + (o.accept ? ' accept="' + esc(o.accept) + '"' : '') + (o.capture ? ' capture="' + esc(o.capture) + '"' : '') + (o.multiple ? ' multiple' : '') + (o.disabled ? ' disabled' : '') + '></label><span class="fname" aria-live="polite">Nessun file scelto</span></span>';
+  };
+  UI.sel = (name, opts, val, attrs, cls) => '<select class="inp' + (cls ? ' ' + cls : '') + '" ' + (attrs || '') + ' data-c="' + name + '">' + opts.map((o) => { const oo = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(oo[0]) + '"' + (String(oo[0]) === String(val) ? ' selected' : '') + '>' + esc(oo[1]) + '</option>'; }).join('') + '</select>';
   UI.dayCls = (v) => (v < 0 ? 'neg' : v > 0 ? 'pos' : '');
 
   /* ---------- grafici SVG ---------- */
