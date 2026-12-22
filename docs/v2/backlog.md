@@ -233,7 +233,7 @@ Aggiornato al 21/12/2026.
 
 Nata dall'esame completo dell'app dopo il collaudo: riscontri e soluzioni in [revisione.md](revisione.md), mock in [mock-revisione.html](mock-revisione.html), schede in [istruzioni/11-revisione.md](istruzioni/11-revisione.md). Il task T-126 sposta queste voci nella sezione 2 e le collega ai loro controlli.
 
-### 5.1 Scelte proposte, da confermare
+### 5.1 Scelte confermate il 22/12/2026
 
 - **D-35 Comandi al tocco**: si accendono solo con il dito (puntatore impreciso), non per larghezza della finestra; preferenza Automatico, Sempre, Mai.
 - **D-36 Foglio dei dettagli sul tablet**: si apre a richiesta, non a ogni tocco.

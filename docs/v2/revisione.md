@@ -139,9 +139,9 @@ Con dati puliti, ruolo Amministratore, finestra da 1.366 px e programma corrente
 
 Le prove reali di T-90 conviene farle dopo B29: l'interfaccia cambia e le prove fatte prima andrebbero ripetute.
 
-## 7. Scelte proposte, da confermare
+## 7. Scelte confermate il 22/12/2026
 
-Le schede sono scritte sulla scelta consigliata (la prima di ogni riga). Se si preferisce l'altra, si scrive nel diario e si corregge la scheda prima di eseguirla.
+Chi segue il progetto ha confermato la scelta consigliata (la prima di ogni riga) per tutte e otto: le schede sono scritte su queste.
 
 | N. | Tema | Scelta consigliata | Alternativa | Scheda |
 |---|---|---|---|---|

@@ -11,7 +11,7 @@ Correzioni nate dalla revisione dell'app. Cosa è stato trovato e perché: [revi
 3. **Strumento di misura**: prima di ogni commit `node tools/disposizione.js` (tre minuti). I totali scritti in `docs/v2/disposizione.md` non devono salire rispetto al task precedente; il numero che la scheda dice di portare a zero deve essere zero. Per provare una pagina sola: `node tools/disposizione.js --pagina=controllo/soglie --formato=computer`.
 4. **Impronta dei file**: dopo ogni task che tocca `css/` o `js/` si esegue `python3 tools/build.py` prima del commit (vedi diario, "Correzione della splash").
 5. **Immagini**: guardare sempre le immagini delle pagine toccate in `tools/out/`, a computer e tablet.
-6. **Scelte D-35 ... D-42**: le schede seguono la scelta consigliata di [revisione.md](../revisione.md), sezione 7. Se il diario contiene una riga "Scelte della revisione" con una scelta diversa, vale il diario: fermarsi e chiedere prima di eseguire la scheda toccata.
+6. **Scelte D-35 ... D-42**: confermate il 22/12/2026 (riga "Scelte della revisione" nel diario): sono decisioni prese, come le altre del backlog, e non si riaprono.
 7. **Niente altro**: non si ridisegna ciò che la scheda non nomina. Se una pagina mostra un difetto non elencato, si scrive nel diario e si prosegue.
 
 ## T-109 Strumento di misura della disposizione
