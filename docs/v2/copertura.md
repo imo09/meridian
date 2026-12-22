@@ -123,3 +123,4 @@ Aggiornato al 22/12/2026.
 | REV-14 | `tools/test/casi/36-elimina.js#una copia BKG toglie un solo progetto`; `tools/test/casi/36-elimina.js#un programma corrente con i figli`; `docs/v2/verifiche-reali.md#eliminazione di un progetto con il codice` |
 | REV-15 | `tools/verifica.js#tabella e Gantt non alla stessa altezza`; `tools/verifica.js#stretta`; `tools/test/casi/30-trasversali.js#testo scritto e Invio immediato` |
 | REV-16 | `tools/collaudo.js#node tools/disposizione.js --obbligatorio`; `tools/collaudo.js#node tools/clic.js --obbligatorio` |
+| REV-17 | `docs/v2/istruzioni/11-revisione.md#T-127 Ultimi testi tagliati prima del rilascio` |

@@ -1,6 +1,6 @@
 # 11 - Revisione di funzionamento e interfaccia (fase 10)
 
-Ordine: T-109 (fatto), T-110, T-111, T-112, T-113, T-114, T-115, T-116, T-117, T-118, T-119, T-120, T-121, T-122, T-123, T-124, T-125, T-126. Poi T-90 e T-89 (file [10-qualita-rilascio.md](10-qualita-rilascio.md)).
+Ordine: T-109 (fatto), T-110, T-111, T-112, T-113, T-114, T-115, T-116, T-117, T-118, T-119, T-120, T-121, T-122, T-123, T-124, T-125, T-126. Poi, nel blocco B30, T-127, T-90 e T-89 (gli ultimi due nel file [10-qualita-rilascio.md](10-qualita-rilascio.md)).
 
 Correzioni nate dalla revisione dell'app. Cosa è stato trovato e perché: [revisione.md](../revisione.md). Come deve apparire: [mock-revisione.html](../mock-revisione.html), otto tavole (si apre con `python3 -m http.server 8765` e poi http://localhost:8765/docs/v2/mock-revisione.html).
 
@@ -374,3 +374,23 @@ Correzioni nate dalla revisione dell'app. Cosa è stato trovato e perché: [revi
   7. `python3 tools/build.py`, `node tools/collaudo.js` tutto positivo, commit di fase, richiesta di unione da `v2` a `main` con il titolo `Fase 10: revisione di funzionamento e interfaccia`.
 - **Verifica**: `docs/v2/collaudo.md` tutto positivo con i dieci comandi; `docs/v2/disposizione.md` con "Difetti: 0"; le pagine dei residui di B28 guardate a 1.366 px.
 - **Commit**: `Rende obbligatori i controlli della revisione` e poi `Fase 10: revisione di funzionamento e interfaccia`.
+
+## T-127 Ultimi testi tagliati prima del rilascio
+
+- **Backlog**: REV-17.
+- **Obiettivo**: nessun testo tagliato o coperto nelle pagine, e un controllo che impedisce di tornare indietro. `tools/disposizione.js` dà 0 difetti, ma non guarda i testi tagliati: un conteggio a parte del 22/12/2026, a 1.280, 1.366, 1.920 px e tablet da 1.024 px, ne ha trovati 22 più una sovrapposizione. Si fa nel blocco B30, prima di T-90.
+- **Prima leggi**: `tools/disposizione.js`, `css/app.css`, [misure.md](../riferimenti/misure.md); righe di T-123 e T-126 nel diario.
+- **File**: modifica `tools/disposizione.js`, `docs/v2/disposizione.md`, `css/app.css`, `js/views/ricerca.js` (o il file che scrive il campo della ricerca), `js/views/impostazioni.js`, `js/views/admin.js`, `js/views/costi.js`, `js/views/struttura.js`, `js/views/avanzamento.js`, `js/views/controllo.js`, `js/views/cronologia.js`, `js/lexicon.js` solo se serve per il passo 4, `docs/v2/copertura.md`.
+- **Passi**:
+  1. In `tools/disposizione.js` aggiungi il controllo `testi`: segnaposto, valori dei campi, voci scelte nei menu e scritte più larghi (o più alti) dello spazio visibile; aggiungi il formato `stretto`, 1.280 x 800. Le aree di tocco allargate del tablet (`::after` con `inset` negativo) non sono testo e non si contano: si misura il testo, non `scrollWidth` dell'elemento. Annota il totale di partenza.
+  2. Porta a zero `testi`. Casi già trovati:
+     - segnaposto (4): campo della ricerca nella barra superiore a 1.280, 1.366 e 1.920 px ("Cerca attività, Focus, pagine e comandi"); in Impostazioni, Lessico, tre termini lunghi;
+     - campi e menu (11): Amministrazione, Utenti (un nome e il ruolo "Capocantiere (campo)"); Contratto e varianti, Descrizione; Struttura, Curve e conti (sei nomi); Struttura, Progetto e WBS (due nomi);
+     - intestazioni del Programma (2): "Succ. spinti" e "Tipo di driver";
+     - Earned Value a 1.280 px (3): i nomi dei tre indici di performance; barra superiore sul tablet (1): la riga con data date e baseline; Inserimento (1): la nota lunga sotto l'attività.
+     Un testo scritto dall'utente può essere più lungo di qualsiasi campo: in quel caso basta che si legga intero nel suggerimento (`title`) e il controllo lo accetta.
+  3. Cronologia: i pulsanti Vai e Annulla fino a qui non coprono il testo dell'immissione.
+  4. Con il lessico Costruzioni, in Earned Value: le frasi "rispetto alla programma di riferimento" e "più la accantonamento rischi" diventano corrette con entrambi i lessici, scrivendole senza articolo legato al termine; le sigle con la formula sotto i riquadri si leggono intere a 1.366 px.
+  5. In `copertura.md` la riga REV-17 cita il controllo nuovo.
+- **Verifica**: `node tools/disposizione.js` con 0 difetti nei quattro formati, compreso `testi`; pagine elencate guardate nelle immagini, con i due lessici per Earned Value; `node tools/collaudo.js` tutto positivo.
+- **Commit**: `Corregge gli ultimi testi tagliati`.
