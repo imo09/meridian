@@ -83,7 +83,7 @@
 
   const refresh = () => M.Panels.refresh('history');
   Object.assign(M.A, {
-    historyPanel() { const r = M.App.route(); if (NOT_PAGES.includes(r.mod)) { window.addEventListener('hashchange', () => M.Panels.open('history'), { once: true }); M.App.go('programma', 'gantt'); return; } M.Panels.toggle('history'); },
+    historyPanel() { UI.closePop(); const r = M.App.route(); if (NOT_PAGES.includes(r.mod)) { window.addEventListener('hashchange', () => M.Panels.open('history'), { once: true }); M.App.go('programma', 'gantt'); return; } M.Panels.toggle('history'); },
     histF(el) { flt()[el.getAttribute('data-k')] = el.getAttribute('data-v'); S.saveUi(); refresh(); },
     histAct() { const f = flt(); f.act = !f.act; S.saveUi(); refresh(); },
     histGo(el) {

@@ -66,7 +66,7 @@
     id: 'schedule', title: 'Schedulazione', icon: 'clock',
     def: { dock: 'right', pinned: false, size: 380 },
     when: (r) => r.mod === 'programma' && r.sub !== 'schedulazione',
-    render: () => { const b = base(); return '<div class="schedp">' + resultHtml(b, '<div class="schedlog">' + (logHtml(b, true) || '<p class="muted">Nessun messaggio.</p>') + '</div>') + '<details class="dsec"' + (S.ui.schedParamsOpen ? ' open' : '') + ' data-k="schedParamsOpen"><summary>Parametri</summary>' + paramsHtml(b) + '</details><p class="help"><a href="#/programma/schedulazione">Controlli di qualità e storico versioni</a></p></div>'; },
+    render: () => { const b = base(); return '<div class="schedp">' + resultHtml(b, '<div class="schedlog">' + (logHtml(b, true) || '<p class="muted">Nessun messaggio.</p>') + '</div>') + '<details class="dsec"' + (S.ui.schedParamsOpen ? ' open' : '') + ' data-k="schedParamsOpen"><summary>Parametri</summary>' + paramsHtml(b) + '</details><p class="help"><a href="#/programma/schedulazione">Controlli di qualità e storico versioni</a></p><p class="help"><button type="button" class="lnk" data-a="info" data-info="f9">Cosa fa ' + esc(M.Keys.label('schedule') || 'F9') + '</button></p></div>'; },
     after: (el) => { el.querySelectorAll('details[data-k]').forEach((d) => d.addEventListener('toggle', () => { S.ui[d.getAttribute('data-k')] = d.open; S.saveUi(); })); }
   });
 

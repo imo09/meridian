@@ -179,7 +179,7 @@
       const el = document.getElementById('gw') || document.querySelector('.netw'); if (!el || App.isPhone()) return;
       const sb = document.getElementById('sbar'), db = document.querySelector('.dock-b');
       const sotto = (sb ? sb.offsetHeight : 0) + (db ? db.offsetHeight : 0) + 10;
-      el.style.height = Math.max(300, Math.floor(window.innerHeight - el.getBoundingClientRect().top - window.scrollY - sotto)) + 'px';
+      el.style.height = Math.max(240, Math.floor(window.innerHeight - el.getBoundingClientRect().top - window.scrollY - sotto)) + 'px';
     },
     /* finestra separata (#/finestra/<id>): solo il pannello, senza barra superiore né barra laterale */
     renderSolo(root, id) {
@@ -230,37 +230,39 @@
     topUndo() {
       const u = S.undo[S.undo.length - 1], r = S.redo[S.redo.length - 1];
       const b = (id, ic, e, label) => '<button type="button" class="tib" data-a="' + id + '"' + (e ? ' title="' + label + ': ' + esc(e.label) + ' (' + esc(M.Keys.label(id)) + ')" aria-label="' + label + ': ' + esc(e.label) + '"' : ' disabled title="' + (id === 'undo' ? 'Niente da annullare' : 'Niente da ripetere') + '" aria-label="' + label + '"') + '>' + UI.ic(ic, 17) + '</button>';
-      const hr = App.route().mod;
-      const hist = ['portafoglio', 'impostazioni'].includes(hr) ? '' : '<button type="button" class="tib' + (M.Panels.isOpen('history') ? ' on' : '') + '" data-a="historyPanel" title="Cronologia delle immissioni (' + esc(M.Keys.label('history')) + ')" aria-label="Cronologia delle immissioni">' + UI.ic('hist', 17) + '</button>';
-      return '<span class="tgrp">' + b('undo', 'undo', u, 'Annulla') + b('redo', 'redo', r, 'Ripeti') + '</span>' + hist;
+      /* la Cronologia resta al suo posto anche dove non serve: spenta, così gli altri comandi non si spostano */
+      const off = ['portafoglio', 'impostazioni'].includes(App.route().mod);
+      const hist = '<button type="button" class="tib thist' + (!off && M.Panels.isOpen('history') ? ' on' : '') + '" data-a="historyPanel" title="' + (off ? 'Cronologia: apri un progetto' : 'Cronologia delle immissioni (' + esc(M.Keys.label('history')) + ')') + '" aria-label="Cronologia delle immissioni"' + (off ? ' disabled' : '') + '>' + UI.ic('hist', 17) + '</button>';
+      return '<span class="tgrp">' + b('undo', 'undo', u, 'Annulla') + b('redo', 'redo', r, 'Ripeti') + hist + '</span>';
     },
     /* pillola di stato: si può modificare o no, e perché (al clic il motivo e il rimedio) */
     lockWhy() { const c = S.confirmed(); return S.phone ? 'phone' : S.remotePreview ? 'remote' : c.status === 'BASE' ? 'baseline' : !S.role().caps.length ? 'role' : null; },
     lockPill() {
       const lk = App.lockWhy();
-      const b = (icon, text) => '<button type="button" class="est ro" data-a="lockInfo" aria-haspopup="dialog" title="Perché e come si rimedia">' + UI.ic(icon, 14) + esc(text) + '</button>';
+      const b = (icon, text) => '<button type="button" class="est ro" data-a="lockInfo" aria-haspopup="dialog" aria-label="' + esc(text) + '" title="' + esc(text) + ': perché e come si rimedia">' + UI.ic(icon, 14) + '<span>' + esc(text) + '</span></button>';
       if (lk) return b('lock', 'Sola lettura: ' + { phone: 'vista telefono', remote: 'anteprima altrove', baseline: M.Lex.low(M.L('baseline')), role: 'ruolo' }[lk]);
       if (!S.role().caps.includes('schedule')) return b('edit', 'Modifica parziale');
-      return '<span class="est ed">' + UI.ic('edit', 14) + 'Modifica attiva</span>';
+      return '<span class="est ed" title="Modifica attiva">' + UI.ic('edit', 14) + '<span>Modifica attiva</span></span>';
     },
     top() {
       const c = S.confirmed(), p = S.P();
       const bl = S.baseline(p);
       let status = '';
-      if (S.inPreview()) status = '<span class="chip warn big">Anteprima non confermata</span>';
-      else if (c.dirty) status = '<button type="button" class="chip warn big btnchip" data-a="schedPanel" title="Apri il pannello Schedulazione">Da ricalcolare</button>' + UI.i('dirty');
-      if (S.S().recalcMode === 'preview') status += '<span class="chip info big hide-sm">Ricalcolo in anteprima</span>';
+      if (S.inPreview()) status = '<span class="chip warn big tst" title="Anteprima non confermata">' + UI.ic('alert', 14) + '<span>Anteprima non confermata</span></span>';
+      else if (c.dirty) status = '<button type="button" class="chip warn big btnchip tst" data-a="schedPanel" aria-label="Da ricalcolare: apri il pannello Schedulazione" title="Da ricalcolare: apri il pannello Schedulazione">' + UI.ic('refresh', 14) + '<span>Da ricalcolare</span></button>' + UI.i('dirty');
+      if (S.S().recalcMode === 'preview') status += '<span class="chip info big tmode">Ricalcolo in anteprima</span>';
       const u = S.user();
-      const proj = '<span class="psw"><button type="button" class="prjb" data-a="projMenu" aria-haspopup="menu" aria-label="Progetto aperto: ' + esc(c.code) + '. Cambia progetto" title="Cambia progetto">' + esc(c.code) + UI.ic('chevD', 13) + '</button>' +
-        '<small title="' + esc(M.L('dataDate') + ' ' + U.fd(p.dataDate) + ' - ' + M.L('baseline') + ' ' + (bl ? bl.code : 'nessuna')) + '"><a href="#/avanzamento/ciclo" title="Apri il ciclo del mese">' + esc(M.L('dataDate')) + ' ' + U.fd(p.dataDate) + '</a> - ' + esc(M.L('baseline')) + ' ' + esc(bl ? bl.code : 'nessuna') + '</small></span>' + UI.i('dataDate');
+      const proj = '<span class="psw"><button type="button" class="prjb" data-a="projMenu" aria-haspopup="menu" aria-label="Progetto aperto: ' + esc(c.code) + '. Cambia progetto" title="Cambia progetto">' + '<span>' + esc(c.code) + '</span>' + UI.ic('chevD', 13) + '</button>' +
+        '<small title="' + esc(M.L('dataDate') + ' ' + U.fd(p.dataDate) + ' - ' + M.L('baseline') + ' ' + (bl ? bl.code : 'nessuna')) + '"><a href="#/avanzamento/ciclo" title="Apri il ciclo del mese">' + esc(M.L('dataDate')) + ' ' + U.fd(p.dataDate) + '</a> - ' + esc(M.L('baseline')) + ' ' + esc(bl ? bl.code : 'nessuna') + '</small></span>';
       const ini = u.name.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
       return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="meridian, torna al portafoglio">' + M.Brand.lockup(17, 'dark', { by: true }) + '</a>' +
         proj + App.lockPill() + status + '<span class="sp"></span>' + App.topTools() +
-        '<span class="schedb"><button type="button" class="sbtn" data-a="f9" title="' + (S.inPreview() ? 'Conferma l\'anteprima' : 'Schedula') + ' (' + esc(M.Keys.label('schedule') || 'F9') + ')">' + UI.ic('clock', 16) + (S.inPreview() ? 'Conferma' : 'Schedula') + ' <kbd>' + esc(M.Keys.label('schedule') || 'F9') + '</kbd></button><button type="button" class="sbtn schedarr" data-a="schedPanel" title="Risultato, log e parametri della schedulazione" aria-label="Apri il pannello Schedulazione">' + UI.ic('chevD', 16) + '</button></span>' + UI.i('f9') +
+        '<span class="schedb"><button type="button" class="sbtn" data-a="f9" title="' + (S.inPreview() ? 'Conferma l\'anteprima' : 'Schedula') + ' (' + esc(M.Keys.label('schedule') || 'F9') + ')">' + UI.ic('clock', 16) + (S.inPreview() ? 'Conferma' : 'Schedula') + ' <kbd>' + esc(M.Keys.label('schedule') || 'F9') + '</kbd></button><button type="button" class="sbtn schedarr" data-a="schedPanel" title="Risultato, log e parametri della schedulazione" aria-label="Apri il pannello Schedulazione">' + UI.ic('chevD', 16) + '</button></span>' +
         App.topBell() +
-        '<button type="button" class="tib' + (M.Panels.isOpen('guide') ? ' on' : '') + '" data-a="guidePage" title="Guida: il paragrafo di questa pagina (' + esc(M.Keys.label('help') || 'F1') + ')" aria-label="Guida: il paragrafo di questa pagina"><b aria-hidden="true">?</b></button>' +
+        '<button type="button" class="tib twide' + (M.Panels.isOpen('guide') ? ' on' : '') + '" data-a="guidePage" title="Guida: il paragrafo di questa pagina (' + esc(M.Keys.label('help') || 'F1') + ')" aria-label="Guida: il paragrafo di questa pagina"><b aria-hidden="true">?</b></button>' +
         App.topCog() +
-        '<button type="button" class="tav" data-a="userMenu" aria-label="Utente: ' + esc(u.name) + ', ' + esc(S.role().name) + '" title="' + esc(u.name + ' - ' + S.role().name) + '">' + esc(ini) + '</button></header>';
+        '<button type="button" class="tib tnarrow" data-a="topMore" aria-haspopup="menu" title="Altri comandi" aria-label="Altri comandi">' + UI.ic('more', 17) + '</button>' +
+        '<button type="button" class="tav" data-a="userMenu" aria-label="Utente: ' + esc(u.name) + ', ' + esc(S.role().name) + '" title="' + esc(u.name + ' - ' + S.role().name) + '"><i>' + esc(ini) + '</i><span class="tavn"><b>' + esc(u.name) + '</b><small>' + esc(S.role().name) + '</small></span>' + UI.ic('chevD', 13) + '</button></header>';
     },
     /* campanella (T-31) e Impostazioni (T-32) */
     topBell() {
@@ -277,7 +279,7 @@
       const sys = M.Storage && M.Storage.reminders ? M.Storage.reminders(S.db) : [];
       return { entries, props, issues, sys, count: entries.length + props.length + issues.length + sys.length };
     },
-    topCog() { const on = App.route().mod === 'impostazioni'; return '<a class="tib' + (on ? ' on' : '') + '" href="#/impostazioni" title="Impostazioni (' + esc(M.Keys.label('settings')) + ')" aria-label="Impostazioni"' + (on ? ' aria-current="page"' : '') + '>' + UI.ic('cog', 17) + '</a>'; },
+    topCog() { const on = App.route().mod === 'impostazioni'; return '<a class="tib twide' + (on ? ' on' : '') + '" href="#/impostazioni" title="Impostazioni (' + esc(M.Keys.label('settings')) + ')" aria-label="Impostazioni"' + (on ? ' aria-current="page"' : '') + '>' + UI.ic('cog', 17) + '</a>'; },
 
     /* fascia del progetto di studio (what-if): non è il programma corrente; le assunzioni si aprono */
     studyBand() {
@@ -477,7 +479,18 @@
       const rec = (S.pref('recent.projects') || []).map((id) => projs.find((x) => x.id === id)).filter(Boolean).slice(0, 3);
       const groups = [['CURR', 'Programmi correnti'], ['BKG', 'Copie e scenari (BKG)'], ['BASE', 'Baseline (BASE)']];
       UI.popover(el, (rec.length ? '<b class="pt">Aperti di recente</b>' + rec.map(it).join('') : '') +
-        groups.map(([k, l]) => { const list = projs.filter((x) => x.status === k); return list.length ? '<b class="pt">' + l + '</b>' + list.map(it).join('') : ''; }).join(''));
+        groups.map(([k, l]) => { const list = projs.filter((x) => x.status === k); return list.length ? '<b class="pt">' + l + '</b>' + list.map(it).join('') : ''; }).join('') +
+        '<hr><button type="button" class="menuit" data-a="info" data-info="dataDate">Cos\'è la ' + esc(M.Lex.low(M.L('dataDate'))) + '</button>');
+    },
+    /* sotto i 1.280 px guida e impostazioni (e, sotto i 900, la Cronologia) stanno nel menu con i tre punti */
+    topMore(el) {
+      if (UI.popOpenFor(el)) { UI.closePop(); return; }
+      const off = ['portafoglio', 'impostazioni'].includes(App.route().mod);
+      const key = (id) => ' <small>' + esc(M.Keys.label(id) || '') + '</small>';
+      UI.popover(el, '<b class="pt">Altri comandi</b>' +
+        (window.innerWidth < 900 ? '<button type="button" class="menuit" data-a="historyPanel"' + (off ? ' disabled title="Cronologia: apri un progetto"' : '') + '>Cronologia' + key('history') + '</button>' : '') +
+        '<button type="button" class="menuit" data-a="guidePage">Guida di questa pagina' + key('help') + '</button>' +
+        '<a class="menuit" href="#/impostazioni">Impostazioni' + key('settings') + '</a>');
     },
     projPick(el) { UI.closePop(); const id = el.getAttribute('data-id'); if (id !== S.db.activeProject) S.setActive(id); },
     /* campanella: elenco degli elementi in attesa con Approva, Respingi e Apri */
