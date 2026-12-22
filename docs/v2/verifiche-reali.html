@@ -3,233 +3,369 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>meridian 2.0 - verifiche su dispositivi e programmi reali</title>
+<title>meridian 2.0 - prove prima del rilascio</title>
 <style>
-  :root { --bg: #f6f3ee; --card: #ffffff; --fg: #1d2433; --muted: #6b7280; --line: #e5e0d8; --acc: #e8661c; --ok: #1f7a4d; --okbg: #e3f3ea; --warn: #8a5a00; --warnbg: #fdf0d5; --bad: #b42318; --badbg: #fde4e1; --na: #4b5563; --nabg: #eceff3; }
+  :root { --bg: #f6f3ee; --card: #ffffff; --fg: #1d2433; --muted: #5d6473; --line: #ddd6cb; --top: #1d2433; --acc: #b8480c; --ok: #1f7a4d; --okbg: #e3f3ea; --bad: #b42318; --badbg: #fde4e1; --na: #4b5563; --nabg: #eceff3; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg); background: var(--bg); }
-  header { position: sticky; top: 0; z-index: 5; background: #1d2433; color: #fff; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
-  header h1 { font-size: 16px; margin: 0; font-weight: 700; }
-  header .sp { flex: 1; }
-  .bar { height: 8px; width: 160px; background: #3a4356; border-radius: 4px; overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--acc); width: 0; }
-  .cnt { font-size: 13px; color: #cfd5e0; }
-  .acts { display: flex; flex-wrap: wrap; gap: 6px; }
-  button { font: inherit; font-size: 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); padding: 8px 12px; min-height: 40px; cursor: pointer; }
-  header button { background: #2c3446; color: #fff; border-color: #3a4356; }
-  header button.pri { background: var(--acc); border-color: var(--acc); }
-  main { max-width: 900px; margin: 0 auto; padding: 16px; }
-  .intro, .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
-  .intro p { margin: 6px 0; }
-  .intro label { display: block; font-size: 13px; color: var(--muted); margin-top: 8px; }
-  input[type="text"], textarea { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; color: var(--fg); }
-  textarea { min-height: 64px; resize: vertical; }
-  h2 { font-size: 18px; margin: 22px 0 10px; }
-  .card h3 { font-size: 15px; margin: 0 0 4px; }
-  .card .id { font: 12px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
-  .card .how { color: var(--muted); font-size: 14px; margin: 4px 0 10px; }
+  [hidden] { display: none !important; }
+  html { scroll-padding-top: 84px; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--top); color: #fff; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  h1 { font-size: 16px; margin: 0; }
+  .sp { flex: 1; }
+  .bar { height: 8px; width: 140px; background: #3a4356; border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: #f08a4b; }
+  .cnt { font-size: 13px; color: #d5dae4; }
+  .acts, .filtro, .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, .btn { font: inherit; font-size: 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); padding: 7px 12px; min-height: 40px; cursor: pointer; }
+  header button { background: #2c3446; color: #fff; border-color: #4a5469; }
+  header button.pri { background: var(--acc); border-color: var(--acc); font-weight: 600; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #f08a4b; outline-offset: 2px; }
+  main { max-width: 940px; margin: 0 auto; padding: 16px; }
+  .box, .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  .box ol, .box p { margin: 6px 0; }
+  .box ol { padding-left: 22px; }
+  .campi { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+  label.f { display: block; font-size: 13px; color: var(--muted); }
+  input[type="text"], textarea, select { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; color: var(--fg); min-height: 40px; }
+  textarea { min-height: 68px; resize: vertical; }
+  .filtro button[aria-pressed="true"] { border-color: var(--acc); color: var(--acc); font-weight: 700; }
+  h2 { font-size: 19px; margin: 28px 0 4px; }
+  h2 span { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .nota { color: var(--muted); margin: 0 0 10px; }
+  .capo { display: flex; gap: 12px; align-items: flex-start; }
+  .capo h3 { font-size: 16px; margin: 0; }
+  .fatto { flex: none; display: flex; align-items: center; gap: 6px; font-size: 13px; min-height: 28px; cursor: pointer; }
+  .fatto input { width: 22px; height: 22px; accent-color: var(--ok); margin: 0; }
+  .tit { flex: 1; min-width: 0; }
+  .ess { display: inline-block; font-size: 12px; font-weight: 600; color: var(--acc); border: 1px solid currentColor; border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+  dl { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 6px 12px; margin: 10px 0 12px; }
+  dt { font-size: 13px; color: var(--muted); padding-top: 1px; }
+  dd { margin: 0; }
+  dd ol { margin: 0; padding-left: 20px; }
+  a { color: var(--acc); }
+  .seg button { font-size: 13px; min-height: 38px; }
+  .seg button[aria-pressed="true"] { font-weight: 700; }
+  .seg [data-v="ok"][aria-pressed="true"] { background: var(--okbg); border-color: var(--ok); color: var(--ok); }
+  .seg [data-v="ko"][aria-pressed="true"] { background: var(--badbg); border-color: var(--bad); color: var(--bad); }
+  .seg [data-v="na"][aria-pressed="true"] { background: var(--nabg); border-color: var(--na); color: var(--na); }
   .card.ok { border-left: 5px solid var(--ok); }
-  .card.note { border-left: 5px solid var(--warn); }
   .card.ko { border-left: 5px solid var(--bad); }
   .card.na { border-left: 5px solid var(--na); }
-  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .seg button { font-size: 13px; padding: 6px 10px; }
-  .seg button[aria-pressed="true"][data-v="ok"] { background: var(--okbg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
-  .seg button[aria-pressed="true"][data-v="note"] { background: var(--warnbg); border-color: var(--warn); color: var(--warn); font-weight: 700; }
-  .seg button[aria-pressed="true"][data-v="ko"] { background: var(--badbg); border-color: var(--bad); color: var(--bad); font-weight: 700; }
-  .seg button[aria-pressed="true"][data-v="na"] { background: var(--nabg); border-color: var(--na); color: var(--na); font-weight: 700; }
-  .row2 { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  .small { font-size: 12px; color: var(--muted); }
-  .filtro { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
-  .filtro button[aria-pressed="true"] { border-color: var(--acc); color: var(--acc); font-weight: 700; }
-  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1d2433; color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .righe { display: grid; gap: 8px; margin-top: 10px; }
+  .due { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+  .small { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); max-width: 92vw; background: var(--top); color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   #toast.on { opacity: 1; }
   #stampa { display: none; }
-  @media (min-width: 700px) { .row2 { grid-template-columns: 220px 1fr; } }
-  @media (max-width: 699px) { header { padding: 8px 12px; } header h1 { font-size: 14px; } header button { font-size: 13px; padding: 6px 9px; min-height: 36px; } .bar { width: 110px; } }
-  @media print {
-    header, main, #toast { display: none !important; }
-    #stampa { display: block; font: 11pt/1.35 system-ui, sans-serif; color: #000; }
-    #stampa h1 { font-size: 15pt; margin: 0 0 4pt; }
-    #stampa h2 { font-size: 12pt; margin: 12pt 0 4pt; }
-    #stampa table { width: 100%; border-collapse: collapse; }
-    #stampa th, #stampa td { border: 1px solid #999; padding: 3pt 5pt; text-align: left; vertical-align: top; font-size: 9.5pt; }
-    #stampa th { background: #eee; }
-    #stampa tr { page-break-inside: avoid; }
-  }
+  @media (max-width: 699px) { html { scroll-padding-top: 112px; } header { padding: 8px 12px; gap: 6px 12px; } header .sp, #b-stampa { display: none; } .bar { width: 72px; } header button { font-size: 13px; padding: 5px 10px; } dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 6px; } }
+  @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+  @media print { header, main, #toast { display: none !important; } #stampa { display: block; white-space: pre-wrap; font: 10.5pt/1.4 system-ui, sans-serif; color: #000; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>meridian 2.0 - verifiche reali</h1>
+  <h1>meridian 2.0 - prove</h1>
   <div class="bar" aria-hidden="true"><i id="bar"></i></div>
-  <span class="cnt" id="cnt"></span>
+  <span class="cnt" id="cnt" aria-live="polite"></span>
   <span class="sp"></span>
   <div class="acts">
     <button type="button" class="pri" id="b-copia">Copia il resoconto</button>
     <button type="button" id="b-scarica">Scarica il resoconto</button>
-    <button type="button" id="b-stampa">Stampa o PDF</button>
+    <button type="button" id="b-stampa">Stampa</button>
   </div>
 </header>
 <main>
-  <section class="intro">
-    <p><b>Come si usa.</b> Per ogni prova scegli l'esito, scrivi dispositivo o programma (con la versione, se la sai) e le note. Le scelte restano salvate in questo browser anche se chiudi la pagina.</p>
-    <p><b>Prima di cominciare.</b> Apri meridian, nel Portafoglio premi <b>Esempi</b> e poi <b>Carica</b> su Villetta bifamiliare, Polo scolastico, Piattaforma gestionale web e Convegno nazionale: sono i progetti delle prove.</p>
-    <p><b>Alla fine.</b> Premi <b>Copia il resoconto</b> e incolla il testo nella chat, oppure <b>Scarica il resoconto</b> (file .md da allegare) o <b>Stampa o PDF</b>. Per un problema descrivi cosa hai fatto, cosa ti aspettavi e cosa è successo; gli screenshot si allegano a parte, con il codice della prova nel nome (es. B03.png).</p>
-    <p class="small">Per passare da un dispositivo all'altro: <button type="button" id="b-esporta">Salva lo stato in un file</button> <button type="button" id="b-importa">Riprendi da un file</button> <input type="file" id="f-importa" accept=".json" hidden> <button type="button" id="b-azzera">Azzera tutto</button></p>
-    <label for="chi">Chi esegue le prove</label><input type="text" id="chi" placeholder="Nome">
-    <div class="filtro" role="group" aria-label="Mostra"><button type="button" data-f="tutte" aria-pressed="true">Tutte</button><button type="button" data-f="dafare" aria-pressed="false">Da fare</button><button type="button" data-f="problemi" aria-pressed="false">Con problemi o note</button></div>
+  <section class="box">
+    <ol>
+      <li><b>Prima di cominciare</b>: se in meridian hai dati tuoi, salvali da Amministrazione › Dati e backup › <b>Backup</b>. Poi premi <b>Ripristina demo</b>: i valori attesi delle prove si riferiscono ai dati dimostrativi, con il lessico Project management.</li>
+      <li><b>Per ogni prova</b>: apri la pagina con il collegamento in "Dove", segui i passi, confronta con "Atteso" e spunta <b>Fatto</b>. Se qualcosa non va scegli <b>Da correggere</b> e scrivi nelle note che cosa è successo.</li>
+      <li><b>Poco tempo</b>: con il filtro <b>Essenziali</b> restano le prove da fare comunque prima del rilascio.</li>
+      <li><b>Alla fine, o quando vuoi</b>: premi <b>Copia il resoconto</b> e incollalo nella chat, oppure <b>Scarica il resoconto</b> e allega il file. Se alleghi un'immagine, metti nel nome il numero della prova (es. prova-12.png).</li>
+      <li><b>Cambio di dispositivo</b>: scarica il resoconto e riaprilo qui sull'altro dispositivo con <b>Riprendi da un resoconto</b>: gli esiti si uniscono.</li>
+    </ol>
+    <div class="campi">
+      <label class="f">Chi esegue le prove<input type="text" id="chi" autocomplete="name"></label>
+      <label class="f">Dispositivo e browser abituali<input type="text" id="disp" placeholder="Es. Windows 11, Chrome"></label>
+    </div>
+    <div class="acts"><button type="button" id="b-importa">Riprendi da un resoconto</button><input type="file" id="f-importa" accept=".md,.json,.txt" hidden aria-label="File del resoconto"><button type="button" id="b-azzera">Azzera tutto</button></div>
+    <p class="small">Esiti e note restano salvati in questo browser anche se chiudi la pagina.</p>
   </section>
+  <div class="filtro" role="group" aria-label="Prove da mostrare"><button type="button" data-f="tutte">Tutte</button><button type="button" data-f="ess">Essenziali</button><button type="button" data-f="dafare">Da fare</button><button type="button" data-f="ko">Da correggere</button><button type="button" data-f="note">Con note</button></div>
   <div id="lista"></div>
+  <section id="oss"><h2>Altre osservazioni</h2><p class="nota">Tutto quello che noti fuori dalle prove: difetti, testi poco chiari, idee.</p><div id="osslista"></div><button type="button" id="b-oss">Aggiungi un'osservazione</button></section>
 </main>
-<div id="stampa"></div>
+<pre id="stampa"></pre>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 (function () {
   'use strict';
-  /* prove della scheda T-90: [codice, gruppo, titolo, dispositivo suggerito, come si fa] */
-  var GRUPPI = { A: 'Browser sui computer', B: 'Tablet', C: 'Telefono e scambio con il computer', D: 'Assistente IA', E: 'Excel', F: 'Formati di scambio', G: 'PDF e stampa', H: 'Uso senza connessione e dati' };
-  var PROVE = [
-    ['A01', 'A', 'Avvio, splash e logo', 'Windows, Chrome', 'Apri meridian: la splash compare senza lampi di colori sbagliati, poi il logo e il nome nella barra superiore.'],
-    ['A02', 'A', 'Cinque palette', 'Windows, Chrome', 'Impostazioni › Aspetto: prova le cinque palette; colori leggibili, favicon e colore del browser seguono la palette.'],
-    ['A03', 'A', 'Pannelli e finestra separata', 'Windows, Chrome', 'Nel Gantt apri Dettagli, Cronologia e Guida; agganciali a destra e in basso, fissali con la puntina; apri un pannello in finestra separata e controlla che segua la selezione.'],
-    ['A04', 'A', 'Stampa del Report mensile in PDF', 'Windows, Chrome', 'Stampe › pacchetto Report mensile di avanzamento › Scarica: il PDF si apre, con indice e pagine leggibili.'],
-    ['A05', 'A', 'Avvio, palette, pannelli, finestra separata, stampe', 'Windows, Edge', 'Le stesse prove da A01 a A04 su Edge.'],
-    ['A06', 'A', 'Avvio, palette, pannelli, finestra separata, stampe', 'Mac, Safari', 'Le stesse prove da A01 a A04 su Safari.'],
-    ['A07', 'A', 'Avvio, palette, pannelli, finestra separata, stampe', 'Firefox', 'Le stesse prove da A01 a A04 su Firefox.'],
-    ['A08', 'A', 'Lavoro di tutti i giorni sul Polo scolastico', 'computer a scelta', 'Ctrl+F per cercare un\'attività, modifica di una durata nella cella, selezione di più durate con la Somma nella barra di stato, F9, Ctrl+Z e Ctrl+Y: tutto risponde subito.'],
-    ['A09', 'A', 'Programma con una sola barra verticale', 'Windows con il mouse', 'Apri il Gantt del Polo scolastico: c\'è una sola barra di scorrimento verticale, a destra; con la rotella tabella e Gantt scorrono insieme e la pagina resta ferma.'],
-    ['A10', 'A', 'Finestra da 1.000 px con il mouse', 'Windows con il mouse', 'Stringi la finestra a circa 1.000 px: la barra laterale diventa una colonna di icone, tabella e Gantt restano affiancati, le celle si modificano come a tutto schermo e il foglio dei dettagli non compare da solo.'],
-    ['A11', 'A', 'Galleria degli esempi ed eliminazione di un progetto', 'computer a scelta', 'Portafoglio › Esempi: Carica la Villetta bifamiliare, Apri, poi torna al Portafoglio e con i tre punti della riga scegli Elimina progetto...: il pulsante Elimina si accende solo quando il codice è giusto; dopo aver ricaricato la pagina il progetto non torna.'],
-    ['B01', 'B', 'Tocco prolungato per i menu contestuali', 'iPad, Safari', 'Tieni il dito fermo su una riga o una barra del Gantt: dopo mezzo secondo si apre il menu contestuale.'],
-    ['B02', 'B', 'Gesti con il dito nel Gantt', 'iPad, Safari', 'Tieni premuto e poi muovi una barra (sposta), trascina il bordo destro (durata), muovi subito il dito (scorrimento senza modifiche).'],
-    ['B03', 'B', 'Tabella e foglio dei Dettagli', 'iPad, Safari', 'Tocco su una cella = cella attiva, doppio tocco = modifica; il pannello Dettagli compare come foglio dal basso e si chiude trascinandolo giù.'],
-    ['B04', 'B', 'Modulo da campo con foto', 'iPad, Safari', 'Avanzamento › Modulo da campo: compila una scheda, aggiungi una foto dalla fotocamera, Controlla e invia.'],
-    ['B05', 'B', 'App installata', 'iPad, Safari', 'Condividi › Aggiungi a schermata Home; apri l\'app dall\'icona: si apre a tutto schermo con logo e splash.'],
-    ['C01', 'C', 'Quattro schede del telefono', 'telefono', 'Sintesi, Programma, Avanzamento, Altro: testi leggibili, niente esce dallo schermo, pulsanti comodi da toccare.'],
-    ['C02', 'C', 'Programma: Focus, ricerca e Gantt in orizzontale', 'telefono', 'Scegli un Focus, cerca A1030 (sul progetto dimostrativo), apri i dettagli; ruota il telefono: Gantt semplificato, scala con due dita.'],
-    ['C03', 'C', 'Aggiornamento da campo senza rete', 'telefono', 'In modalità aereo aggiorna un\'attività e premi Invia: "1 in coda"; riattiva la rete: la coda si svuota.'],
-    ['C04', 'C', 'Approvazione dalla campanella', 'telefono', 'Campanella in alto: approva un inserimento da campo; l\'attività risulta aggiornata.'],
-    ['C05', 'C', 'Report mensile in PDF dal telefono', 'telefono', 'Altro › Crea il report mensile: il PDF si scarica e si apre.'],
-    ['C06', 'C', 'Dal computer al telefono', 'computer e telefono', 'Sul computer Avanzamento › Modulo da campo › Prepara per il telefono; manda il file al telefono; sul telefono Altro › Ricevi progetto: messaggio con codice, data date e numero di attività.'],
-    ['C07', 'C', 'Dal telefono al computer', 'telefono e computer', 'Sul telefono aggiorna un\'attività, poi Altro › Invia avanzamento (condividi o scarica il file); sul computer Scambio dati › Importa: anteprima con Prima, Dopo, Esito; Importa, Approva, F9.'],
-    ['C08', 'C', 'Splash e logo', 'telefono e tablet', 'All\'avvio splash e logo corretti, anche con l\'app installata.'],
-    ['D01', 'D', 'Aggiornare l\'avanzamento da appunti', 'assistente a scelta', 'Scambio dati › Assistente IA › prompt "Aggiornare l\'avanzamento da appunti": copia prompt e dati, aggiungi due righe di appunti, riporta la risposta. Si reimporta senza correzioni a mano? I dubbi sono sensati? Incolla anche la risposta nelle note o allegala.'],
-    ['D02', 'D', 'Creare un programma', 'assistente a scelta', 'Prompt per creare un programma da una descrizione: la risposta si importa e il programma ha attività e legami sensati.'],
-    ['D03', 'D', 'Relazione', 'assistente a scelta', 'Prompt della relazione: i numeri della relazione (fine, SPI, CPI, costi) coincidono con quelli dell\'app.'],
-    ['E01', 'E', 'Esportazioni aperte in Excel', 'Excel', 'Apri tutte le esportazioni Excel (vista attività, modello completo, prezzi, costi, stampe con xlsx): numeri sommabili, date riconosciute come date.'],
-    ['E02', 'E', 'Elenco prezzi esportato e reimportato', 'Excel', 'Esporta l\'elenco prezzi, cambia un prezzo in Excel, reincollalo: la voce si aggiorna.'],
-    ['E03', 'E', 'Da meridian a Excel', 'Excel', 'Copia un intervallo di celle e un risultato della barra di stato e incollali in Excel: numeri e date corretti.'],
-    ['E04', 'E', 'Da Excel a meridian', 'Excel', 'Copia celle da Excel e incollale nella tabella del Gantt: i valori entrano nelle celle giuste.'],
-    ['F01', 'F', 'XER esportato e aperto', 'programma che legge XER', 'Scambio dati › XER: il file si apre nel programma, con date, legami e durate come in meridian.'],
-    ['F02', 'F', 'PMXML esportato e aperto', 'programma che legge PMXML', 'Scambio dati › PMXML: il file si apre nel programma.'],
-    ['F03', 'F', 'MSPDI esportato e aperto', 'programma che legge MSPDI', 'Scambio dati › MSPDI (XML): il file si apre nel programma, con calendari e attività.'],
-    ['F04', 'F', 'XER e MSPDI di altri programmi importati', 'meridian', 'Importa in meridian un file XER e uno MSPDI creati da altri programmi: il progetto si apre e si schedula.'],
-    ['G01', 'G', 'Report mensile stampato in A4', 'stampante', 'Stampa su carta il Report mensile: margini, testi e tabelle leggibili.'],
-    ['G02', 'G', 'Gantt stampato in A3', 'stampante', 'Stampe › Gantt in A3 orizzontale su carta.'],
-    ['G03', 'G', 'PDF con i dati reimportato su un altro computer', 'due computer', 'Stampa con "Includi i dati del progetto", porta il PDF su un altro computer, Scambio dati › Importa: stessa fine e stessi totali.'],
-    ['H01', 'H', 'Uso senza connessione dell\'app installata', 'computer', 'Installa l\'app (Installa nel browser), chiudi la rete, riaprila: funziona, compresi PDF e caratteri.'],
-    ['H02', 'H', 'Versione portable', 'computer', 'Estrai lo zip in una cartella e apri index.html senza connessione: si apre e funziona.'],
-    ['H03', 'H', 'Database reale della 1.0', 'computer', 'Amministrazione › Ripristina un backup JSON della 1.0: si apre migrato; fine del progetto, SPI, CPI e costi uguali a prima (scrivi i valori prima e dopo nelle note).'],
-    ['H04', 'H', 'Due utenti sullo stesso computer', 'computer', 'Cambia utente: palette, disposizione dei pannelli e preferenze restano separate per ognuno.']
+  /* prove: t titolo, d dove, h pagina dell'app da aprire, p passi, a cosa deve succedere, e essenziale, m con cosa si prova, v codice della prima versione di questa pagina */
+  var PARTI = [
+    { nome: 'Avvio, aspetto e navigazione', nota: 'Al computer, con i dati dimostrativi appena ripristinati.', prove: [
+      { e: 1, v: 'A01', t: 'Avvio, splash e logo', d: 'Apertura dell\'app', h: 'portafoglio', p: ['Chiudi la scheda di meridian e riaprila.', 'Guarda la schermata di avvio e poi la barra superiore.'], a: 'La splash compare senza lampi di colori sbagliati e si chiude da sola; in alto a sinistra ci sono il logo e il nome meridian by **nautargo**.' },
+      { e: 1, v: 'A02', t: 'Cinque palette', d: 'Impostazioni › Aspetto', h: 'impostazioni/aspetto', p: ['Nel riquadro **Palette** premi una dopo l\'altra le cinque schede: **Meridiana**, **Terracotta**, **Petrolio**, **Cantiere**, **Indaco**.', 'Per ognuna apri anche Programma › Gantt e Controllo › Earned Value.', 'Torna alla palette che preferisci.'], a: 'I colori cambiano subito e i testi restano leggibili; l\'icona nella scheda del browser segue la palette.' },
+      { t: 'Barra laterale: apri, comprimi, menu', d: 'Barra laterale', h: 'portafoglio', p: ['Apri e chiudi le voci con la freccia (Programma, Controllo, Struttura).', 'Premi **Comprimi** in basso, oppure Ctrl+B.', 'Con la barra a icone premi l\'icona di Controllo e scegli una pagina dal menu.', 'Premi di nuovo Ctrl+B.'], a: 'La barra passa da intera a icone e torna com\'era; ogni pagina si raggiunge in tutti e due i modi e la voce attiva è evidenziata.' },
+      { t: 'Preferiti', d: 'Barra laterale', h: 'controllo/ev', p: ['Fai clic destro sulla voce **Controllo** e scegli **Aggiungi ai Preferiti**.', 'Ricarica la pagina.', 'Toglila dai Preferiti con lo stesso menu.'], a: 'La voce compare nel riquadro Preferiti, resta dopo il ricaricamento e si toglie.' },
+      { e: 1, t: 'Ricerca unica', d: 'Barra superiore, campo Cerca', h: 'programma/gantt', p: ['Premi Ctrl+F e scrivi impianti.', 'Scorri i risultati con le frecce e premi Invio su un\'attività.', 'Riapri la ricerca e scrivi soglie, poi scegli la pagina.'], a: 'La ricerca trova attività, pagine e comandi anche senza accenti; Invio porta all\'attività selezionata o alla pagina giusta.' },
+      { t: 'Vai a, Trova e sostituisci', d: 'Programma › Gantt', h: 'programma/gantt', p: ['Premi Ctrl+G, scrivi A1070 e premi **Vai**.', 'Premi Ctrl+H, in **Trova** scrivi Fondazioni e in **Sostituisci con** Opere di fondazione.', 'Premi **Anteprima**, controlla l\'elenco, poi **Sostituisci**.', 'Annulla con Ctrl+Z.'], a: 'Il Gantt va su A1070; l\'anteprima mostra prima e dopo; dopo Ctrl+Z il nome torna Fondazioni.' },
+      { t: 'Indietro e Avanti', d: 'Frecce sopra il titolo della pagina', h: 'programma/gantt', p: ['Nel Gantt fai clic sulla riga di A1020.', 'Apri Controllo › Earned Value.', 'Premi la freccia Indietro, poi quella Avanti (oppure Alt+← e Alt+→).'], a: 'Si torna al Gantt con A1020 ancora selezionata, poi di nuovo a Earned Value.' },
+      { e: 1, t: 'Annulla, Ripeti e Cronologia', d: 'Barra superiore', h: 'programma/gantt', p: ['Cambia il nome di due attività nella tabella.', 'Premi Ctrl+Z due volte, poi Ctrl+Y due volte.', 'Premi Ctrl+Maiusc+H: si apre la Cronologia.', 'Sulla prima delle due modifiche premi **Annulla fino a qui**.'], a: 'Ogni pressione toglie o rimette una modifica sola e il suggerimento ne dice il nome; la Cronologia le elenca con utente e ora e le annulla fino al punto scelto.' },
+      { e: 1, v: 'A03', t: 'Pannelli e finestra separata', d: 'Programma › Gantt', h: 'programma/gantt', p: ['Fai doppio clic sul nome di un\'attività: si apre il pannello **Dettagli**.', 'Spostalo in basso, poi di nuovo a destra, e cambia la sua larghezza dal bordo.', 'In Impostazioni › Interfaccia premi **Apri il pannello dettagli**: si apre in una finestra separata.', 'Seleziona altre attività nella finestra principale.'], a: 'Il pannello ricorda posizione e misure; la finestra separata segue l\'attività selezionata.' },
+      { t: 'Guida, icone i e F1', d: 'Tutte le pagine', h: 'controllo/ev', p: ['Premi la **i** accanto a un indice.', 'Apri l\'approfondimento dal riquadro.', 'Premi F1.', 'Apri la voce **Guida** in fondo alla barra laterale.'], a: 'Il riquadro dà una spiegazione breve e corretta; l\'approfondimento e F1 si aprono sul paragrafo giusto della guida.' },
+      { t: 'Scorciatoie personali', d: 'Impostazioni › Scorciatoie', h: 'impostazioni/scorciatoie', p: ['Premi la combinazione accanto a **Vai alla Data date** e scegline un\'altra.', 'Provala nel Gantt.', 'Premi **Ripristina predefinite** e conferma.'], a: 'La nuova combinazione funziona subito; se è già usata compare un avviso; il ripristino rimette quelle di partenza.' },
+      { v: 'A10', t: 'Finestra da 1.000 px con il mouse', d: 'Programma › Gantt', h: 'programma/gantt', p: ['Stringi la finestra del browser a circa 1.000 px.', 'Modifica una durata nella tabella.', 'Riallarga la finestra.'], a: 'La barra laterale diventa una colonna di icone, tabella e Gantt restano affiancati, le celle si modificano come a tutto schermo e il foglio dei dettagli non compare da solo.', m: 'Computer con il mouse' }
+    ] },
+    { nome: 'Lessico', nota: 'Le frasi con il lessico Costruzioni sono state riscritte da poco: leggile con attenzione.', prove: [
+      { e: 1, t: 'Lessico Costruzioni: barra superiore', d: 'Impostazioni › Lessico', h: 'impostazioni/lessico', p: ['In **Lessico del progetto** scegli **Costruzioni**.', 'Leggi la riga sotto il codice del progetto, in alto.', 'Ferma il puntatore sulla riga.'], a: 'La riga è "Agg. 31/10/26 - Rif. ED-A_BL01", intera; il suggerimento riporta il testo completo.' },
+      { e: 1, t: 'Lessico Costruzioni: Earned Value', d: 'Controllo › Earned Value', h: 'controllo/ev', p: ['Leggi i riquadri degli indici.', 'Guarda le etichette nel grafico **Curve cumulate**, a fine curva e alla data di aggiornamento.', 'Leggi il riquadro **Dove siamo** e **Tempo e costo**.'], a: 'Nessuna scritta tagliata o sovrapposta; le etichette lunghe vanno su due righe; la pagina non scorre di lato.' },
+      { t: 'Lessico Costruzioni: frasi delle altre pagine', d: 'Controllo e Costi e ricavi', h: 'controllo/risultato', p: ['Apri Risultato di commessa, Programma di riferimento, Criticità e rischi, Soglie.', 'Apri Costi e ricavi: Sintesi, Ricavi e SIL, Cash flow.', 'Leggi testi di aiuto, titoli e messaggi; premi qualche icona **i**.'], a: 'Nessuna frase con l\'articolo o l\'aggettivo sbagliato. Se ne trovi una copiala nelle note.' },
+      { t: 'Parola personale e ritorno al lessico di partenza', d: 'Impostazioni › Lessico', h: 'impostazioni/lessico', p: ['Nel riquadro **Termini** scrivi una tua parola nella colonna **Personalizzata**.', 'Controlla che compaia nell\'app.', 'Premi **Ripristina tutto** e conferma.', 'Rimetti il lessico **Project management**.'], a: 'La parola scelta sostituisce quella del lessico ovunque; il ripristino la toglie.' }
+    ] },
+    { nome: 'Portafoglio, esempi e progetti', nota: '', prove: [
+      { e: 1, t: 'Numeri del Portafoglio', d: 'Portafoglio', h: 'portafoglio', p: ['Leggi i riquadri in alto e la tabella **Programmi correnti**.', 'Premi il numero sotto Peggior scostamento fine.'], a: 'Tre progetti correnti, peggior scostamento -10 g su Edificio A, 5 issue da chiudere; il numero apre l\'elenco che lo genera.' },
+      { e: 1, v: 'A11', t: 'Galleria degli esempi ed eliminazione di un progetto', d: 'Portafoglio', h: 'portafoglio', p: ['Premi **Esempi**, poi **Carica** su **Villetta bifamiliare** e **Apri**.', 'Torna al Portafoglio, premi i tre punti in fondo alla riga della villetta e scegli **Elimina progetto...**.', 'Scrivi prima un codice sbagliato, poi quello giusto, e premi **Elimina**.', 'Ricarica la pagina.'], a: 'La villetta si apre nel Gantt; il pulsante Elimina si accende solo con il codice giusto; dopo il ricaricamento il progetto non torna e gli altri ci sono ancora.' },
+      { e: 1, t: 'Nuovo progetto', d: 'Portafoglio', h: 'portafoglio', p: ['Premi **Nuovo nodo EPS**, scrivi codice e nome di un lavoro di prova e premi **Crea**.', 'Premi **Nuovo progetto**, scegli il lavoro, scrivi codice, nome e **Inizio previsto**, scegli il calendario.', 'Premi **Crea progetto**.'], a: 'Il progetto nasce nel nodo CURR del lavoro e si può aprire e modificare subito.' },
+      { t: 'Cambio di progetto dalla barra in alto', d: 'Barra superiore', h: 'portafoglio', p: ['Premi il codice del progetto in alto.', 'Scegli PK-B_2026-10-31, poi ED-A_BL01.', 'Con ED-A_BL01 aperta prova a cambiare una durata.', 'Torna su ED-A_2026-10-31.'], a: 'Con ED-A_BL01 la pillola in alto dice Sola lettura e spiega il motivo; la modifica non passa e viene proposto il programma corrente.' },
+      { t: 'Copia di simulazione', d: 'Portafoglio, riquadro Copie e scenari', h: 'portafoglio', p: ['Premi **Nuova copia di simulazione**, completa il nome e premi **Conferma**.', 'Cambia una durata nella copia e premi F9.', 'Riapri ED-A_2026-10-31.'], a: 'La copia sta nel nodo BKG; il programma corrente non è cambiato.' }
+    ] },
+    { nome: 'Struttura', nota: '', prove: [
+      { t: 'WBS', d: 'Struttura › Progetto e WBS', h: 'struttura/wbs', p: ['Premi il codice di un nodo, poi **Aggiungi nodo**.', 'Scrivi nome e codice breve.', 'Spostalo con le frecce accanto alla WBS.', 'Annulla con Ctrl+Z.'], a: 'Il nodo nasce sotto quello scelto, si sposta di livello e di posizione, e Ctrl+Z riporta tutto com\'era.' },
+      { t: 'Calendari', d: 'Struttura › Calendari', h: 'struttura/calendari', p: ['Scegli 5x8 Italia 2026-27 e premi **Nuovo da questo**.', 'Rendi non lavorativo un giorno del mese con un clic.', 'Aggiungi un periodo con **Aggiungi periodo non lavorativo**.'], a: 'La copia tiene festività e ore; i giorni scelti cambiano colore e il calendario di partenza resta intatto.' },
+      { t: 'Risorse e codici', d: 'Struttura › Risorse e ruoli', h: 'struttura/risorse', p: ['Premi **Aggiungi risorsa** e compila codice, nome, UM e prezzo.', 'Apri Struttura › Codici e campi, premi **Aggiungi tipo di codice** e aggiungi due valori.'], a: 'I campi si leggono interi, i numeri hanno la virgola e due decimali, la risorsa e il codice sono disponibili nelle attività.' },
+      { t: 'Curva personalizzata', d: 'Struttura › Curve e conti', h: 'struttura/curve', p: ['Premi **Aggiungi curva personalizzata**.', 'Scegli una forma e trascina due cerchi della linea.', 'Scrivi a mano la percentuale di un mese.', 'Premi **Applica**.'], a: 'La tabella segue i cursori in tempo reale, il totale resta 100,00% e la curva compare nell\'elenco.' },
+      { t: 'Elenco prezzi', d: 'Struttura › Elenco prezzi', h: 'struttura/prezzi', p: ['Premi **Aggiungi voce** e compila descrizione, UM e prezzo.', 'Premi **Incolla da Excel** e incolla qualche riga copiata da un foglio.', 'Controlla l\'abbinamento e premi **Applica**.'], a: 'Prima di applicare si legge quante righe sono valide, nuove o con errori; dopo, le voci sono nell\'elenco.' }
+    ] },
+    { nome: 'Programma', nota: 'Per tornare al punto di partenza dopo ogni prova usa Ctrl+Z.', prove: [
+      { e: 1, v: 'A09', t: 'Una sola barra verticale', d: 'Programma › Gantt', h: 'programma/gantt', p: ['Apri il Polo scolastico (Portafoglio › **Esempi**, **Carica**, **Apri**).', 'Scorri con la rotella sulla tabella, poi sul Gantt.', 'Trascina la barra di scorrimento a destra.'], a: 'C\'è una sola barra verticale; tabella e Gantt scorrono insieme e la pagina resta ferma.', m: 'Computer con il mouse' },
+      { e: 1, t: 'Modifica nelle celle', d: 'Programma › Gantt, tabella', h: 'programma/gantt', p: ['Fai clic sulla **Dur.** di A1025, scrivi un numero e premi Invio.', 'Prova anche F2, Tab, Maiusc+Tab ed Esc.', 'Scrivi una data nella colonna Inizio di un\'attività non iniziata.', 'Premi F9.'], a: 'Il valore entra senza finestre di conferma, il cursore si sposta come in un foglio di calcolo, Esc annulla la cella; la data crea il vincolo "Inizio non prima del".' },
+      { e: 1, t: 'Inserimento rapido di attività', d: 'Programma › Gantt, tabella', h: 'programma/gantt', p: ['Passa sull\'intestazione di un gruppo e premi **+**.', 'Scrivi il nome, Tab, la durata, Invio.', 'Inseriscine altre due di seguito, poi Esc.'], a: 'Le attività nascono in fondo al gruppo giusto e il cursore resta pronto per la successiva.' },
+      { t: 'Intervalli di celle e barra di stato', d: 'Programma › Gantt, barra in basso', h: 'programma/gantt', p: ['Seleziona le **Dur.** di A1020, A1025 e A1030.', 'Leggi la barra di stato in basso.', 'Seleziona invece le tre celle Inizio.', 'Premi **fx**, scrivi A-B e leggi il risultato.'], a: 'Con le durate del dimostrativo: Conteggio 3, Somma 186 g, Media 62,00, Min 15 g, Max 131 g. Con le date: prima, ultima, giorni di calendario e lavorativi.' },
+      { t: 'Più attività insieme', d: 'Programma › Gantt, tabella', h: 'programma/gantt', p: ['Fai clic sull\'ID di un\'attività e Ctrl+clic su altre due.', 'Nella barra della selezione premi **Collega in sequenza**.', 'Annulla con Ctrl+Z.', 'Riselezionale e prova **Imposta WBS**.'], a: 'Compare "3 selezionate" con i comandi; ogni comando vale per tutte e si annulla con un solo Ctrl+Z.' },
+      { e: 1, t: 'Gesti sulle barre', d: 'Programma › Gantt, disegno', h: 'programma/gantt', p: ['Trascina la barra di A1050 sulla barra di A1065: nasce un legame.', 'Trascina lungo la riga la barra di un\'attività non iniziata.', 'Trascina il bordo destro di una barra.', 'Annulla i tre gesti con Ctrl+Z.'], a: 'Mentre trascini un riquadro spiega l\'effetto; al rilascio nasce il legame, il vincolo o la nuova durata; niente cambia se premi Esc prima di rilasciare.' },
+      { t: 'Menu con il clic destro', d: 'Programma › Gantt', h: 'programma/gantt', p: ['Fai clic destro su una barra, su una linea di legame, su un\'area vuota, sulla scala del tempo e sull\'intestazione di una colonna.', 'Prova una voce per ogni menu.'], a: 'Ogni menu ha le voci adatte al punto in cui si apre, sta tutto nello schermo e la voce scelta fa quello che dice.' },
+      { t: 'Colonne, ordine e filtri', d: 'Programma › Gantt', h: 'programma/gantt', p: ['Premi **Visualizza**, poi **Colonne...**: aggiungi Predecessori e premi **Applica**.', 'Trascina un\'intestazione in un\'altra posizione e allarga una colonna.', 'Clic destro su un\'intestazione, **Filtra per valore...**.', 'Ricarica la pagina.'], a: 'Colonne, larghezze e filtro si applicano subito e sono ricordati dopo il ricaricamento; accanto al Focus compaiono Salva e Ripristina.' },
+      { t: 'Focus', d: 'Programma › Gantt, selettore Focus', h: 'programma/gantt', p: ['Scegli il Focus **Percorso critico**.', 'Cambia una colonna e premi **Salva**: dai un nome e un colore.', 'Torna a **Programma completo**, poi richiama il tuo Focus.'], a: 'Ogni Focus mostra le attività giuste e ricorda colonne, filtro e raggruppamento.' },
+      { e: 1, t: 'Schedulazione con F9', d: 'Barra superiore, Schedula', h: 'programma/gantt', p: ['Cambia la durata di A1030 da 131 a 141.', 'Guarda la scritta Da ricalcolare in alto.', 'Premi F9 e leggi l\'avviso.', 'Premi la freccia accanto a **Schedula** e leggi il log.'], a: 'Prima di F9 compare Da ricalcolare; dopo F9 l\'avviso dà la nuova fine e la differenza in giorni, e barre e percorso critico si aggiornano.' },
+      { t: 'Anteprima delle modifiche', d: 'Programma › Schedulazione', h: 'programma/schedulazione', p: ['Premi **Apri un\'anteprima**.', 'Cambia una durata.', 'Premi **Vedi cosa cambia**.', 'Premi **Annulla** e poi **Annulla anteprima**.'], a: 'La fascia in alto dice quante attività si spostano e come cambia la fine; annullando, il programma confermato resta com\'era.' },
+      { t: 'Traccia e Leve', d: 'Programma › Gantt', h: 'programma/gantt', p: ['Seleziona A1070 e premi **Traccia** (o il tasto T).', 'Premi **Leve** e leggi la tabella.', 'Premi di nuovo **Traccia**.'], a: 'Si evidenziano le attività prima e dopo A1070; le Leve dicono in parole dove si recupera tempo; alla fine il Gantt torna normale.' },
+      { t: 'Reticolo', d: 'Programma › Reticolo', h: 'programma/reticolo', p: ['In **Mostra** scegli **Catena della selezione** con A1030 selezionata.', 'Ingrandisci con la rotella e sposta la vista.', 'Clic destro su un nodo.'], a: 'I nodi si leggono, i legami arrivano al nodo giusto e il menu ha le stesse voci del Gantt.' },
+      { t: 'Sospensione e Dividi', d: 'Programma › Gantt, pannello Dettagli, scheda Stato', h: 'programma/gantt', p: ['Apri i dettagli di A1020 (iniziata).', 'In **Sospensione e ripresa** scrivi le due date e premi F9.', 'Annulla, poi prova **Dividi attività**.'], a: 'La barra si interrompe tra le due date; Dividi crea due attività e spiega prima che cosa succede ai numeri.' },
+      { t: 'Controlli di qualità', d: 'Programma › Schedulazione', h: 'programma/schedulazione', p: ['Scorri fino a **Controlli di qualità del programma**.', 'Su un controllo non superato premi **Vedi**.', 'Premi il codice di un\'attività.'], a: 'Per ogni controllo si leggono soglia, valore ed esito; il codice apre l\'attività nel Gantt.' },
+      { e: 1, v: 'A08', t: 'Lavoro di tutti i giorni su un progetto grande', d: 'Programma › Gantt, Polo scolastico', h: 'programma/gantt', p: ['Apri il Polo scolastico (800 attività).', 'Cerca un\'attività con Ctrl+F e cambia una durata.', 'Premi F9, poi Ctrl+Z e Ctrl+Y.', 'Scorri veloce dall\'inizio alla fine.'], a: 'Tutto risponde subito, senza attese né righe vuote mentre scorri.' }
+    ] },
+    { nome: 'Avanzamento', nota: 'Prima di questo gruppo ripristina i dati dimostrativi, così i valori coincidono.', prove: [
+      { e: 1, t: 'Ciclo del mese completo', d: 'Avanzamento › Ciclo del mese', h: 'avanzamento/ciclo', p: ['Passo 1: premi **Crea copia**.', 'Passo 2: scrivi 30/11/26 e premi **Imposta**.', 'Passo 3: aggiorna due attività in Inserimento e approvazioni, poi **Dati completi, avanti**.', 'Passo 4: premi F9 e poi **Schedulato, avanti**.', 'Passo 5: premi **Storicizza** e conferma.', 'Passo 6: premi **Apri Controllo**.'], a: 'Ogni passo si segna come fatto e porta al successivo; alla fine Controllo mostra gli indici alla nuova data.' },
+      { e: 1, t: 'Inserimento dell\'avanzamento', d: 'Avanzamento › Inserimento e approvazioni', h: 'avanzamento/inserimento', p: ['Spunta **Iniziata** su un\'attività e correggi la data.', 'Scrivi la **% fisica** e la durata rimanente.', 'Scrivi apposta una data di inizio oltre la data di aggiornamento.', 'Correggi e premi F9.'], a: 'La colonna **Verifica** dice Coerente oppure spiega l\'errore; dopo F9 le barre nel Gantt mostrano la parte fatta.' },
+      { t: 'Modulo da campo e approvazione', d: 'Avanzamento › Modulo da campo', h: 'avanzamento/campo', p: ['Compila la scheda di A1025 con data, percentuale e una foto.', 'Premi **Controlla e invia**, poi **Confermo e invio**.', 'Apri la campanella in alto e premi **Approva**.', 'Invia un altro inserimento e questa volta premi **Respingi** con un motivo.'], a: 'L\'inserimento compare nella campanella con i valori prima e dopo; approvato, aggiorna l\'attività; respinto, non cambia nulla e resta il motivo.' },
+      { t: 'Proposta di modifica', d: 'Avanzamento › Modulo da campo', h: 'avanzamento/campo', p: ['Su un\'attività premi **Proponi modifica** e scegli Durata.', 'Scrivi durata e descrizione e premi **Invia proposta**.', 'Approvala in Avanzamento › Inserimento e approvazioni e premi F9.'], a: 'La proposta si legge con autore e testo; dopo l\'approvazione la durata cambia.' }
+    ] },
+    { nome: 'Controllo', nota: 'Valori riferiti ai dati dimostrativi appena ripristinati.', prove: [
+      { e: 1, t: 'Indici di Earned Value', d: 'Controllo › Earned Value', h: 'controllo/ev', p: ['Leggi i dodici riquadri.', 'Confronta con i valori attesi.', 'Guarda le curve e il riquadro **Dove siamo**.'], a: 'PV 1.200,00 k€, EV 960,00 k€, AC 1.104,00 k€, SPI 0,80, CPI 0,87, EAC 5.520,00 k€; la casella segnata è "ritardo, sopra budget"; le etichette alla data date sono in colonna e non coprono le curve.' },
+      { t: 'Salvare e assegnare una baseline', d: 'Controllo › Baseline', h: 'controllo/baseline', p: ['Premi **Salva Baseline**, scrivi un motivo e premi **Salva**.', 'Nella tabella dei ruoli assegna la copia al ruolo Primaria.', 'Leggi **Scostamenti sulla fine**.'], a: 'Un messaggio conferma "copia salvata nel nodo BASE"; il ruolo si aggiorna; A1015 risulta in ritardo di 37 g.' },
+      { t: 'Confronto tra due programmi', d: 'Controllo › Earned Value, riquadro Confronti', h: 'controllo/ev', p: ['Premi **Programma contro programma**.', 'In A scegli ED-A_2026-09-30, in B ED-A_2026-10-31.', 'Premi **Excel**.', 'Prova anche **Periodo contro periodo**.'], a: 'La tabella mostra le differenze attività per attività; il file Excel contiene gli stessi valori.' },
+      { t: 'Soglie', d: 'Controllo › Soglie', h: 'controllo/soglie', p: ['Premi **Aggiungi soglia** e compila la riga.', 'Premi **Monitora ora**.', 'Apri Issue e rischi.'], a: 'Il messaggio dice quante soglie sono superate e quante voci nuove sono nate; premendo due volte non si creano doppioni.' },
+      { e: 1, t: 'Issue e rischi', d: 'Controllo › Issue e rischi', h: 'controllo/issue-rischi', p: ['Apri la matita di R-03 e spunta **Acceso**: 15 giorni, attività A1015, 30000 €, probabilità 70.', 'Premi **Salva**.', 'Crea un nuovo issue, poi clic destro: **Chiudi**, e nel filtro Chiusi **Riapri**.', 'Eliminalo e premi **Annulla** nel messaggio.'], a: 'Il valore atteso di R-03 è 21.000,00 € e si somma nella riserva per rischi; chiudi, riapri, elimina e annulla funzionano.' },
+      { t: 'Anteprima dei tempi con i rischi', d: 'Controllo › Risultato del progetto', h: 'controllo/risultato', p: ['Con R-03 acceso premi **Anteprima tempi con rischi accesi**.', 'Leggi fine, scostamento e attività spostate.', 'Premi **Crea progetto di studio** e aprilo dal messaggio.'], a: 'Fine di oggi 14/10/27, con rischi 29/10/27, +11 g; il progetto di studio ha la fascia che dice che non è il programma corrente.' },
+      { e: 1, t: 'Risultato del progetto', d: 'Controllo › Risultato del progetto', h: 'controllo/risultato', p: ['Confronta budget iniziale e previsione nel **Prospetto**.', 'Premi un numero sottolineato.', 'Premi **Esporta in Excel**.'], a: 'Senza rischi accesi: ricavi 5.332.000,00, costi 5.519.999,78, risultato -187.999,78 (-3,53%); il numero apre l\'elenco che lo genera.' }
+    ] },
+    { nome: 'Costi, ricavi e risorse', nota: '', prove: [
+      { e: 1, t: 'Righe di costo e di ricavo', d: 'Programma › Gantt, pannello Dettagli, scheda Costi e ricavi', h: 'programma/gantt', p: ['Apri i dettagli di A1020, scheda **Costi e ricavi**.', 'Premi **Riga di costo**: quantità 200, costo unitario 15.', 'Premi **Riga di ricavo** e scegli una voce dell\'elenco prezzi.', 'Apri Costi e ricavi › Sintesi.'], a: 'L\'importo si calcola da solo (3.000,00 €); la sintesi tiene conto delle nuove righe.' },
+      { t: 'Ricavi e SIL', d: 'Costi e ricavi › Ricavi e SIL', h: 'costi/ricavi', p: ['Leggi i quattro riquadri.', 'Passa da **Per voce** a **Per WBS**.', 'Leggi la tabella per periodo.'], a: 'Con i dati dimostrativi, a ottobre 2026: 1.066.400,04 prodotti contro 1.332.999,54 programmati, scostamento -266.599,49.' },
+      { t: 'Curve economiche e Cash flow', d: 'Costi e ricavi › Curve economiche', h: 'costi/curve', p: ['Leggi le etichette sulle curve.', 'Apri Cash flow e leggi grafico e tabella.', 'Cambia **Giorni di pagamento** in Struttura › Progetto e WBS e ricontrolla.'], a: 'Nessuna etichetta tagliata o coperta; cambiando i giorni di pagamento le entrate si spostano.' },
+      { t: 'Varianti', d: 'Costi e ricavi › Contratto e varianti', h: 'costi/contratto', p: ['Premi **Aggiungi variante o extra** e compila descrizione e importo.', 'Porta lo stato su **Approvata**.', 'Guarda Controllo › Risultato del progetto.'], a: 'I ricavi totali cambiano solo quando la variante è approvata.' },
+      { t: 'Carichi e sovrallocazioni', d: 'Risorse › Profilo di utilizzo', h: 'risorse/profilo', p: ['Scegli Squadra carpentieri.', 'Premi il numero nella colonna **Eccesso** di Nov 26.', 'In **Come risolvere** premi **Simula** su una proposta.', 'Annulla l\'anteprima.'], a: 'A Nov 26: 1.832 h contro 1.680 h disponibili, eccesso 152 h; la simulazione mostra l\'effetto senza toccare il programma.' }
+    ] },
+    { nome: 'Stampe, scambio dati e amministrazione', nota: '', prove: [
+      { e: 1, v: 'A04', t: 'Report mensile in PDF', d: 'Stampe', h: 'stampe', p: ['Nel riquadro **Pacchetti** premi **Report mensile di avanzamento**.', 'Premi **Anteprima** e sfoglia le pagine.', 'Premi **Scarica** e apri il file.'], a: 'Il PDF si apre con indice, intestazioni e pagine leggibili, senza tabelle o grafici tagliati.' },
+      { t: 'Stampa su misura e modello di pagina', d: 'Stampe', h: 'stampe', p: ['Spunta **Gantt** e un altro elemento, cambia l\'ordine e i titoli.', 'Premi **Modifica modello**, metti un logo e salva.', 'Prova **File separati**.'], a: 'Ordine, titoli e logo si ritrovano nel PDF; con File separati si scarica uno zip con un PDF per elemento.' },
+      { t: 'PDF con i dati, riaperto in meridian', d: 'Stampe e Scambio dati › Importa', h: 'stampe', p: ['Spunta **Includi i dati del progetto per reimportarlo** e premi **Scarica**.', 'Apri Scambio dati › Importa e trascina il PDF nel riquadro.'], a: 'La finestra dice quante attività sono entrate e la fine prevista, uguali al progetto di partenza.' },
+      { e: 1, t: 'Esporta e reimporta un progetto', d: 'Scambio dati › Esporta', h: 'scambio/export', p: ['Nel riquadro **Progetto meridian** premi **JSON**.', 'Apri Scambio dati › Importa e trascina il file.', 'Prova anche l\'esportazione XER e reimportala come nuovo progetto.'], a: 'Il progetto torna con le stesse attività e la stessa fine; per XER una finestra elenca che cosa il formato non può contenere.' },
+      { e: 1, t: 'Backup e ripristino', d: 'Amministrazione › Dati e backup', h: 'amministrazione/dati', p: ['Premi **Backup** e conserva il file.', 'Cambia qualcosa nel programma.', 'Premi **Ripristina**, scegli il file e conferma.'], a: 'La finestra dice quanti progetti contiene il file; dopo il ripristino la modifica non c\'è più.' },
+      { t: 'Ruoli e permessi', d: 'Amministrazione › Utenti e permessi', h: 'amministrazione/utenti', p: ['Premi **Aggiungi utente**, dai un nome e lascia Sola lettura.', 'Premi **Usa** sulla sua riga e prova a cambiare una durata.', 'Torna al tuo utente dal menu in alto a destra.'], a: 'Con Sola lettura la pillola in alto spiega perché non si modifica; tornando amministratore si modifica di nuovo.' },
+      { v: 'H04', t: 'Due utenti sullo stesso computer', d: 'Menu utente, in alto a destra', h: 'impostazioni/aspetto', p: ['Cambia utente e scegli un\'altra palette e un\'altra posizione dei pannelli.', 'Torna al primo utente.'], a: 'Palette, pannelli e preferenze restano separati per ogni utente.' },
+      { e: 1, t: 'Percorso guidato Il tuo primo piano', d: 'Impostazioni › Guida', h: 'impostazioni/guida', p: ['Nel riquadro **Percorsi guidati** premi **Avvia** su Il tuo primo piano.', 'Segui gli otto passi senza aiutarti con altro.', 'A metà ricarica la pagina e premi **Riprendi**.'], a: 'Ogni passo indica il punto giusto, si completa quando l\'azione è fatta e si riprende da dove eri. Scrivi nelle note i passi poco chiari.' },
+      { t: 'Percorso guidato Aggiornamento mensile', d: 'Impostazioni › Guida', h: 'impostazioni/guida', p: ['Avvia **Aggiornamento mensile** e scegli **Esercitati su una copia**.', 'Arriva fino al report in PDF.'], a: 'I sette passi si completano sulla copia; il programma corrente non cambia.' }
+    ] },
+    { nome: 'Altri browser', nota: 'Bastano poche prove per ogni browser.', prove: [
+      { v: 'A05', t: 'Edge su Windows', d: 'Tutta l\'app', h: 'portafoglio', m: 'Windows, Edge', p: ['Apri meridian e guarda splash e logo.', 'Cambia palette.', 'Sposta il pannello Dettagli e aprilo in una finestra separata.', 'Scarica il Report mensile.'], a: 'Tutto come su Chrome.' },
+      { v: 'A06', t: 'Safari su Mac', d: 'Tutta l\'app', h: 'portafoglio', m: 'Mac, Safari', p: ['Ripeti le quattro prove fatte su Edge.', 'Prova Ctrl+F e le altre scorciatoie.'], a: 'Tutto come su Chrome.' },
+      { v: 'A07', t: 'Firefox', d: 'Tutta l\'app', h: 'portafoglio', m: 'Firefox', p: ['Ripeti le quattro prove fatte su Edge.', 'Scorri il Gantt del Polo scolastico.'], a: 'Tutto come su Chrome.' }
+    ] },
+    { nome: 'Tablet', nota: 'Apri meridian sul tablet; per la tastiera fisica non serve nulla.', prove: [
+      { e: 1, v: 'B01', t: 'Menu con il tocco prolungato', d: 'Programma › Gantt', h: 'programma/gantt', m: 'iPad, Safari', p: ['Tieni il dito fermo su una riga, poi su una barra.'], a: 'Dopo mezzo secondo si apre il menu, senza selezionare testo.' },
+      { e: 1, v: 'B02', t: 'Gesti con il dito nel Gantt', d: 'Programma › Gantt', h: 'programma/gantt', m: 'iPad, Safari', p: ['Tieni premuta una barra e poi muovila.', 'Trascina il bordo destro.', 'Muovi subito il dito, senza tenere premuto.'], a: 'I primi due gesti spostano e allungano la barra; il terzo scorre soltanto, senza modifiche.' },
+      { v: 'B03', t: 'Tabella e foglio dei Dettagli', d: 'Programma › Gantt', h: 'programma/gantt', m: 'iPad, Safari', p: ['Tocca una cella, poi toccala due volte.', 'Apri i Dettagli e chiudili trascinando il foglio verso il basso.'], a: 'Un tocco sceglie la cella, due la modificano; il foglio sale dal basso e non copre i campi.' },
+      { v: 'B04', t: 'Modulo da campo con foto', d: 'Avanzamento › Modulo da campo', h: 'avanzamento/campo', m: 'iPad, Safari', p: ['Compila una scheda e scatta una foto.', 'Premi **Controlla e invia**.'], a: 'La foto si allega e si rivede nell\'approvazione.' },
+      { v: 'B05', t: 'App installata sul tablet', d: 'Menu Condividi di Safari', h: 'portafoglio', m: 'iPad, Safari', p: ['Scegli Aggiungi a schermata Home.', 'Apri l\'app dall\'icona.'], a: 'Si apre a tutto schermo, con icona, splash e logo corretti.' }
+    ] },
+    { nome: 'Telefono e scambio con il computer', nota: '', prove: [
+      { e: 1, v: 'C01', t: 'Quattro schede', d: 'Sintesi, Programma, Avanzamento, Altro', h: 'portafoglio', m: 'Telefono', p: ['Apri le quattro schede in basso, una alla volta.'], a: 'Testi leggibili, niente esce dallo schermo, pulsanti comodi da toccare.' },
+      { v: 'C02', t: 'Programma sul telefono', d: 'Scheda Programma', h: 'programma/gantt', m: 'Telefono', p: ['Scegli un Focus e cerca A1030.', 'Tocca la riga per i dettagli.', 'Ruota il telefono e cambia scala con due dita.'], a: 'La ricerca trova l\'attività; con il telefono ruotato compare il Gantt semplificato.' },
+      { e: 1, v: 'C03', t: 'Aggiornamento senza rete', d: 'Scheda Avanzamento', h: 'avanzamento/campo', m: 'Telefono', p: ['Attiva la modalità aereo.', 'Aggiorna un\'attività e premi **Invia**.', 'Riattiva la rete.'], a: 'Compare "1 in coda"; con la rete la coda si svuota da sola.' },
+      { v: 'C04', t: 'Approvazione dalla campanella', d: 'Campanella in alto', h: 'portafoglio', m: 'Telefono', p: ['Apri la campanella e approva un inserimento.'], a: 'L\'attività risulta aggiornata e la voce sparisce dall\'elenco.' },
+      { v: 'C05', t: 'Report mensile dal telefono', d: 'Scheda Altro', h: 'portafoglio', m: 'Telefono', p: ['Crea il report mensile dalla scheda Altro.'], a: 'Il PDF si scarica e si apre.' },
+      { e: 1, v: 'C06', t: 'Dal computer al telefono', d: 'Avanzamento › Modulo da campo', h: 'avanzamento/campo', m: 'Computer e telefono', p: ['Sul computer premi **Prepara per il telefono** e manda il file al telefono.', 'Sul telefono apri Altro e premi **Ricevi progetto**.'], a: 'Il messaggio riporta codice, data date e numero di attività.' },
+      { e: 1, v: 'C07', t: 'Dal telefono al computer', d: 'Scheda Altro, poi Scambio dati › Importa', h: 'scambio/import', m: 'Telefono e computer', p: ['Sul telefono aggiorna un\'attività, poi Altro e **Invia avanzamento**.', 'Sul computer importa il file, leggi Prima, Dopo ed Esito e premi **Importa**.', 'Approva e premi F9.'], a: 'I valori scritti sul telefono arrivano nel programma dopo l\'approvazione.' },
+      { v: 'C08', t: 'Splash e logo', d: 'Apertura dell\'app', h: 'portafoglio', m: 'Telefono e tablet', p: ['Apri l\'app dal browser e dall\'icona installata.'], a: 'Splash e logo corretti in tutti e due i casi.' }
+    ] },
+    { nome: 'Assistente IA', nota: 'Con l\'assistente che preferisci; se servono dati riservati usa **Togli gli importi** e **Togli i nomi delle persone**.', prove: [
+      { e: 1, v: 'D01', t: 'Aggiornare l\'avanzamento da appunti', d: 'Scambio dati › Assistente IA', h: 'scambio/assistente', m: 'Assistente a scelta', p: ['Scegli **Aggiornare l\'avanzamento da appunti** e premi **Copia tutto**.', 'Incolla nell\'assistente con due righe di appunti.', 'Incolla la risposta in **Incolla qui la risposta** e premi **Controlla**.', 'Leggi l\'anteprima e premi **Applica**.'], a: 'La risposta si legge senza correzioni a mano, i dubbi sono sensati, le righe rifiutate hanno il motivo; Ctrl+Z annulla tutto.' },
+      { v: 'D02', t: 'Creare un programma', d: 'Scambio dati › Assistente IA', h: 'scambio/assistente', m: 'Assistente a scelta', p: ['Scegli il compito per creare un programma da una descrizione.', 'Riporta la risposta e applicala.'], a: 'Il programma ha attività, durate e legami sensati e si schedula senza errori.' },
+      { v: 'D03', t: 'Relazione', d: 'Scambio dati › Assistente IA', h: 'scambio/assistente', m: 'Assistente a scelta', p: ['Scegli il compito della relazione, copia e invia.', 'Confronta i numeri con quelli dell\'app.'], a: 'Fine, SPI, CPI e costi della relazione coincidono con quelli dell\'app.' }
+    ] },
+    { nome: 'Excel e altri programmi', nota: '', prove: [
+      { e: 1, v: 'E01', t: 'Esportazioni aperte in Excel', d: 'Scambio dati › Esporta', h: 'scambio/export', m: 'Excel', p: ['Scarica **Vista attività corrente**, **Modello completo**, **Righe di costo** ed **Elenco prezzi**.', 'Aprili in Excel e somma una colonna di numeri.'], a: 'I numeri si sommano e le date sono riconosciute come date.' },
+      { v: 'E02', t: 'Elenco prezzi esportato e reimportato', d: 'Struttura › Elenco prezzi', h: 'struttura/prezzi', m: 'Excel', p: ['Esporta l\'elenco prezzi e cambia un prezzo in Excel.', 'Reincolla le righe con **Incolla da Excel**.'], a: 'La voce si aggiorna senza doppioni.' },
+      { v: 'E03', t: 'Da meridian a Excel', d: 'Programma › Gantt', h: 'programma/gantt', m: 'Excel', p: ['Copia un intervallo di celle con Ctrl+C e incollalo in Excel.', 'Copia un valore dalla barra di stato e incollalo.'], a: 'Numeri e date arrivano nelle celle giuste e nel formato giusto.' },
+      { v: 'E04', t: 'Da Excel a meridian', d: 'Programma › Gantt', h: 'programma/gantt', m: 'Excel', p: ['Copia alcune durate da Excel.', 'Fai clic sulla prima cella Dur. e premi Ctrl+V.'], a: 'I valori entrano nelle celle; quelle saltate sono elencate con il motivo.' },
+      { v: 'F01', t: 'XER in un altro programma', d: 'Scambio dati › Esporta', h: 'scambio/export', m: 'Programma che legge XER', p: ['Premi **XER** e apri il file nell\'altro programma.'], a: 'Date, durate e legami come in meridian.' },
+      { v: 'F02', t: 'PMXML in un altro programma', d: 'Scambio dati › Esporta', h: 'scambio/export', m: 'Programma che legge PMXML', p: ['Nella riga PMXML premi **XML** e apri il file.'], a: 'Il file si apre con attività, date e legami.' },
+      { v: 'F03', t: 'MSPDI in un altro programma', d: 'Scambio dati › Esporta', h: 'scambio/export', m: 'Programma che legge MSPDI', p: ['Nella riga MSPDI premi **XML** e apri il file.'], a: 'Il file si apre con calendari e attività.' },
+      { v: 'F04', t: 'File di altri programmi importati', d: 'Scambio dati › Importa', h: 'scambio/import', m: 'File XER e MSPDI', p: ['Importa un file XER e uno MSPDI creati da altri programmi.', 'Premi F9.'], a: 'La finestra dice che cosa entra e che cosa no; il progetto si apre e si schedula.' }
+    ] },
+    { nome: 'Carta, uso senza connessione e dati della 1.0', nota: '', prove: [
+      { v: 'G01', t: 'Report mensile su carta in A4', d: 'Stampe', h: 'stampe', m: 'Stampante A4', p: ['Scarica il Report mensile e stampalo.'], a: 'Margini, testi e tabelle si leggono bene.' },
+      { v: 'G02', t: 'Gantt su carta in A3', d: 'Stampe', h: 'stampe', m: 'Stampante A3', p: ['Aggiungi **Gantt**, scegli A3 orizzontale, scarica e stampa.'], a: 'Barre, date e nomi si leggono; il disegno non è tagliato.' },
+      { v: 'G03', t: 'PDF con i dati su un altro computer', d: 'Scambio dati › Importa', h: 'scambio/import', m: 'Due computer', p: ['Porta su un altro computer un PDF con i dati del progetto.', 'Importalo.'], a: 'Stessa fine e stessi totali.' },
+      { e: 1, v: 'H01', t: 'App installata senza connessione', d: 'Menu del browser, Installa', h: 'portafoglio', m: 'Computer', p: ['Installa l\'app dal browser e aprila una volta.', 'Togli la connessione e riaprila.', 'Crea un PDF.'], a: 'Tutto funziona, compresi PDF e caratteri.' },
+      { v: 'H02', t: 'Versione portable', d: 'Amministrazione › Dati e backup', h: 'amministrazione/dati', m: 'Computer', p: ['Premi **Scarica lo zip** ed estrailo in una cartella.', 'Apri meridian/index.html senza connessione.'], a: 'Si apre e si lavora normalmente.' },
+      { e: 1, v: 'H03', t: 'Dati reali della 1.0', d: 'Amministrazione › Dati e backup', h: 'amministrazione/dati', m: 'Computer', p: ['Nella 1.0 annota fine del progetto, SPI, CPI e costi.', 'Fai un backup dei dati attuali.', 'Premi **Ripristina** e scegli il backup della 1.0.', 'Confronta gli stessi valori.'], a: 'Il progetto si apre e i valori sono uguali a prima. Scrivi nelle note i valori prima e dopo.' }
+    ] }
   ];
-  var ESITI = [['ok', 'Superata'], ['note', 'Superata con note'], ['ko', 'Non superata'], ['na', 'Non eseguibile']];
-  var KEY = 'meridian.verifiche-reali.v1';
-  var st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
-  st.prove = st.prove || {};
-  var filtro = 'tutte';
+  var ESITI = { ok: 'Funziona', ko: 'Da correggere', na: 'Non provabile' };
+  var GRAVITA = ['Da valutare', 'Blocca il lavoro', 'Dà fastidio', 'Dettaglio'];
+  var KEY = 'meridian.prove.v2', KEY1 = 'meridian.verifiche-reali.v1';
+  var APP = /^http/.test(location.protocol) && location.pathname.indexOf('/docs/v2/') >= 0 ? '../../index.html' : 'https://meridian.nautargo.com/';
+  var PROVE = [];
+  PARTI.forEach(function (g) { g.prove.forEach(function (p) { p.n = PROVE.length + 1; p.g = g; PROVE.push(p); }); });
+
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var salva = function () { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* */ } conta(); };
-  var toast = function (t) { var el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 2200); };
-  var di = function (c) { return st.prove[c] || (st.prove[c] = { esito: '', disp: '', note: '' }); };
+  var ricco = function (s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
+  var piano = function (s) { return s.replace(/\*\*/g, ''); };
   var oggi = function () { var d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); };
+  var leggi = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  var vuoto = function () { return { v: 2, chi: '', disp: '', prove: {}, oss: [] }; };
+  var filtro = 'tutte', st = vuoto();
 
-  function disegna() {
-    var h = '', g0 = '';
+  /* gli esiti sono salvati per titolo della prova: aggiungendo prove i numeri possono cambiare, gli esiti restano al loro posto */
+  function di(p) { return st.prove[p.t] || { esito: '', grav: '', disp: '', note: '', data: '' }; }
+  function metti(p, k, v) { if (!st.prove[p.t]) st.prove[p.t] = di(p); st.prove[p.t][k] = v; }
+  /* unisce uno stato letto da un file o dalla prima versione della pagina: un esito già scritto qui non si perde */
+  function unisci(x) {
+    if (!x || typeof x !== 'object' || !x.prove) throw new Error('nel file non ci sono esiti');
     PROVE.forEach(function (p) {
-      var d = di(p[0]);
-      if (filtro === 'dafare' && d.esito) return;
-      if (filtro === 'problemi' && !(d.esito === 'ko' || d.esito === 'note' || (d.note && d.esito !== 'ok'))) return;
-      if (p[1] !== g0) { g0 = p[1]; h += '<h2>' + esc(p[1] + ' - ' + GRUPPI[p[1]]) + '</h2>'; }
-      h += '<section class="card ' + (d.esito || '') + '" data-c="' + p[0] + '"><span class="id">' + p[0] + '</span><h3>' + esc(p[2]) + '</h3><p class="how">' + esc(p[4]) + '</p>' +
-        '<div class="seg" role="group" aria-label="Esito di ' + p[0] + '">' + ESITI.map(function (e) { return '<button type="button" data-v="' + e[0] + '" aria-pressed="' + (d.esito === e[0]) + '">' + e[1] + '</button>'; }).join('') + '</div>' +
-        '<div class="row2"><input type="text" data-k="disp" value="' + esc(d.disp) + '" placeholder="' + esc(p[3]) + '" aria-label="Dispositivo o programma di ' + p[0] + '"><textarea data-k="note" placeholder="Note: cosa hai fatto, cosa ti aspettavi, cosa è successo" aria-label="Note di ' + p[0] + '">' + esc(d.note) + '</textarea></div>' +
-        (d.data ? '<p class="small">Esito del ' + esc(d.data) + '</p>' : '') + '</section>';
+      var b = x.prove[p.t] || (p.v && x.prove[p.v]); if (!b) return;
+      var a = di(p), es = b.esito === 'note' ? 'ok' : b.esito;
+      if (!a.esito && ESITI[es]) { metti(p, 'esito', es); metti(p, 'data', String(b.data || '')); metti(p, 'grav', GRAVITA.indexOf(b.grav) >= 0 ? b.grav : ''); }
+      if (b.disp && !a.disp) metti(p, 'disp', String(b.disp));
+      if (b.note && a.note.indexOf(b.note) < 0) metti(p, 'note', a.note ? a.note + '\n' + b.note : String(b.note));
     });
-    $('#lista').innerHTML = h || '<p class="intro">Nessuna prova in questo elenco.</p>';
-    conta();
+    (x.oss || []).forEach(function (o) { if (!st.oss.some(function (y) { return y.dove === o.dove && y.testo === o.testo; })) st.oss.push({ dove: String(o.dove || ''), testo: String(o.testo || '') }); });
+    if (x.chi && !st.chi) st.chi = String(x.chi);
+    if (x.disp && !st.disp) st.disp = String(x.disp);
+  }
+  var prima = leggi(KEY) || leggi(KEY1);
+  if (prima) try { unisci(prima); } catch (e) { /* stato non leggibile: si parte da zero */ }
+
+  var avvisato = false;
+  function salva() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { if (!avvisato) { avvisato = true; toast('Questo browser non salva gli esiti: scarica il resoconto prima di chiudere.'); } } conta(); }
+  function toast(t) { var el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 3200); }
+  function mostra(p) { var d = di(p); return filtro === 'ess' ? !!p.e : filtro === 'dafare' ? !d.esito : filtro === 'ko' ? d.esito === 'ko' : filtro === 'note' ? !!d.note.trim() : true; }
+
+  function scheda(p) {
+    var d = di(p), id = 'p' + p.n;
+    return '<article class="card ' + d.esito + '" id="' + id + '" data-n="' + p.n + '"><div class="capo"><div class="tit"><h3>' + p.n + '. ' + esc(p.t) + (p.e ? '<span class="ess">essenziale</span>' : '') + '</h3></div>' +
+      '<label class="fatto"><input type="checkbox" data-k="fatto"' + (d.esito ? ' checked' : '') + '> Fatto</label></div>' +
+      '<dl><dt>Dove</dt><dd><a href="' + APP + '#/' + p.h + '" target="meridian-app" rel="opener">' + esc(p.d) + '</a></dd>' + (p.m ? '<dt>Con</dt><dd>' + esc(p.m) + '</dd>' : '') +
+      '<dt>Cosa fare</dt><dd><ol>' + p.p.map(function (x) { return '<li>' + ricco(x) + '</li>'; }).join('') + '</ol></dd><dt>Atteso</dt><dd>' + ricco(p.a) + '</dd></dl>' +
+      '<div class="seg" role="group" aria-label="Esito della prova ' + p.n + '">' + Object.keys(ESITI).map(function (v) { return '<button type="button" data-v="' + v + '" aria-pressed="' + (d.esito === v) + '">' + ESITI[v] + '</button>'; }).join('') + '</div>' +
+      '<div class="righe"><textarea data-k="note" aria-label="Note della prova ' + p.n + '" placeholder="Note: che cosa hai fatto, che cosa è successo, che cosa ti aspettavi">' + esc(d.note) + '</textarea>' +
+      '<div class="due"><label class="f">Dispositivo, se diverso da quello abituale<input type="text" data-k="disp" value="' + esc(d.disp) + '"></label><label class="f grav"' + (d.esito === 'ko' ? '' : ' hidden') + '>Quanto pesa<select data-k="grav">' + GRAVITA.map(function (g) { return '<option' + (d.grav === g ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select></label></div></div></article>';
+  }
+  function disegna() {
+    $('#lista').innerHTML = PARTI.map(function (g) {
+      var pp = g.prove.filter(mostra); if (!pp.length) return '';
+      return '<h2>' + esc(g.nome) + ' <span>' + pp[0].n + ' - ' + pp[pp.length - 1].n + '</span></h2>' + (g.nota ? '<p class="nota">' + ricco(g.nota) + '</p>' : '') + pp.map(scheda).join('');
+    }).join('') || '<p class="box">Nessuna prova con questo filtro.</p>';
+    document.querySelectorAll('.filtro button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-f') === filtro)); });
+    osservazioni(); conta();
+  }
+  function osservazioni() {
+    $('#osslista').innerHTML = st.oss.map(function (o, i) { return '<div class="card" data-i="' + i + '"><label class="f">Dove<input type="text" data-o="dove" value="' + esc(o.dove) + '" placeholder="Pagina e punto della pagina"></label><label class="f">Osservazione ' + (i + 1) + '<textarea data-o="testo">' + esc(o.testo) + '</textarea></label><p class="small"><button type="button" data-togli>Togli</button></p></div>'; }).join('');
   }
   function conta() {
-    var fatte = PROVE.filter(function (p) { return di(p[0]).esito; }).length;
-    $('#cnt').textContent = fatte + ' di ' + PROVE.length + ' prove';
-    $('#bar').style.width = Math.round((fatte / PROVE.length) * 100) + '%';
+    var f = PROVE.filter(function (p) { return di(p).esito; }).length, k = PROVE.filter(function (p) { return di(p).esito === 'ko'; }).length;
+    $('#cnt').textContent = f + ' di ' + PROVE.length + ' fatte' + (k ? ', ' + k + ' da correggere' : '');
+    $('#bar').style.width = (f / PROVE.length) * 100 + '%';
   }
-  /* resoconto in Markdown, da incollare nella chat o allegare */
-  function resoconto() {
-    var nome = function (v) { var e = ESITI.filter(function (x) { return x[0] === v; })[0]; return e ? e[1] : 'da fare'; };
-    var n = { ok: 0, note: 0, ko: 0, na: 0, '': 0 };
-    PROVE.forEach(function (p) { n[di(p[0]).esito || '']++; });
-    var r = ['# meridian 2.0 - esito delle verifiche reali (T-90)', '', 'Eseguite da: ' + (st.chi || '-') + ' - resoconto del ' + oggi(), '',
-      'Superate ' + n.ok + ', con note ' + n.note + ', non superate ' + n.ko + ', non eseguibili ' + n.na + ', da fare ' + n[''] + ' (su ' + PROVE.length + ').', ''];
-    Object.keys(GRUPPI).forEach(function (g) {
-      r.push('## ' + g + ' - ' + GRUPPI[g], '', '| Codice | Prova | Esito | Data | Dispositivo o programma | Note |', '|---|---|---|---|---|---|');
-      PROVE.filter(function (p) { return p[1] === g; }).forEach(function (p) { var d = di(p[0]); r.push('| ' + p[0] + ' | ' + p[2] + ' | ' + nome(d.esito) + ' | ' + (d.data || '') + ' | ' + String(d.disp || '').replace(/\|/g, '/') + ' | ' + String(d.note || '').replace(/\|/g, '/').replace(/\s*\n\s*/g, ' / ') + ' |'); });
-      r.push('');
-    });
-    return r.join('\n');
+  /* aggiorna una scheda senza ridisegnare l'elenco: il punto della pagina e il testo in scrittura non si perdono */
+  function esito(c, p, v) {
+    metti(p, 'esito', v); metti(p, 'data', v ? oggi() : ''); if (v !== 'ko') metti(p, 'grav', '');
+    c.className = 'card ' + v; c.querySelector('[data-k="fatto"]').checked = !!v; c.querySelector('.grav').hidden = v !== 'ko'; if (v !== 'ko') c.querySelector('[data-k="grav"]').selectedIndex = 0;
+    c.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === v)); });
+    salva();
   }
-  function stampa() {
-    var md = resoconto().split('\n'), h = '', inT = false;
-    md.forEach(function (l) {
-      if (/^\|---/.test(l)) return;
-      if (/^\|/.test(l)) { var c = l.slice(1, -1).split(' | '); if (!inT) { h += '<table><tr>' + c.map(function (x) { return '<th>' + esc(x.trim()) + '</th>'; }).join('') + '</tr>'; inT = true; } else h += '<tr>' + c.map(function (x) { return '<td>' + esc(x.trim()) + '</td>'; }).join('') + '</tr>'; return; }
-      if (inT) { h += '</table>'; inT = false; }
-      if (/^# /.test(l)) h += '<h1>' + esc(l.slice(2)) + '</h1>'; else if (/^## /.test(l)) h += '<h2>' + esc(l.slice(3)) + '</h2>'; else if (l.trim()) h += '<p>' + esc(l) + '</p>';
-    });
-    if (inT) h += '</table>';
-    $('#stampa').innerHTML = h;
-    window.print();
-  }
-  function scarica(nome, testo, tipo) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([testo], { type: tipo })); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 
-  $('#lista').addEventListener('click', function (ev) {
-    var b = ev.target.closest('.seg button'); if (!b) return;
-    var c = b.closest('.card').getAttribute('data-c'), d = di(c), v = b.getAttribute('data-v');
-    d.esito = d.esito === v ? '' : v; d.data = d.esito ? oggi() : '';
-    salva(); disegna();
-  });
+  /* resoconto in testo: per le prove da correggere riporta anche dove, passi e atteso, così si legge da solo */
+  function resoconto(conDati) {
+    var r = [], per = function (v) { return PROVE.filter(function (p) { return di(p).esito === v; }); };
+    var ok = per('ok'), ko = per('ko'), na = per('na'), no = per(''), oss = st.oss.filter(function (o) { return o.testo.trim() || o.dove.trim(); });
+    var riga = function (s) { return String(s).trim().replace(/\s*\n\s*/g, ' / '); };
+    var numeri = function (l) { return l.length ? l.map(function (p) { return p.n; }).join(', ') : 'nessuna'; };
+    var breve = function (p) { var d = di(p); return '- **' + p.n + '. ' + p.t + '** (' + p.d + ')' + (d.disp ? ' - ' + riga(d.disp) : '') + ': ' + (d.note.trim() ? riga(d.note) : 'senza note'); };
+    r.push('# meridian 2.0 - resoconto delle prove', '', '- **Data**: ' + oggi(), '- **Eseguite da**: ' + (riga(st.chi) || '-'), '- **Dispositivo abituale**: ' + (riga(st.disp) || '-'), '- **Browser di questo resoconto**: ' + navigator.userAgent + ', finestra ' + innerWidth + ' x ' + innerHeight,
+      '- **Totale**: ' + PROVE.length + ' prove: ' + ok.length + ' funzionano, ' + ko.length + ' da correggere, ' + na.length + ' non provabili, ' + no.length + ' da fare', '',
+      'Prove descritte in `docs/v2/verifiche-reali.html`. Da correggere: le voci delle sezioni 1 e 3; le note della sezione 2 sono da valutare.', '');
+    r.push('## 1. Da correggere (' + ko.length + ')', '');
+    if (!ko.length) r.push('Nessuna.', '');
+    ko.forEach(function (p) {
+      var d = di(p);
+      r.push('### ' + p.n + '. ' + p.t, '', '- **Dove**: ' + p.d + ' (`#/' + p.h + '`)', '- **Quanto pesa**: ' + (d.grav || GRAVITA[0]), '- **Dispositivo**: ' + (riga(d.disp) || riga(st.disp) || p.m || '-'), '- **Provata il**: ' + d.data,
+        '- **Passi**: ' + p.p.map(function (x, i) { return (i + 1) + ') ' + piano(x); }).join(' '), '- **Atteso**: ' + piano(p.a), '- **Che cosa è successo**: ' + (d.note.trim() ? riga(d.note) : 'nessuna nota'), '');
+    });
+    var con = ok.filter(function (p) { return di(p).note.trim(); });
+    r.push('## 2. Funzionano, con note (' + con.length + ')', ''); r.push.apply(r, con.length ? con.map(breve) : ['Nessuna.']); r.push('');
+    r.push('## 3. Altre osservazioni (' + oss.length + ')', ''); r.push.apply(r, oss.length ? oss.map(function (o, i) { return '- **Osservazione ' + (i + 1) + '** (' + (riga(o.dove) || 'pagina non indicata') + '): ' + riga(o.testo); }) : ['Nessuna.']); r.push('');
+    r.push('## 4. Non provabili (' + na.length + ')', ''); r.push.apply(r, na.length ? na.map(breve) : ['Nessuna.']); r.push('');
+    var appunti = no.filter(function (p) { return di(p).note.trim(); });
+    r.push('## 5. Riepilogo dei numeri', '', '- **Funzionano**: ' + numeri(ok), '- **Da correggere**: ' + numeri(ko), '- **Non provabili**: ' + numeri(na), '- **Da fare**: ' + numeri(no), '- **Essenziali ancora da fare**: ' + numeri(no.filter(function (p) { return p.e; })));
+    if (appunti.length) r.push('', 'Note su prove non ancora concluse:', '', appunti.map(breve).join('\n'));
+    /* il file scaricato contiene anche lo stato, per riaprirlo in questa pagina */
+    if (conDati) r.push('', '<!-- stato-prove ' + JSON.stringify(st).replace(/-/g, '\\u002d').replace(/>/g, '\\u003e') + ' -->');
+    return r.join('\n') + '\n';
+  }
+  function leggiFile(t) { var m = /<!-- stato-prove (\{.*\}) -->/.exec(t); return JSON.parse(m ? m[1] : t); }
+  function scarica() {
+    var d = new Date(), nome = 'meridian-prove-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.md';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([resoconto(true)], { type: 'text/markdown' })); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  var provaDi = function (el) { return PROVE[Number(el.closest('.card').getAttribute('data-n')) - 1]; };
+  $('#lista').addEventListener('click', function (ev) { var b = ev.target.closest('.seg button'); if (!b) return; var p = provaDi(b), v = b.getAttribute('data-v'); esito(b.closest('.card'), p, di(p).esito === v ? '' : v); });
   $('#lista').addEventListener('input', function (ev) {
-    var el = ev.target, k = el.getAttribute('data-k'); if (!k) return;
-    di(el.closest('.card').getAttribute('data-c'))[k] = el.value; salva();
+    var el = ev.target, k = el.getAttribute('data-k'); if (!k) return; var p = provaDi(el);
+    if (k === 'fatto') esito(el.closest('.card'), p, el.checked ? 'ok' : ''); else { metti(p, k, el.value); salva(); }
   });
-  $('#chi').value = st.chi || '';
-  $('#chi').addEventListener('input', function () { st.chi = this.value; salva(); });
-  document.querySelectorAll('.filtro button').forEach(function (b) { b.addEventListener('click', function () { filtro = b.getAttribute('data-f'); document.querySelectorAll('.filtro button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); disegna(); }); });
+  $('#osslista').addEventListener('input', function (ev) { var k = ev.target.getAttribute('data-o'); if (k) { st.oss[Number(ev.target.closest('.card').getAttribute('data-i'))][k] = ev.target.value; salva(); } });
+  $('#osslista').addEventListener('click', function (ev) { if (!ev.target.closest('[data-togli]')) return; st.oss.splice(Number(ev.target.closest('.card').getAttribute('data-i')), 1); salva(); osservazioni(); });
+  $('#b-oss').addEventListener('click', function () { st.oss.push({ dove: '', testo: '' }); salva(); osservazioni(); $('#osslista').lastElementChild.querySelector('input').focus(); });
+  ['chi', 'disp'].forEach(function (k) { $('#' + k).value = st[k]; $('#' + k).addEventListener('input', function () { st[k] = this.value; salva(); }); });
+  document.querySelector('.filtro').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) { filtro = b.getAttribute('data-f'); disegna(); } });
   $('#b-copia').addEventListener('click', function () {
-    var t = resoconto();
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast('Resoconto copiato: incollalo nella chat.'); }, function () { scarica('verifiche-reali-esito.md', t, 'text/markdown'); toast('Copia non permessa: resoconto scaricato.'); });
-    else { scarica('verifiche-reali-esito.md', t, 'text/markdown'); toast('Resoconto scaricato.'); }
+    var no = function () { scarica(); toast('Copia non permessa dal browser: resoconto scaricato.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(resoconto(false)).then(function () { toast('Resoconto copiato: incollalo nella chat.'); }, no); else no();
   });
-  $('#b-scarica').addEventListener('click', function () { scarica('verifiche-reali-esito.md', resoconto(), 'text/markdown'); toast('Resoconto scaricato.'); });
-  $('#b-stampa').addEventListener('click', stampa);
-  $('#b-esporta').addEventListener('click', function () { scarica('verifiche-reali-stato.json', JSON.stringify(st), 'application/json'); toast('Stato salvato in un file: aprilo da "Riprendi da un file" sull\'altro dispositivo.'); });
+  $('#b-scarica').addEventListener('click', function () { scarica(); toast('Resoconto scaricato: allegalo nella chat o riaprilo qui.'); });
+  $('#b-stampa').addEventListener('click', function () { $('#stampa').textContent = resoconto(false).replace(/\*\*|`/g, ''); window.print(); });
   $('#b-importa').addEventListener('click', function () { $('#f-importa').click(); });
   $('#f-importa').addEventListener('change', function () {
-    var f = this.files[0]; if (!f) return;
-    var r = new FileReader();
-    r.onload = function () {
-      try {
-        var x = JSON.parse(r.result); if (!x || !x.prove) throw new Error('file non valido');
-        /* unione: per ogni prova vale quella con un esito; le note si sommano se diverse */
-        Object.keys(x.prove).forEach(function (c) { var a = di(c), b = x.prove[c]; if (!a.esito && b.esito) { a.esito = b.esito; a.data = b.data; } if (b.disp && !a.disp) a.disp = b.disp; if (b.note && a.note !== b.note) a.note = a.note ? a.note + ' / ' + b.note : b.note; });
-        if (x.chi && !st.chi) st.chi = x.chi;
-        salva(); $('#chi').value = st.chi || ''; disegna(); toast('Stato ripreso dal file e unito a quello di questo dispositivo.');
-      } catch (e) { toast('File non letto: ' + e.message); }
-    };
+    var f = this.files[0]; if (!f) return; var r = new FileReader();
+    r.onload = function () { try { unisci(leggiFile(r.result)); salva(); $('#chi').value = st.chi; $('#disp').value = st.disp; disegna(); toast('Resoconto ripreso e unito agli esiti di questo browser.'); } catch (e) { toast('File non riconosciuto: serve un resoconto scaricato da questa pagina.'); } };
     r.readAsText(f); this.value = '';
   });
-  $('#b-azzera').addEventListener('click', function () { if (confirm('Azzerare tutti gli esiti e le note di questo dispositivo?')) { st = { prove: {} }; salva(); $('#chi').value = ''; disegna(); } });
+  $('#b-azzera').addEventListener('click', function () { if (!confirm('Azzerare tutti gli esiti, le note e le osservazioni salvati in questo browser?')) return; st = vuoto(); try { localStorage.removeItem(KEY1); } catch (e) { /* */ } salva(); $('#chi').value = ''; $('#disp').value = ''; disegna(); });
   disegna();
 })();
 </script>
