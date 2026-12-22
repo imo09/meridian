@@ -29,4 +29,16 @@ Aggiornato al 22/12/2026.
 
 ## 4. Cosa scrivere nella nuova sessione
 
-Basta una frase, perché il resto lo dice `CLAUDE.md`: **"Fai il prossimo blocco"**.
+Basta una frase, perché il resto lo dice `CLAUDE.md`: **"Fai il prossimo blocco"**. Fanno eccezione le prove di T-90 al computer, descritte nella sezione 5, che si chiedono così: **"Esegui le prove al computer di T-90, sezione 5 di handoff.md"**.
+
+## 5. Prossimo passo: le prove di T-90 al computer
+
+Deciso il 22/12/2026 con chi segue il progetto. La fase 10 e i task T-127 e T-128 sono già in `main` e pubblicati.
+
+1. **Divisione delle prove**: le 100 prove di [verifiche-reali.html](verifiche-reali.html) si dividono in due. Le 65 al computer (dalla 1 alla 67, tranne la 12 e la 27; 25 sono essenziali) si eseguono nella sessione di lavoro, in Chromium. Le altre 35 (12, 27 e dalla 68 alla 100) chiedono dispositivi o programmi reali e restano a chi segue il progetto.
+2. **Come si eseguono**: app servita in locale dal repository (`python3 -m http.server`), profilo del browser pulito, finestra da 1.366 x 768. Si seguono i passi scritti nella prova con clic e tastiera veri, senza chiamare le funzioni interne dell'app, e si confronta il risultato con la voce Atteso, guardando anche l'immagine della pagina. Ogni gruppo parte dai dati dimostrativi appena ripristinati, così i gruppi si possono eseguire in parallelo in profili separati.
+3. **Vicino a Windows**: barre di scorrimento visibili (in Playwright `ignoreDefaultArgs: ['--hide-scrollbars']`). Le pagine aperte dalle prove si riguardano anche con lo spazio di uno schermo 1.920 x 1.080 al 125% (circa 1.536 x 730) e al 150% (circa 1.280 x 585).
+4. **Durante le prove non si corregge**: il codice dell'app resta fermo fino alla fine. Se una prova non torna si controlla prima se è sbagliata la prova, perché i risultati attesi vengono dalla guida e non sono mai stati provati; in quel caso si scrive nelle note e si corregge il testo della prova.
+5. **Esiti**: si inseriscono nella pagina delle prove e si scarica il resoconto da lì, così chi segue il progetto lo riapre con "Riprendi da un resoconto" e continua con le sue 35. Il file va in `docs/v2/prove/` e si consegna. Una prova eseguita solo in parte non è "Funziona": si scrive nelle note che cosa manca. Le prove che possono dare un esito diverso su Windows (stampa, copia e incolla, scorrimento, trascinamento) si segnano nelle note "da ripetere su Windows".
+6. **Alla fine**: elenco numerato dei problemi con gravità e correzione proposta, poi ci si ferma per la conferma. Dopo la conferma ogni problema diventa una voce del backlog con un task correttivo (vedi sezione 1, punto 2). T-89 resta dopo il resoconto delle 35 prove.
+7. **Da sapere**: con il lessico Costruzioni le pagine Baseline, Soglie e Sintesi dei costi hanno avuto solo i controlli automatici, quindi vanno guardate a occhio. Le immagini della guida mostrano ancora le etichette precedenti del grafico Earned Value. Non è ancora noto se il tablet di chi segue il progetto è un iPad: le prove dalla 71 alla 75 sono scritte per iPad con Safari.
