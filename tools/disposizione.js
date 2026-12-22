@@ -35,7 +35,7 @@ const CONTROLLI = [
 
 function misura(f) {
   const out = { altezze: [], campi: [], distanze: [], attaccati: [], tagliati: [], larghe: [], barra: [], scorrimento: [], markup: [] };
-  const vis = (el) => { const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && !el.closest('[hidden]'); };
+  const vis = (el) => { const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && !el.closest('[hidden], [data-misura="libera"]'); };
   const nome = (el) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + ' "' + (el.textContent || el.value || el.getAttribute('aria-label') || el.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 28) + '"';
   const ok = (h) => f.alt.some((a) => Math.abs(h - a) <= 1);
   const main = document.getElementById('main'); if (!main) return out;

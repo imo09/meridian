@@ -35,3 +35,4 @@ La variante `.sm` vale per tutti i tipi, per i segmenti (`.seg.sm`) e per i camp
 3. **Azione principale**: ultima a destra.
 4. **Parole**: verbo e oggetto sui pulsanti ("Aggiungi soglia"); il segno più è un'icona, non un carattere; azioni sorelle hanno la stessa forma ("Nuovo issue", "Nuovo rischio").
 5. **Tocco**: con `body.tablet` e `body.phone` le variabili salgono a 44 e 40 px; i pulsanti dentro il testo allargano solo l'area di tocco.
+6. **Eccezioni**: un elemento che deve restare fuori misura per una ragione scritta prende `data-misura="libera"` e `tools/disposizione.js` lo salta con tutto ciò che contiene. Al massimo dieci in tutta l'app, elencati qui: oggi nessuno.

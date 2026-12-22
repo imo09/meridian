@@ -130,6 +130,7 @@ table.plain td:first-child{font-weight:400}
 /* Figure */
 figure{margin:18px 0 24px}
 .fig{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px; overflow-x:auto}
+.fig img{display:block; max-width:100%; height:auto}
 .fig svg{display:block; width:100%; height:auto; min-width:560px}
 .fig.small svg{min-width:0}
 figcaption{font-size:14px; color:var(--muted); margin-top:6px}
@@ -295,7 +296,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 
 <h3 id="g-primi-passi-dati"><span class="n">1.2</span>Dati nel browser e backup</h3>
 <p>meridian non usa un server: tutti i dati stanno nell'archivio del browser di questo dispositivo (IndexedDB) e si salvano da soli dopo ogni modifica. Con più schede aperte, ogni scheda riceve subito i salvataggi delle altre. Il backup è l'unico modo per avere una copia fuori dal browser.</p>
-<figure><div class="fig"><img src="img/amministrazione-dati-e-backup.png" alt="Pagina Amministrazione, Dati e backup: archivio nel browser, archiviazione protetta, spazio usato, ultimo backup e i pulsanti Backup, Ripristina e Ripristina demo; a destra il riquadro Installazione e versione portable con Scarica lo zip."></div><figcaption><b>Dati e backup.</b> Stato dell'archivio, backup, ripristino e versione portable in un'unica pagina.</figcaption></figure>
+<figure><div class="fig"><img src="img/amministrazione-dati-e-backup.png" width="1170" alt="Pagina Amministrazione, Dati e backup: archivio nel browser, archiviazione protetta, spazio usato, ultimo backup e i pulsanti Backup, Ripristina, Ripristina demo e Apri la galleria; a destra il riquadro Installazione e versione portable con Scarica lo zip."></div><figcaption><b>Dati e backup.</b> Stato dell'archivio, backup, ripristino e versione portable in un'unica pagina.</figcaption></figure>
 
 <h4 id="g-primi-passi-dati-controllare">Controllare l'archivio</h4>
 <p><strong>Prima di cominciare</strong>: nessun requisito, la pagina si legge con qualsiasi ruolo.</p>
@@ -338,7 +339,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 
 <h3 id="g-primi-passi-aspetto"><span class="n">1.3</span>Palette e lessico</h3>
 <p>La palette cambia i colori dell'interfaccia ed è una preferenza personale. Il lessico sceglie le parole dei termini tecnici e vale per ogni <span data-term="project" data-min></span> separatamente.</p>
-<figure><div class="fig"><img src="img/impostazioni-aspetto-palette.png" alt="Impostazioni, Aspetto: le cinque palette Meridiana (predefinita), Terracotta, Petrolio, Cantiere e Indaco, con la palette attiva evidenziata."></div><figcaption><b>Palette.</b> Ogni scheda mostra un'anteprima della barra superiore e dei colori di accento.</figcaption></figure>
+<figure><div class="fig"><img src="img/impostazioni-aspetto-palette.png" width="892" alt="Impostazioni, Aspetto: le cinque palette Meridiana (predefinita), Terracotta, Petrolio, Cantiere e Indaco, con la palette attiva evidenziata."></div><figcaption><b>Palette.</b> Ogni scheda mostra un'anteprima della barra superiore e dei colori di accento.</figcaption></figure>
 
 <h4 id="g-primi-passi-aspetto-palette">Cambiare la palette</h4>
 <p><strong>Prima di cominciare</strong>: nessun requisito, ogni utente sceglie la sua.</p>
@@ -424,7 +425,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><b>CURR</b>: il programma vivo, uno per lavoro. È quello che il Portafoglio legge e confronta.</li>
   <li><b>BKG</b>: copie datate, scenari e progetti di studio. Qui si prova senza toccare il programma vivo.</li>
 </ul>
-<figure><div class="fig"><img src="img/portafoglio-albero-eps.png" alt="Riquadro Albero EPS del Portafoglio con il lavoro ED-A e i nodi BASE, CURR e BKG"></div><figcaption><b>Albero EPS.</b> Il lavoro ED-A con i tre nodi; il programma aperto ha l'etichetta "aperto".</figcaption></figure>
+<figure><div class="fig"><img src="img/portafoglio-albero-eps.png" width="355" alt="Riquadro Albero EPS del Portafoglio con il lavoro ED-A e i nodi BASE, CURR e BKG"></div><figcaption><b>Albero EPS.</b> Il lavoro ED-A con i tre nodi; il programma aperto ha l'etichetta "aperto".</figcaption></figure>
 
 <h4 id="g-portafoglio-eps-leggere">Leggere il Portafoglio</h4>
 <p><strong>Prima di cominciare</strong>: nessun requisito; il Portafoglio è una vista di sintesi e non modifica i dati.</p>
@@ -574,7 +575,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Premi <strong>Esporta il confronto con il corrente</strong>.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: si scarica un file Excel con la fine dei due programmi, lo scostamento in giorni lavorativi e, per ogni <span data-term="activity" data-min></span> spostata, inizio e fine correnti e di studio con le variazioni. Nel Portafoglio il progetto di studio porta l'etichetta "Studio", sia nell'Albero EPS sia in Copie e scenari.</p>
-<figure><div class="fig"><img src="img/progetto-studio-fascia.png" alt="Barra in alto con un progetto di studio aperto e la fascia con le assunzioni e il pulsante di esportazione"></div><figcaption><b>Fascia del progetto di studio.</b> Ricorda che non è il programma corrente e mostra le assunzioni.</figcaption></figure>
+<figure><div class="fig"><img src="img/progetto-studio-fascia.png" width="1280" alt="Barra in alto con un progetto di studio aperto e la fascia con le assunzioni e il pulsante di esportazione"></div><figcaption><b>Fascia del progetto di studio.</b> Ricorda che non è il programma corrente e mostra le assunzioni.</figcaption></figure>
 <div class="box warn"><span class="lab">Attenzione</span><p>Le modifiche fatte su un progetto di studio restano lì: per portarle nel programma corrente vanno rifatte sul programma del nodo CURR.</p></div>
 </div>
 </section>
@@ -645,7 +646,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Per un periodo, in <strong>Giorni non lavorativi specifici</strong> scegli le date di inizio e di fine (la seconda è facoltativa) e premi <strong>Aggiungi periodo non lavorativo</strong>.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: i giorni non lavorativi diventano rossi, gli straordinari verdi; i periodi compaiono come etichette, che la x rimuove. Le durate contano solo i giorni lavorativi: dopo <kbd>F9</kbd> le attività che attraversano il periodo finiscono più tardi.</p>
-<figure><div class="fig"><img src="img/struttura-calendario-mese.png" alt="Calendario con la settimana lavorativa in ore, le festività ricorrenti e il mese di agosto con la chiusura estiva in rosso"></div><figcaption><b>Calendario 5x8 Italia 2026-27.</b> Agosto 2026 con la chiusura estiva dal 10/08/26 al 21/08/26 segnata come non lavorativa.</figcaption></figure>
+<figure><div class="fig"><img src="img/struttura-calendario-mese.png" width="570" alt="Calendario con la settimana lavorativa in ore, le festività ricorrenti e il mese di agosto con la chiusura estiva in rosso"></div><figcaption><b>Calendario 5x8 Italia 2026-27.</b> Agosto 2026 con la chiusura estiva dal 10/08/26 al 21/08/26 segnata come non lavorativa.</figcaption></figure>
 
 <h3 id="g-struttura-risorse"><span class="n">3.4</span>Risorse e ruoli</h3>
 <p>Le risorse (RBS) sono un'anagrafica comune a tutti i progetti, divisa in Manodopera (Labor), Mezzi (Nonlabor) e Materiali (Material). Il riquadro <strong>Ruoli</strong> elenca i ruoli (per esempio Carpentiere, Capocantiere), che servono quando non si sa ancora chi sarà assegnato; qui si consultano soltanto.</p>
@@ -698,7 +699,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 </ol>
 <p><strong>Cosa succede</strong>: la curva entra in libreria già al passo 2, con il nome Curva personalizzata e un numero; <strong>Applica</strong> le dà la forma disegnata e la miniatura in <strong>Forma</strong> si aggiorna. Le icone della riga servono a modificarla, rinominarla, duplicarla o eliminarla. <strong>Ripristina il preset</strong> torna alla forma di partenza, <strong>Salva in libreria...</strong> salva la forma come nuova curva con un nome.</p>
 <div class="box warn"><span class="lab">Attenzione</span><p>Una curva usata da attività, assegnazioni o righe di costo non si elimina: meridian elenca le righe che la usano.</p></div>
-<figure><div class="fig"><img src="img/struttura-editor-curva.png" alt="Editor della curva con le forme predefinite in alto, la linea cumulata con i cursori e le barre per mese"></div><figcaption><b>Editor della curva.</b> La linea cumulata con i cursori e, sotto, gli importi per mese che cambiano mentre si trascina.</figcaption></figure>
+<figure><div class="fig"><img src="img/struttura-editor-curva.png" width="1180" alt="Editor della curva con le forme predefinite in alto, la linea cumulata con i cursori e le barre per mese"></div><figcaption><b>Editor della curva.</b> La linea cumulata con i cursori e, sotto, gli importi per mese che cambiano mentre si trascina.</figcaption></figure>
 
 <h4 id="g-struttura-curve-conto">Aggiungere un conto di costo</h4>
 <p><strong>Prima di cominciare</strong>: prendi il piano dei conti aziendale.</p>
@@ -771,7 +772,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <div class="read">
 <h3 id="g-programma-gantt"><span class="n">4.1</span>Gantt</h3>
 <p>Il Gantt affianca la tabella delle attività al diagramma a barre sul tempo. Si apre da <span class="path">Programma › Gantt</span>; in cima c'è una sola riga di comandi: <strong>Attività</strong>, <strong>Incolla da Excel</strong>, i selettori <strong>Focus</strong> e <strong>Critici</strong>, la scala del tempo, <strong>Traccia</strong>, <strong>Visualizza</strong> e il menu con i tre puntini <strong>Altri comandi</strong>. Se la finestra è stretta alcuni pulsanti restano con la sola icona o passano nel menu.</p>
-<figure><div class="fig"><img src="img/programma-gantt-barre-data-date.png" alt="Gantt del lavoro ED-A: a sinistra la tabella con ID, nome, durata, inizio e fine raggruppata per gruppi di lavoro; a destra le barre, tagliate dalla linea verticale tratteggiata DD 31/10/26."></div><figcaption><b>Barre e <span data-term="dataDate" data-min></span>.</b> A1020 ha la parte eseguita prima della linea tratteggiata e il rimanente, critico, dopo; la barra sottile sotto ciascuna riporta le date di <span data-term="baseline" data-min></span>.</figcaption></figure>
+<figure><div class="fig"><img src="img/programma-gantt-barre-data-date.png" width="1166" alt="Gantt del lavoro ED-A: a sinistra la tabella con ID, nome, durata, inizio e fine raggruppata per gruppi di lavoro; a destra le barre, tagliate dalla linea verticale tratteggiata DD 31/10/26."></div><figcaption><b>Barre e <span data-term="dataDate" data-min></span>.</b> A1020 ha la parte eseguita prima della linea tratteggiata e il rimanente, critico, dopo; la barra sottile sotto ciascuna riporta le date di <span data-term="baseline" data-min></span>.</figcaption></figure>
 <p>Come si leggono le barre: la parte già eseguita e la parte rimanente hanno colori diversi; le attività sul <a href="#g-gl-critPath"><span data-term="critPath" data-min></span></a> prendono il colore del loro percorso (P1, P2...), un'attività <a href="#g-gl-subcrit"><span data-term="subcrit" data-min></span></a> ha un colore proprio; la barra sottile sotto ogni attività, se accesa, riporta le date di <a href="#g-gl-baseline"><span data-term="baseline" data-min></span></a>; le righe di gruppo hanno una barra scura con le estremità piegate. La linea verticale tratteggiata con l'etichetta DD è la <a href="#g-gl-dataDate"><span data-term="dataDate" data-min></span></a>. Fermando il mouse su una barra per un attimo compare una scheda con date, durate, scorrimento, "perché è qui" e confronto con il riferimento.</p>
 
 <h4 id="g-programma-gantt-scala">Cambiare la scala del tempo</h4>
@@ -1056,7 +1057,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 
 <h3 id="g-programma-reticolo"><span class="n">4.11</span>Reticolo</h3>
 <p><span class="path">Programma › Reticolo</span> mostra le attività come riquadri legati da frecce, da sinistra a destra secondo la logica. Ogni nodo riporta codice, <span data-term="tf" data-min></span>, nome, durata, chi lo spinge (per esempio Legame o Vincolo) e le date, con A per quelle reali. I nodi critici hanno il colore del loro <a href="#g-gl-critPath">percorso</a>, come nel Gantt; i legami che spingono il successore (<span data-term="driving" data-min></span>) sono a linea continua, gli altri tratteggiati.</p>
-<figure><div class="fig"><img src="img/programma-reticolo-percorso-critico.png" alt="Reticolo del progetto dimostrativo con i due percorsi critici: A1020, A1030, A1060, A1070, M1999 e A1085, A1090"></div><figcaption><b>Reticolo.</b> Mostra Percorso critico: in rosso il percorso 1, in viola il percorso 2, entrambi con <span data-term="tf" data-min></span> -10.</figcaption></figure>
+<figure><div class="fig"><img src="img/programma-reticolo-percorso-critico.png" width="1168" alt="Reticolo del progetto dimostrativo con i due percorsi critici: A1020, A1030, A1060, A1070, M1999 e A1085, A1090"></div><figcaption><b>Reticolo.</b> Mostra Percorso critico: in rosso il percorso 1, in viola il percorso 2, entrambi con <span data-term="tf" data-min></span> -10.</figcaption></figure>
 <p>Nella barra sopra il disegno: <strong>Mostra</strong> sceglie le attività (Percorso critico, Critiche e sub-critiche, Catena della selezione, Tutte); <strong>Raggruppa per WBS</strong> divide il disegno in corsie, che si chiudono con il pulsante a sinistra del nome; <strong>-</strong>, <strong>Adatta</strong> e <strong>+</strong> regolano lo zoom; <strong>Immagine</strong> scarica il disegno in PNG. Con la rotella si ingrandisce, trascinando il fondo ci si sposta, un clic sulla minimappa in basso a destra porta a quel punto.</p>
 
 <h4 id="g-programma-reticolo-catena">Vedere la catena di un'attività</h4>
@@ -1071,7 +1072,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 
 <h3 id="g-programma-traccia"><span class="n">4.12</span>Traccia e Leve</h3>
 <p>La <a href="#g-gl-trace"><span data-term="trace"></span></a> illumina la catena di un'attività: all'indietro ciò che la spinge, in avanti ciò che lei spinge. Nella tabella compare la colonna <strong>Liv.</strong>, da -N a +N; il resto del programma si attenua. Le <a href="#g-gl-levers">Leve</a> dicono, lungo la catena all'indietro, quanti giorni si possono recuperare prima che diventi spingente un altro legame (<a href="#g-gl-secondCstr">margine sul secondo vincolo</a>).</p>
-<figure><div class="fig"><img src="img/programma-traccia-catena.png" alt="Barra Traccia su A1070 Collaudi e consegna con 3 attività all'indietro e 1 in avanti, colonna Liv. nella tabella"></div><figcaption><b>Traccia.</b> A1070 al livello 0, A1060 a -1, A1030 a -2; le attività fuori dalla catena sono attenuate.</figcaption></figure>
+<figure><div class="fig"><img src="img/programma-traccia-catena.png" width="1166" alt="Barra Traccia su A1070 Collaudi e consegna con 3 attività all'indietro e 1 in avanti, colonna Liv. nella tabella"></div><figcaption><b>Traccia.</b> A1070 al livello 0, A1060 a -1, A1030 a -2; le attività fuori dalla catena sono attenuate.</figcaption></figure>
 
 <h4 id="g-programma-traccia-seguire">Seguire la catena di un'attività</h4>
 <p><strong>Prima di cominciare</strong>: il programma è schedulato.</p>
@@ -1172,7 +1173,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <div class="read">
 <h3 id="g-avanzamento-ciclo"><span class="n">5.1</span>Ciclo mensile</h3>
 <p>A ogni <a href="#g-gl-cutoff"><span data-term="cutoff" data-min></span></a> il programma si aggiorna con gli stessi sei passi, nello stesso ordine. La pagina <span class="path">Avanzamento › Ciclo del mese</span> li mostra in una barra in alto e tiene il segno del passo a cui sei arrivato.</p>
-<figure><div class="fig"><img src="img/ciclo-del-mese.png" alt="Pagina Ciclo del mese con la barra dei sei passi, il passo 3 Dati dal cantiere e i riquadri Controlli prima di F9, Periodi contabili e Fuori sequenza"></div><figcaption><b>Ciclo del mese.</b> I passi fatti hanno la spunta; sotto, i controlli da leggere prima di schedulare.</figcaption></figure>
+<figure><div class="fig"><img src="img/ciclo-del-mese.png" width="1170" alt="Pagina Ciclo del mese con la barra dei sei passi, il passo 3 Dati dal cantiere e i riquadri Controlli prima di F9, Periodi contabili e Fuori sequenza"></div><figcaption><b>Ciclo del mese.</b> I passi fatti hanno la spunta; sotto, i controlli da leggere prima di schedulare.</figcaption></figure>
 
 <h4 id="g-avanzamento-ciclo-aggiornare">Aggiornare il programma a fine mese</h4>
 <p><strong>Prima di cominciare</strong>: servono il ruolo Amministratore o Pianificatore e i dati del cantiere alla fine del periodo.</p>
@@ -1362,7 +1363,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Sotto, in <strong>Tempo e costo</strong>, leggi il ritardo espresso in giorni: <span data-term="sv"></span> in giorni -18 g lavorativi, <span data-term="spi"></span>(t) 0,82, fine prevista da <span data-term="es"></span> 13/01/28 contro la fine da CPM 14/10/27.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: niente cambia nei dati, gli indici sono solo calcolati. Il colore del riquadro segue le soglie della voce i (rosso, giallo o neutro) e la frase che spiega il valore si legge nella stessa voce. Le due schede in basso, <span data-term="contingency"></span> e <span data-term="eac" data-forma="esteso"></span> con rischi, sono separate: le voci accese di <span data-term="issue" data-min></span> e rischi non cambiano <span data-term="spi"></span> e <span data-term="cpi"></span> (vedi <a href="#g-controllo-issue">6.5</a>).</p>
-<figure><div class="fig"><img src="img/controllo-matrice-dove-siamo.png" alt="Riquadro Dove siamo con la matrice tempi e costi e la sezione Tempo e costo del progetto dimostrativo"></div><figcaption><b>Dove siamo.</b> La casella in evidenza incrocia i due indici; sotto, lo scostamento espresso in giorni.</figcaption></figure>
+<figure><div class="fig"><img src="img/controllo-matrice-dove-siamo.png" width="385" alt="Riquadro Dove siamo con la matrice tempi e costi e la sezione Tempo e costo del progetto dimostrativo"></div><figcaption><b>Dove siamo.</b> La casella in evidenza incrocia i due indici; sotto, lo scostamento espresso in giorni.</figcaption></figure>
 <div class="box tip"><span class="lab">Buona pratica</span><p>La tecnica di calcolo della percentuale guadagnata e il metodo di stima del costo finale si scelgono in <span class="path">Amministrazione › Calcolo e regole</span>; in cima alla pagina le etichette <strong>Tecnica</strong> e <strong><span data-term="eac"></span></strong> mostrano quelli in uso.</p></div>
 
 <h3 id="g-controllo-baseline"><span class="n">6.2</span><span data-term="baseline"></span></h3>
@@ -1489,7 +1490,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Premi <strong>Esporta in Excel</strong> per scaricare il prospetto.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: niente cambia nei dati. Il budget iniziale usa il valore contrattuale e il <span data-term="bac"></span> della copia di riferimento; la previsione usa i ricavi con le varianti approvate e la scheda <span data-term="eac" data-forma="esteso"></span>. Sotto, la cascata <strong>Dal ricavo al risultato</strong>, le cinque voci con il valore atteso più alto e le curve cumulate con la previsione con riserva; la casella in cima alle curve aggiunge <span data-term="prodPlan" data-min></span> e <span data-term="prod" data-min></span>.</p>
-<figure><div class="fig"><img src="img/controllo-prospetto-risultato.png" alt="Prospetto del risultato e riquadro Tempi con R-03 acceso nel progetto dimostrativo"></div><figcaption><b>Prospetto e tempi.</b> Con R-03 acceso il risultato scende di 21.000,00 e la fine slitta al 29/10/27.</figcaption></figure>
+<figure><div class="fig"><img src="img/controllo-prospetto-risultato.png" width="1170" alt="Prospetto del risultato e riquadro Tempi con R-03 acceso nel progetto dimostrativo"></div><figcaption><b>Prospetto e tempi.</b> Con R-03 acceso il risultato scende di 21.000,00 e la fine slitta al 29/10/27.</figcaption></figure>
 </div>
 </section>
 
@@ -1498,7 +1499,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <div class="read">
 <h3 id="g-costi-righe"><span class="n">7.1</span>Righe di costo</h3>
 <p>Il costo di un'attività ha due fonti: le risorse assegnate, a tempo e con un prezzo (manodopera, mezzi), e le righe di costo, a quantità (subappalti, forniture, noli, servizi, spese). Le righe si scrivono nel pannello <strong>Dettagli</strong> dell'attività; la pagina <span class="path">Costi e ricavi › Sintesi</span> le somma per <span data-term="wbs"></span>, impresa, materiale, conto e natura.</p>
-<figure><div class="fig"><img src="img/costi-e-ricavi-sintesi.png" alt="Pagina Costi e ricavi, Sintesi: riquadri dei ricavi totali, del valore prodotto, del costo effettivo, della stima a completamento e del margine previsto; sotto, la riserva per rischi e la tabella Aggregazione dei costi per WBS."></div><figcaption><b>Sintesi dei costi e dei ricavi.</b> In alto i totali del lavoro, sotto l'aggregazione dei costi con il raggruppamento scelto.</figcaption></figure>
+<figure><div class="fig"><img src="img/costi-e-ricavi-sintesi.png" width="1170" alt="Pagina Costi e ricavi, Sintesi: riquadri dei ricavi totali, del valore prodotto, del costo effettivo, della stima a completamento e del margine previsto; sotto, la riserva per rischi e la tabella Aggregazione dei costi per WBS."></div><figcaption><b>Sintesi dei costi e dei ricavi.</b> In alto i totali del lavoro, sotto l'aggregazione dei costi con il raggruppamento scelto.</figcaption></figure>
 
 <h4 id="g-costi-righe-aggiungere">Aggiungere una riga di costo a un'attività</h4>
 <p><strong>Prima di cominciare</strong>: serve un ruolo che può modificare i costi.</p>
@@ -1554,7 +1555,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 
 <h3 id="g-costi-cashflow"><span class="n">7.3</span>Cash flow</h3>
 <p>La pagina <span class="path">Costi e ricavi › Cash flow</span> mette a confronto, mese per mese, le uscite (consuntivo dei mesi passati e <a href="#g-gl-etc"><span data-term="etc" data-min></span></a> distribuito sul rimanente) e le entrate (il prodotto di ogni mese incassato dopo i giorni di pagamento). Per i mesi futuri il resto dei ricavi si distribuisce come <strong><span data-term="prodPlan" data-forma="esteso"></span></strong>.</p>
-<figure><div class="fig"><img src="img/costi-e-ricavi-cash-flow.png" alt="Pagina Costi e ricavi, Cash flow: riquadri Uscite totali, Entrate totali ed Esposizione massima; grafico a barre verdi delle entrate e rosse delle uscite per mese, con la linea del saldo cumulato."></div><figcaption><b>Cash flow.</b> Entrate e uscite per mese; la linea del saldo cumulato mostra il punto di massima esposizione.</figcaption></figure>
+<figure><div class="fig"><img src="img/costi-e-ricavi-cash-flow.png" width="1170" alt="Pagina Costi e ricavi, Cash flow: riquadri Uscite totali, Entrate totali ed Esposizione massima; grafico a barre verdi delle entrate e rosse delle uscite per mese, con la linea del saldo cumulato."></div><figcaption><b>Cash flow.</b> Entrate e uscite per mese; la linea del saldo cumulato mostra il punto di massima esposizione.</figcaption></figure>
 
 <h4 id="g-costi-cashflow-giorni">Impostare i giorni di pagamento</h4>
 <p><strong>Prima di cominciare</strong>: serve un ruolo che può modificare i costi.</p>
@@ -1612,7 +1613,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Leggi la tabella sotto il grafico: ore per progetto, <strong>Totale</strong>, <strong>Disponibile</strong> ed <strong>Eccesso</strong>. Nel dimostrativo, a Nov 26 la Squadra carpentieri ha 1.608 h su ED-A e 224 h su PK-B: 1.832 h contro 1.680 h disponibili, eccesso 152 h.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: niente cambia nei dati, il profilo è solo calcolato. Le etichette in alto riassumono il risultato (es. "3 mesi sovrallocati" oppure "nessuna sovrallocazione"). Una risorsa senza Max/g non ha linea di disponibilità e non risulta mai sovrallocata. Se un programma è in <a href="#g-programma-anteprima">anteprima</a>, il profilo usa le sue date non ancora confermate.</p>
-<figure><div class="fig"><img src="img/risorse-profilo-sovrallocazione.png" alt="Profilo di utilizzo della Squadra carpentieri: colonne mensili per ED-A e PK-B, eccesso in rosso da novembre a gennaio, linea tratteggiata della disponibilità massima"></div><figcaption><b>Profilo di utilizzo.</b> Da Nov 26 a Gen 27 la somma dei due progetti supera la linea della disponibilità.</figcaption></figure>
+<figure><div class="fig"><img src="img/risorse-profilo-sovrallocazione.png" width="853" alt="Profilo di utilizzo della Squadra carpentieri: colonne mensili per ED-A e PK-B, eccesso in rosso da novembre a gennaio, linea tratteggiata della disponibilità massima"></div><figcaption><b>Profilo di utilizzo.</b> Da Nov 26 a Gen 27 la somma dei due progetti supera la linea della disponibilità.</figcaption></figure>
 
 <h3 id="g-risorse-assegnazioni"><span class="n">8.2</span>Assegnazioni</h3>
 <p>Un'assegnazione lega una risorsa a un'attività con <span data-term="upd" data-min></span> e quantità <span data-term="budgeted" data-min></span>, <span data-term="actual" data-min></span>, <span data-term="remaining" data-min></span> e <span data-term="atCompletion" data-min></span>. Si crea e si modifica nel pannello Dettagli dell'attività; <span class="path">Risorse › Assegnazioni</span> le elenca per risorsa.</p>
@@ -1673,7 +1674,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <div class="read">
 <h3 id="g-stampe-centro"><span class="n">9.1</span>Centro stampe</h3>
 <p>Tutto quello che si stampa passa dalla pagina <span class="path">Stampe</span>, nel gruppo <strong>Progetto aperto</strong> della barra laterale. A sinistra scegli i pacchetti e gli elementi da stampare, al centro li metti in ordine e ne regoli le opzioni, a destra scegli il modello di pagina e l'uscita. meridian compone le pagine e crea il PDF direttamente nel browser: i testi e le tabelle restano testo vero, che si cerca e si copia, e Gantt e grafici restano nitidi anche in A3.</p>
-<figure><div class="fig"><img src="img/stampe-centro-report-mensile.png" alt="Pagina Stampe con il pacchetto Report mensile di avanzamento scelto: a sinistra l'elenco dei pacchetti predefiniti, al centro Elementi scelti (9) con Sintesi del progetto, Programma completo e Percorso critico e le loro opzioni, a destra il Modello di pagina Standard orizzontale con la sua anteprima e il riquadro Uscita."></div><figcaption><b>Centro stampe.</b> Pacchetti ed elementi a sinistra, elementi scelti al centro, modello e uscita a destra.</figcaption></figure>
+<figure><div class="fig"><img src="img/stampe-centro-report-mensile.png" width="1170" alt="Pagina Stampe con il pacchetto Report mensile di avanzamento scelto: a sinistra l'elenco dei pacchetti predefiniti, al centro Elementi scelti (9) con Sintesi del progetto, Programma completo e Percorso critico e le loro opzioni, a destra il Modello di pagina Standard orizzontale con la sua anteprima e il riquadro Uscita."></div><figcaption><b>Centro stampe.</b> Pacchetti ed elementi a sinistra, elementi scelti al centro, modello e uscita a destra.</figcaption></figure>
 <p>Gli elementi stampabili sono sedici. Quelli con il segno <strong>xlsx</strong> si esportano anche in Excel (vedi <a href="#g-stampe-excel">9.5</a>).</p>
 <div class="tw"><table>
 <thead><tr><th>Elemento</th><th>Contenuto</th><th>Opzioni proprie</th></tr></thead>
@@ -1737,7 +1738,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <tr><td>Per il committente</td><td>A4 verticale</td><td>Spazi per il logo del cliente a sinistra e dell'impresa a destra; piè di pagina senza ora</td></tr>
 </tbody></table></div>
 <p>Nei testi si inseriscono campi che meridian riempie a ogni pagina, dal menu <strong>Aggiungi campo</strong>: Progetto ({progetto}), Codice del progetto ({codice}), Commessa ({commessa}), Data date ({datadate}), Versione ({versione}), Baseline ({baseline}), Data di stampa ({data}), Ora di stampa ({ora}), Utente ({utente}), Pagina ({pagina}), Pagine ({pagine}), Titolo dell'elemento ({titolo}) e Pacchetto ({pacchetto}). Le date escono come gg/mm/aa.</p>
-<figure><div class="fig"><img src="img/stampe-modello-di-pagina.png" alt="Finestra Modello di pagina del modello Standard verticale: nome, carta A4, orientamento verticale, margini 12, 10, 12, 10 mm; nell'intestazione la zona Sinistra con Logo meridian alto 7 mm e il testo {progetto} in grassetto, la zona Destra con {titolo}; a destra l'anteprima della pagina."></div><figcaption><b>Editor del modello.</b> A sinistra le parti di ogni zona, a destra l'anteprima con i valori del programma aperto.</figcaption></figure>
+<figure><div class="fig"><img src="img/stampe-modello-di-pagina.png" width="1180" alt="Finestra Modello di pagina del modello Standard verticale: nome, carta A4, orientamento verticale, margini 12, 10, 12, 10 mm; nell'intestazione la zona Sinistra con Logo meridian alto 7 mm e il testo {progetto} in grassetto, la zona Destra con {titolo}; a destra l'anteprima della pagina."></div><figcaption><b>Editor del modello.</b> A sinistra le parti di ogni zona, a destra l'anteprima con i valori del programma aperto.</figcaption></figure>
 
 <h4 id="g-stampe-modelli-loghi">Mettere i loghi nel modello Per il committente</h4>
 <p><strong>Prima di cominciare</strong>: prepara i loghi come immagini (PNG o JPG). Le immagini si salvano nell'archivio del browser: se meridian usa la memoria semplice, risponde "Le immagini richiedono l'archivio del browser (IndexedDB)." (vedi <a href="#g-primi-passi-dati">1.2</a>).</p>
@@ -1883,7 +1884,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 
 <h4 id="g-scambio-formati-importare">Importare un file XER o MSPDI come nuovo programma</h4>
 <p><strong>Prima di cominciare</strong>: servono il ruolo Amministratore, Pianificatore o Controllo costi e un file .xer o .xml in formato MSPDI. Un file PMXML viene rifiutato con un avviso.</p>
-<figure><div class="fig"><img src="img/scambio-import-xer-simulazione.png" alt="Finestra Import XER con l'esito della simulazione a vuoto: 19 attività, 25 legami, 12 wbs, 8 assegnazioni, 21 costi, Data date 31/10/26 e Inizio 01/06/26; sotto, il riquadro Destinazione con le due scelte e il menu Lavoro (EPS)."></div><figcaption><b>Simulazione a vuoto.</b> Prima di premere Importa vedi cosa contiene il file e scegli dove metterlo.</figcaption></figure>
+<figure><div class="fig"><img src="img/scambio-import-xer-simulazione.png" width="860" alt="Finestra Import XER con l'esito della simulazione a vuoto: 19 attività, 25 legami, 12 wbs, 8 assegnazioni, 21 costi, Data date 31/10/26 e Inizio 01/06/26; sotto, il riquadro Destinazione con le due scelte e il menu Lavoro (EPS)."></div><figcaption><b>Simulazione a vuoto.</b> Prima di premere Importa vedi cosa contiene il file e scegli dove metterlo.</figcaption></figure>
 <ol class="steps">
   <li><div>Apri <span class="path">Scambio dati › Importa</span>.</div></li>
   <li><div>Trascina il file nel riquadro tratteggiato, oppure premi il pulsante di scelta del file e selezionalo.</div></li>
@@ -1935,7 +1936,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Nella finestra <strong>Report import</strong> leggi i conteggi e, se c'è, l'elenco <strong>Cosa non è stato importato</strong> (con <strong>Scarica il report</strong> lo salvi in CSV). Premi <strong>Chiudi</strong> per tenere l'import, oppure <strong>Annulla import</strong> per tornare indietro.</div></li>
   <li><div>Premi <kbd>F9</kbd> per ricalcolare le date.</div></li>
 </ol>
-<figure><div class="fig"><img src="img/scambio-import-excel-mappatura.png" alt="Finestra Incolla o importa da Excel con un file CSV di attività: menu Cosa stai incollando, testo del file, intestazioni con il campo abbinato (Inizio e Fine su ignora), anteprima delle righe e i riquadri Righe valide 19, Nuove 0, Con errori 0, Scartate 0; in basso il pulsante Applica 19 righe."></div><figcaption><b>Mappatura e anteprima.</b> Ogni colonna del file ha il suo campo; i conteggi in basso vengono dalla simulazione a vuoto.</figcaption></figure>
+<figure><div class="fig"><img src="img/scambio-import-excel-mappatura.png" width="1180" alt="Finestra Incolla o importa da Excel con un file CSV di attività: menu Cosa stai incollando, testo del file, intestazioni con il campo abbinato (Inizio e Fine su ignora), anteprima delle righe e i riquadri Righe valide 19, Nuove 0, Con errori 0, Scartate 0; in basso il pulsante Applica 19 righe."></div><figcaption><b>Mappatura e anteprima.</b> Ogni colonna del file ha il suo campo; i conteggi in basso vengono dalla simulazione a vuoto.</figcaption></figure>
 <p><strong>Cosa succede</strong>: le righe valide aggiornano le attività con lo stesso ID; le righe con errori entrano senza le celle errate; le scartate non entrano. Le colonne calcolate (date al più presto e al più tardi, <a href="#g-gl-tf"><span data-term="tf"></span></a>, <span data-term="ff"></span>) vengono ignorate. Con <strong>Aggiungi le attività con ID nuovo</strong> spuntato, gli ID che non esistono diventano attività nuove; senza spunta quelle righe vengono scartate. L'import aggiorna o aggiunge, non cancella.</p>
 <div class="box tip"><span class="lab">Buona pratica</span><p>Per correggere molti dati insieme scarica il <strong>Modello completo</strong>, modifica in Excel solo le colonne che ti servono e reimporta il foglio. Le date si scrivono gg/mm/aa, gg/mm/aaaa o come date di Excel; i legami come testo, per esempio "A1020 FS+2; A1015 SS".</p></div>
 
@@ -2069,7 +2070,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 
 <h3 id="g-impostazioni-scorciatoie"><span class="n">11.2</span>Scorciatoie</h3>
 <p>Ogni comando con un tasto si può riassegnare. Le combinazioni sono personali e vanno nel backup. L'elenco in sola lettura si apre con <kbd>?</kbd> (vedi <a href="#g-navigazione-scorciatoie">12.6</a>).</p>
-<figure><div class="fig"><img src="img/impostazioni-scorciatoie-conflitto.png" alt="Impostazioni, Scorciatoie: gruppo Navigazione con la riga Vai alla data date in registrazione e l'avviso che la combinazione scelta è già usata da un altro comando, con i pulsanti Sostituisci e Annulla."></div><figcaption><b>Cambio di una scorciatoia.</b> Se la combinazione è già occupata, meridian chiede se sostituirla.</figcaption></figure>
+<figure><div class="fig"><img src="img/impostazioni-scorciatoie-conflitto.png" width="450" alt="Impostazioni, Scorciatoie: gruppo Navigazione con la riga Vai alla data date in registrazione e l'avviso che la combinazione scelta è già usata da un altro comando, con i pulsanti Sostituisci e Annulla."></div><figcaption><b>Cambio di una scorciatoia.</b> Se la combinazione è già occupata, meridian chiede se sostituirla.</figcaption></figure>
 
 <h4 id="g-impostazioni-scorciatoie-cambiare">Cambiare un tasto</h4>
 <p><strong>Prima di cominciare</strong>: tieni a portata di mano la combinazione che vuoi usare.</p>
@@ -2178,7 +2179,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 
 <h3 id="g-impostazioni-calcolo"><span class="n">11.6</span>Calcolo e regole</h3>
 <p>Queste regole valgono per tutti i lavori e tutti gli utenti. Si cambiano con il ruolo Amministratore; per gli altri la pagina è in sola lettura. Criterio delle critiche e ricalcolo si cambiano anche in <span class="path">Programma › Schedulazione</span> (vedi <a href="#g-programma-schedulazione-parametri">4.13</a>): è la stessa impostazione.</p>
-<figure><div class="fig"><img src="img/amministrazione-calcolo-e-regole.png" alt="Amministrazione, Calcolo e regole: riquadri Calcolo e percorso critico, Earned Value e Finestre di inserimento da campo, sotto le soglie dei controlli di qualità."></div><figcaption><b>Calcolo e regole.</b> Criterio delle critiche, ricalcolo, Earned Value, finestre del campo e soglie dei controlli.</figcaption></figure>
+<figure><div class="fig"><img src="img/amministrazione-calcolo-e-regole.png" width="1170" alt="Amministrazione, Calcolo e regole: riquadri Calcolo e percorso critico, Earned Value e Finestre di inserimento da campo, sotto le soglie dei controlli di qualità."></div><figcaption><b>Calcolo e regole.</b> Criterio delle critiche, ricalcolo, Earned Value, finestre del campo e soglie dei controlli.</figcaption></figure>
 
 <h4 id="g-impostazioni-calcolo-critiche">Cambiare il criterio delle attività critiche</h4>
 <p><strong>Prima di cominciare</strong>: serve il ruolo Amministratore.</p>
@@ -2254,7 +2255,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h2 class="ch"><span class="n">12</span>Navigazione</h2>
 <div class="read">
 <h3 id="g-navigazione-indietro"><span class="n">12.1</span>Indietro e Avanti</h3>
-<p>La finestra di meridian ha quattro parti. La <strong>barra superiore</strong> mostra il codice in uso (es. ED-A_2026-10-31), la <span data-term="dataDate" data-min></span>, la pillola di stato, la ricerca, Annulla, Ripeti e Cronologia, il pulsante <strong>Schedula</strong>, la campanella, la guida, le impostazioni e il tuo nome con il ruolo. I comandi stanno sempre nello stesso posto; in una finestra stretta e sul tablet la ricerca diventa una lente, che apre il campo su tutta la barra, e guida e impostazioni passano nel menu con i tre punti. La <strong>barra laterale</strong> raccoglie i moduli nei riquadri Lavori, Progetto aperto e Configurazione, più i Preferiti; <strong>Comprimi</strong> (<kbd>Ctrl+B</kbd>) la riduce a sole icone. Al centro c'è la pagina, con sopra il percorso (es. Progetto aperto › Programma › Gantt). Ai lati si aprono i <strong>pannelli</strong> Dettagli, Schedulazione e Cronologia, che si agganciano a destra o in basso e si possono staccare in una <strong>finestra separata</strong>.</p>
+<p>La finestra di meridian ha quattro parti. La <strong>barra superiore</strong> mostra il codice in uso (es. ED-A_2026-10-31), la <span data-term="dataDate" data-min></span>, la pillola di stato, la ricerca, Annulla, Ripeti e Cronologia, il pulsante <strong>Schedula</strong>, la campanella, la guida, le impostazioni e il tuo nome con il ruolo. I comandi stanno sempre nello stesso posto; in una finestra stretta e sul tablet la ricerca diventa una lente, che apre il campo su tutta la barra, e guida e impostazioni passano nel menu con i tre punti. La <strong>barra laterale</strong> raccoglie i moduli nei riquadri Lavori, Progetto aperto e Configurazione, più i Preferiti; <strong>Comprimi</strong> (<kbd>Ctrl+B</kbd>) la riduce a sole icone; fino a 1.180 px di larghezza, per esempio sul tablet, è sempre una colonna di icone e un modulo con più pagine apre il loro elenco. Al centro c'è la pagina, con sopra il percorso (es. Progetto aperto › Programma › Gantt). Ai lati si aprono i <strong>pannelli</strong> Dettagli, Schedulazione e Cronologia, che si agganciano a destra o in basso e si possono staccare in una <strong>finestra separata</strong>.</p>
 <p>Le frecce Indietro e Avanti a sinistra del percorso riportano alle pagine già viste, con la selezione, il Focus e lo scorrimento di allora. Ogni pagina ha un indirizzo proprio, che si può salvare o mandare a un collega.</p>
 <h4 id="g-navigazione-indietro-tornare">Tornare alla pagina precedente</h4>
 <p><strong>Prima di cominciare</strong>: in questa scheda del browser hai già aperto almeno due pagine.</p>
@@ -2297,7 +2298,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 
 <h3 id="g-navigazione-cronologia"><span class="n">12.3</span>Cronologia</h3>
 <p>Il pannello Cronologia elenca tutte le immissioni sul programma aperto, dalla più recente: ora, utente, oggetto, valore prima e dopo, origine (Manuale, Incolla, Importazione, Sostituisci e le altre). Tra le immissioni compaiono le versioni: ogni <kbd>F9</kbd> e ogni conferma dell'anteprima salvano una versione completa dei dati.</p>
-<figure><div class="fig"><img src="img/navigazione-cronologia.png" alt="Pannello Cronologia aperto a destra del Gantt con i filtri, due immissioni manuali, i pulsanti Vai e Annulla fino a qui e la riga della versione 6"></div><figcaption><b>Cronologia.</b> Filtri in alto, immissioni con i loro pulsanti, versioni in evidenza.</figcaption></figure>
+<figure><div class="fig"><img src="img/navigazione-cronologia.png" width="380" alt="Pannello Cronologia aperto a destra del Gantt con i filtri, due immissioni manuali, i pulsanti Vai e Annulla fino a qui sulla prima e le righe delle versioni confermate"></div><figcaption><b>Cronologia.</b> Filtri in alto, immissioni con i loro pulsanti, versioni in evidenza.</figcaption></figure>
 <h4 id="g-navigazione-cronologia-filtrare">Aprire la cronologia e cercare un'immissione</h4>
 <p><strong>Prima di cominciare</strong>: apri una pagina del riquadro Progetto aperto o Configurazione (in Portafoglio e in Impostazioni il pulsante Cronologia è spento).</p>
 <ol class="steps">
@@ -2325,7 +2326,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 
 <h3 id="g-navigazione-ricerca"><span class="n">12.4</span>Ricerca</h3>
 <p>Il campo <strong>Cerca attività, Focus, pagine e comandi</strong> nella barra superiore cerca in un colpo solo: i risultati sono divisi nei gruppi Attività, Progetti, Tavole, Risorse, Focus, Glossario, Pagine, Comandi e, nel Programma, Filtro. Per saltare a un codice c'è <strong>Vai a un'attività</strong>; per cambiare testi in blocco c'è <strong>Trova e sostituisci</strong>.</p>
-<figure><div class="fig"><img src="img/navigazione-ricerca.png" alt="Risultati della ricerca per la parola stru, divisi nei gruppi Attività, Risorse, Glossario e Pagine"></div><figcaption><b>Ricerca.</b> I risultati sono divisi per gruppi; il primo è già evidenziato.</figcaption></figure>
+<figure><div class="fig"><img src="img/navigazione-ricerca.png" width="538" alt="Risultati della ricerca per la parola stru, divisi nei gruppi Attività, Risorse, Glossario e Pagine"></div><figcaption><b>Ricerca.</b> I risultati sono divisi per gruppi; il primo è già evidenziato.</figcaption></figure>
 <h4 id="g-navigazione-ricerca-cercare">Cercare e aprire un risultato</h4>
 <p><strong>Prima di cominciare</strong>: nessuna.</p>
 <ol class="steps">

@@ -210,6 +210,25 @@ Aggiornato al 21/12/2026.
 - **MOB-01** Revisione dell'uso su telefono e tablet, sulle ipotesi confermate (D-34). Media. T-103.
 - **MOB-02** Scambio dell'avanzamento tra telefono e computer con un file, con anteprima e approvazione. Media. T-108.
 
+### REV - Revisione di funzionamento e interfaccia
+
+- **REV-01** Stato di modifica sempre visibile nella barra superiore e motivo vero di ogni blocco (ruolo, baseline, vista telefono, anteprima altrove). Alta. T-110.
+- **REV-02** Permessi sui dati comuni indipendenti dal progetto aperto; resta sempre almeno un amministratore. Alta. T-110.
+- **REV-03** Comandi al tocco solo con il dito; foglio dei dettagli a richiesta. Alta. T-111.
+- **REV-04** Errori trovati dalla revisione: Reticolo dopo Annulla, codice a schermo in Ricavi e SIL, etichette dei grafici, parole in inglese. Alta. T-112.
+- **REV-05** Programma con una sola barra di scorrimento verticale e altezza che riempie la finestra. Alta. T-113.
+- **REV-06** Comandi del Programma su una riga; riga di inserimento rapido solo dove serve. Media. T-114.
+- **REV-07** Date scrivibili nelle colonne Inizio e Fine. Media. T-115.
+- **REV-08** Misure comuni: tre altezze, sei distanze, quattro raggi, quattro tipi di pulsante. Alta. T-116.
+- **REV-09** Barra superiore su una riga con posizioni fisse. Alta. T-117.
+- **REV-10** Intestazione di pagina unica e nomi uniformi dei comandi. Media. T-118.
+- **REV-11** Tabelle senza campi tagliati, moduli in griglia, numeri con la virgola nei campi, scelta dei file con un pulsante dell'app. Alta. T-119.
+- **REV-12** Applicazione delle misure pagina per pagina. Media. T-120, T-121, T-122.
+- **REV-13** Progetti di esempio in vista, con la Villetta bifamiliare. Alta. T-123.
+- **REV-14** Eliminazione di un progetto dall'interfaccia. Alta. T-124.
+- **REV-15** Tablet e finestre strette con la struttura del computer. Media. T-125.
+- **REV-16** Controlli automatici di disposizione e di clic su ogni comando, obbligatori nel collaudo. Alta. T-109, T-126.
+
 ## 3. Rinviate dopo la 2.0
 
 - **R-01** Confronto tra due versioni qualsiasi (vecchio 12).
@@ -231,7 +250,7 @@ Aggiornato al 21/12/2026.
 
 ## 5. Revisione di funzionamento e interfaccia (21/12/2026)
 
-Nata dall'esame completo dell'app dopo il collaudo: riscontri e soluzioni in [revisione.md](revisione.md), mock in [mock-revisione.html](mock-revisione.html), schede in [istruzioni/11-revisione.md](istruzioni/11-revisione.md). Il task T-126 sposta queste voci nella sezione 2 e le collega ai loro controlli.
+Nata dall'esame completo dell'app dopo il collaudo: riscontri e soluzioni in [revisione.md](revisione.md), mock in [mock-revisione.html](mock-revisione.html), schede in [istruzioni/11-revisione.md](istruzioni/11-revisione.md).
 
 ### 5.1 Scelte confermate il 22/12/2026
 
@@ -246,19 +265,4 @@ Nata dall'esame completo dell'app dopo il collaudo: riscontri e soluzioni in [re
 
 ### 5.2 Voci
 
-- **REV-01** Stato di modifica sempre visibile nella barra superiore e motivo vero di ogni blocco (ruolo, baseline, vista telefono, anteprima altrove). Alta. T-110.
-- **REV-02** Permessi sui dati comuni indipendenti dal progetto aperto; resta sempre almeno un amministratore. Alta. T-110.
-- **REV-03** Comandi al tocco solo con il dito; foglio dei dettagli a richiesta. Alta. T-111.
-- **REV-04** Errori trovati dalla revisione: Reticolo dopo Annulla, codice a schermo in Ricavi e SIL, etichette dei grafici, parole in inglese. Alta. T-112.
-- **REV-05** Programma con una sola barra di scorrimento verticale e altezza che riempie la finestra. Alta. T-113.
-- **REV-06** Comandi del Programma su una riga; riga di inserimento rapido solo dove serve. Media. T-114.
-- **REV-07** Date scrivibili nelle colonne Inizio e Fine. Media. T-115.
-- **REV-08** Misure comuni: tre altezze, sei distanze, quattro raggi, quattro tipi di pulsante. Alta. T-116.
-- **REV-09** Barra superiore su una riga con posizioni fisse. Alta. T-117.
-- **REV-10** Intestazione di pagina unica e nomi uniformi dei comandi. Media. T-118.
-- **REV-11** Tabelle senza campi tagliati, moduli in griglia, numeri con la virgola nei campi, scelta dei file con un pulsante dell'app. Alta. T-119.
-- **REV-12** Applicazione delle misure pagina per pagina. Media. T-120, T-121, T-122.
-- **REV-13** Progetti di esempio in vista, con la Villetta bifamiliare. Alta. T-123.
-- **REV-14** Eliminazione di un progetto dall'interfaccia. Alta. T-124.
-- **REV-15** Tablet e finestre strette con la struttura del computer. Media. T-125.
-- **REV-16** Controlli automatici di disposizione e di clic su ogni comando, obbligatori nel collaudo. Alta. T-109, T-126.
+Le voci REV-01 ... REV-16 sono nella sezione 2, area "REV - Revisione", con i loro controlli in [copertura.md](copertura.md).

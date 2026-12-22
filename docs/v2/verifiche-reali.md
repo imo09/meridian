@@ -1,6 +1,6 @@
 # meridian 2.0 - verifiche su dispositivi e programmi reali (T-90)
 
-Prove a mano dove i controlli automatici non arrivano. Prima di cominciare: Amministrazione › Dati e backup (modalità Esperto) › **Carica i progetti di collaudo**, poi usare Polo scolastico, Piattaforma gestionale web e Convegno nazionale per le prove. Per ogni riga: esito (superata, superata con note, non superata), data, dispositivo o programma con la versione, note.
+Prove a mano dove i controlli automatici non arrivano. Prima di cominciare: Portafoglio › **Esempi** e **Carica** su Villetta bifamiliare, Polo scolastico, Piattaforma gestionale web e Convegno nazionale, che si usano per le prove. Per ogni riga: esito (superata, superata con note, non superata), data, dispositivo o programma con la versione, note.
 
 Ogni problema trovato diventa una voce nuova in [backlog.md](backlog.md) (codice dell'area e priorità) e, se blocca il rilascio, un task correttivo prima di T-89.
 
@@ -14,6 +14,9 @@ Stato: **da eseguire**. Le stesse prove, con le spiegazioni passo per passo, son
 | Cinque palette | Windows, Chrome | da fare | | |
 | Pannelli agganciati, sganciati e finestra separata | Windows, Chrome | da fare | | |
 | Stampe: Report mensile in PDF | Windows, Chrome | da fare | | |
+| Programma con una sola barra verticale: scorrono insieme tabella e Gantt, la pagina resta ferma | Windows con il mouse, Chrome o Edge | da fare | | |
+| Finestra da 1.000 px con il mouse: si modifica come a tutto schermo | Windows con il mouse, Chrome o Edge | da fare | | |
+| Galleria degli esempi ed eliminazione di un progetto con il codice | computer a scelta | da fare | | |
 | Avvio, palette, pannelli, finestra separata, stampe | Windows, Edge | da fare | | |
 | Avvio, palette, pannelli, finestra separata, stampe | Mac, Safari | da fare | | |
 | Avvio, palette, pannelli, finestra separata, stampe | Firefox | da fare | | |
@@ -66,4 +69,4 @@ Stato: **da eseguire**. Le stesse prove, con le spiegazioni passo per passo, son
 
 ## 6. Già controllato in automatico (riferimento)
 
-Il collaudo di T-97 (`node tools/collaudo.js`, esito in [collaudo.md](collaudo.md)) controlla in Chromium: pagine e sottopagine dei cinque progetti di collaudo senza errori, viste a 390 x 844, 844 x 390 e 820 x 1.180, scambio con il telefono in due contesti separati, XER e MSPDI reimportati in meridian con la stessa fine e le stesse durate, PDF con i dati reimportati, backup della 1.0 di prova migrato con fine, SPI, CPI e BAC attesi, nessuna richiesta di rete verso indirizzi esterni durante gli scenari. Le prove di questa pagina restano necessarie perché riguardano dispositivi, browser e programmi diversi.
+Il collaudo unico (`node tools/collaudo.js`, esito in [collaudo.md](collaudo.md)) controlla in Chromium: pagine e sottopagine dei cinque progetti di collaudo senza errori, viste a 390 x 844, 844 x 390 e 820 x 1.180, scambio con il telefono in due contesti separati, XER e MSPDI reimportati in meridian con la stessa fine e le stesse durate, PDF con i dati reimportati, backup della 1.0 di prova migrato con fine, SPI, CPI e BAC attesi, nessuna richiesta di rete verso indirizzi esterni durante gli scenari, altezze, distanze e larghezze dei comandi in ogni pagina, un clic su ogni comando senza errori. Le prove di questa pagina restano necessarie perché riguardano dispositivi, browser e programmi diversi.

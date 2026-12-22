@@ -445,6 +445,10 @@ table.tb tbody td select.inp:not(.xs) { min-width: 120px; }
 .tb td.ra { text-align: right; width: 1%; white-space: nowrap; }
 .tb td.ra > * + * { margin-left: var(--s1); }
 /* righe con una nota sotto il campo: i comandi restano alla stessa quota */
+/* Avanzamento › Inserimento: le verifiche vanno a capo una sotto l'altra, per leggersi intere */
+.tb.pent th { white-space: normal; } .tb.pent td:last-child { white-space: normal; } .tb.pent td:last-child .chip { white-space: nowrap; margin: 1px 0; }
+/* Controllo › Confronti: comandi su una riga, 12 px tra i riquadri e la tabella */
+.tool.cmp { padding: 0 0 var(--s3); border: 0; gap: var(--s2) var(--s3); } .tool.cmp select.inp { max-width: 170px; } .kpis.sm.cmp { margin-bottom: var(--s3); }
 .tb.t2 td { vertical-align: top; line-height: var(--ctl-s); }
 .tb.t2 td > :is(.inp, .btn, .ibx) { vertical-align: top; }
 .tb.t2 td > .chip { line-height: 1.4; vertical-align: middle; }

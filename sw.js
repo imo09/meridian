@@ -1,8 +1,8 @@
 /* meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
-const VERSION = 'meridian-e97d794059';
+const VERSION = 'meridian-57f56817d9';
 const ASSETS = [
   'index.html',
-  'css/app.css?v=8ea5d73187',
+  'css/app.css?v=fc8226a184',
   'fonts/BarlowCondensed-500-latin-ext.woff2',
   'fonts/BarlowCondensed-500-latin.woff2',
   'fonts/BarlowCondensed-600-latin-ext.woff2',
@@ -109,12 +109,12 @@ const ASSETS = [
   'js/vendor/LICENZE.md',
   'js/vendor/fontkit.umd.min.js',
   'js/vendor/pdf-lib.min.js',
-  'js/views/admin.js?v=229014402a',
+  'js/views/admin.js?v=f4fd28f732',
   'js/views/assistente.js?v=7d3151044f',
   'js/views/attivita.js?v=79bedb3ab5',
-  'js/views/avanzamento.js?v=46eb683df9',
+  'js/views/avanzamento.js?v=9eafcd6d6c',
   'js/views/common.js?v=ce139d2651',
-  'js/views/controllo.js?v=82a0457279',
+  'js/views/controllo.js?v=1c5df41fe8',
   'js/views/costi.js?v=e9e5fed3f4',
   'js/views/cronologia.js?v=8fbec8bfdb',
   'js/views/curve-editor.js?v=37bab7d789',
@@ -125,11 +125,11 @@ const ASSETS = [
   'js/views/portafoglio.js?v=60507caca7',
   'js/views/reticolo.js?v=394a8dd9e6',
   'js/views/ricerca.js?v=c9055f8126',
-  'js/views/risorse.js?v=627e2057cd',
+  'js/views/risorse.js?v=0e72455b78',
   'js/views/scambio.js?v=e1f1d28f19',
   'js/views/schedula.js?v=015b76d3ac',
   'js/views/stampe.js?v=a9915b3307',
-  'js/views/struttura.js?v=12ca0a651b',
+  'js/views/struttura.js?v=5bbb434926',
   'js/zip.js?v=2b09c67e0d',
   'manifest.webmanifest'
 ];
