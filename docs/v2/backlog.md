@@ -229,6 +229,7 @@ Aggiornato al 21/12/2026.
 - **REV-15** Tablet e finestre strette con la struttura del computer. Media. T-125.
 - **REV-16** Controlli automatici di disposizione e di clic su ogni comando, obbligatori nel collaudo. Alta. T-109, T-126.
 - **REV-17** Nessun testo tagliato o coperto nelle pagine, con un controllo nel collaudo. Media. T-127.
+- **REV-18** Lessico Costruzioni senza frasi sgrammaticate né testi tagliati, con i due lessici provati nel collaudo. Media. T-128.
 
 ## 3. Rinviate dopo la 2.0
 
@@ -266,4 +267,4 @@ Nata dall'esame completo dell'app dopo il collaudo: riscontri e soluzioni in [re
 
 ### 5.2 Voci
 
-Le voci REV-01 ... REV-17 sono nella sezione 2, area "REV - Revisione", con i loro controlli in [copertura.md](copertura.md).
+Le voci REV-01 ... REV-18 sono nella sezione 2, area "REV - Revisione", con i loro controlli in [copertura.md](copertura.md).

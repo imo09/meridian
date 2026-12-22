@@ -1,6 +1,6 @@
 # 11 - Revisione di funzionamento e interfaccia (fase 10)
 
-Ordine: T-109 (fatto), T-110, T-111, T-112, T-113, T-114, T-115, T-116, T-117, T-118, T-119, T-120, T-121, T-122, T-123, T-124, T-125, T-126. Poi, nel blocco B30, T-127, T-90 e T-89 (gli ultimi due nel file [10-qualita-rilascio.md](10-qualita-rilascio.md)).
+Ordine: T-109 (fatto), T-110, T-111, T-112, T-113, T-114, T-115, T-116, T-117, T-118, T-119, T-120, T-121, T-122, T-123, T-124, T-125, T-126. Poi, nel blocco B30, T-127 (fatto), T-128, T-90 e T-89 (gli ultimi due nel file [10-qualita-rilascio.md](10-qualita-rilascio.md)).
 
 Correzioni nate dalla revisione dell'app. Cosa è stato trovato e perché: [revisione.md](../revisione.md). Come deve apparire: [mock-revisione.html](../mock-revisione.html), otto tavole (si apre con `python3 -m http.server 8765` e poi http://localhost:8765/docs/v2/mock-revisione.html).
 
@@ -394,3 +394,28 @@ Correzioni nate dalla revisione dell'app. Cosa è stato trovato e perché: [revi
   5. In `copertura.md` la riga REV-17 cita il controllo nuovo.
 - **Verifica**: `node tools/disposizione.js` con 0 difetti nei quattro formati, compreso `testi`; pagine elencate guardate nelle immagini, con i due lessici per Earned Value; `node tools/collaudo.js` tutto positivo.
 - **Commit**: `Corregge gli ultimi testi tagliati`.
+
+## T-128 Lessico Costruzioni corretto in tutta l'app
+
+- **Backlog**: REV-18.
+- **Obiettivo**: con il lessico Costruzioni nessuna frase sgrammaticata e nessun testo tagliato, come già con il lessico Project management; il collaudo prova tutti e due i lessici. Scelta di chi segue il progetto del 22/12/2026: si fa nel blocco B30, dopo T-127 e prima di T-90.
+- **Prima leggi**: riga di T-127 nel diario; `tools/disposizione.js`; `tools/regole.js` e `tools/regole.json`; `js/lexicon.js` (`L`, `low`, `fill`); in `js/ui.js` `UI.lineChart`; in `js/app.js` il selettore del progetto della barra superiore (`<small title=`).
+- **File**: modifica `tools/disposizione.js`, `tools/regole.js`, `tools/regole.json`, `js/app.js`, `js/ui.js`, `js/info.js`, `js/links.js`, `js/printables.js`, `js/views/avanzamento.js`, `js/views/controllo.js`, `js/views/costi.js`, `js/views/mobile.js`, `js/views/portafoglio.js`, `js/views/schedula.js`, `css/app.css`, `docs/v2/disposizione.md`, `docs/v2/copertura.md`; `guida/index.html` solo se cita una frase cambiata.
+- **Misura di partenza (22/12/2026, lessico Costruzioni)**: 133 testi tagliati (stretto 44, computer 44, grande 0, tocco 45), di cui 132 sono la stessa riga della barra superiore; una pagina che scorre di lato; 34 frasi con l'articolo o l'aggettivo legato a un termine che cambia genere.
+- **Passi**:
+  1. **Regola `articoli`** in `tools/regole.js`, accesa in `tools/regole.json`: nei file `js/` segnala un articolo, una preposizione articolata o un aggettivo con genere subito prima di un termine che cambia genere tra i due lessici, cioè `baseline`, `contingency`, `issue`, `prod`, `prodPlan`, `project`. Si parte da questa ricerca, che oggi trova le 34 frasi (una riga può contenerne più di una, quindi si contano tutte le corrispondenze):
+     ```
+     A="(il|lo|la|un|uno|una|del|dello|della|al|allo|alla|dal|dallo|dalla|nel|nello|nella|sul|sullo|sulla|col|nuova|nuovo|nessun|nessuna|questa|questo|quella|quello)"
+     K="(baseline|contingency|issue|prod|prodPlan|project)"
+     grep -rnoiP "\b$A ( ?'\s*\+\s*(esc\()?(low|L|M\.L|M\.Lex\.low)\((M\.L\()?'$K'|\{~?$K[|}])" js --include=*.js
+     ```
+     `cutoff` non è nell'elenco perché nei testi si usa la forma estesa, femminile in tutti e due i lessici.
+  2. **Riscrivi le 34 frasi** senza parole con genere legate al termine, come in T-127: `js/info.js` 10, `js/views/controllo.js` 9, `js/printables.js` 4, `js/views/costi.js` 3, `js/views/mobile.js` 3, `js/views/portafoglio.js` 2, `js/links.js` 1, `js/views/avanzamento.js` 1, `js/views/schedula.js` 1. Modi ammessi: il termine dopo i due punti ("Confronto con: baseline"), dopo "rispetto a", "di", "con" senza articolo, oppure al plurale senza articolo. Non si aggiunge una tabella dei generi: i termini personalizzati dall'utente non hanno un genere noto. Nella stessa frase controlla anche aggettivi e participi più lontani, che la regola non vede ("Nessun issue aperto", "una baseline aperta"). In `js/views/controllo.js` la funzione `issueF`, che indovina il genere dalla fine della parola, resta com'è.
+  3. **Barra superiore**: se `L('dataDate')` e `L('baseline')` insieme superano 20 caratteri, la riga sotto il codice del progetto diventa `Agg. 31/10/26 - Rif. ED-A_BL01`; il testo intero resta nel suggerimento (`title`). Con il lessico Project management non cambia nulla.
+  4. **Grafici**: in Earned Value, Curve cumulate, con il lessico Costruzioni le etichette a fine curva ("Stima a finire Costo a vita intera 5.520", "Lavoro programmato a budget 4.800") sono tagliate dal bordo e quelle alla data di aggiornamento si coprono tra loro. Le etichette tagliate escono dal grafico e a 1.366 px fanno scorrere di lato tutta la pagina di 14 px: sistemate le etichette deve sparire anche lo scorrimento. Le etichette lunghe vanno su due righe, oppure il margine destro del grafico cresce con l'etichetta più lunga; quelle vicine si distanziano in verticale. Controlla anche le altre pagine con `UI.lineChart` (Risultato di commessa, Costi e ricavi).
+  5. **Soglie** sul tablet: il menu con "Indice di efficienza dei costi" chiede 168 px e ne ha 145.
+  6. **`tools/disposizione.js`**: prova ogni formato con i due lessici (`pm` e `cos`, scritto in `lexicon.base` di ogni progetto dopo il caricamento); quattro browser alla volta, non otto, per non falsare le misure; opzione `--lessico=pm|cos` per una prova sola. Due controlli in più: `pagina`, la pagina scorre in orizzontale; `grafici`, i testi dentro un `svg` che escono dal suo riquadro. In `disposizione.md` si legge anche il lessico del difetto.
+  7. In `copertura.md` la riga REV-18 cita la regola `articoli` e il controllo con i due lessici, al posto del rimando a questa scheda.
+- **Non fare**: cambiare i termini del lessico; correggere altri testi dell'app.
+- **Verifica**: `node tools/regole.js` con 0 violazioni, compresa `articoli`; `node tools/disposizione.js` con 0 difetti nei quattro formati e nei due lessici; immagini guardate con il lessico Costruzioni di Earned Value, Baseline, Risultato, Issue e rischi, Soglie, Sintesi dei costi, SIL e Portafoglio, più il telefono; `node tools/collaudo.js` tutto positivo.
+- **Commit**: `Corregge il lessico Costruzioni in tutta l'app`.
