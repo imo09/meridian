@@ -1,8 +1,8 @@
 /* meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
-const VERSION = 'meridian-c9d73b943d';
+const VERSION = 'meridian-59637f5da6';
 const ASSETS = [
   'index.html',
-  'css/app.css?v=eefbca95b4',
+  'css/app.css?v=84c9751d9a',
   'fonts/BarlowCondensed-500-latin-ext.woff2',
   'fonts/BarlowCondensed-500-latin.woff2',
   'fonts/BarlowCondensed-600-latin-ext.woff2',
@@ -83,7 +83,7 @@ const ASSETS = [
   'js/gestures.js?v=d506520850',
   'js/info.js?v=c7221f1471',
   'js/keys.js?v=1b01233660',
-  'js/learn-paths.js?v=dde9d84632',
+  'js/learn-paths.js?v=4407c47e19',
   'js/learn.js?v=dcc6293f4c',
   'js/lexicon.js?v=a997618cf9',
   'js/links.js?v=9df283d5ac',
@@ -109,8 +109,8 @@ const ASSETS = [
   'js/vendor/LICENZE.md',
   'js/vendor/fontkit.umd.min.js',
   'js/vendor/pdf-lib.min.js',
-  'js/views/admin.js?v=c682e3c6d7',
-  'js/views/assistente.js?v=5be8af0e8d',
+  'js/views/admin.js?v=90536c7550',
+  'js/views/assistente.js?v=7d3151044f',
   'js/views/attivita.js?v=fbeecccbf1',
   'js/views/avanzamento.js?v=46eb683df9',
   'js/views/common.js?v=ce139d2651',
@@ -119,16 +119,16 @@ const ASSETS = [
   'js/views/cronologia.js?v=8fbec8bfdb',
   'js/views/curve-editor.js?v=37bab7d789',
   'js/views/detail.js?v=02599f1a50',
-  'js/views/impostazioni.js?v=5a3f028fa2',
+  'js/views/impostazioni.js?v=262828e59a',
   'js/views/mobile.js?v=dbd874f32d',
   'js/views/portafoglio.js?v=357e462775',
   'js/views/reticolo.js?v=394a8dd9e6',
   'js/views/ricerca.js?v=ee1678918e',
   'js/views/risorse.js?v=627e2057cd',
-  'js/views/scambio.js?v=3e136f0a0e',
+  'js/views/scambio.js?v=e1f1d28f19',
   'js/views/schedula.js?v=015b76d3ac',
   'js/views/stampe.js?v=a9915b3307',
-  'js/views/struttura.js?v=1a469ac39b',
+  'js/views/struttura.js?v=8ebb5b085c',
   'js/zip.js?v=2b09c67e0d',
   'manifest.webmanifest'
 ];

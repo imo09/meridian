@@ -594,7 +594,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <ol class="steps">
   <li><div>Apri <span class="path">Struttura › <span data-term="project"></span> e <span data-term="wbs"></span></span>.</div></li>
   <li><div>Premi il codice del nodo padre (per esempio ED-A.CIV): la riga si evidenzia.</div></li>
-  <li><div>Premi <strong>Aggiungi nodo</strong>: sotto il nodo scelto compare <strong>Nuovo nodo</strong>, già selezionato.</div></li>
+  <li><div>Premi <strong>Aggiungi nodo</strong> (il segno più in alto nel riquadro): sotto il nodo scelto compare <strong>Nuovo nodo</strong>, già selezionato.</div></li>
   <li><div>Scrivi il nome nella casella accanto al codice e il codice breve nella colonna <strong>Codice</strong> (per esempio ISO).</div></li>
   <li><div>Se serve, sposta il nodo selezionato con le frecce: <strong>→</strong> lo mette sotto il nodo che lo precede, <strong>←</strong> lo riporta al livello superiore, <strong>↑</strong> e <strong>↓</strong> cambiano l'ordine.</div></li>
 </ol>
@@ -707,10 +707,10 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <ol class="steps">
   <li><div>Apri <span class="path">Struttura › Registro tavole</span>.</div></li>
   <li><div>Premi <strong>Aggiungi tavola</strong>: compare <strong>Nuova tavola</strong>, revisione A con la data di oggi.</div></li>
-  <li><div>Scrivi <strong>Codice</strong>, <strong>Titolo</strong> e <strong>Link al file</strong>.</div></li>
+  <li><div>Scrivi <strong>Codice</strong>, <strong>Titolo</strong> e <strong>Collegamento al file</strong>.</div></li>
   <li><div>Seleziona l'attività nel <a href="#g-programma-gantt">Gantt</a>, apri la scheda <strong>Note e tavole</strong> del pannello dei dettagli e spunta la tavola.</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: il codice dell'attività compare in <strong>Attività collegate</strong>; premendolo si apre l'attività nel Gantt.</p>
+<p><strong>Cosa succede</strong>: il codice dell'attività compare nella colonna <strong>Attività</strong>; premendolo si apre l'attività nel Gantt.</p>
 
 <h4 id="g-struttura-tavole-revisione">Registrare una nuova revisione</h4>
 <p><strong>Prima di cominciare</strong>: la tavola deve essere già nel registro.</p>
@@ -718,7 +718,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Nella riga della tavola premi <strong>Nuova revisione</strong>.</div></li>
   <li><div>Accetta la revisione proposta (la lettera successiva, per esempio C dopo B) o scrivine un'altra, e premi <strong>Conferma</strong>.</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: <strong>Rev.</strong> e <strong>Data</strong> si aggiornano e la revisione si aggiunge allo <strong>Storico</strong>. Un messaggio dice quante attività collegate sono da rivedere; accanto a esse compare <strong>da rivedere</strong> fino al prossimo <kbd>F9</kbd>. Nel Programma il filtro rapido dei <a href="#g-programma-focus">Focus</a> trova le attività con "Con tavole revisionate dopo l'ultimo F9" o con "Tavola" seguito dal codice.</p>
+<p><strong>Cosa succede</strong>: <strong>Rev.</strong> e <strong>Data</strong> si aggiornano e la revisione si aggiunge all'elenco <strong>Revisioni</strong> sotto il titolo. Un messaggio dice quante attività collegate sono da rivedere; accanto a esse compare <strong>da rivedere</strong> fino al prossimo <kbd>F9</kbd>. Nel Programma il filtro rapido dei <a href="#g-programma-focus">Focus</a> trova le attività con "Con tavole revisionate dopo l'ultimo F9" o con "Tavola" seguito dal codice.</p>
 
 <h3 id="g-struttura-prezzi"><span class="n">3.9</span>Elenco prezzi</h3>
 <p>L'elenco prezzi contrattuale è proprio di ogni <span data-term="project" data-min></span> e lo modifica chi ha il permesso sui costi. Le colonne di quantità e importi si riempiono dalle righe di ricavo delle attività che usano ogni voce (<a href="#g-costi-ricavi">Ricavi e produzione</a>).</p>
@@ -2132,7 +2132,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Apri <span class="path">Amministrazione › Utenti e permessi</span>.</div></li>
   <li><div>Nel riquadro <strong>Utenti</strong> premi <strong>Aggiungi utente</strong>: compare la riga <strong>Nuovo utente</strong>, con ruolo Sola lettura e ramo Direzione tecnica.</div></li>
   <li><div>Scrivi il nome nella colonna <strong>Nome</strong>, poi scegli <strong>Ruolo</strong> e <strong>Ramo OBS</strong>.</div></li>
-  <li><div>Controlla la colonna <strong>Progetti visibili</strong>: nel progetto dimostrativo il ramo Cantiere Edificio A vede solo ED-A, il ramo Direzione tecnica vede ED-A, PK-B e VA-C.</div></li>
+  <li><div>Controlla la riga <strong>Vede</strong> sotto il ramo, con i progetti visibili: nel progetto dimostrativo il ramo Cantiere Edificio A vede solo ED-A, il ramo Direzione tecnica vede ED-A, PK-B e VA-C.</div></li>
 </ol>
 <p><strong>Cosa succede</strong>: l'utente si salva subito. Il riquadro <strong>Permessi per ruolo</strong> riassume i permessi di ogni ruolo. Il cestino sulla riga elimina un utente; l'utente attivo non si può eliminare.</p>
 
