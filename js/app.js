@@ -112,6 +112,7 @@
       if (M.Storage && M.Storage.channel) { try { M.Storage.channel.postMessage({ type: 'preview', on, projectId: S.db.activeProject }); } catch (e) { /* */ } }
     },
     /* telefono sotto i 700 px di larghezza, anche ruotato (orizzontale con altezza sotto i 500 px) */
+    NARROW_MQ: '(max-width: 1180px)',
     PHONE_MQ: '(max-width: 699px), (orientation: landscape) and (max-height: 499px) and (max-width: 999px)',
     isPhone() { return !!S.ui.forcePhone || !!(window.matchMedia && window.matchMedia(App.PHONE_MQ).matches); },
     /* sul telefono il programma è in sola lettura (S.can è sempre falso): l'approvazione degli inserimenti da campo passa dal ruolo */
@@ -120,6 +121,8 @@
     /* comandi al tocco: automatico (solo se il puntatore principale è il dito), sempre o mai; non dipendono dalla larghezza */
     isTouch() { const t = S.pref('interface.touch') || 'auto'; return t === 'on' || (t === 'auto' && !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)); },
     /* comandi al tocco su uno schermo non da telefono */
+    /* fino a 1.180 px la barra laterale è sempre una colonna di icone */
+    isNarrow() { return !!(window.matchMedia && window.matchMedia(App.NARROW_MQ).matches); },
     isTablet() { return !App.isPhone() && App.isTouch(); },
     /* telefono ruotato: Gantt semplificato nella scheda Programma */
     isLandscape() { return App.isPhone() && !!(window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 499px)').matches); },
@@ -328,7 +331,7 @@
           (shut ? '' : '<div class="nboxb">' + body + '</div>') + '</div>';
       };
       const favs = M.Nav.favorites();
-      const col = !!S.pref('sidebar.collapsed');
+      const col = !!S.pref('sidebar.collapsed') || App.isNarrow();
       if (col) {
         /* barra chiusa a tendina: solo icone; i moduli con sottopagine e i Preferiti aprono un piccolo menu */
         const ic = (it) => { const has = M.Router.subsReady(it.mod).length > 1; const cnt = it.mod === 'avanzamento' && pendingField ? '<em class="cnt">' + pendingField + '</em>' : ''; return '<a data-ctx="nav" data-path="' + it.mod + '" data-key="' + it.mod + '" class="nv' + (r === it.mod ? ' on' : '') + '"' + (has ? ' data-a="navMenu" data-mod="' + it.mod + '" role="button" aria-haspopup="menu"' : ' href="#/' + it.mod + '"') + (r === it.mod ? ' aria-current="page"' : '') + ' title="' + esc(it.label) + '" aria-label="' + esc(it.label) + '" tabindex="0">' + UI.ic(it.icon, 18) + cnt + '<span class="ntip">' + esc(it.label) + '</span></a>'; };
@@ -685,11 +688,12 @@
   document.addEventListener('pointerup', edgeEnd);
   document.addEventListener('pointercancel', edgeEnd);
   document.addEventListener('dblclick', (ev) => { if (ev.target.closest && ev.target.closest('.rail .redge')) M.A.toggleSidebar(); });
-  M.Keys.register({ id: 'toggleSidebar', group: 'Navigazione', label: 'Barra laterale', keys: ['Ctrl+b'], when: () => !App.isPhone(), run: () => M.A.toggleSidebar() });
+  M.Keys.register({ id: 'toggleSidebar', group: 'Navigazione', label: 'Barra laterale', keys: ['Ctrl+b'], when: () => !App.isPhone() && !App.isNarrow(), run: () => M.A.toggleSidebar() });
   window.addEventListener('beforeunload', (ev) => { if (S.saveTimer) S.flush(); if (S.inPreview()) { ev.preventDefault(); ev.returnValue = 'Anteprima non confermata'; return 'Anteprima non confermata'; } });
   let lastPhone = null;
   let lastLand = null;
   window.addEventListener('resize', () => App.fit());
+  if (window.matchMedia) window.matchMedia(App.NARROW_MQ).addEventListener('change', () => { if (App.isPhone() || !document.querySelector('.rail')) return; UI.closePop(); App.renderRegion('rail'); });
   window.addEventListener('resize', U.debounce(() => {
     const ph = App.isPhone(), ld = App.isLandscape();
     document.body.classList.toggle('tablet', App.isTablet());

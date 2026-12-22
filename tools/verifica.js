@@ -112,6 +112,15 @@ const { pagine } = JSON.parse(fs.readFileSync(path.join(__dirname, 'pagine.json'
         await page.reload(); await page.waitForTimeout(600);
         if (v.bell) { await page.click('.mhd [data-a="bellMenu"]'); await page.waitForTimeout(250); }
       }
+      /* tablet: tabella e Gantt affiancati, alla stessa altezza e senza vuoti; nella tabella si vedono le prime tre colonne (T-125) */
+      if (f.nome === 'tablet' && v === 'programma/gantt') (await page.evaluate(() => {
+        const R = (id) => document.getElementById(id).getBoundingClientRect(), gl = R('gl'), gr = R('gr'), sp = R('gsplit'), out = [];
+        const fineTab = gl.right - (document.getElementById('gl').offsetWidth - document.getElementById('gl').clientWidth);
+        if (Math.abs(gl.top - gr.top) > 1) out.push('tabella e Gantt non alla stessa altezza: ' + Math.round(gl.top) + ' e ' + Math.round(gr.top) + ' px');
+        if (Math.abs(fineTab - sp.left) > 1) out.push('la tabella finisce a ' + Math.round(fineTab) + ' px e il divisore comincia a ' + Math.round(sp.left) + ' px');
+        const th = document.querySelectorAll('#gl thead th')[2]; if (th && th.getBoundingClientRect().right > sp.left + 1) out.push('la terza colonna della tabella è tagliata');
+        return out;
+      })).forEach((e) => errori.push(f.nome + ' ' + n + ' - ' + e));
       (await controlli(f.testo, f.tocco)).forEach((e) => errori.push(f.nome + ' ' + f.w + 'x' + f.h + ' ' + n + ' - ' + e));
       await page.screenshot({ path: path.join(out, f.nome + '_' + n + '.png') });
     }

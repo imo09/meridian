@@ -53,7 +53,8 @@
       return '<li data-q="' + esc(qOf(a)) + '"' + (q && !qOf(a).includes(q) ? ' hidden' : '') + '><button type="button" class="mrow" data-a="mOpen" data-id="' + esc(a.id) + '" aria-expanded="' + open + '"><i style="background:' + col + '" aria-hidden="true"></i><span class="mt"><span class="m1">' + actName(a) + '</span><span class="m2">' + dates + '</span></span><span class="mr"><b class="mn">' + U.pct(pct) + '</b>' + sign + '</span></button>' + (open ? detail(ctx, a, r, d) : '') + '</li>';
     }).join('');
     const none = '<p class="mempty" data-none' + (acts.length && (!q || acts.some((a) => qOf(a).includes(q))) ? ' hidden' : '') + '>Nessuna attività: cambia il Focus o la ricerca.</p>';
-    return tools + '<ul class="mlist">' + rows + '</ul>' + none;
+    const band = '<p class="mband">' + UI.ic('lock', 18) + '<span>Sul telefono il programma si consulta. Per aggiornare l\'avanzamento vai su <button type="button" class="lnk" data-a="mTab" data-k="avanzamento">Avanzamento</button>.</span></p>';
+    return tools + band + '<ul class="mlist">' + rows + '</ul>' + none;
   }
   /* dettagli in sola lettura, con Aggiorna che porta al modulo da campo */
   function detail(ctx, a, r, d) {

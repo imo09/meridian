@@ -59,7 +59,7 @@
   }
 
   function input() { return document.getElementById('gsearch'); }
-  function close() { if (box) { box.remove(); box = null; } items = []; cur = -1; const i = input(); if (i) i.setAttribute('aria-expanded', 'false'); }
+  function close() { clearTimeout(timer); if (box) { box.remove(); box = null; } items = []; cur = -1; const i = input(); if (i) i.setAttribute('aria-expanded', 'false'); }
   function place() {
     const i = input(); if (!i || !box) return;
     const r = i.getBoundingClientRect();
@@ -111,6 +111,14 @@
     results, norm, close
   };
   /* porta il cursore nel campo; se è nascosto (finestra stretta) lo apre al posto degli altri comandi */
+  /* Invio: l'elenco si aggiorna subito con il testo scritto, senza aspettare i 120 ms della battitura */
+  function vai() {
+    clearTimeout(timer);
+    const i = input(), v = i ? i.value : '';
+    if (i && document.activeElement === i && (!box || v !== lastQ)) { show(v); if (!norm(v)) return; }
+    exec(cur);
+  }
+  const scritto = () => { const i = input(); return !!i && document.activeElement === i && !!norm(i.value); };
   function apri() {
     const i = input(); if (!i) return;
     if (!i.getClientRects().length) { const t = i.closest('.top'); if (t) t.classList.add('searching'); }
@@ -131,7 +139,7 @@
   M.Keys.register({ id: 'search', group: 'Generale', label: 'Cerca attività, Focus, pagine e comandi', keys: ['Ctrl+f'], inField: true, when: () => !M.App.isPhone() && !!input(), run: apri });
   M.Keys.register({ id: 'searchDown', hidden: true, first: true, group: 'Ricerca', label: 'Risultato successivo', keys: ['ArrowDown'], inField: true, when: open, run: () => { if (items.length) { cur = (cur + 1) % items.length; mark(); } } });
   M.Keys.register({ id: 'searchUp', hidden: true, first: true, group: 'Ricerca', label: 'Risultato precedente', keys: ['ArrowUp'], inField: true, when: open, run: () => { if (items.length) { cur = (cur - 1 + items.length) % items.length; mark(); } } });
-  M.Keys.register({ id: 'searchGo', hidden: true, first: true, group: 'Ricerca', label: 'Apri il risultato', keys: ['Enter'], inField: true, when: open, run: () => exec(cur) });
+  M.Keys.register({ id: 'searchGo', hidden: true, first: true, group: 'Ricerca', label: 'Apri il risultato', keys: ['Enter'], inField: true, when: () => open() || scritto(), run: vai });
   /* vale anche con il campo aperto sulla barra e nessun risultato */
   M.Keys.register({ id: 'searchClose', hidden: true, first: true, group: 'Ricerca', label: 'Chiudi la ricerca', keys: ['Escape'], inField: true, when: () => open() || !!document.querySelector('.top.searching'), run: () => { close(); const i = input(); if (i) i.blur(); richiudi(); } });
 })(window.M = window.M || {});

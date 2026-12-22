@@ -70,6 +70,7 @@
 
     /* comandi al tocco: il pannello Dettagli è un foglio che sale dal basso, qualunque sia l'aggancio scelto (la preferenza non cambia) */
     sheet() { return !!(M.App && M.App.isTablet && M.App.isTablet()); },
+    closeBtn(id) { return reg[id] && reg[id].canClose ? btn('panelClose', 'x', 'Chiudi' + kb(id), ' data-id="' + id + '"') : ''; },
     inSheet(id) { return id === 'detail' && Panels.sheet() && Panels.state(id).dock !== 'window'; },
     /* HTML delle zone di aggancio: { right, bottom, float } */
     render(route) {
@@ -172,11 +173,12 @@
     const ps = st.pos || { x: Math.max(0, W - 420), y: 24, w: 380, h: Math.min(460, H - 140) };
     return '<section class="pnl pfloat' + (st.collapsed ? ' min' : '') + '" data-panel="' + id + '" data-dock="float" style="left:' + ps.x + 'px;top:' + ps.y + 'px;width:' + ps.w + 'px;' + (st.collapsed ? '' : 'height:' + ps.h + 'px') + '">' + head(id, st) + body(id) + '<div class="pcorner" data-pcorner="' + id + '" title="Trascina per ridimensionare"></div></section>';
   }
-  /* foglio del tablet: maniglia in cima (trascina giù per chiudere), titolo e Chiudi; 46% dell'altezza */
+  /* foglio del tablet: maniglia in cima (trascina giù per chiudere), titolo e Chiudi; 46% dell'altezza. Un pannello con sheetHead disegna da sé la riga del titolo (closeBtn è il pulsante Chiudi) */
   function sheetHtml(id) {
     const p = reg[id];
+    const close = Panels.closeBtn(id);
     return '<section class="pnl psheet" data-panel="' + id + '" data-dock="sheet" role="dialog" aria-label="' + esc(p.title) + '"><div class="pshg" data-psheet="' + id + '" title="Trascina giù per chiudere"><i></i></div>' +
-      '<header class="pnlh"><span class="pnlt">' + UI().ic(p.icon, 15) + '<b>' + esc(p.title) + '</b></span><span class="dockb">' + (p.canClose ? btn('panelClose', 'x', 'Chiudi' + kb(id), ' data-id="' + id + '"') : '') + '</span></header>' + body(id) + '</section>';
+      (p.sheetHead ? '' : '<header class="pnlh"><span class="pnlt">' + UI().ic(p.icon, 15) + '<b>' + esc(p.title) + '</b></span><span class="dockb">' + close + '</span></header>') + body(id) + '</section>';
   }
   function clampSize(z, v) {
     const max = Math.round((z === 'bottom' ? window.innerHeight : window.innerWidth) / 2);
