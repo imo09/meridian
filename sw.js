@@ -1,8 +1,8 @@
 /* meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
-const VERSION = 'meridian-a5b8c2eff0';
+const VERSION = 'meridian-befd5073ed';
 const ASSETS = [
   'index.html',
-  'css/app.css?v=dcc9a4a01e',
+  'css/app.css?v=8abbcb4b7a',
   'fonts/BarlowCondensed-500-latin-ext.woff2',
   'fonts/BarlowCondensed-500-latin.woff2',
   'fonts/BarlowCondensed-600-latin-ext.woff2',
@@ -112,9 +112,9 @@ const ASSETS = [
   'js/views/admin.js?v=c682e3c6d7',
   'js/views/assistente.js?v=5be8af0e8d',
   'js/views/attivita.js?v=fbeecccbf1',
-  'js/views/avanzamento.js?v=93765c8e54',
+  'js/views/avanzamento.js?v=46eb683df9',
   'js/views/common.js?v=ce139d2651',
-  'js/views/controllo.js?v=af5b58dbdb',
+  'js/views/controllo.js?v=82a0457279',
   'js/views/costi.js?v=a5b39b3566',
   'js/views/cronologia.js?v=8fbec8bfdb',
   'js/views/curve-editor.js?v=37bab7d789',

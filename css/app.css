@@ -273,6 +273,8 @@ body.pmoving, body.pmoving * { user-select: none; }
 /* comandi sotto una tabella, un elenco o un testo: staccati di 12 px */
 :is(.tw, table, ul, ol, dl, textarea, p, .drop, .tags, .list, .logi, .as-grid, .tree) + :is(.acts, .btn, .btn-p, .btn-d) { margin-top: var(--s3); }
 .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+/* schede in fila alte uguali */
+.row.eq { align-items: stretch; }
 .col { display: flex; flex-direction: column; } .gap { gap: 12px; }
 .mb { margin-bottom: 12px; }
 
@@ -687,11 +689,15 @@ ul.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-directi
 ul.checks li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
 ul.checks li.ok { color: var(--ok); } ul.checks li.bad { color: var(--bad); } ul.checks li.warnl { color: var(--warn); }
 ul.checks li span { color: var(--fg); }
+ul.checks li svg { flex: none; margin-top: 2px; }
 .steps { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
 .steps li { display: flex; align-items: center; gap: 10px; font-size: 14px; flex-wrap: wrap; }
 .steps .dot { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 600 12px var(--f-m); flex: none; }
 .d-done { background: var(--primary); color: var(--primary-fg); } .d-now { background: var(--surface); color: var(--primary); border: 2px solid var(--primary); } .d-todo { background: var(--head); color: var(--muted); }
 .fieldhead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+/* inserimenti da campo: note e controlli vanno a capo, al massimo due righe; stato e azioni restano in vista */
+.fent td.fnote, .fent td.fchk { white-space: normal; min-width: 150px; }
+.two { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .fcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .fcard { border: 1px solid var(--line); border-radius: var(--r3); padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); }
 .fcard h3 { font: 600 19px var(--f-d); margin: 0; }
@@ -699,17 +705,32 @@ ul.checks li span { color: var(--fg); }
 .fcard .inp { font-size: 16px; }
 .tgl { display: flex; align-items: center; gap: 10px; min-height: 46px; font-weight: 600; font-size: 16px; }
 .tgl input { width: 24px; height: 24px; }
+/* con il mouse: due colonne, campi e testo alle misure comuni; al tocco un campo per riga */
+body.tablet .fpair, body.tablet .fpair > div { display: contents; }
+body:not(.tablet) .fcards { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--s3); }
+body:not(.tablet) .fcard { gap: var(--s2); }
+body:not(.tablet) :is(.fpair, .fcard .grid2) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) var(--s3); }
+body:not(.tablet) .fcard .inp { font-size: var(--t3); }
+body:not(.tablet) .tgl { min-height: var(--ctl); gap: var(--s2); font-size: var(--t3); }
+body:not(.tablet) .tgl input { width: 18px; height: 18px; }
 .thumbs { display: flex; gap: 4px; margin-top: 4px; }
 .thumbs img { width: 56px; height: 42px; object-fit: cover; border-radius: var(--r1); border: 1px solid var(--line); }
 
 /* controllo */
-.evg { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-.evk { border: 1px solid var(--line); border-radius: var(--r3); padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+.evg { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s3); }
+.evg + .kpis { margin-top: var(--s3); }
+@media (max-width: 1180px) { .evg { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 699px) { .evg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* tre fasce fisse: etichetta su due righe al massimo, valore, sigla con la formula */
+.evk { border: 1px solid var(--line); border-radius: var(--r3); padding: var(--s3); display: grid; grid-template-rows: 32px auto auto; gap: var(--s1); min-width: 0; }
 .evk.bad { border-color: var(--bad-bg); } .evk.warn { border-color: var(--warn-bg); } .evk.ok { border-color: var(--g-loe); }
-.evk b { font: 700 24px/1.1 var(--f-d); display: flex; align-items: center; }
-.evk small { font-size: 12px; color: var(--muted); }
-.evk small.mono { color: var(--muted); }
-.evk .ey { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.evk b { font: 700 var(--t6)/1.2 var(--f-d); white-space: nowrap; }
+.evk small { font-size: var(--t1); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evk .ey { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s1); font-size: var(--t2); line-height: 16px; letter-spacing: .01em; text-transform: none; }
+/* segno e valore della soglia sulla stessa riga */
+.tb td .thc { width: 170px; }
+.tb td .thc > select { flex: 0 0 64px; }
+dd.calc { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .mx { display: grid; gap: 4px; font-size: 13px; }
 .mxr { display: grid; grid-template-columns: 70px repeat(3, minmax(0, 1fr)); gap: 4px; }
 .mxh { font: 600 13px var(--f-c); color: var(--muted); display: flex; align-items: center; justify-content: center; }
@@ -877,7 +898,7 @@ body.tablet .sbar { height: 40px; }
 @media print {
   @page { size: A3 landscape; margin: 10mm; }
   body { background: var(--surface); font-size: 11px; }
-  .rail, .top, .band, .tool, .tracebar, .acts, .tabs, .ii, .detail, #toasts, .minimap, .nettool, .dock-r, .dock-b, .floats, .crumb { display: none !important; }
+  .rail, .top, .band, .tool, .irtool, .tracebar, .acts, .tabs, .ii, .detail, #toasts, .minimap, .nettool, .dock-r, .dock-b, .floats, .crumb { display: none !important; }
   .main { padding: 0; }
   .card { border: 0; padding: 0; break-inside: avoid; }
   .gw { height: auto !important; display: flex; overflow: visible; }
@@ -1156,9 +1177,10 @@ td[data-letter]::after { content: attr(data-letter); position: absolute; top: 1p
 .inp.bad { border-color: var(--bad); background: var(--bad-bg); }
 
 /* registro di issue e rischi (T-66) e fascia del progetto di studio (T-65) */
-.irtool { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.irtool { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.irtool .sw { min-height: var(--ctl-s); }
+.irtool input[type="search"] { width: 170px; }
 .irreg tr.closed td { color: var(--muted); }
-.irreg td { vertical-align: top; }
 .hc.on { outline: 2px solid var(--fg); outline-offset: 1px; }
 .hc:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .band.study { background: var(--sky); color: var(--fg); border-bottom-color: var(--c-1); }
