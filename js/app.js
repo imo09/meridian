@@ -127,7 +127,9 @@
     /* telefono ruotato: Gantt semplificato nella scheda Programma */
     isLandscape() { return App.isPhone() && !!(window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 499px)').matches); },
 
-    render(keepScroll) {
+    /* con keepScroll (stessa pagina) il cursore resta sul campo in cui era */
+    render(keepScroll) { return keepScroll ? M.Fields.keep(() => App.draw(true)) : App.draw(false); },
+    draw(keepScroll) {
       UI.closePop(); UI.closeContext();
       if (M.Views.ricerca) M.Views.ricerca.close();
       const phone = App.isPhone();
@@ -203,7 +205,8 @@
     },
     isSolo() { return /^#\/?finestra\//.test(location.hash); },
     /* ridisegna una sola zona: top, band, rail (di App) o una regione della vista; altrimenti tutta la pagina */
-    renderRegion(nome) {
+    renderRegion(nome) { return M.Fields.keep(() => App.drawRegion(nome)); },
+    drawRegion(nome) {
       const el = document.querySelector('[data-region="' + nome + '"]');
       if (!el || App.isPhone()) { App.render(true); return; }
       if (nome === 'top' || nome === 'band' || nome === 'rail') {
@@ -638,7 +641,8 @@
   });
   /* nome del file scelto accanto al pulsante di UI.file */
   document.addEventListener('change', (ev) => { const w = ev.target.type === 'file' && ev.target.closest('.filew'); if (w) w.querySelector('.fname').textContent = [...ev.target.files].map((f) => f.name).join(', ') || 'Nessun file scelto'; });
-  document.addEventListener('change', (ev) => { const el = ev.target.closest('[data-c]'); if (el) dispatch(M.C, el.getAttribute('data-c'), el, ev); });
+  /* cambi dei campi: date, menu e ordine tra modifica e cursore in js/fields.js */
+  M.Fields.onChange((el, ev) => dispatch(M.C, el.getAttribute('data-c'), el, ev));
   const inputDeb = U.debounce((el, ev) => dispatch(M.I, el.getAttribute('data-i'), el, ev), 220);
   document.addEventListener('input', (ev) => { const el = ev.target.closest('[data-i]'); if (el) inputDeb(el, ev); });
   document.addEventListener('paste', (ev) => {

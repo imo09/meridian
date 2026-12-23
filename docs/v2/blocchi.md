@@ -1,6 +1,6 @@
 # meridian 2.0 - lavoro a blocchi
 
-Il lavoro della 2.0 è diviso in 30 blocchi: **una sessione (chat) per blocco**, poi si apre una sessione nuova. I blocchi seguono l'ordine dei task (con le eccezioni del [README](README.md)) e sono dimensionati per stare dentro una sessione senza riassunti automatici del contesto.
+Il lavoro della 2.0 è diviso in 32 blocchi: **una sessione (chat) per blocco**, poi si apre una sessione nuova. I blocchi seguono l'ordine dei task (con le eccezioni del [README](README.md)) e sono dimensionati per stare dentro una sessione senza riassunti automatici del contesto.
 
 Aggiornato al 21/12/2026.
 
@@ -52,7 +52,9 @@ Aggiornato al 21/12/2026.
 | B27 | T-116, T-117, T-118, T-119 | Misure comuni; barra superiore su una riga; intestazione di pagina e nomi dei comandi; tabelle, moduli, numeri e file | 295 | - |
 | B28 | T-120, T-121, T-122 | Applicazione pagina per pagina: Avanzamento e Controllo; Costi e ricavi, Risorse, Stampe; Struttura, Scambio dati, Amministrazione, Impostazioni | 285 | - |
 | B29 | T-123, T-124, T-125, T-126 | Progetti di esempio in vista; elimina progetto; tablet e finestre strette; controlli della revisione nel collaudo | 280 | fase 10 |
-| B30 | T-127 (fatto), T-128 (fatto), T-90, T-89 | Ultimi testi tagliati; lessico Costruzioni corretto in tutta l'app; prove su dispositivi reali (con te), rilascio della 2.0 | 240 | fase 9 |
+| B30 | T-127 (fatto), T-128 (fatto) | Ultimi testi tagliati; lessico Costruzioni corretto in tutta l'app | 120 | - |
+| B31 | T-129, T-130, T-131, T-132, T-133, T-134, T-135 | Correzioni dopo le 65 prove al computer: date e cursore, Programma, avvisi e pannelli, ricavi, grafici e PDF, testi | 300 | fase 11 |
+| B32 | T-90, T-89 | Prove rimaste su dispositivi e programmi reali (con te), rilascio della 2.0 | 120 | fase 9 |
 
 ## 4. Cosa guardare a fine fase (facoltativo, consigliato)
 
@@ -64,5 +66,5 @@ Aggiornato al 21/12/2026.
 6. **Fase 6 (B15)**: curve con cursori, ricavi, rischi, risultato di commessa.
 7. **Fase 7 (B17)**: Centro stampe e un PDF del report mensile; un aggiornamento fatto passando dall'Assistente IA.
 8. **Fase 8 (B21)**: guida, info rapida, percorsi guidati.
-9. **Fase 9 (B24, poi B30)**: esito del collaudo in `docs/v2/collaudo.md`; gli ultimi testi tagliati (T-127), il lessico Costruzioni (T-128), le prove sui dispositivi (T-90) e il rilascio (T-89) sono nel blocco B30, dopo la revisione.
+9. **Fase 9 (B24, poi B30 e B32)**: esito del collaudo in `docs/v2/collaudo.md`; gli ultimi testi tagliati (T-127), il lessico Costruzioni (T-128), sono nel blocco B30; le prove sui dispositivi (T-90) e il rilascio (T-89) nel blocco B32, dopo le correzioni.
 10. **Fase 10 (B25 ... B29)**: la revisione descritta in [revisione.md](revisione.md), con i mock in [mock-revisione.html](mock-revisione.html). Dopo B25: stato di modifica nella barra superiore e modifica possibile anche in una finestra stretta. Dopo B26: Programma con una sola barra verticale. Dopo B27: pulsanti e campi con le stesse altezze. Dopo B29: galleria degli esempi, eliminazione di un progetto, `docs/v2/disposizione.md` a zero difetti.

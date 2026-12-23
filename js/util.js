@@ -73,7 +73,7 @@
     if (typeof s === 'number') { if (s > 20000 && s < 80000) return Math.round(s - 25569); return null; }
     s = String(s).trim().replace(/\s+A$/, '');
     let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
-    if (m) return U.dnYmd(+m[1], +m[2] - 1, +m[3]);
+    if (m) return U.dnYmd(+m[1] < 100 ? +m[1] + 2000 : +m[1], +m[2] - 1, +m[3]);
     m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/.exec(s);
     if (m) { let y = +m[3]; if (y < 100) y += 2000; return U.dnYmd(y, +m[2] - 1, +m[1]); }
     if (/^\d+(\.\d+)?$/.test(s)) return U.parseDate(Number(s));

@@ -231,6 +231,35 @@ Aggiornato al 21/12/2026.
 - **REV-17** Nessun testo tagliato o coperto nelle pagine, con un controllo nel collaudo. Media. T-127.
 - **REV-18** Lessico Costruzioni senza frasi sgrammaticate né testi tagliati, con i due lessici provati nel collaudo. Media. T-128.
 
+### COR - Correzioni dopo le prove al computer
+
+- **COR-01** Date scritte con la tastiera salvate intere. Alta. T-129.
+- **COR-02** Cursore conservato dopo ogni modifica, Tab nella tabella del Programma. Alta. T-129.
+- **COR-03** "Sospesa dal" senza ripresa conservata, con avviso. Media. T-129.
+- **COR-04** Barra dell'attività in vista e scala del Gantt ricordata. Media. T-130.
+- **COR-05** Menu del clic destro sempre dentro lo schermo. Media. T-130.
+- **COR-06** Riquadro Visualizza chiuso quando si apre Colonne. Media. T-130.
+- **COR-07** Riga rapida: niente legame dopo la fine lavori, attività nuove in fondo al gruppo. Media. T-130.
+- **COR-08** ID e Nome fermi scorrendo la tabella di lato. Media. T-130.
+- **COR-09** Freccia Avanti visibile nel Gantt. Bassa. T-130.
+- **COR-10** Avviso quando si crea un legame con i legami nascosti. Bassa. T-130.
+- **COR-11** Ogni pagina si apre dall'alto. Media. T-131.
+- **COR-12** Avvisi: al massimo tre, senza ripetizioni e senza coprire i pulsanti. Media. T-131.
+- **COR-13** Pannello Dettagli chiuso finché non si apre, più largo e leggibile. Media. T-131.
+- **COR-14** Notifiche e menu utente dentro lo schermo. Bassa. T-131.
+- **COR-15** Tabelle larghe leggibili anche con lo schermo al 125% e al 150%. Bassa. T-131.
+- **COR-16** Incolla nell'elenco prezzi senza perdere righe, doppioni segnalati. Media. T-132.
+- **COR-17** Ricavi del contratto non ancora coperti da righe tenuti come "Da ripartire". Alta. T-132.
+- **COR-18** Report mensile in PDF senza etichette tagliate, doppie o mancanti. Media. T-133.
+- **COR-19** Testi dei grafici leggibili a schermo. Bassa. T-133.
+- **COR-20** Etichetta del budget in Costi per mese. Bassa. T-133.
+- **COR-21** Tabella Elementi applicati con le righe visibili. Media. T-133.
+- **COR-22** Lessico Costruzioni: ultime frasi e termini. Bassa. T-134.
+- **COR-23** Singolari, nomi italiani e niente codici interni nei messaggi. Bassa. T-134.
+- **COR-24** Scostamenti della fine con la parola accanto al segno. Media. T-134.
+- **COR-25** Percorso "Il tuo primo piano": passi già fatti riconosciuti. Bassa. T-134.
+- **COR-26** Guida allineata ed eliminazione completa degli esempi. Bassa. T-134.
+
 ## 3. Rinviate dopo la 2.0
 
 - **R-01** Confronto tra due versioni qualsiasi (vecchio 12).
@@ -268,3 +297,9 @@ Nata dall'esame completo dell'app dopo il collaudo: riscontri e soluzioni in [re
 ### 5.2 Voci
 
 Le voci REV-01 ... REV-18 sono nella sezione 2, area "REV - Revisione", con i loro controlli in [copertura.md](copertura.md).
+
+### 5.3 Scelte dopo le prove al computer (confermate il 23/12/2026)
+
+- **D-43 Pannello Dettagli**: chiuso finché non si apre; una volta aperto resta aperto finché non si chiude.
+- **D-44 Ricavi da ripartire**: il ricavo totale resta quello del contratto; la parte non coperta da righe si mostra come "Da ripartire" e si stima come quando non ci sono righe. Se le righe superano il contratto valgono le righe.
+- **D-45 Segno del ritardo**: i segni non cambiano; accanto al numero c'è la parola (ritardo, anticipo, più tardi, prima).

@@ -125,3 +125,13 @@ Aggiornato al 22/12/2026.
 | REV-16 | `tools/collaudo.js#node tools/disposizione.js --obbligatorio`; `tools/collaudo.js#node tools/clic.js --obbligatorio` |
 | REV-17 | `tools/disposizione.js#['testi', 'segnaposto, valori, voci scelte nei menu e scritte`; `tools/collaudo.js#node tools/disposizione.js --obbligatorio` |
 | REV-18 | `tools/regole.js#RE_ARTICOLI`; `tools/disposizione.js#const LESSICI = `; `tools/collaudo.js#node tools/disposizione.js --obbligatorio` |
+| COR-01 | `tools/scenari/06-tastiera.js#Inserimento: 15/11/2026 scritta con la tastiera`; `tools/scenari/06-tastiera.js#data scritta a metà` |
+| COR-02 | `tools/scenari/06-tastiera.js#dopo Invio il cursore resta sulla data`; `tools/scenari/06-tastiera.js#Tab va alla cella a destra` |
+| COR-03 | `tools/scenari/06-tastiera.js#senza ripresa un avviso la chiede` |
+| COR-04 | `tools/scenari/07-gantt.js#Invio dalla ricerca: la barra è in vista`; `tools/scenari/07-gantt.js#la scala del tempo resta dove era` |
+| COR-05 | `tools/scenari/07-gantt.js#il menu sta nello schermo`; `tools/scenari/07-gantt.js#voce si raggiunge con la rotella` |
+| COR-06 | `tools/scenari/07-gantt.js#il riquadro Visualizza si chiude` |
+| COR-07 | `tools/scenari/07-gantt.js#le attività nuove restano in fondo al gruppo`; `tools/scenari/07-gantt.js#dopo una fine lavori la riga rapida non lega` |
+| COR-08 | `tools/scenari/07-gantt.js#ID e Nome fermi scorrendo di lato` |
+| COR-09 | `tools/scenari/07-gantt.js#la freccia Avanti si vede quando serve` |
+| COR-10 | `tools/scenari/07-gantt.js#avviso mostra i legami nascosti` |

@@ -1288,6 +1288,10 @@
     const want = new Set(quickKeep.concat([quickOpen, sel ? sel.a.wbsId : null]));
     let ultimo = true;
     for (let i = out.length - 1; i >= 0; i--) {
+  /* Tab su una cella selezionata: cella accanto; dal primo e dall'ultimo bordo si esce dalla tabella */
+  const onTabCell = (d) => { if (!onCell()) return false; const f = document.activeElement; if (f && f !== document.body && !f.closest('#gl')) return false; const j = cols().indexOf(S.ui.cell.col); return j >= 0 && j + d >= 0 && j + d < cols().length; };
+  M.Keys.register({ id: 'cellTab', group: 'Tabella', label: 'Cella a destra', keys: ['Tab'], hidden: true, when: () => onTabCell(1), run: () => cellMove(0, 1) });
+  M.Keys.register({ id: 'cellTabBack', group: 'Tabella', label: 'Cella a sinistra', keys: ['Maiusc+Tab'], hidden: true, when: () => onTabCell(-1), run: () => cellMove(0, -1) });
       const g = out[i]; if (!g.g || g.col || String(g.id).indexOf('w:') !== 0 || g.id === 'w:none') continue;
       const wid = g.id.slice(2);
       let last = -1;

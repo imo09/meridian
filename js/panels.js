@@ -93,7 +93,8 @@
       document.querySelectorAll('[data-pbody]').forEach((el) => { const p = reg[el.getAttribute('data-pbody')]; if (p && p.after) { try { p.after(el); } catch (e) { console.error(e); } } });
     },
     /* ridisegna solo le zone dei pannelli; con un id solo il contenuto di quel pannello */
-    refresh(id) {
+    refresh(id) { return M.Fields ? M.Fields.keep(() => Panels.redraw(id)) : Panels.redraw(id); },
+    redraw(id) {
       if (id) {
         const el = document.querySelector('[data-pbody="' + id + '"]');
         if (!el) return;
