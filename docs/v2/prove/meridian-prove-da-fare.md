@@ -151,7 +151,7 @@ Questo stesso file si riapre nella pagina delle prove con **Riprendi da un resoc
 
 - **Dove**: Tutta l'app (`#/portafoglio`)
 - **Con che cosa**: Windows, Edge
-- **Passi**: 1) Apri meridian e guarda splash e logo. 2) Cambia palette. 3) Sposta il pannello Dettagli e aprilo in una finestra separata. 4) Scarica il Report mensile.
+- **Passi**: 1) Apri meridian e guarda splash e logo. 2) Cambia palette. 3) Apri il pannello Dettagli con Maiusc+F2, spostalo in basso e aprilo in una finestra separata. 4) Scarica il Report mensile.
 - **Atteso**: Tutto come su Chrome.
 - **Dati e attenzioni**: La finestra separata può essere bloccata dal browser: consenti i popup e ripeti. Confronta il PDF con quello di Chrome. Scala dello schermo da annotare (100%, 125%, 150%).
 

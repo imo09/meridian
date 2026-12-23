@@ -7,7 +7,7 @@ Aggiornato al 23/12/2026.
 ## 1. Stato
 
 1. **Documentazione**: completa. Backlog, 135 task in 12 fasi raggruppati in 32 blocchi, riferimenti, progetti di collaudo, mock e file del logo.
-2. **Codice dell'app**: fatte le fasi da 0 a 8 (blocchi da B01 a B21), i blocchi B22, B23 e B24 della fase 9 e tutta la fase 10, cioè la **revisione di funzionamento e interfaccia** (blocchi da B25 a B29; riscontri e soluzioni in [revisione.md](revisione.md)). Il collaudo automatico ha dieci comandi, compresi la disposizione di ogni pagina e il clic su ogni comando (esito in [collaudo.md](collaudo.md)). Del blocco B30 sono fatti T-127, gli ultimi testi tagliati, e T-128, il lessico Costruzioni corretto in tutta l'app (22/12/2026). Restano, in quest'ordine: T-90, le prove a mano di chi segue il progetto con la pagina [verifiche-reali.html](verifiche-reali.html), e T-89, il rilascio della 2.0. **Quando arriva il resoconto delle prove**: ogni voce delle sezioni "Da correggere" e "Altre osservazioni" diventa una voce del backlog con un task correttivo, gli esiti si riportano in [verifiche-reali.md](verifiche-reali.md), poi si passa a T-89.
+2. **Codice dell'app**: fatte le fasi da 0 a 8 (blocchi da B01 a B21), i blocchi B22, B23 e B24 della fase 9 e tutta la fase 10, cioè la **revisione di funzionamento e interfaccia** (blocchi da B25 a B29; riscontri e soluzioni in [revisione.md](revisione.md)). Il collaudo automatico ha dieci comandi, compresi la disposizione di ogni pagina e il clic su ogni comando (esito in [collaudo.md](collaudo.md)). Del blocco B30 sono fatti T-127, gli ultimi testi tagliati, e T-128, il lessico Costruzioni corretto in tutta l'app (22/12/2026). Il blocco B31 (fase 11, [istruzioni/12-correzioni.md](istruzioni/12-correzioni.md)) ha corretto i problemi trovati dalle 65 prove al computer (23/12/2026). Resta il blocco B32: T-90, le 45 prove a mano su dispositivi e programmi reali ([prove/meridian-prove-da-fare.md](prove/meridian-prove-da-fare.md)), e T-89, il rilascio della 2.0.
 3. **Avanzamento**: si legge in `docs/v2/diario.md`, che nasce con T-01 e si aggiorna a ogni task.
 4. **Decisioni aperte**: le otto scelte della revisione (D-35 ... D-42 nel backlog, sezione 5.1) sono confermate dal 22/12/2026 e sono decisioni prese. Resta la verifica dei marchi (P-03 del backlog), che non blocca lo sviluppo. Le ipotesi su telefono e tablet sono confermate (D-34, 21/12/2026) e hanno aggiunto il task T-108 e il blocco B24.
 5. **Revisione del 20/12/2026**: aggiunte le decisioni D-30 ... D-34 (barra di stato con i calcoli, Assistente IA, celle come un foglio, Programma compatto, telefono e tablet), otto task nuovi (T-98 ... T-105). Le schede dei task già eseguiti non cambiano: le correzioni al Programma e alla tabella sono nei task T-104 e T-98.
@@ -29,9 +29,16 @@ Aggiornato al 23/12/2026.
 
 ## 4. Cosa scrivere nella nuova sessione
 
-Basta una frase, perché il resto lo dice `CLAUDE.md`: **"Fai il prossimo blocco"**. Fanno eccezione le prove di T-90 al computer, descritte nella sezione 5, che si chiedono così: **"Esegui le prove al computer di T-90, sezione 5 di handoff.md"**.
+Basta una frase, perché il resto lo dice `CLAUDE.md`: **"Fai il prossimo blocco"**. Per il blocco B32 aggiungi il resoconto delle prove a mano: **"Fai il blocco B32"**, con il file scaricato dalla pagina delle prove.
 
-## 5. Prossimo passo: le prove di T-90 al computer
+## 5. Prossimo passo: il blocco B32
+
+1. **Prove da fare**: 45, descritte in [prove/meridian-prove-da-fare.md](prove/meridian-prove-da-fare.md). Il giro 1 (15 prove) si fa subito; il giro 2 (30 prove) dopo la pubblicazione delle correzioni, cioè quando in `main` il diario riporta "Blocco B31 completato".
+2. **Con gli esiti in mano**: ogni problema nuovo diventa una voce del backlog con un task correttivo, prima di T-89. Gli esiti si riportano in [verifiche-reali.md](verifiche-reali.md).
+3. **Rilascio**: T-89, scheda in [istruzioni/10-qualita-rilascio.md](istruzioni/10-qualita-rilascio.md), solo con il collaudo tutto positivo e le prove essenziali superate.
+4. **Rimandato a dopo il rilascio**: annullare con Ctrl+Z le modifiche ai calendari, e gli altri difetti minori scritti nel resoconto del 22/12/2026.
+
+## 6. Come si sono fatte le prove di T-90 al computer
 
 Deciso il 22/12/2026 con chi segue il progetto. La fase 10 e i task T-127 e T-128 sono già in `main` e pubblicati.
 

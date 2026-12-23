@@ -1,5 +1,5 @@
 /* meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
-const VERSION = 'meridian-6edba334dc';
+const VERSION = 'meridian-85fbf16a21';
 const ASSETS = [
   'index.html',
   'css/app.css?v=b868fb6770',
@@ -96,7 +96,7 @@ const ASSETS = [
   'js/print-layout.js?v=43ef5b5a7d',
   'js/print-packages.js?v=20c0f7b84b',
   'js/print-templates.js?v=3748f01e83',
-  'js/printables.js?v=d59a3c8592',
+  'js/printables.js?v=1ea1b8619a',
   'js/revenue.js?v=afbfe67971',
   'js/risk.js?v=71b21e7bb1',
   'js/router.js?v=12dcaed605',
@@ -129,7 +129,7 @@ const ASSETS = [
   'js/views/risorse.js?v=22627c6eef',
   'js/views/scambio.js?v=09fc7e0e8d',
   'js/views/schedula.js?v=0b802160df',
-  'js/views/stampe.js?v=c20cc76637',
+  'js/views/stampe.js?v=cdd930e6ab',
   'js/views/struttura.js?v=3276f7ee5a',
   'js/zip.js?v=2b09c67e0d',
   'manifest.webmanifest'
