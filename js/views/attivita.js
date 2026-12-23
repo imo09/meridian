@@ -36,7 +36,10 @@
       if (sc && fields[sc]) { const va = fields[sc].get(ctx, a), vb = fields[sc].get(ctx, b); if (va !== vb) { if (va === null || va === undefined || va === '') return 1; if (vb === null || vb === undefined || vb === '') return -1; return (va < vb ? -1 : 1) * sd; } }
       const ra = ctx.s.acts[a.id] || {}, rb = ctx.s.acts[b.id] || {};
       const sa = a.as ? U.dnOf(a.as) : ra.es, sb = b.as ? U.dnOf(b.as) : rb.es;
-      if (sa !== sb) return (sa || 0) - (sb || 0);
+      /* attività nuove, ancora senza date: in fondo, nell'ordine in cui sono state scritte */
+      const na = sa === undefined || sa === null, nb = sb === undefined || sb === null;
+      if (na || nb) return na && nb ? p.activities.indexOf(a) - p.activities.indexOf(b) : na ? 1 : -1;
+      if (sa !== sb) return sa - sb;
       return a.code < b.code ? -1 : 1;
     };
     const g = (tr && S.ui.trace.sortLevel) ? 'none' : (fc.group || 'wbs');
@@ -331,7 +334,20 @@
   /* il Gantt occupa l'altezza che resta nella finestra */
   const fitHeight = () => M.App.fit();
   /* larghezza della barra verticale della tabella (0 con le barre sovrapposte): il CSS la nasconde sotto il divisore e il Gantt */
-  function barWidth() { const gl = document.getElementById('gl'); if (gl) gl.parentNode.style.setProperty('--sbw', (gl.offsetWidth - gl.clientWidth) + 'px'); }
+  function barWidth() { const gl = document.getElementById('gl'); if (!gl) return; gl.parentNode.style.setProperty('--sbw', (gl.offsetWidth - gl.clientWidth) + 'px'); fixCols(gl); }
+  /* ID e Nome restano fermi scorrendo di lato, se accanto resta spazio per le altre colonne; altrimenti solo il primo, o nessuno */
+  function fixCols(gl) {
+    const th = [...gl.querySelectorAll('thead th')].slice(0, 2), ok = (k) => k === 'code' || k === 'name';
+    const w0 = th[0] && ok(th[0].getAttribute('data-k')) ? th[0].offsetWidth : 0, w1 = w0 && th[1] && ok(th[1].getAttribute('data-k')) ? th[1].offsetWidth : 0;
+    const n = !w0 || gl.scrollWidth <= gl.clientWidth ? 0 : w1 && w0 + w1 + 120 <= gl.clientWidth ? 2 : w0 + 120 <= gl.clientWidth ? 1 : 0;
+    gl.classList.toggle('fix1', n >= 1); gl.classList.toggle('fix2', n === 2);
+    gl.style.setProperty('--c0w', w0 + 'px'); gl.style.scrollPaddingLeft = (n === 2 ? w0 + w1 : n === 1 ? w0 : 0) + 'px';
+  }
+  /* scorre il Gantt in orizzontale fino alla barra, se non si vede */
+  function showBar(id) {
+    const gr = document.getElementById('gr'), b = M.Gesture && M.Gesture.barBox(id); if (!gr || !b) return;
+    if (b.x2 < gr.scrollLeft + 24 || b.x1 > gr.scrollLeft + gr.clientWidth - 40) gr.scrollLeft = Math.max(0, b.x1 - gr.clientWidth * 0.3);
+  }
   /* comandi che non entrano nella riga, un passo alla volta finché basta: sola icona, nome del Focus più corto, scala, pulsanti e Salva/Ripristina nel menu con i tre puntini */
   function toolOverflow() {
     const t = document.querySelector('.ptool'); if (!t) return;
@@ -356,6 +372,7 @@
   }
 
   M.Views.attivita = {
+    showBar,
     title: 'Attività e Gantt',
     render() {
       const cp = S.confirmed();
@@ -411,13 +428,14 @@
         let lock = false;
         gl.addEventListener('scroll', () => { if (lock) return; lock = true; gr.scrollTop = gl.scrollTop; lock = false; });
         gr.addEventListener('scroll', () => { if (lock) return; lock = true; gl.scrollTop = gr.scrollTop; lock = false; });
-        if (!M.Views.attivita._scrolled) {
+        if (!M.Views.attivita._scrolled || (M.Views.attivita._left && M.Views.attivita._left.id !== S.db.activeProject)) {
           M.Views.attivita._scrolled = true;
           const p = S.P(); const DD = U.dnOf(p.dataDate);
           const dd = gr.querySelector('.gtop .gdd'); if (dd) gr.scrollLeft = Math.max(0, Number(dd.getAttribute('x1')) - gr.clientWidth * 0.35);
           void DD;
-        }
-        if (M.Views.attivita._scrollToSel) { M.Views.attivita._scrollToSel = false; const t = M.Views.attivita._topTo; M.Views.attivita._topTo = null; if (t !== null && t !== undefined) { gl.scrollTop = t; gr.scrollTop = t; } }
+        } else if (M.Views.attivita._left && M.Views.attivita._left.id === S.db.activeProject) gr.scrollLeft = M.Views.attivita._left.x; /* la scala riprende da dove era */
+        gr.addEventListener('scroll', () => { M.Views.attivita._left = { id: S.db.activeProject, x: gr.scrollLeft }; });
+        if (M.Views.attivita._scrollToSel) { M.Views.attivita._scrollToSel = false; const t = M.Views.attivita._topTo; M.Views.attivita._topTo = null; if (t !== null && t !== undefined) { gl.scrollTop = t; gr.scrollTop = t; } const bid = S.ui.sel; requestAnimationFrame(() => showBar(bid)); }
         vScroll(gl);
         /* dopo il ripristino dello scorrimento della pagina le due metà tornano allineate */
         requestAnimationFrame(() => { if (gr.scrollTop !== gl.scrollTop) gr.scrollTop = gl.scrollTop; vUpdate(); });
@@ -1270,6 +1288,10 @@
   });
   const onCell = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net' && !!S.ui.cell && !editing && !!document.querySelector('#gl td[data-on]'); };
   const onEdit = () => !!editing;
+  /* Tab su una cella selezionata: cella accanto; dal primo e dall'ultimo bordo si esce dalla tabella */
+  const onTabCell = (d) => { if (!onCell()) return false; const f = document.activeElement; if (f && f !== document.body && !f.closest('#gl')) return false; const j = cols().indexOf(S.ui.cell.col); return j >= 0 && j + d >= 0 && j + d < cols().length; };
+  M.Keys.register({ id: 'cellTab', group: 'Tabella', label: 'Cella a destra', keys: ['Tab'], hidden: true, when: () => onTabCell(1), run: () => cellMove(0, 1) });
+  M.Keys.register({ id: 'cellTabBack', group: 'Tabella', label: 'Cella a sinistra', keys: ['Maiusc+Tab'], hidden: true, when: () => onTabCell(-1), run: () => cellMove(0, -1) });
   M.Keys.register({ id: 'editCell', group: 'Tabella', label: 'Modifica la cella', keys: ['F2'], when: onCell, run: () => cellEdit() });
   M.Keys.register({ id: 'cellOk', group: 'Tabella', label: 'Conferma la cella e scendi', keys: ['Enter'], first: true, inField: true, when: onEdit, run: () => cellOk(1, 0) });
   M.Keys.register({ id: 'cellOkUp', group: 'Tabella', label: 'Conferma la cella e sali', keys: ['Maiusc+Enter'], first: true, inField: true, when: onEdit, run: () => cellOk(-1, 0) });
@@ -1281,6 +1303,8 @@
   /* riga rapida (solo per il disegno: buildRows resta com'è): nel gruppo dell'attività selezionata, in quello aperto con il pulsante + e sempre in fondo all'ultimo gruppo */
   let quickOpen = null, quickKeep = [];
   const quickOn = (tr) => !tr && S.can('schedule') && (M.Focus.effective().group || 'wbs') === 'wbs' && !M.App.isPhone();
+  /* attività a cui si lega quella nuova: l'ultima del gruppo, mai una milestone di fine (Fine lavori) */
+  function quickPred(out, i, last, wid) { for (let j = last; j > i; j--) { const a = out[j].a; if (a && a.wbsId === wid && a.type !== 'finish') return a.id; } return null; }
   function withQuick(rows, tr) {
     if (!quickOn(tr)) return rows;
     const out = rows.slice();
@@ -1288,10 +1312,6 @@
     const want = new Set(quickKeep.concat([quickOpen, sel ? sel.a.wbsId : null]));
     let ultimo = true;
     for (let i = out.length - 1; i >= 0; i--) {
-  /* Tab su una cella selezionata: cella accanto; dal primo e dall'ultimo bordo si esce dalla tabella */
-  const onTabCell = (d) => { if (!onCell()) return false; const f = document.activeElement; if (f && f !== document.body && !f.closest('#gl')) return false; const j = cols().indexOf(S.ui.cell.col); return j >= 0 && j + d >= 0 && j + d < cols().length; };
-  M.Keys.register({ id: 'cellTab', group: 'Tabella', label: 'Cella a destra', keys: ['Tab'], hidden: true, when: () => onTabCell(1), run: () => cellMove(0, 1) });
-  M.Keys.register({ id: 'cellTabBack', group: 'Tabella', label: 'Cella a sinistra', keys: ['Maiusc+Tab'], hidden: true, when: () => onTabCell(-1), run: () => cellMove(0, -1) });
       const g = out[i]; if (!g.g || g.col || String(g.id).indexOf('w:') !== 0 || g.id === 'w:none') continue;
       const wid = g.id.slice(2);
       let last = -1;
@@ -1300,7 +1320,7 @@
       if (last < 0 && hasSub && quickOpen !== wid) continue; /* nodo che contiene solo altri nodi */
       const si = ultimo || want.has(wid); ultimo = false;
       if (!si) continue;
-      out.splice(last >= 0 ? last + 1 : i + 1, 0, { q: true, wbsId: wid, lvl: g.lvl + 1, after: last >= 0 ? out[last].a.id : null, label: g.label });
+      out.splice(last >= 0 ? last + 1 : i + 1, 0, { q: true, wbsId: wid, lvl: g.lvl + 1, after: quickPred(out, i, last, wid), label: g.label });
     }
     return out;
   }

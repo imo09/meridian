@@ -281,6 +281,8 @@
   /* finestra modale */
   let modalStack = [];
   UI.modal = function (o) {
+    /* un riquadro aperto (Visualizza, Notifiche) coprirebbe la finestra */
+    UI.closePop();
     const wrap = document.createElement('div');
     wrap.className = 'modal-bg';
     const id = 'm' + Date.now();

@@ -557,7 +557,7 @@ body:not(.expert) .adv { display: none !important; }
 .gr { flex: 1 1 auto; overflow: auto; background: var(--surface); }
 /* una sola barra verticale: quella della tabella (larga --sbw) finisce sotto il divisore e il Gantt; barra orizzontale sempre presente nelle due parti, così l'altezza utile è la stessa */
 #gl { overflow: scroll; margin-right: calc(-1 * var(--sbw, 0px)); scrollbar-gutter: auto; }
-#gr { overflow: scroll; }
+#gr { overflow: scroll; user-select: none; }
 .gsplit, #gr { position: relative; z-index: 2; }
 .gsplit { flex: 0 0 8px; cursor: col-resize; background: var(--line-2); border-left: 1px solid var(--line); border-right: 1px solid var(--line); display: flex; align-items: center; justify-content: center; touch-action: none; }
 .gsplit i { display: block; width: 2px; height: 28px; border-left: 2px dotted var(--muted); }
@@ -573,6 +573,13 @@ table.gt { border-collapse: separate; border-spacing: 0; font-size: 13px; table-
 .gt td { height: var(--rowh, 28px); padding: 0 6px; border-bottom: 1px solid var(--line-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gt td.n { text-align: right; font-variant-numeric: tabular-nums; }
 .gt td.nm { max-width: 320px; }
+/* ID e Nome fermi scorrendo la tabella di lato (classi messe da fixCols in js/views/attivita.js) */
+.fix1 .gt :is(th, tr.ar td):first-child, .fix2 .gt :is(th, tr.ar td):nth-child(2), .fix2 .gt tr.grp td:first-child { position: sticky; left: 0; z-index: 1; }
+:where(.fix1, .fix2) :where(.gt tr.ar td) { background: var(--surface); }
+.fix2 .gt :is(th, tr.ar td):nth-child(2) { left: var(--c0w); }
+.fix1:not(.fix2) .gt :is(th, tr.ar td):first-child, .fix2 .gt :is(th, tr.ar td):nth-child(2) { border-right: 1px solid var(--line); }
+#gl.fix1 thead th:first-child, #gl.fix2 thead th:nth-child(2) { z-index: 3; background: var(--head); }
+#gl:is(.fix1, .fix2) td.cedit { z-index: 2; }
 .gt tr.ar { cursor: pointer; }
 .gt tr.ar:hover td { background: var(--head); }
 .gt tr.sel td { background: var(--sel); }
@@ -618,6 +625,7 @@ body.panready #gr, body.panready #gr * { cursor: grab !important; } body.panning
 /* tablet: doppio tocco senza ingrandimento; maniglia della cella attiva per l'intervallo */
 body.tablet #gl table { touch-action: manipulation; }
 #gl td[data-on] { position: relative; }
+#gl.fix1 td[data-on]:first-child, #gl.fix2 td[data-on]:nth-child(2) { position: sticky; }
 .chdl { position: absolute; right: 1px; bottom: 1px; width: 12px; height: 12px; border-radius: 2px; background: var(--focus); border: 2px solid var(--surface); touch-action: none; cursor: crosshair; }
 .chdl::after { content: ''; position: absolute; inset: -14px; }
 /* tablet: il Gantt si scorre al dito dal motore dei gesti; sagoma evidenziata quando il gesto è pronto */
@@ -1134,15 +1142,15 @@ g.flash rect { stroke: var(--bar); stroke-width: 3; }
 @media (max-width: 900px) { .fed { grid-template-columns: 1fr; } }
 
 /* menu contestuale */
-.ctxm { position: fixed; z-index: 120; min-width: 220px; max-width: 340px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r3); box-shadow: 0 12px 32px rgba(15, 42, 64, .22); padding: 4px; display: flex; flex-direction: column; }
-.ctxi { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: var(--r2); background: none; text-align: left; cursor: pointer; color: var(--fg); font-size: 14px; }
+.ctxm { position: fixed; z-index: 120; min-width: 220px; max-width: 340px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r3); box-shadow: 0 12px 32px rgba(15, 42, 64, .22); padding: 4px; display: flex; flex-direction: column; max-height: calc(100vh - 8px); overflow-y: auto; overscroll-behavior: contain; }
+.ctxi { flex: none; display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: var(--r2); background: none; text-align: left; cursor: pointer; color: var(--fg); font-size: 14px; }
 .ctxi:hover, .ctxi:focus { background: var(--on-bg); color: var(--on-fg); outline: none; }
 .ctxi[aria-disabled] { color: var(--muted); opacity: .6; cursor: default; }
 .ctxi[aria-disabled]:hover, .ctxi[aria-disabled]:focus { background: var(--head); color: var(--muted); }
 .ctxi .ctxic { width: 18px; display: inline-flex; justify-content: center; flex: none; }
 .ctxi .ctxl { flex: 1; }
 .ctxi kbd { font-size: 11px; color: var(--muted); }
-.ctxsep { height: 1px; background: var(--line-2); margin: 4px 6px; }
+.ctxsep { flex: none; height: 1px; background: var(--line-2); margin: 4px 6px; }
 
 /* numeri cliccabili: aprono l'elenco che li genera */
 .klink { border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: inherit; text-decoration: none; }
@@ -1154,7 +1162,8 @@ g.flash rect { stroke: var(--bar); stroke-width: 3; }
 .main:has(> .ptool) { flex-direction: row; flex-wrap: wrap; align-items: center; padding-top: 8px; padding-bottom: 8px; gap: 0; }
 .main:has(> .ptool) > .crumb { margin: 0; flex: 0 0 auto; height: 44px; padding: 0 4px 0 8px; background: var(--surface); border: 1px solid var(--line); border-width: 1px 0 0 1px; border-radius: var(--r3) 0 0 0; }
 /* nella riga restano Indietro e il nome della sottopagina: il resto del percorso è nella barra laterale */
-.main:has(> .ptool) > .crumb [data-a="forward"], .main:has(> .ptool) > .crumb .cpath a { display: none; }
+/* Avanti compare solo quando c'è una pagina a cui andare */
+.main:has(> .ptool) > .crumb [data-a="forward"]:disabled, .main:has(> .ptool) > .crumb .cpath a { display: none; }
 .main:has(> .ptool) > .crumb .navb { width: 28px; height: 28px; }
 .main:has(> .ptool) > .crumb .cpath { font-size: 0; margin-left: 4px; }
 .main:has(> .ptool) > .crumb :is(b, h1) { font-size: 14px; }
