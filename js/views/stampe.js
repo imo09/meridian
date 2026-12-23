@@ -3,7 +3,7 @@
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;
   /* titoli predefiniti dei pacchetti con un termine del lessico; quelli scritti dalla persona restano come sono */
-  const titolo = (t) => (t === 'Costi per WBS' ? 'Costi per ' + M.Lex.low(M.L('wbs')) : t === 'Issue log' && M.L('issue') !== 'Issue' ? 'Registro ' + M.Lex.low(M.L('issue')) : t);
+  const titolo = (t) => (t === 'Costi per WBS' ? 'Costi per ' + M.Lex.low(M.L('wbs')) : t === 'Issue log' && M.L('issue') !== 'Issue' ? 'Registro ' + M.Lex.low(M.L('issue')) : t === 'Sintesi del progetto' ? 'Sintesi ' + M.L('projOf') : t === 'Look-ahead di cantiere' ? M.L('lookahead') : t === 'Look-ahead 4 settimane' && M.L('lookahead') !== t && M.L('issue') !== 'Issue' ? 'Programma a 4 settimane' : t);
   const PAPERS = ['A4', 'A3', 'A2', 'A1', 'A0', 'Letter'];
   let job = null; /* generazione in corso: { signal } */
   const snaps = {}; /* blocchi della schermata catturati al momento di Ctrl+P (pagine senza elemento proprio) */
@@ -93,11 +93,11 @@
       if (!M.PrintPkg) return '';
       const s = st(); const cur = M.Views.stampe.currentPackage();
       const last = M.App.recall('printPkg');
-      const li = M.PrintPkg.list().map((p) => '<button type="button" class="li' + (cur && cur.id === p.id ? ' on' : '') + '" aria-pressed="' + !!(cur && cur.id === p.id) + '" data-a="prPkg" data-id="' + esc(p.id) + '">' + esc(p.name) + (last === p.id && !(cur && cur.id === p.id) ? ' <span class="chip">ultimo usato</span>' : '') + (p.builtIn ? (M.PrintPkg.modified(p) ? ' <span class="chip warn">modificato</span>' : ' <span class="chip info">predefinito</span>') : '') + '</button>').join('');
+      const li = M.PrintPkg.list().map((p) => '<button type="button" class="li' + (cur && cur.id === p.id ? ' on' : '') + '" aria-pressed="' + !!(cur && cur.id === p.id) + '" data-a="prPkg" data-id="' + esc(p.id) + '">' + esc(p.builtIn ? titolo(p.name) : p.name) + (last === p.id && !(cur && cur.id === p.id) ? ' <span class="chip">ultimo usato</span>' : '') + (p.builtIn ? (M.PrintPkg.modified(p) ? ' <span class="chip warn">modificato</span>' : ' <span class="chip info">predefinito</span>') : '') + '</button>').join('');
       const b = (a, l, dis) => '<button type="button" class="btn sm" data-a="' + a + '"' + (dis ? ' disabled' : '') + '>' + l + '</button>';
       return '<div class="pr-pk list">' + li + '</div><div class="acts">' + b('pkgSave', cur ? 'Salva pacchetto' : 'Salva pacchetto...', !s.items.length) + b('pkgSaveNew', 'Salva come nuovo', !s.items.length) +
         (cur ? b('pkgDup', 'Duplica') + (cur.builtIn ? '' : b('pkgRen', 'Rinomina') + b('pkgDel', 'Elimina')) + (cur.builtIn && M.PrintPkg.modified(cur) ? b('pkgRestore', 'Ripristina originale') : '') : '') + '</div>' +
-        (cur ? '<p class="small muted">Pacchetto scelto: <b>' + esc(cur.name) + '</b>. Le modifiche agli elementi restano nella pagina finché non salvi.</p>' : '');
+        (cur ? '<p class="small muted">Pacchetto scelto: <b>' + esc(cur.builtIn ? titolo(cur.name) : cur.name) + '</b>. Le modifiche agli elementi restano nella pagina finché non salvi.</p>' : '');
     },
     /* carica un pacchetto: elementi, opzioni, modello e uscita */
     loadPackage(id) {
@@ -225,7 +225,7 @@
         const blob = new Blob([r.kind === 'zip' ? r.first || r.bytes : r.bytes], { type: r.kind === 'zip' ? 'application/zip' : 'application/pdf' });
         lastUrl = URL.createObjectURL(blob);
         if (r.kind === 'zip') { U.download(r.name, blob); return; }
-        UI.modal({ title: 'Anteprima - ' + r.pages + (r.pages === 1 ? ' pagina' : ' pagine'), xwide: true, body: '<iframe class="pr-frame" title="Anteprima del PDF" src="' + lastUrl + '"></iframe>', foot: '<span class="small muted">' + esc(r.name) + '</span><span class="sp"></span><button type="button" class="btn" data-a="closeModal">Chiudi</button><button type="button" class="btn-p" data-a="prSaveLast">Scarica</button>' });
+        UI.modal({ title: 'Anteprima - ' + r.pages + (r.pages === 1 ? ' pagina' : ' pagine'), xwide: true, body: navigator.pdfViewerEnabled === false ? '<p class="warnbox">' + UI.ic('alert', 16) + ' <span>Questo browser non mostra i PDF nella pagina: premi Scarica e aprilo con il tuo lettore PDF.</span></p>' : '<iframe class="pr-frame" title="Anteprima del PDF" src="' + lastUrl + '"></iframe>', foot: '<span class="small muted">' + esc(r.name) + '</span><span class="sp"></span><button type="button" class="btn" data-a="closeModal">Chiudi</button><button type="button" class="btn-p" data-a="prSaveLast">Scarica</button>' });
         M.Views.stampe._last = r;
       });
     },

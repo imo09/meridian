@@ -6,7 +6,7 @@
   /* riquadri della barra laterale: id, titolo e voci (modulo, icona); etichette da M.Router */
   const BOXES = [
     { id: 'lavori', title: 'Lavori', items: [['portafoglio', 'grid']] },
-    { id: 'progetto', title: 'Progetto aperto', items: [['programma', 'bars'], ['avanzamento', 'refresh'], ['controllo', 'gauge'], ['costi', 'euro'], ['risorse', 'users'], ['stampe', 'print']] },
+    { id: 'progetto', get title() { return M.L ? M.L('projOpen') : 'Progetto aperto'; }, items: [['programma', 'bars'], ['avanzamento', 'refresh'], ['controllo', 'gauge'], ['costi', 'euro'], ['risorse', 'users'], ['stampe', 'print']] },
     { id: 'config', title: 'Configurazione', items: [['struttura', 'tree'], ['scambio', 'exchange'], ['amministrazione', 'cog']] }
   ];
 

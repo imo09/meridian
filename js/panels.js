@@ -8,6 +8,8 @@
   /* pannello di ogni zona in primo piano e pannello non fissato aperto sopra il contenuto (non si salvano) */
   const active = { right: null, bottom: null };
   let over = null;
+  /* contenuto mostrato da ogni pannello all'ultimo disegno: serve a capire se tenere il punto di scorrimento */
+  const drawn = {};
   /* foglio dei dettagli (comandi al tocco): si apre solo a richiesta e si chiude al cambio di pagina (non si salva) */
   let sheetOpen = false, sheetAt = null;
   const DEF = { dock: 'right', pinned: true, size: 320, collapsed: false, open: false, pos: null };
@@ -90,16 +92,33 @@
     },
     /* eventi dopo il disegno: after() di ogni pannello mostrato */
     after() {
+      document.querySelectorAll('[data-pbody]').forEach((el) => { const id = el.getAttribute('data-pbody'); drawn[id] = Panels.contentKey(id); });
       document.querySelectorAll('[data-pbody]').forEach((el) => { const p = reg[el.getAttribute('data-pbody')]; if (p && p.after) { try { p.after(el); } catch (e) { console.error(e); } } });
     },
     /* ridisegna solo le zone dei pannelli; con un id solo il contenuto di quel pannello */
-    refresh(id) { return M.Fields ? M.Fields.keep(() => Panels.redraw(id)) : Panels.redraw(id); },
+    refresh(id) { const k = Panels.saveScroll(); const r = M.Fields ? M.Fields.keep(() => Panels.redraw(id)) : Panels.redraw(id); Panels.restoreScroll(k); return r; },
+    /* punto di scorrimento di ogni pannello: resta dopo una modifica, riparte dall'alto se cambia il contenuto mostrato (attività o scheda) */
+    saveScroll() {
+      const o = {};
+      document.querySelectorAll('[data-pbody]').forEach((el) => { const id = el.getAttribute('data-pbody'); o[id] = { key: drawn[id], at: [el].concat([...el.querySelectorAll('.pane')]).map((x) => [x.scrollLeft, x.scrollTop]) }; });
+      return o;
+    },
+    restoreScroll(o) {
+      document.querySelectorAll('[data-pbody]').forEach((el) => {
+        const id = el.getAttribute('data-pbody'), v = o && o[id];
+        if (!v) return;
+        if (v.key !== Panels.contentKey(id)) { el.scrollTop = 0; return; }
+        [el].concat([...el.querySelectorAll('.pane')]).forEach((x, i) => { if (v.at[i]) { x.scrollLeft = v.at[i][0]; x.scrollTop = v.at[i][1]; } });
+      });
+    },
+    contentKey(id) { return id === 'detail' ? [S.db && S.db.activeProject, S.ui.sel, S.pref('panels.detail.tab')].join('|') : id; },
     redraw(id) {
       if (id) {
         const el = document.querySelector('[data-pbody="' + id + '"]');
         if (!el) return;
         const p = reg[id];
         el.innerHTML = p.render();
+        drawn[id] = Panels.contentKey(id);
         if (p.after) { try { p.after(el); } catch (e) { console.error(e); } }
         if (M.Storage) M.Storage.fillImages(el);
         return;

@@ -230,11 +230,14 @@
       } else if (a.type === 'wbs') {
         g += '<rect data-part="sum" x="' + X(r.es) + '" y="' + (y + 9) + '" width="' + Math.max(2, X(r.ef) - X(r.es)) + '" height="' + (sty.shape === 'sottile' ? 4 : 8) + '" style="' + (sty.shape === 'contorno' ? 'fill:none;stroke:' + (tcol || sty.color || 'var(--summary)') : 'fill:' + (tcol || sty.color || 'var(--summary)')) + '"/>';
       } else {
+        /* sospensione: la parte eseguita si ferma alla data di sospensione, anche se è prima della data date; da lì il vuoto arriva alla ripresa */
+        const sFrom = a.as && !a.af && a.susp && a.susp.to && a.susp.from ? Math.max(U.dnOf(a.as), U.dnOf(a.susp.from)) : null;
+        const actEnd = a.as ? (a.af ? U.dnOf(a.af) + 1 : Math.max(U.dnOf(a.as), DD + 1)) : null;
         if (a.as) {
-          const ae = a.af ? U.dnOf(a.af) + 1 : Math.max(U.dnOf(a.as), DD + 1);
+          const ae = sFrom !== null ? Math.min(sFrom, actEnd) : actEnd;
           g += '<rect data-part="' + (a.type === 'loe' ? 'sum' : 'act') + '" x="' + X(U.dnOf(a.as)) + '"' + bx(actCol, a.type === 'loe' && !tcol && !sty.color ? 'fill:var(--g-loe);filter:brightness(.85)' : null) + ' width="' + Math.max(2, X(ae) - X(U.dnOf(a.as))) + '" rx="1"/>';
         }
-        if (a.as && !a.af && a.susp && a.susp.to) { const ae = Math.max(U.dnOf(a.as), DD + 1), rs0 = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (rs0 > ae) g += '<rect x="' + X(ae) + '" y="' + (y + 8) + '" width="' + (X(rs0) - X(ae)) + '" height="9" class="gsusp"/><text x="' + (X(ae) + 3) + '" y="' + (y + 4) + '" class="gtx gsusp-t">sospesa fino al ' + U.fd(U.dnOf(a.susp.to)).slice(0, 5) + '</text>'; }
+        if (a.as && !a.af && a.susp && a.susp.to) { const ae = sFrom !== null ? Math.min(sFrom, actEnd) : actEnd, rs0 = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (rs0 > ae) g += '<rect x="' + X(ae) + '" y="' + (y + 8) + '" width="' + (X(rs0) - X(ae)) + '" height="9" class="gsusp"/><text x="' + (X(ae) + 3) + '" y="' + (y + 4) + '" class="gtx gsusp-t">sospesa fino al ' + U.fd(U.dnOf(a.susp.to)).slice(0, 5) + '</text>'; }
         if (!a.af) { const rs = r.rs !== null && r.rs !== undefined ? r.rs : r.es; if (r.ef > rs) { const rw = Math.max(2, X(r.ef) - X(rs)); g += '<rect data-part="' + (a.type === 'loe' ? 'sum' : 'rem') + '" x="' + X(rs) + '"' + bx(remCol) + ' width="' + rw + '" rx="1"/>'; if (a.type !== 'loe') g += '<rect data-part="edge" class="gedge" x="' + (X(rs) + rw - Math.min(6, rw / 2)) + '" y="' + (y + 4) + '" width="' + Math.min(6, rw / 2) + '" height="17"/>'; } }
         const endX = X(a.af ? U.dnOf(a.af) + 1 : r.ef);
         if (FZ !== 'year' && lab !== 'none') { const dd = VH.dates(ctx, a); g += '<text x="' + (endX + 4) + '" y="' + (y + 17) + '" class="gtx">' + esc(lab === 'name' ? a.name : lab === 'dates' ? U.fd(dd.start) + ' - ' + U.fd(dd.finish) : a.code) + '</text>'; }

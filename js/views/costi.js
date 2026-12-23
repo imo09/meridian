@@ -69,7 +69,7 @@
     const cur = M.Revenue.curve(p, ctx);
     const ddKey = U.monthKey(U.dnOf(p.dataDate));
     const per = cur.filter((r) => r.key <= ddKey || r.plan).map((r) => '<tr class="' + (r.key === ddKey ? 'sel' : '') + '"><td>' + esc(perName(r.key)) + (r.stored ? ' ' + UI.chip('storicizzato', 'ok') : '') + '</td><td class="n">' + (r.prod === null ? '' : U.num(r.prod)) + '</td><td class="n">' + (r.prodCum === null ? '' : U.num(r.prodCum)) + '</td><td class="n">' + U.num(r.planCum) + '</td><td class="n ' + (r.prodCum !== null && r.prodCum < r.planCum - 0.5 ? 'neg' : '') + '">' + (r.prodCum === null ? '' : U.num(r.prodCum - r.planCum)) + '</td></tr>');
-    return '<div class="kpis k3">' + kpi(L('revTotal', 'esteso'), U.keur(rv.total), rv.estimated ? 'stimati: nessuna riga di ricavo' : 'righe ' + U.keur(rv.fromLines) + (rv.open ? ', da ripartire ' + U.keur(rv.open) : '') + ', varianti ' + U.keur(rv.variants), '', 'contract') + kpi(L('prod', 'esteso'), U.keur(rv.prod), (rv.estimated ? 'stima, ' : rv.open ? 'in parte stimata, ' : '') + U.pct(rv.total ? (rv.prod / rv.total) * 100 : 0) + ' dei ricavi') + kpi(L('prodPlan', 'esteso'), U.keur(rv.prodPlan), 'alla ' + low('dataDate')) + kpi('Scostamento', U.keur(rv.prod - rv.prodPlan), 'prodotta meno programmata', rv.prod < rv.prodPlan ? 'neg' : 'pos') + '</div>' +
+    return '<div class="kpis k3">' + kpi(L('revTotal', 'esteso'), U.keur(rv.total), rv.estimated ? 'stima: nessuna riga di ricavo' : 'righe ' + U.keur(rv.fromLines) + (rv.open ? ', da ripartire ' + U.keur(rv.open) : '') + ', varianti ' + U.keur(rv.variants), '', 'contract') + kpi(L('prod', 'esteso'), U.keur(rv.prod), (rv.estimated ? 'stima, ' : rv.open ? 'in parte stimata, ' : '') + U.pct(rv.total ? (rv.prod / rv.total) * 100 : 0) + ' dei ricavi') + kpi(L('prodPlan', 'esteso'), U.keur(rv.prodPlan), 'alla ' + low('dataDate')) + kpi('Scostamento', U.keur(rv.prod - rv.prodPlan), 'prodotta meno programmata', rv.prod < rv.prodPlan ? 'neg' : 'pos') + '</div>' +
       (rv.warning ? '<p class="warnbox">' + UI.ic('alert', 16) + ' Le righe di ricavo superano il valore contrattuale di ' + U.eur(rv.warning.diff) + ' (' + U.pct(rv.warning.pct) + '): valgono le righe.</p>' : '') +
       UI.card(L('revenue') + ' per voce', '<div class="seg mb"><button type="button" class="btn sm' + (byWbs ? '' : ' on') + '" aria-pressed="' + !byWbs + '" data-a="revGroup" data-k="">Per voce</button><button type="button" class="btn sm' + (byWbs ? ' on' : '') + '" aria-pressed="' + byWbs + '" data-a="revGroup" data-k="wbs">Per ' + L('wbs') + '</button></div>' +
         UI.table(['Codice', 'Descrizione', 'UM', { t: 'Q.tà contrattuale', n: 1 }, { t: 'Q.tà eseguita', n: 1 }, { t: '%', n: 1 }, { t: 'Importo', n: 1 }, { t: 'Prodotto', n: 1 }], rows, { emptyHtml: 'Nessuna riga di ricavo: valore stimato dal contratto (' + UI.term('ev') + ' / ' + UI.term('bac') + '). Le righe si aggiungono nel pannello dettagli, scheda Costi e ricavi.', cls: 'compact' }) +
@@ -192,7 +192,7 @@
       const ctx = VH.ctx(); M.VH.lastEV = ctx.ev;
       const t = SUBS[M.App.route().sub] || 'sintesi';
       const body = { sintesi: tabSintesi, ricavi: tabRicavi, curve: tabCurve, mat: tabMat, cash: tabCash, contr: tabContr }[t](ctx);
-      const SUB = { sintesi: 'Costi e ricavi del progetto in un colpo d\'occhio.', ricavi: 'Ricavi per voce e valore prodotto per periodo.', curve: 'Costi e ricavi cumulati nel tempo.', mat: 'Quantità per materiale e per mese.', cash: 'Entrate, uscite e saldo per mese.', contr: 'Valore contrattuale, varianti ed extra.' };
+      const SUB = { sintesi: 'Costi e ricavi ' + L('projOf') + ' in un colpo d\'occhio.', ricavi: 'Ricavi per voce e valore prodotto per periodo.', curve: 'Costi e ricavi cumulati nel tempo.', mat: 'Quantità per materiale e per mese.', cash: 'Entrate, uscite e saldo per mese.', contr: 'Valore contrattuale, varianti ed extra.' };
       return UI.head({ info: t === 'sintesi' ? 'costs' : '', sub: SUB[t], acts: '<button type="button" class="btn" data-a="costExport">' + UI.ic('down') + 'Esporta righe di costo</button><a class="btn" href="#/attivita">Righe per attività</a>' }) + body;
     }
   };
@@ -209,8 +209,9 @@
     costExport() {
       const ctx = VH.ctx(); const p = ctx.p;
       const head = ['ID attività', 'Attività', 'WBS', 'Impresa', 'Descrizione', 'Materiale', 'UM', 'Quantità', 'Costo unitario', 'Importo', 'Q.tà eseguita', 'Consuntivo', 'Distribuzione', 'Natura', 'Conto', 'Con manodopera'];
+      const n2 = (v) => ({ v: Number(v) || 0, s: M.Zip.STYLE.num });
       const rows = [head.map((h) => ({ v: h, s: 1 }))];
-      p.activities.forEach((a) => (a.costs || []).forEach((l) => rows.push([a.code, a.name, VH.wbsPath(ctx, a.wbsId), l.company, l.desc, l.mat, l.um, Number(l.qty) || 0, Number(l.unit) || 0, M.Costs.lineAmount(l), Number(l.qtyDone) || 0, Number(l.actual) || 0, M.Costs.DIST[l.dist] || l.dist, l.kind, l.cbs, l.withLabor ? 'sì' : 'no'])));
+      p.activities.forEach((a) => (a.costs || []).forEach((l) => rows.push([a.code, a.name, VH.wbsPath(ctx, a.wbsId), l.company, l.desc, l.mat, l.um, n2(l.qty), n2(l.unit), n2(M.Costs.lineAmount(l)), n2(l.qtyDone), n2(l.actual), M.Costs.DIST[l.dist] || l.dist, l.kind, l.cbs, l.withLabor ? 'sì' : 'no'])));
       U.download('Righe_di_costo_' + U.slug(p.code) + '.xlsx', M.Zip.xlsx([{ name: 'Righe di costo', rows, freeze: 1, autoFilter: true, cols: [10, 28, 14, 24, 36, 18, 8, 10, 12, 14, 10, 12, 12, 12, 10, 10] }]));
       UI.toast('Righe di costo esportate. Puoi aggiornarle e reimportarle da Scambio dati (abbinamento per ID attività e descrizione).', 'ok');
     }

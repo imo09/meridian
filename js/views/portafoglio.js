@@ -58,7 +58,7 @@
       const p = S.proj(el.getAttribute('data-id')); if (!p) return [];
       const why = delWhy(p);
       return [{ label: 'Apri', icon: 'gantt', run: () => { if (S.setActive(p.id)) M.App.go('programma', 'gantt'); } }].concat(open ? open(el, ev) : [],
-        [{ label: 'Esporta', icon: 'down', run: () => exportCopy(p) }, { sep: true }, { label: 'Elimina progetto...', icon: 'trash', disabled: !!why, reason: why, run: () => askDelete(p) }]);
+        [{ label: 'Esporta', icon: 'down', run: () => exportCopy(p) }, { sep: true }, { label: L('projDelete') + '...', icon: 'trash', disabled: !!why, reason: why, run: () => askDelete(p) }]);
     });
   }
 
@@ -107,8 +107,8 @@
       const pending = (act.progress || []).filter((x) => x.status === 'Inviato').length;
       const copies = S.projects((p) => p.status === 'BKG' && p.work === act.work);
       const totalBAC = U.sum(curr, (x) => x.e.BAC), totalEAC = U.sum(curr, (x) => x.e.EAC);
-      return UI.head({ ey: 'Enterprise', info: 'portfolio', sub: 'Programmi correnti di tutti i lavori, letti dal nodo CURR di ogni ' + M.Lex.low(L('epsBranch')) + '.', acts: '<button type="button" class="btn" data-a="exGallery">Esempi</button><button type="button" class="btn" data-a="newEps">Nuovo ' + esc(M.Lex.low(M.L('epsNode'))) + '</button><button type="button" class="btn-p" data-a="newProject">' + UI.ic('plus', 16) + 'Nuovo progetto</button>' }) +
-        '<div class="kpis">' + UI.kpi('Progetti correnti', String(curr.length), 'uno per lavoro, nodo CURR') +
+      return UI.head({ ey: 'Enterprise', info: 'portfolio', sub: 'Programmi correnti di tutti i lavori, letti dal nodo CURR di ogni ' + M.Lex.low(L('epsBranch')) + '.', acts: '<button type="button" class="btn" data-a="exGallery">Esempi</button><button type="button" class="btn" data-a="newEps">Nuovo ' + esc(M.Lex.low(M.L('epsNode'))) + '</button><button type="button" class="btn-p" data-a="newProject">' + UI.ic('plus', 16) + esc(L('projNew')) + '</button>' }) +
+        '<div class="kpis">' + UI.kpi(L('projCurrent'), String(curr.length), 'uno per lavoro, nodo CURR') +
         UI.kpi('Peggior scostamento fine', worst ? M.Links.num(U.vsBase(worst.varF), 'varFine', worst.p.id) : '-', worst ? esc(worst.p.workName || worst.p.name) + ', rispetto a ' + esc(worst.bl ? worst.bl.code : '') : '', worst && worst.varF < 0 ? 'neg' : '') +
         UI.kpi(L('issue') + ' da chiudere', M.Links.num(String(issues), 'iss'), fromTh + ' da soglie superate') +
         UI.kpi(L('cutoff', 'esteso') + ' successiva', nextCut ? U.fd(nextCut) : '-', 'aggiornamento mensile') +
@@ -153,7 +153,7 @@
     newProject() {
       if (S.deny('structure', null, { global: true })) return;
       const works = S.db.eps.filter((e) => e.kind === 'node' && e.parent);
-      UI.modal({ title: 'Nuovo progetto', info: 'projDefaults', body: '<div class="grid2"><label class="fld"><span>Lavoro (nodo ' + UI.term('eps') + ')</span>' + UI.sel('noop', works.map((w) => [w.code, w.code + ' ' + w.name]), works[0] && works[0].code, 'id="np-work"') + '</label><label class="fld">Codice ' + low('project') + '<input class="inp" id="np-code" placeholder="Es. SC-D_' + U.isoOf(U.todayDn()) + '"></label><label class="fld">Nome<input class="inp" id="np-name"></label><label class="fld">' + L('plannedStart') + '<input class="inp" type="date" id="np-start" value="' + U.isoOf(U.todayDn()) + '"></label><label class="fld">' + L('mustFinish') + ' (facoltativa)<input class="inp" type="date" id="np-mf"></label><label class="fld">Calendario' + UI.sel('noop', S.db.calendars.map((c) => [c.id, c.name]), 'cal5', 'id="np-cal"') + '</label></div><p class="help">Il progetto nasce nel nodo CURR con una ' + L('wbs') + ' radice e due ' + low('milestone') + '. Per caricare un programma esistente usa Scambio dati.</p>', foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="newProjectOk">Crea progetto</button>' });
+      UI.modal({ title: L('projNew'), info: 'projDefaults', body: '<div class="grid2"><label class="fld"><span>Lavoro (nodo ' + UI.term('eps') + ')</span>' + UI.sel('noop', works.map((w) => [w.code, w.code + ' ' + w.name]), works[0] && works[0].code, 'id="np-work"') + '</label><label class="fld">Codice ' + low('project') + '<input class="inp" id="np-code" placeholder="Es. SC-D_' + U.isoOf(U.todayDn()) + '"></label><label class="fld">Nome<input class="inp" id="np-name"></label><label class="fld">' + L('plannedStart') + '<input class="inp" type="date" id="np-start" value="' + U.isoOf(U.todayDn()) + '"></label><label class="fld">' + L('mustFinish') + ' (facoltativa)<input class="inp" type="date" id="np-mf"></label><label class="fld">Calendario' + UI.sel('noop', S.db.calendars.map((c) => [c.id, c.name]), 'cal5', 'id="np-cal"') + '</label></div><p class="help">Il progetto nasce nel nodo CURR con una ' + L('wbs') + ' radice e due ' + low('milestone') + '. Per caricare un programma esistente usa Scambio dati.</p>', foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="newProjectOk">' + esc(L('projCreate')) + '</button>' });
     },
     newProjectOk() {
       const work = U.$('#np-work').value, code = U.$('#np-code').value.trim(), name = U.$('#np-name').value.trim() || code;

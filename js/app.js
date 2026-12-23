@@ -157,7 +157,7 @@
         return;
       }
       const v = M.Views[App.viewName(r)] || M.Views.portafoglio;
-      const scr = keepScroll ? App.saveScroll() : null;
+      const scr = keepScroll ? App.saveScroll() : null, pscr = M.Panels.saveScroll();
       let main;
       try { main = v.render(); } catch (e) { console.error(e); main = '<div class="card"><h2>Errore nella vista</h2><p>' + esc(e.message) + '</p><pre class="mono small">' + esc(e.stack || '') + '</pre></div>'; }
       const pz = M.Panels.render(r);
@@ -177,6 +177,7 @@
       if (scr) App.restoreScroll(scr);
       /* pagina nuova: si parte dall'alto (Indietro e Avanti rimettono poi il loro punto) */
       else if (App._page !== S.ui.route) window.scrollTo(0, 0);
+      M.Panels.restoreScroll(pscr);
       App._page = S.ui.route;
       App.saveState();
       if (M.Links) M.Links.flush();
@@ -265,7 +266,7 @@
       const u = S.user();
       /* termini lunghi (lessico Costruzioni): la riga si abbrevia, il testo intero resta nel suggerimento */
       const corta = (M.L('dataDate') + M.L('baseline')).length > 20, blT = bl ? bl.code : corta ? 'da assegnare' : 'nessuna';
-      const proj = '<span class="psw"><button type="button" class="prjb" data-a="projMenu" aria-haspopup="menu" aria-label="Progetto aperto: ' + esc(c.code) + '. Cambia progetto" title="Cambia progetto">' + '<span>' + esc(c.code) + '</span>' + UI.ic('chevD', 13) + '</button>' +
+      const proj = '<span class="psw"><button type="button" class="prjb" data-a="projMenu" aria-haspopup="menu" aria-label="' + esc(M.L('projOpen')) + ': ' + esc(c.code) + '. Cambia progetto" title="Cambia progetto">' + '<span>' + esc(c.code) + '</span>' + UI.ic('chevD', 13) + '</button>' +
         '<small title="' + esc(M.L('dataDate') + ' ' + U.fd(p.dataDate) + ' - ' + M.L('baseline') + ' ' + blT) + '"><a href="#/avanzamento/ciclo" title="Apri il ciclo del mese">' + (corta ? 'Agg.' : esc(M.L('dataDate'))) + ' ' + U.fd(p.dataDate) + '</a> - ' + (corta ? 'Rif.' : esc(M.L('baseline'))) + ' ' + esc(blT) + '</small></span>';
       const ini = u.name.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
       return '<header class="top" data-region="top"><a class="brand" href="#/portafoglio" aria-label="meridian, torna al portafoglio">' + M.Brand.lockup(17, 'dark', { by: true }) + '</a>' +

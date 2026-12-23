@@ -98,7 +98,7 @@
         if (pi) out.push(pagebreak());
         out.push(svgB(g.svg, g.W, g.geom.HH + pr.length * g.geom.ROWH, { split: 'x', left, rowH: g.geom.ROWH, headH: g.geom.HH, nrows: pr.length, fitPages: Number(o.fitPages) || 0, crop }));
       });
-      if (o.legend !== false) out.push(text('Legenda: barre piene per le attività, rosse per le critiche; tratteggio per ' + low('baseline') + (o.baseline ? ' sotto le barre' : ' (se scelto)') + '; linea tratteggiata alla ' + low('dataDate') + ' ' + U.fd(ctx.p.dataDate) + '.', { size: 8 }));
+      if (o.legend !== false) out.push(text('Legenda: barre piene per le attività, rosse per le critiche; ' + (o.baseline ? 'barra grigia sottile per ' + low('baseline') + ' sotto le barre' : 'senza ' + low('baseline')) + '; linea tratteggiata alla ' + low('dataDate') + ' ' + U.fd(ctx.p.dataDate) + '.', { size: 8 }));
       return out;
     });
   }
@@ -140,7 +140,7 @@
   }
 
   /* ---------- registro degli elementi (stampe.md, sezione 1) ---------- */
-  register({ id: 'sintesi', label: 'Sintesi del progetto', paper: 'A4', orient: 'portrait', opts: [],
+  register({ id: 'sintesi', label: () => 'Sintesi ' + L('projOf'), paper: 'A4', orient: 'portrait', opts: [],
     blocks(o, ctx) {
       const p = ctx.p, e = ctx.ev, f = fin(ctx), bf = blFin(ctx), dv = wdays(ctx, f, bf);
       const paths = (ctx.s.paths || []).slice(0, 6);
@@ -160,7 +160,7 @@
     opts: [{ k: 'focusId', label: 'Focus', type: 'select', values: focusValues, def: '' }, { k: 'zoom', label: 'Scala del tempo', type: 'select', values: () => ZOOMS, def: '' }, { k: 'fitPages', label: 'Adatta a N pagine in larghezza', type: 'number', def: 1 }, { k: 'wbsBreak', label: () => 'Interruzione di pagina per ' + L('wbs'), type: 'check', def: false }, { k: 'baseline', label: () => 'Mostra ' + low('baseline'), type: 'check', def: false }, { k: 'summary', label: () => 'Solo i riassuntivi ' + L('wbs'), type: 'check', def: false }, { k: 'legend', label: 'Legenda', type: 'check', def: true }],
     blocks(o, ctx) { return ganttBlocks(o, ctx); } });
 
-  register({ id: 'lookahead', label: 'Look-ahead di cantiere', paper: 'A3', orient: 'landscape', excel: true,
+  register({ id: 'lookahead', label: () => L('lookahead'), paper: 'A3', orient: 'landscape', excel: true,
     opts: [{ k: 'weeks', label: 'Settimane', type: 'select', values: () => [['2', '2 settimane'], ['4', '4 settimane']], def: '4' }],
     blocks(o, ctx) {
       const wk = Number(o.weeks) === 2 ? 2 : 4; const DD = U.dnOf(ctx.p.dataDate); const w = [DD - 1, DD + wk * 7];
@@ -252,7 +252,7 @@
   const irRow = (p, x, kind) => { const im = x.impact || {}; return [x.id, kind === 'risk' ? x.type || 'minaccia' : L('issue'), x.title, x.owner || '', x.status || 'Aperto'].concat(kind === 'risk' ? [x.p && x.i ? x.p + ' x ' + x.i : '', x.prob ? N(x.prob) : ''] : [x.prio || '']).concat([I(im.days || ''), im.cost ? N(im.cost) : '', M.Risk.quantified(x) ? N(M.Risk.expected(x)) : '', actCode(p, im.actId || x.actId || (x.acts || [])[0]), kind === 'risk' ? VH.responseLabel(x.response) : x.note || '', D(x.created)]); };
   ['issue', 'rischi'].forEach((id) => {
     const kind = id === 'issue' ? 'iss' : 'risk';
-    register({ id, label: id === 'issue' ? () => L('issue') + ' log' : 'Registro dei rischi', paper: 'A4', orient: 'landscape', excel: true,
+    register({ id, label: id === 'issue' ? () => (L('issue') === 'Issue' || L('issue') === 'Criticità' ? L('issueLog') : 'Registro ' + low('issue')) : 'Registro dei rischi', paper: 'A4', orient: 'landscape', excel: true,
       opts: [{ k: 'all', label: 'Anche i chiusi', type: 'check', def: false }],
       blocks(o, ctx) {
         const items = irRows(ctx.p, kind, o.all);

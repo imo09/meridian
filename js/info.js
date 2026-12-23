@@ -97,7 +97,7 @@
     offline: E('Offline e coda', 'Gli inserimenti fatti senza rete restano in coda sul dispositivo e vengono validati alla sincronizzazione.', 'Nulla finché non si sincronizza.', 'In cantiere senza copertura.', 'g-avanzamento-campo'),
 
     /* Controllo */
-    baselines: E('{baseline} per ruolo', '{blProject}, {blPrimary}, {blSecondary}, {blTertiary}: le copie di riferimento per scostamenti e confronti.', 'Barre di riferimento, variazioni, {pv}.', 'Quella {~blProject} è la contrattuale; le altre servono per confronti intermedi.', 'g-controllo-baseline'),
+    baselines: E('{baseline} per ruolo', '{blProject}, {blPrimary}, {blSecondary}, {blTertiary}: le copie di riferimento per scostamenti e confronti.', 'Barre di riferimento, variazioni, {pv}.', 'Il ruolo {~blProject} è quello contrattuale; gli altri servono per confronti intermedi.', 'g-controllo-baseline'),
     compare: E('Confronto A contro B', 'Due versioni a scelta ({~baseline}, corrente, copie datate, periodi storicizzati) con la tabella degli scostamenti per attività, filtrabile per {~wbs}.', 'Nulla.', 'Per spiegare cosa è cambiato tra due momenti.', 'g-controllo-scostamenti'),
     matrix: E('Matrice di lettura', 'Incrocia {spi} e {cpi}: anticipo o ritardo, sotto o sopra budget.', 'Nulla.', 'Per una lettura in una riga della situazione.', 'g-controllo-indici'),
     es: E('{es|esteso}', 'Proposta meridian, non presente nella Guida: il tempo in cui il piano approvato ({~baseline}) prevedeva il valore oggi prodotto. Dà il ritardo in giorni e una previsione di fine.', 'Nulla: è un indicatore.', 'Accanto a {spi}, che verso la fine lavori tende sempre a 1.', 'g-controllo-indici'),

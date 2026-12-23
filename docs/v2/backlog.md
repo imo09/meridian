@@ -259,6 +259,16 @@ Aggiornato al 21/12/2026.
 - **COR-24** Scostamenti della fine con la parola accanto al segno. Media. T-134.
 - **COR-25** Percorso "Il tuo primo piano": passi già fatti riconosciuti. Bassa. T-134.
 - **COR-26** Guida allineata ed eliminazione completa degli esempi. Bassa. T-134.
+- **COR-27** XER: il progetto compare tra quelli da importare negli altri programmi, con la durata rimanente giusta. Alta. T-136.
+- **COR-28** PMXML con ore e festività del calendario, date, percentuali e vincoli. Alta. T-136.
+- **COR-29** MSPDI letto dagli altri programmi, festività comprese. Alta. T-136.
+- **COR-30** Import MSPDI: data di stato, festività e resoconto di che cosa resta fuori. Media. T-136.
+- **COR-31** Prezzi, quantità e importi in Excel sempre con due decimali. Media. T-137.
+- **COR-32** Pannello Dettagli fermo dove si sta lavorando. Media. T-137.
+- **COR-33** Barra della sospensione interrotta dalla data di sospensione. Bassa. T-137.
+- **COR-34** Lessico Costruzioni nelle etichette: commessa, ruoli al maschile, registro criticità. Bassa. T-138.
+- **COR-35** Etichette dei legami nel reticolo accanto all'attività di arrivo. Bassa. T-138.
+- **COR-36** Anteprima delle stampe nei browser che non mostrano i PDF. Bassa. T-138.
 
 ## 3. Rinviate dopo la 2.0
 
@@ -303,3 +313,5 @@ Le voci REV-01 ... REV-18 sono nella sezione 2, area "REV - Revisione", con i lo
 - **D-43 Pannello Dettagli**: chiuso finché non si apre; una volta aperto resta aperto finché non si chiude.
 - **D-44 Ricavi da ripartire**: il ricavo totale resta quello del contratto; la parte non coperta da righe si mostra come "Da ripartire" e si stima come quando non ci sono righe. Se le righe superano il contratto valgono le righe.
 - **D-45 Segno del ritardo**: i segni non cambiano; accanto al numero c'è la parola (ritardo, anticipo, più tardi, prima).
+- **D-46 Barra della sospensione**: il vuoto parte dalla data di sospensione, anche se è prima della data date. La durata effettiva non cambia.
+- **D-47 Commessa**: con il lessico Costruzioni "Progetto" diventa "Commessa" anche in Progetto aperto, Progetti correnti e Nuovo progetto.

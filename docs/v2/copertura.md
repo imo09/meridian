@@ -151,3 +151,13 @@ Aggiornato al 22/12/2026.
 | COR-24 | `tools/scenari/10-testi.js#parole degli scostamenti`; `tools/scenari/10-testi.js#Schedulazione: ritardo e più tardi scritti` |
 | COR-25 | `tools/scenari/10-testi.js#un passo già fatto non salta da solo`; `tools/scenari/10-testi.js#un passo già fatto si chiude continuando a lavorare` |
 | COR-26 | `tools/scenari/10-testi.js#eliminato l\'esempio: nodo, calendari e risorse come prima` |
+| COR-27 | `tools/test/casi/37-scambio-programmi.js#XER: la tabella PROJECT ha i campi`; `tools/test/casi/37-scambio-programmi.js#XER: unità rimanenti diviso ritmo` |
+| COR-28 | `tools/test/casi/37-scambio-programmi.js#PMXML: ore e festività del calendario` |
+| COR-29 | `tools/test/casi/37-scambio-programmi.js#MSPDI: riga del progetto, campi di ogni attività` |
+| COR-30 | `tools/test/casi/37-scambio-programmi.js#MSPDI di un altro programma: data di stato al mattino` |
+| COR-31 | `tools/test/casi/37-scambio-programmi.js#Excel: prezzi, quantità e importi interi` |
+| COR-32 | `tools/scenari/11-prove-windows.js#dopo la data di ripresa il pannello resta dov\'era` |
+| COR-33 | `tools/scenari/11-prove-windows.js#il vuoto va dal 15/10/26 al 09/11/26` |
+| COR-34 | `tools/test/casi/37-scambio-programmi.js#lessico Costruzioni: ruoli al maschile`; `tools/scenari/11-prove-windows.js#finestra Nuova commessa` |
+| COR-35 | `tools/scenari/11-prove-windows.js#etichette dei legami sopra i nodi` |
+| COR-36 | `tools/scenari/11-prove-windows.js#senza lettore PDF: messaggio e pulsante Scarica` |
