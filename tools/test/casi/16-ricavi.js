@@ -43,6 +43,24 @@ T.test('con righe di ricavo: totale dalle righe, avviso oltre lo 0,50% dal contr
   const byV = M.Revenue.aggregate(p, ctx, 'voce');
   T.eq([byV.length, byV[0].amount], [1, 2000]);
 });
+T.test('righe per una parte del contratto: il resto è da ripartire e stimato (D-44)', () => {
+  const p = M.U.clone(M.Store.P());
+  p.activities.forEach((a) => { delete a.rev; });
+  p.priceList = [{ id: 'i1', code: 'EP.1', desc: 'Voce', um: 'm', price: 10 }];
+  const a = p.activities.find((x) => x.code === 'A1020'); a.rev = [{ id: 'r1', itemId: 'i1', qty: 100, qtyDone: 40 }];
+  p.contractValue = 5000; p.changes = [{ amount: 300, status: 'Approvata' }];
+  const ctx = M.VH.ctx(p), e = ctx.ev, r = M.Revenue.project(p, ctx), v = (x) => Math.round(x * 100) / 100;
+  T.eq([r.fromLines, r.open, r.total, r.estimated, r.warning], [1000, 4000, 5300, false, undefined]);
+  T.eq(v(r.prod), v(400 + (4000 * e.EV) / e.BAC));
+  T.eq(v(r.margin), v(5300 - e.EAC));
+  const cur = M.Revenue.curve(p, ctx), dd = cur.find((x) => x.key === M.U.monthKey(M.U.dnOf(p.dataDate)));
+  T.ok(Math.abs(cur[cur.length - 1].planCum - 5000) < 0.5, 'programmata cumulata finale ' + cur[cur.length - 1].planCum);
+  T.eq(v(dd.prodCum), v(r.prod));
+  T.ok(cur.every((x, i) => !i || x.prodCum === null || x.prodCum >= (cur[i - 1].prodCum || 0) - 0.01), 'la prodotta cumulata non scende');
+  p.contractValue = 900;
+  const w = M.Revenue.project(p, ctx);
+  T.eq([w.open, w.total, Math.round(w.warning.diff)], [0, 1300, 100], 'righe oltre il contratto: valgono le righe');
+});
 T.test('la tabella vuota dei ricavi non mostra codice', () => {
   const S = M.Store, h0 = location.hash, id = S.P().id;
   const p = S.P(), rev = p.activities.map((a) => a.rev);

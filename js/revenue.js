@@ -54,6 +54,16 @@
     });
   }
 
+  /* valore guadagnato per giorno, distribuito come spreadDone: serve alla parte del contratto da ripartire */
+  function spreadEarned(p, ctx, db, cb) {
+    const per = (ctx.ev || {}).per || {}, DD = U.dnOf(p.dataDate);
+    (p.activities || []).forEach((a) => {
+      const v = (per[a.id] || {}).ev; if (!v || !a.as) return;
+      const s0 = U.dnOf(a.as), e0 = a.af ? U.dnOf(a.af) + 1 : DD + 1;
+      M.Costs.spread(v, s0, Math.max(s0 + 1, e0), calOf(db, p, a), 'costante', cb);
+    });
+  }
+
   /* totali del progetto: ricavi, produzione alla data, produzione programmata, margine */
   function project(p, ctx, db) {
     db = db || M.Store.db;
@@ -65,16 +75,20 @@
     const contract = Number(p.contractValue) || 0, variants = variantsOf(p);
     const lines = withLines(p);
     const BAC = Number(ev.BAC) || 0;
-    const total = lines ? fromLines + variants : contract + variants;
+    /* parte del contratto ancora senza righe: resta nei ricavi, stimata come quando non ci sono righe (differenze fino allo 0,50% del contratto: arrotondamenti) */
+    const open = lines && contract - fromLines > contract * 0.005 ? contract - fromLines : 0;
+    const total = lines ? fromLines + open + variants : contract + variants;
     const estimated = !lines;
-    const prod = lines ? prodLines : BAC ? (total * (Number(ev.EV) || 0)) / BAC : 0;
+    const openProd = BAC ? (open * (Number(ev.EV) || 0)) / BAC : 0;
+    const prod = lines ? prodLines + openProd : BAC ? (total * (Number(ev.EV) || 0)) / BAC : 0;
     let prodPlan;
-    if (lines) { const DD = U.dnOf(p.dataDate); prodPlan = 0; spreadPlan(p, ctx, db, (d, v) => { if (d <= DD) prodPlan += v; }); }
+    if (lines) { const DD = U.dnOf(p.dataDate); prodPlan = 0; spreadPlan(p, ctx, db, (d, v) => { if (d <= DD) prodPlan += v; }); if (open && BAC) prodPlan += (open * (Number(ev.PV) || 0)) / BAC; }
     else prodPlan = BAC ? (total * (Number(ev.PV) || 0)) / BAC : 0;
     const EAC = Number(ev.EAC) || 0, AC = Number(ev.AC) || 0;
     const margin = total - EAC;
-    const out = { fromLines, contract, variants, total, prod, prodPlan, margin, marginPct: total ? (margin / total) * 100 : null, marginToDate: prod - AC, estimated };
-    if (lines && contract && Math.abs(fromLines - contract) > contract * 0.005) out.warning = { diff: fromLines - contract, pct: ((fromLines - contract) / contract) * 100 };
+    const out = { fromLines, contract, variants, total, prod, prodPlan, margin, marginPct: total ? (margin / total) * 100 : null, marginToDate: prod - AC, estimated, open, openProd };
+    /* le righe superano il contratto: valgono le righe, con un avviso */
+    if (lines && contract && fromLines - contract > contract * 0.005) out.warning = { diff: fromLines - contract, pct: ((fromLines - contract) / contract) * 100 };
     return out;
   }
 
@@ -89,8 +103,12 @@
     if (!tot.estimated) {
       spreadPlan(p, ctx, db, (d, v) => add(plan, U.monthKey(d), v));
       spreadDone(p, ctx, db, (d, v) => add(done, U.monthKey(d), v));
-    } else if (ctx.ev && ctx.ev.BAC) {
-      const k = tot.total / ctx.ev.BAC;
+    }
+    /* senza righe tutto il contratto, con le righe la parte da ripartire: come il valore pianificato */
+    const est = tot.estimated ? tot.total : tot.open;
+    if (est && ctx.ev && ctx.ev.BAC) {
+      const k = est / ctx.ev.BAC;
+      if (tot.open) spreadEarned(p, ctx, db, (d, v) => add(done, U.monthKey(d), v * k));
       const pv = new Map(); M.Costs.plannedSpread(ctx.bl || p, ctx.bls || ctx.s || p.sched, db, undefined, pv);
       pv.forEach((v, key) => add(plan, key, v * k));
     }

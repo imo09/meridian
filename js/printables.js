@@ -217,7 +217,7 @@
       const cbs = (k) => { const c = (S.db.costAccounts || []).find((x) => x.id === k); return c ? c.code + ' ' + c.name : k; };
       const body = rows.map((r) => { const atc = r.act + r.rem; return [o.dim === 'cbs' ? cbs(r.label) : r.label, N(r.bud), N(r.ev), N(r.act), N(r.rem), N(atc), N(r.bud - atc), r.act ? N(r.ev / r.act) : '']; });
       body.push(['Totale', N(tot.bud), N(tot.ev), N(tot.act), N(tot.rem), N(tot.act + tot.rem), N(tot.bud - tot.act - tot.rem), tot.act ? N(tot.ev / tot.act) : '']);
-      return [kpis([{ label: L('revTotal'), value: U.keur(rv.total) }, { label: L('ac'), value: U.keur(ctx.ev.AC) }, { label: L('eac'), value: U.keur(ctx.ev.EAC) }, { label: 'Margine previsto', value: U.keur(rv.total - ctx.ev.EAC), note: rv.total ? U.pct(((rv.total - ctx.ev.EAC) / rv.total) * 100) : '' }]),
+      return [kpis([{ label: L('revTotal'), value: U.keur(rv.total), note: rv.open ? 'da ripartire ' + U.keur(rv.open) : '' }, { label: L('ac'), value: U.keur(ctx.ev.AC) }, { label: L('eac'), value: U.keur(ctx.ev.EAC) }, { label: 'Margine previsto', value: U.keur(rv.total - ctx.ev.EAC), note: rv.total ? U.pct(((rv.total - ctx.ev.EAC) / rv.total) * 100) : '' }]),
         table([col('Voce', 3), col(L('bac'), 1.1, 'right'), col(L('ev'), 1.1, 'right'), col(L('ac'), 1.1, 'right'), col(L('etc'), 1.1, 'right'), col(L('eac'), 1.1, 'right'), col('Differenza', 1.1, 'right'), col(L('cpi'), 0.7, 'right')], body, { title: 'Costi', groups: [body.length - 1] })];
     } });
 

@@ -33,7 +33,9 @@
       p.activities.forEach((a) => { if (a.type === 'wbs') return; (a.rev || []).forEach((l) => { con = true; righe += (Number(l.qty) || 0) * (price.get(l.itemId) || 0); }); });
       const varianti = (p.changes || []).filter((c) => c.status === 'Approvata').reduce((t, c) => t + (Number(c.amount) || 0), 0);
       const rv = M.Revenue.project(p, ctx);
-      T.ok(Math.abs((con ? righe : Number(p.contractValue) || 0) + varianti - rv.total) < 0.01, 'ricavi ' + rv.total);
+      /* il contratto senza righe resta nei ricavi come parte da ripartire (D-44) */
+      const contratto = Number(p.contractValue) || 0;
+      T.ok(Math.abs((con && contratto - righe <= contratto * 0.005 ? righe : contratto) + varianti - rv.total) < 0.01, 'ricavi ' + rv.total);
       /* cash flow cumulato in uscita = costo a vita intera */
       const cf = M.Views.costi.cashRows(ctx).list;
       const usc = cf.reduce((t, x) => t + (x.out || 0), 0);

@@ -29,7 +29,8 @@
   /* applica una tabella al progetto; con dry=true lavora su una copia */
   function applyTable(p, kind, objs, o) {
     o = o || {};
-    const rep = { ok: 0, created: 0, errors: [], skipped: [] };
+    const rep = { ok: 0, created: 0, errors: [], skipped: [], dup: [], upd: [] };
+    const seen = new Map();
     const ctx = { p, wbsMap: new Map((p.wbs || []).map((w) => [w.id, w])) };
     const byCode = () => new Map(p.activities.map((a) => [String(a.code).toLowerCase(), a]));
     let map = byCode();
@@ -38,6 +39,7 @@
       if (kind === 'activities') {
         const code = String(row.code || '').trim();
         if (!code) { rep.skipped.push({ row: ri, msg: 'ID attività mancante' }); return; }
+        if (seen.has(code.toLowerCase())) rep.dup.push({ row: ri, code, first: seen.get(code.toLowerCase()) }); else { seen.set(code.toLowerCase(), ri); if (map.get(code.toLowerCase())) rep.upd.push(code); }
         let a = map.get(code.toLowerCase());
         if (!a) { if (!o.addNew) { rep.skipped.push({ row: ri, msg: 'ID ' + code + ' inesistente (aggiunta di nuove righe disattivata)' }); return; } a = VH.newActivity(p, { code, name: row.name || code }); p.activities.push(a); map = byCode(); rep.created++; }
         const vals = Object.assign({}, row); delete vals.code;
@@ -70,14 +72,16 @@
         if (!code) { rep.skipped.push({ row: ri, msg: 'codice della voce mancante' }); return; }
         let price;
         if (row.price !== undefined && row.price !== '') { price = U.parseNum(row.price); if (Number.isNaN(price) || price < 0) errs.price = 'prezzo non valido'; }
-        if (!Object.keys(errs).length) {
-          p.priceList = p.priceList || [];
-          let it = p.priceList.find((x) => String(x.code).trim().toLowerCase() === code.toLowerCase());
-          if (!it) { it = { id: U.uid('pz'), code, desc: '', um: '', price: 0 }; p.priceList.push(it); rep.created++; }
-          if (row.desc !== undefined && row.desc !== '') it.desc = String(row.desc);
-          if (row.um !== undefined && row.um !== '') it.um = String(row.um);
-          if (price !== undefined) it.price = Math.round(price * 100) / 100;
-        }
+        /* un prezzo errato non ferma la voce: entra senza quella cella */
+        p.priceList = p.priceList || [];
+        let it = p.priceList.find((x) => String(x.code).trim().toLowerCase() === code.toLowerCase());
+        const k0 = code.toLowerCase();
+        if (seen.has(k0)) rep.dup.push({ row: ri, code, first: seen.get(k0) }); else if (it) rep.upd.push(code);
+        if (!seen.has(k0)) seen.set(k0, ri);
+        if (!it) { it = { id: U.uid('pz'), code, desc: '', um: '', price: 0 }; p.priceList.push(it); rep.created++; }
+        if (row.desc !== undefined && row.desc !== '') it.desc = String(row.desc);
+        if (row.um !== undefined && row.um !== '') it.um = String(row.um);
+        if (price !== undefined && !errs.price) it.price = Math.round(price * 100) / 100;
       } else if (kind === 'rev') {
         /* righe di ricavo: abbinamento per attività e voce; la stessa voce sull'attività si aggiorna */
         const a = map.get(String(row.act || '').trim().toLowerCase()); if (!a) errs.act = 'attività inesistente';
@@ -108,6 +112,28 @@
   }
 
   /* ---------- finestra di incolla / import tabellare ---------- */
+  /* tipi in cui una riga con un errore non entra: manca l'attività, la risorsa o la voce a cui legarla */
+  const WHOLE = ['rels', 'assign', 'rev', 'costs'];
+  const HINT = {
+    activities: 'Abbinamento per ID attività. I legami si scrivono come testo, per esempio "A1020 FS+2; A1015 SS". Le date accettano gg/mm/aa, gg/mm/aaaa o il formato data di Excel.',
+    rels: 'Abbinamento per ID del predecessore e del successore: un legame già presente si aggiorna.',
+    assign: 'Abbinamento per ID attività e per codice o nome della risorsa.',
+    progress: 'Abbinamento per ID attività. Le date accettano gg/mm/aa, gg/mm/aaaa o il formato data di Excel.',
+    costs: 'Abbinamento per ID attività e descrizione: una riga già presente si aggiorna.',
+    prices: 'Abbinamento per codice della voce: un codice già in elenco si aggiorna, uno nuovo si aggiunge.',
+    rev: 'Abbinamento per ID attività e codice della voce: una riga già presente si aggiorna.'
+  };
+  /* nome di una colonna come si legge nella finestra */
+  const colName = (kind, k) => (KINDS[kind] && KINDS[kind].fields()[k]) || (VH.fieldsAll()[k] || {}).label || k;
+  const righe = (n) => n + (n === 1 ? ' riga' : ' righe');
+  const entering = (st) => st.rep.ok + (WHOLE.includes(st.kind) ? 0 : st.rep.errors.filter((e) => !e.cols.code).length);
+  const elenco = (l) => l.slice(0, 8).map(esc).join(', ') + (l.length > 8 ? ' e altri ' + (l.length - 8) : '');
+  /* codici ripetuti nel testo incollato e codici già presenti */
+  function dupText(rep, done) {
+    const d = rep.dup || [], u = rep.upd || [];
+    return (d.length ? '<p class="warnbox">' + UI.ic('alert', 16) + ' <span>' + (d.length === 1 ? 'Codice ripetuto' : 'Codici ripetuti') + ' nel testo: ' + elenco(d.map((x) => x.code + ' (righe ' + (x.first + 2) + ' e ' + (x.row + 2) + ')')) + '. ' + (done ? 'È rimasta' : 'Vale') + ' l\'ultima riga.</span></p>' : '') +
+      (u.length ? '<p class="help">' + (u.length === 1 ? 'Già presente, ' + (done ? 'aggiornato: ' : 'si aggiorna: ') : 'Già presenti, ' + (done ? 'aggiornati: ' : 'si aggiornano: ')) + elenco(u) + '.</p>' : '');
+  }
   const Paste = {
     state: null,
     open(text, kind, rows) {
@@ -142,12 +168,12 @@
         const isDate = parsed.headers.map((h, i) => { const k = st.map[i]; return k ? k === 'as' || k === 'af' || !!(st.kind === 'activities' && all[k] && all[k].date) : dateHead.has(norm(h)); });
         const show = (v, ci) => { if (typeof v === 'number' && isDate[ci]) { const d = U.parseDate(v); return d === null ? v : U.fdl(d); } return v === undefined ? '' : v; };
         preview = '<div class="mapgrid"><table class="tb compact"><thead><tr>' + parsed.headers.map((h, i) => '<th><span class="small muted">' + esc(h) + '</span><br><select class="inp sm" data-c="pasteMap" data-i="' + i + '" aria-label="Campo per la colonna ' + esc(h) + '"><option value="">(ignora)</option>' + Object.entries(fields).map(([k, l]) => '<option value="' + k + '"' + (st.map[i] === k ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select></th>').join('') + '</tr></thead><tbody>' + parsed.data.slice(0, 60).map((r, ri) => '<tr class="' + (skip.has(ri) ? 'skip' : '') + '"' + (skip.has(ri) ? ' title="' + esc(skip.get(ri)) + '"' : '') + '>' + parsed.headers.map((h, ci) => { const k = st.map[ci]; const e = errRows.get(ri) && k && errRows.get(ri)[k]; const v = r[ci]; return '<td class="' + (e ? 'cellerr' : '') + '"' + (e ? ' title="' + esc(e) + '"' : '') + '>' + esc(show(v, ci)) + (e ? ' <span class="errtag">' + esc(e) + '</span>' : '') + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div>' + (parsed.data.length > 60 ? '<p class="help">Anteprima delle prime 60 righe su ' + parsed.data.length + '.</p>' : '') +
-          '<div class="kpis sm"><div class="kpi"><p class="ey">Righe valide</p><div class="v">' + rep.ok + '</div></div><div class="kpi"><p class="ey">Nuove</p><div class="v">' + rep.created + '</div></div><div class="kpi"><p class="ey">Con errori</p><div class="v ' + (rep.errors.length ? 'neg' : '') + '">' + rep.errors.length + '</div></div><div class="kpi"><p class="ey">Scartate</p><div class="v">' + rep.skipped.length + '</div></div></div><p class="help">Simulazione a vuoto: nulla è ancora cambiato. Le righe con errori vengono importate senza le celle errate; le scartate non entrano.</p>';
+          '<div class="kpis sm"><div class="kpi"><p class="ey">Righe valide</p><div class="v">' + rep.ok + '</div></div><div class="kpi"><p class="ey">Nuove</p><div class="v">' + rep.created + '</div></div><div class="kpi"><p class="ey">Con errori</p><div class="v ' + (rep.errors.length ? 'neg' : '') + '">' + rep.errors.length + '</div></div><div class="kpi"><p class="ey">Scartate</p><div class="v">' + rep.skipped.length + '</div></div></div><p class="help">Simulazione a vuoto: nulla è ancora cambiato. ' + (WHOLE.includes(st.kind) ? 'Le righe con errori e le scartate non entrano.' : 'Le righe con errori entrano senza le celle errate; le scartate non entrano.') + '</p>' + dupText(rep);
       }
       const body = '<div class="grid3"><label class="fld">Cosa stai incollando' + UI.sel('pasteKind', Object.entries(KINDS).map(([k, v]) => [k, v.label]), st.kind) + '</label><label class="sw"><input type="checkbox" data-c="pasteHeader"' + (st.hasHeader ? ' checked' : '') + '> La prima riga contiene le intestazioni</label>' + (st.kind === 'activities' ? '<label class="sw"><input type="checkbox" data-c="pasteNew"' + (st.addNew ? ' checked' : '') + '> Aggiungi le attività con ID nuovo</label>' : '<span></span>') + '</div>' +
-        (st.rows ? '<p class="help">' + st.rows.length + ' righe lette dal file.</p>' : '<label class="fld">Incolla qui le celle copiate da Excel (Ctrl+V)<textarea class="inp mono" rows="5" id="paste-ta" data-i="pasteText" placeholder="ID attività&#9;Nome attività&#9;Durata originale&#9;Predecessori&#10;A2010&#9;Getto solaio P1&#9;8&#9;A1030 SS+20">' + esc(st.text) + '</textarea></label>') + '<p class="help">Abbinamento per ID attività. I legami si scrivono come testo, per esempio "A1020 FS+2; A1015 SS". Le date accettano gg/mm/aa, gg/mm/aaaa o il formato data di Excel.</p>' + preview;
+        (st.rows ? '<p class="help">' + st.rows.length + ' righe lette dal file.</p>' : '<label class="fld">Incolla qui le celle copiate da Excel (Ctrl+V)<textarea class="inp mono" rows="5" id="paste-ta" data-i="pasteText" placeholder="' + (st.kind === 'activities' ? 'ID attività&#9;Nome attività&#9;Durata originale&#9;Predecessori&#10;A2010&#9;Getto solaio P1&#9;8&#9;A1030 SS+20' : esc(Object.values(KINDS[st.kind].fields()).slice(0, 5).join('\t'))) + '">' + esc(st.text) + '</textarea></label>') + '<p class="help">' + HINT[st.kind] + '</p>' + preview;
       const existing = UI.topModal();
-      const html = { title: 'Incolla o importa da Excel', info: 'paste', xwide: true, body, foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="pasteApply"' + (parsed && st.rep && st.rep.ok ? '' : ' disabled') + '>Applica ' + (parsed && st.rep ? st.rep.ok + ' righe' : '') + '</button>' };
+      const html = { title: 'Incolla o importa da Excel', info: 'paste', xwide: true, body, foot: '<button type="button" class="btn" data-a="closeModal">Annulla</button><button type="button" class="btn-p" data-a="pasteApply"' + (parsed && st.rep && entering(st) ? '' : ' disabled') + '>Applica ' + (parsed && st.rep ? righe(entering(st)) : '') + '</button>' };
       if (existing && existing.classList.contains('modal-bg') && existing.querySelector('#paste-ta, .mapgrid') ) { existing.querySelector('.modal-b').innerHTML = body; existing.querySelector('.modal-f').innerHTML = html.foot; }
       else UI.modal(html);
     },
@@ -160,11 +186,11 @@
       const ok = S.mutate((w) => { rep = applyTable(w, st.kind, objs, { addNew: st.addNew }); }, { cap, affects, origin: 'incolla', label: st.kind === 'prices' ? 'Incolla elenco prezzi (' + objs.length + ' righe)' : undefined });
       UI.closeModal();
       if (!ok) return;
-      Paste.report(rep, KINDS[st.kind].label);
+      Paste.report(rep, KINDS[st.kind].label, st.kind);
     },
-    report(rep, label) {
-      const lines = rep.errors.map((e) => '<li>Riga ' + (e.row + 2) + ': ' + Object.entries(e.cols).map(([k, v]) => esc(k + ' ' + v)).join(', ') + '</li>').concat(rep.skipped.map((e) => '<li>Riga ' + (e.row + 2) + ' scartata: ' + esc(e.msg) + '</li>'));
-      UI.modal({ title: 'Report import - ' + label, info: 'import', body: '<p><b>' + rep.ok + '</b> righe applicate, <b>' + rep.created + '</b> elementi nuovi, <b>' + rep.errors.length + '</b> righe con celle non importate, <b>' + rep.skipped.length + '</b> righe scartate.</p>' + (lines.length ? '<h3 class="h3">Cosa non è stato importato</h3><ul class="plain small">' + lines.join('') + '</ul>' : '') + '<p class="help">' + (S.inPreview() ? 'Le modifiche sono in anteprima: Annulla nella banda gialla le scarta tutte.' : 'Puoi annullare con Ctrl+Z. Lancia F9 per ricalcolare le date.') + '</p>', foot: (lines.length ? '<button type="button" class="btn" data-a="reportCsv">Scarica il report</button>' : '') + '<button type="button" class="btn" data-a="undoImport">Annulla import</button><button type="button" class="btn-p" data-a="closeModal">Chiudi</button>', after: () => { Paste._lastRep = rep; } });
+    report(rep, label, kind) {
+      const lines = rep.errors.map((e) => '<li>Riga ' + (e.row + 2) + ': ' + Object.entries(e.cols).map(([k, v]) => esc(colName(kind, k) + ': ' + v)).join(', ') + (WHOLE.includes(kind) ? ' (riga non importata)' : '') + '</li>').concat(rep.skipped.map((e) => '<li>Riga ' + (e.row + 2) + ' scartata: ' + esc(e.msg) + '</li>'));
+      UI.modal({ title: 'Report import - ' + label, info: 'import', body: '<p>' + [[rep.ok, 'riga applicata per intero', 'righe applicate per intero'], [rep.created, 'elemento nuovo', 'elementi nuovi'], [rep.errors.length, WHOLE.includes(kind) ? 'riga con errori non importata' : 'riga con celle non importate', WHOLE.includes(kind) ? 'righe con errori non importate' : 'righe con celle non importate'], [rep.skipped.length, 'riga scartata', 'righe scartate']].map(([n, u, d]) => '<b>' + n + '</b> ' + (n === 1 ? u : d)).join(', ') + '.</p>' + dupText(rep, true) + (lines.length ? '<h3 class="h3">Cosa non è stato importato</h3><ul class="plain small">' + lines.join('') + '</ul>' : '') + '<p class="help">' + (S.inPreview() ? 'Le modifiche sono in anteprima: Annulla nella banda gialla le scarta tutte.' : 'Puoi annullare con Ctrl+Z.' + (['costs', 'prices', 'rev'].includes(kind) ? '' : ' Lancia F9 per ricalcolare le date.')) + '</p>', foot: (lines.length ? '<button type="button" class="btn" data-a="reportCsv">Scarica il report</button>' : '') + '<button type="button" class="btn" data-a="undoImport">Annulla import</button><button type="button" class="btn-p" data-a="closeModal">Chiudi</button>', after: () => { Paste._lastRep = rep; Paste._lastKind = kind; } });
     }
   };
   M.Paste = Paste;
@@ -338,7 +364,7 @@
   Object.assign(M.A, {
     pasteApply() { Paste.apply(); },
     undoImport() { UI.closeModal(); S.undoLast(); },
-    reportCsv() { const r = Paste._lastRep; if (!r) return; const rows = [['Riga', 'Esito', 'Dettaglio']].concat(r.errors.map((e) => [e.row + 2, 'celle non importate', Object.entries(e.cols).map(([k, v]) => k + ': ' + v).join('; ')])).concat(r.skipped.map((e) => [e.row + 2, 'scartata', e.msg])); U.download('Report_import.csv', M.Zip.toCsv(rows)); },
+    reportCsv() { const r = Paste._lastRep; if (!r) return; const rows = [['Riga', 'Esito', 'Dettaglio']].concat(r.errors.map((e) => [e.row + 2, 'celle non importate', Object.entries(e.cols).map(([k, v]) => colName(Paste._lastKind, k) + ': ' + v).join('; ')])).concat(r.skipped.map((e) => [e.row + 2, 'scartata', e.msg])); U.download('Report_import.csv', M.Zip.toCsv(rows)); },
     exportTemplate() { fullTemplate(); },
     exportCsv() { const ctx = VH.ctx(); const f = VH.fieldsAll(); const ks = ['code', 'name', 'wbs', 'od', 'rd', 'start', 'finish', 'as', 'af', 'pct', 'tf', 'preds']; const rows = [ks.map((k) => f[k].label)].concat(ctx.p.activities.map((a) => ks.map((k) => VH.cellValueForExcel(f[k], ctx, a)))); U.download(U.slug(ctx.p.code) + '_attivita.csv', M.Zip.toCsv(rows), 'text/csv'); },
     transferOpen(el) { UI.closeModal(); M.A.openProject(el); },
