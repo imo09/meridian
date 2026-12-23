@@ -1,6 +1,6 @@
 # meridian 2.0 - lavoro a blocchi
 
-Il lavoro della 2.0 è diviso in 32 blocchi: **una sessione (chat) per blocco**, poi si apre una sessione nuova. I blocchi seguono l'ordine dei task (con le eccezioni del [README](README.md)) e sono dimensionati per stare dentro una sessione senza riassunti automatici del contesto.
+Il lavoro della 2.0 è diviso in 33 blocchi: **una sessione (chat) per blocco**, poi si apre una sessione nuova. I blocchi seguono l'ordine dei task (con le eccezioni del [README](README.md)) e sono dimensionati per stare dentro una sessione senza riassunti automatici del contesto.
 
 Aggiornato al 21/12/2026.
 
@@ -54,6 +54,7 @@ Aggiornato al 21/12/2026.
 | B29 | T-123, T-124, T-125, T-126 | Progetti di esempio in vista; elimina progetto; tablet e finestre strette; controlli della revisione nel collaudo | 280 | fase 10 |
 | B30 | T-127 (fatto), T-128 (fatto) | Ultimi testi tagliati; lessico Costruzioni corretto in tutta l'app | 120 | - |
 | B31 | T-129, T-130, T-131, T-132, T-133, T-134, T-135 | Correzioni dopo le 65 prove al computer: date e cursore, Programma, avvisi e pannelli, ricavi, grafici e PDF, testi | 300 | fase 11 |
+| B33 | T-136, T-137, T-138 | Correzioni dopo le prove su Windows, eseguite prima del rilascio: scambio con altri programmi, Excel, pannello Dettagli, sospensione, lessico | 150 | fase 12 |
 | B32 | T-90, T-89 | Prove rimaste su dispositivi e programmi reali (con te), rilascio della 2.0 | 120 | fase 9 |
 
 ## 4. Cosa guardare a fine fase (facoltativo, consigliato)

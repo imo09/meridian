@@ -6,7 +6,7 @@ Aggiornato al 23/12/2026.
 
 ## 1. Stato
 
-1. **Documentazione**: completa. Backlog, 135 task in 12 fasi raggruppati in 32 blocchi, riferimenti, progetti di collaudo, mock e file del logo.
+1. **Documentazione**: completa. Backlog, 138 task in 13 fasi raggruppati in 33 blocchi, riferimenti, progetti di collaudo, mock e file del logo.
 2. **Codice dell'app**: fatte le fasi da 0 a 8 (blocchi da B01 a B21), i blocchi B22, B23 e B24 della fase 9 e tutta la fase 10, cioè la **revisione di funzionamento e interfaccia** (blocchi da B25 a B29; riscontri e soluzioni in [revisione.md](revisione.md)). Il collaudo automatico ha dieci comandi, compresi la disposizione di ogni pagina e il clic su ogni comando (esito in [collaudo.md](collaudo.md)). Del blocco B30 sono fatti T-127, gli ultimi testi tagliati, e T-128, il lessico Costruzioni corretto in tutta l'app (22/12/2026). Il blocco B31 (fase 11, [istruzioni/12-correzioni.md](istruzioni/12-correzioni.md)) ha corretto i problemi trovati dalle 65 prove al computer (23/12/2026). Resta il blocco B32: T-90, le 46 prove a mano su dispositivi e programmi reali ([prove/meridian-prove-da-fare.md](prove/meridian-prove-da-fare.md)), e T-89, il rilascio della 2.0.
 3. **Avanzamento**: si legge in `docs/v2/diario.md`, che nasce con T-01 e si aggiorna a ogni task.
 4. **Decisioni aperte**: le otto scelte della revisione (D-35 ... D-42 nel backlog, sezione 5.1) sono confermate dal 22/12/2026 e sono decisioni prese. Resta la verifica dei marchi (P-03 del backlog), che non blocca lo sviluppo. Le ipotesi su telefono e tablet sono confermate (D-34, 21/12/2026) e hanno aggiunto il task T-108 e il blocco B24.
@@ -21,7 +21,7 @@ Aggiornato al 23/12/2026.
 
 ## 3. Come procedere
 
-1. **Una sessione per blocco**: il lavoro è diviso in 32 blocchi in [blocchi.md](blocchi.md), dimensionati per stare in una sessione senza riassunti automatici del contesto.
+1. **Una sessione per blocco**: il lavoro è diviso in 33 blocchi in [blocchi.md](blocchi.md), dimensionati per stare in una sessione senza riassunti automatici del contesto.
 2. **Ogni task finisce** con le verifiche, la riga nel diario, un commit e il push: se la sessione si interrompe, non si perde nulla.
 3. **A fine fase**: `python3 tools/build.py` e commit di fase, dentro il blocco che chiude la fase. È il momento consigliato per dare un'occhiata all'app.
 4. **Ripresa**: la sessione successiva legge il diario e continua dal primo task non fatto.
@@ -33,10 +33,11 @@ Basta una frase, perché il resto lo dice `CLAUDE.md`: **"Fai il prossimo blocco
 
 ## 5. Prossimo passo: il blocco B32
 
-1. **Prove da fare**: 46, in un giro unico, descritte con l'ordine in [prove/meridian-prove-da-fare.md](prove/meridian-prove-da-fare.md). Dal 23/12/2026 Primavera ed Excel sono aperti sul computer di chi segue il progetto, quindi si fanno anche le prove dalla 87 alla 94. Le correzioni della fase 11 sono in `main`.
+1. **Prove da ripetere sul sito dopo la pubblicazione**: 15, 40, 88, 91, 92, 93 e 94, corrette nel codice dal blocco B33 (fase 12, [istruzioni/13-correzioni-windows.md](istruzioni/13-correzioni-windows.md)). Poi le 24 ancora da fare: 32, 61, dalla 68 alla 83 e dalla 95 alla 100. Stato in [prove/meridian-prove-2026-12-23.md](prove/meridian-prove-2026-12-23.md), passi in [prove/meridian-prove-da-fare.md](prove/meridian-prove-da-fare.md).
 2. **Con gli esiti in mano**: ogni problema nuovo diventa una voce del backlog con un task correttivo, prima di T-89. Gli esiti si riportano in [verifiche-reali.md](verifiche-reali.md).
 3. **Rilascio**: T-89, scheda in [istruzioni/10-qualita-rilascio.md](istruzioni/10-qualita-rilascio.md), solo con il collaudo tutto positivo e le prove essenziali superate.
-4. **Rimandato a dopo il rilascio**: annullare con Ctrl+Z le modifiche ai calendari, e gli altri difetti minori scritti nel resoconto del 22/12/2026.
+4. **Difetti minori aperti**: in Stampe il titolo appena scritto e la miniatura del modello restano vecchi finché la pagina non si riapre (prova 60); la riga Nuova attività sposta le righe della tabella (osservazione 14); "Totale (1 voci)"; "Codice Area" doppio in Colonne con il Polo scolastico; "Tutti" spuntato con un filtro parziale; avviso "Calcolo in corso" che resta dopo F9.
+5. **Rimandato a dopo il rilascio**: annullare con Ctrl+Z le modifiche ai calendari, e gli altri difetti minori scritti nel resoconto del 22/12/2026.
 
 ## 6. Come si sono fatte le prove di T-90 al computer
 

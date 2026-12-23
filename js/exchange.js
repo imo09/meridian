@@ -25,14 +25,30 @@
     return { es: r.es, ef: fin, ls: r.ls, lf: M.CPM.isMile(a) && a.type === 'start' ? r.lf : r.lf - 1, tf: r.tf, ff: r.ff, crit: r.crit, rs: r.rs };
   }
 
+  /* fasce orarie di un giorno in minuti: mattina 08-12 e pomeriggio dalle 13; fino a 4 ore solo mattina, oltre 15 ore dalla mezzanotte */
+  function slots(h) {
+    if (!(h > 0)) return [];
+    const m = Math.round(Math.min(24, h) * 60);
+    if (m <= 240) return [[480, 480 + m]];
+    if (m <= 900) return [[480, 720], [780, 540 + m]];
+    return [[0, m]];
+  }
+  const hm = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  /* calendari usati dal progetto (attività e risorse assegnate): gli altri non entrano nel file */
+  function usedCals(p, db) {
+    const u = new Set([p.calId]);
+    p.activities.forEach((a) => { u.add(a.calId || p.calId); });
+    const l = db.calendars.filter((c) => u.has(c.id));
+    return l.length ? l : db.calendars.slice(0, 1);
+  }
+  const hoursOf = (cals, id) => (cals.find((c) => c.id === id) || {}).hoursDay || HPD;
+
   function clndrData(cal) {
     const days = [];
     const week = cal.week || [8, 8, 8, 8, 8, 0, 0];
     for (let d = 1; d <= 7; d++) {
       const h = week[(d + 5) % 7];
-      if (!h) days.push('(0||' + d + '()())');
-      else if (h >= 24) days.push('(0||' + d + '()((0||0(s|00:00|f|00:00)())))');
-      else { const end = 13 + Math.max(0, h - 4); days.push('(0||' + d + '()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|' + String(end).padStart(2, '0') + ':00)())))'); }
+      days.push('(0||' + d + '()(' + slots(h).map(([a, b], i) => '(0||' + i + '(s|' + hm(a) + '|f|' + hm(b) + ')())').join('') + '))');
     }
     const exc = [];
     const from = U.dnYmd(2025, 0, 1), to = U.dnYmd(2030, 11, 31);
@@ -54,8 +70,9 @@
     T('CALENDAR', ['clndr_id', 'default_flag', 'clndr_name', 'proj_id', 'base_clndr_id', 'last_chng_date', 'clndr_type', 'day_hr_cnt', 'week_hr_cnt', 'month_hr_cnt', 'year_hr_cnt', 'rsrc_private', 'clndr_data'],
       cals.map((c) => ({ clndr_id: id('cal:' + c.id), default_flag: c.id === p.calId ? 'Y' : 'N', clndr_name: c.name, proj_id: '', base_clndr_id: '', last_chng_date: xerDate(U.todayDn()), clndr_type: c.type === 'resource' ? 'CA_Rsrc' : c.type === 'project' ? 'CA_Project' : 'CA_Base', day_hr_cnt: c.hoursDay || HPD, week_hr_cnt: U.sum(c.week || []), month_hr_cnt: Math.round(U.sum(c.week || []) * 4.33), year_hr_cnt: U.sum(c.week || []) * 52, rsrc_private: 'N', clndr_data: clndrData(c) })));
     const S = p.sched || {};
-    T('PROJECT', ['proj_id', 'proj_short_name', 'clndr_id', 'project_flag', 'name_sep_char', 'def_duration_type', 'def_complete_pct_type', 'def_task_type', 'critical_path_type', 'plan_start_date', 'plan_end_date', 'scd_end_date', 'last_recalc_date', 'next_data_date', 'def_rate_type', 'add_date'],
-      [{ proj_id: PID, proj_short_name: p.code, clndr_id: id('cal:' + p.calId), project_flag: 'Y', name_sep_char: '.', def_duration_type: DT[p.defaults && p.defaults.durType] || 'DT_FixedDUR2', def_complete_pct_type: CP[p.defaults && p.defaults.pctType] || 'CP_Phys', def_task_type: TT[p.defaults && p.defaults.actType] || 'TT_Task', critical_path_type: M.Store && M.Store.S().criticalMode === 'TF' ? 'CT_TotFloat' : 'CT_DrivPath', plan_start_date: xerDate(U.dnOf(p.plannedStart)), plan_end_date: p.mustFinish ? xerDate(U.dnOf(p.mustFinish), true) : '', scd_end_date: S.finishDay ? xerDate(S.finishDay, true) : '', last_recalc_date: xerDate(U.dnOf(p.dataDate) + 1), next_data_date: xerDate(U.dnOf(p.dataDate) + 1), def_rate_type: 'COST_PER_QTY', add_date: xerDate(U.todayDn()) }]);
+    T('PROJECT', ['proj_id', 'proj_short_name', 'clndr_id', 'project_flag', 'name_sep_char', 'def_duration_type', 'def_complete_pct_type', 'def_task_type', 'critical_path_type', 'plan_start_date', 'plan_end_date', 'scd_end_date', 'last_recalc_date', 'next_data_date', 'def_rate_type', 'add_date', 'orig_proj_id', 'export_flag', 'act_this_per_link_flag', 'add_act_remain_flag', 'act_pct_link_flag', 'control_updates_flag', 'hist_interval', 'hist_level', 'loaded_scope_level'],
+      /* gli ultimi nove campi servono a chi legge il file: senza, il progetto non compare tra quelli da importare */
+      [{ orig_proj_id: '', export_flag: 'Y', act_this_per_link_flag: 'Y', add_act_remain_flag: 'N', act_pct_link_flag: 'N', control_updates_flag: 'N', hist_interval: 'Month', hist_level: 'HL_None', loaded_scope_level: 7, proj_id: PID, proj_short_name: p.code, clndr_id: id('cal:' + p.calId), project_flag: 'Y', name_sep_char: '.', def_duration_type: DT[p.defaults && p.defaults.durType] || 'DT_FixedDUR2', def_complete_pct_type: CP[p.defaults && p.defaults.pctType] || 'CP_Phys', def_task_type: TT[p.defaults && p.defaults.actType] || 'TT_Task', critical_path_type: M.Store && M.Store.S().criticalMode === 'TF' ? 'CT_TotFloat' : 'CT_DrivPath', plan_start_date: xerDate(U.dnOf(p.plannedStart)), plan_end_date: p.mustFinish ? xerDate(U.dnOf(p.mustFinish), true) : '', scd_end_date: S.finishDay ? xerDate(S.finishDay, true) : '', last_recalc_date: xerDate(U.dnOf(p.dataDate) + 1), next_data_date: xerDate(U.dnOf(p.dataDate) + 1), def_rate_type: 'COST_PER_QTY', add_date: xerDate(U.todayDn()) }]);
     const root = (p.wbs || []).find((w) => !w.parent);
     const wbsRows = (p.wbs || []).map((w, i) => ({ wbs_id: id('wbs:' + w.id), proj_id: PID, obs_id: '', seq_num: (i + 1) * 10, est_wt: 1, proj_node_flag: w === root ? 'Y' : 'N', sum_data_flag: 'Y', status_code: 'WS_Open', wbs_short_name: w === root ? p.code : w.code, wbs_name: w === root ? p.name : w.name, parent_wbs_id: w.parent ? id('wbs:' + w.parent) : '' }));
     T('PROJWBS', ['wbs_id', 'proj_id', 'obs_id', 'seq_num', 'est_wt', 'proj_node_flag', 'sum_data_flag', 'status_code', 'wbs_short_name', 'wbs_name', 'parent_wbs_id'], wbsRows);
@@ -83,7 +100,9 @@
     T('TASK', ['task_id', 'proj_id', 'wbs_id', 'clndr_id', 'phys_complete_pct', 'complete_pct_type', 'task_type', 'duration_type', 'status_code', 'task_code', 'task_name', 'total_float_hr_cnt', 'free_float_hr_cnt', 'remain_drtn_hr_cnt', 'target_drtn_hr_cnt', 'cstr_type', 'cstr_date', 'act_start_date', 'act_end_date', 'early_start_date', 'early_end_date', 'late_start_date', 'late_end_date', 'target_start_date', 'target_end_date', 'restart_date', 'reend_date', 'driving_path_flag'], taskRows);
     T('TASKPRED', ['task_pred_id', 'task_id', 'pred_task_id', 'proj_id', 'pred_proj_id', 'pred_type', 'lag_hr_cnt'], (p.rels || []).map((r) => ({ task_pred_id: id('rel:' + r.id), task_id: id('t:' + r.succ), pred_task_id: id('t:' + r.pred), proj_id: PID, pred_proj_id: PID, pred_type: 'PR_' + r.type, lag_hr_cnt: (r.lag || 0) * HPD })));
     const asg = [];
-    p.activities.forEach((a) => (a.assign || []).forEach((x) => { const r = M.Store ? M.Store.res(x.resId) : (db.resources || []).find((y) => y.id === x.resId); if (!r) return; const pr = Number(x.price !== undefined ? x.price : r.price) || 0; asg.push({ taskrsrc_id: id('as:' + x.id), task_id: id('t:' + a.id), proj_id: PID, rsrc_id: id('res:' + r.id), target_qty: x.bud, act_reg_qty: x.act, remain_qty: x.rem, target_qty_per_hr: U.round2((x.upd || 0) / HPD), remain_qty_per_hr: U.round2((x.upd || 0) / HPD), cost_per_qty: pr, target_cost: U.round2(x.bud * pr), act_reg_cost: U.round2(x.act * pr), remain_cost: U.round2(x.rem * pr) }); }));
+    p.activities.forEach((a) => (a.assign || []).forEach((x) => { const r = M.Store ? M.Store.res(x.resId) : (db.resources || []).find((y) => y.id === x.resId); if (!r) return; const pr = Number(x.price !== undefined ? x.price : r.price) || 0; const pace = (q, days) => { const h = (Number(days) || 0) * hoursOf(cals, a.calId || p.calId); return h > 0 && Number(q) > 0 && a.type !== 'loe' ? Math.round((Number(q) / h) * 1e6) / 1e6 : U.round2((x.upd || 0) / HPD); };
+      /* ritmi uguali a unità / durata: chi legge il file ricava la durata dalle unità e deve ritrovare quella di meridian */
+      asg.push({ taskrsrc_id: id('as:' + x.id), task_id: id('t:' + a.id), proj_id: PID, rsrc_id: id('res:' + r.id), target_qty: x.bud, act_reg_qty: x.act, remain_qty: x.rem, target_qty_per_hr: pace(x.bud, a.od), remain_qty_per_hr: a.af ? U.round2((x.upd || 0) / HPD) : pace(x.rem, a.as ? a.rd : a.od), cost_per_qty: pr, target_cost: U.round2(x.bud * pr), act_reg_cost: U.round2(x.act * pr), remain_cost: U.round2(x.rem * pr) }); }));
     T('TASKRSRC', ['taskrsrc_id', 'task_id', 'proj_id', 'rsrc_id', 'target_qty', 'act_reg_qty', 'remain_qty', 'target_qty_per_hr', 'remain_qty_per_hr', 'cost_per_qty', 'target_cost', 'act_reg_cost', 'remain_cost'], asg);
     const costs = [];
     p.activities.forEach((a) => (a.costs || []).forEach((l) => { const amt = M.Costs.lineAmount(l); costs.push({ cost_item_id: id('c:' + l.id), proj_id: PID, task_id: id('t:' + a.id), cost_name: (l.desc || '').slice(0, 120), vendor_name: l.company || '', qty_name: l.um || '', target_qty: l.qty, cost_per_qty: l.unit, target_cost: U.round2(amt), act_cost: U.round2(Number(l.actual) || 0), remain_cost: U.round2(Math.max(0, amt - (Number(l.qtyDone) || 0) * (Number(l.unit) || 0))), cost_load_type: l.dist === 'start' ? 'CL_Start' : l.dist === 'end' ? 'CL_End' : 'CL_Uniform', cost_descr: [l.mat, l.kind, l.cbs].filter(Boolean).join(' - ') }); }));
@@ -150,7 +169,7 @@
     (tables.CALENDAR || []).forEach((c) => { cals[c.clndr_id] = Object.assign(calFromXer(c), { id: U.uid('cal'), xid: c.clndr_id, type: c.clndr_type === 'CA_Rsrc' ? 'resource' : c.clndr_type === 'CA_Project' ? 'project' : 'global' }); });
     const hpdOf = (cid) => (cals[cid] && cals[cid].hoursDay) || 8;
     const wbsRows = (tables.PROJWBS || []).filter((w) => w.proj_id === pid);
-    const wbs = wbsRows.map((w) => ({ id: 'W' + w.wbs_id, code: w.proj_node_flag === 'Y' ? (P.proj_short_name || 'PRJ') : w.wbs_short_name, name: w.proj_node_flag === 'Y' ? (P.proj_short_name || '') : w.wbs_name, parent: w.parent_wbs_id && wbsRows.some((x) => x.wbs_id === w.parent_wbs_id) ? 'W' + w.parent_wbs_id : null, seq: Number(w.seq_num) || 0 }));
+    const wbs = wbsRows.map((w) => ({ id: 'W' + w.wbs_id, code: w.proj_node_flag === 'Y' ? (P.proj_short_name || 'PRJ') : w.wbs_short_name, name: w.wbs_name || (w.proj_node_flag === 'Y' ? P.proj_short_name || '' : ''), parent: w.parent_wbs_id && wbsRows.some((x) => x.wbs_id === w.parent_wbs_id) ? 'W' + w.parent_wbs_id : null, seq: Number(w.seq_num) || 0 }));
     if (!wbs.length) wbs.push({ id: 'W0', code: P.proj_short_name || 'PRJ', name: 'Progetto', parent: null });
     const rootW = wbs.find((w) => !w.parent) || wbs[0];
     const tasks = tables.TASK.filter((t) => t.proj_id === pid);
@@ -200,56 +219,96 @@
     if (unmapped.length) report.push('Tabelle non importate: ' + unmapped.join(', ') + '.');
     const projCal = cals[P.clndr_id] || Object.values(cals)[0];
     return {
-      project: { code: P.proj_short_name || 'IMPORT', name: P.proj_short_name || 'Progetto importato', plannedStart: xd(P.plan_start_date) || xd(P.last_recalc_date) || U.isoOf(U.todayDn()), mustFinish: xd(P.plan_end_date) || '', dataDate: (function () { const d = xd(P.last_recalc_date || P.next_data_date); return d ? U.isoOf(U.dnOf(d) - 1) : U.isoOf(U.todayDn()); })(), wbs, activities: acts, rels, calXid: projCal ? projCal.xid : null },
+      project: { code: P.proj_short_name || 'IMPORT', name: (wbsRows.find((w) => w.proj_node_flag === 'Y') || {}).wbs_name || P.proj_short_name || 'Progetto importato', plannedStart: xd(P.plan_start_date) || xd(P.last_recalc_date) || U.isoOf(U.todayDn()), mustFinish: xd(P.plan_end_date) || '', dataDate: (function () { const d = xd(P.last_recalc_date || P.next_data_date); return d ? U.isoOf(U.dnOf(d) - 1) : U.isoOf(U.todayDn()); })(), wbs, activities: acts, rels, calXid: projCal ? projCal.xid : null },
       calendars: Object.values(cals), resources, codeTypes: Object.values(codeTypes), report, counts: { attività: acts.length, legami: rels.length, wbs: wbs.length, assegnazioni: U.sum(acts, (a) => a.assign.length), costi: U.sum(acts, (a) => a.costs.length) }
     };
   }
 
   /* ---------- export PMXML (XML, semplificato) ---------- */
+  /* nomi fissi del formato: non passano dal lessico */
+  const P6 = {
+    type: { task: 'Task Dependent', rsrc: 'Resource Dependent', start: 'Start Milestone', finish: 'Finish Milestone', loe: 'Level of Effort', wbs: 'WBS Summary' },
+    cstr: { SNET: 'Start On or After', SNLT: 'Start On or Before', FNET: 'Finish On or After', FNLT: 'Finish On or Before', SO: 'Start On', FO: 'Finish On', MSO: 'Mandatory Start', MFO: 'Mandatory Finish', ALAP: 'As Late As Possible' },
+    dur: { FDU: 'Fixed Duration and Units', FDQ: 'Fixed Duration and Units/Time', FR: 'Fixed Units/Time', FQ: 'Fixed Units' },
+    pct: { phys: 'Physical', dur: 'Duration', units: 'Units', qty: 'Physical' },
+    rel: { FS: 'Finish to Start', SS: 'Start to Start', FF: 'Finish to Finish', SF: 'Start to Finish' },
+    st: { done: 'Completed', active: 'In Progress', todo: 'Not Started' }
+  };
+  /* numeri con il punto decimale, come vuole il formato, senza code di arrotondamento */
+  const dec = (v) => String(Math.round((Number(v) || 0) * 1e6) / 1e6);
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const CAL_FROM = U.dnYmd(2025, 0, 1), CAL_TO = U.dnYmd(2030, 11, 31);
   function toP6Xml(p, db) {
     const S = p.sched || {};
-    const out = ['<?xml version="1.0" encoding="UTF-8"?>', '<APIBusinessObjects xmlns="http://xmlns.oracle.com/Primavera/P6/V19.12/API/BusinessObjects">'];
-    db.calendars.forEach((c, i) => { out.push('<Calendar><ObjectId>' + (9000 + i) + '</ObjectId><Name>' + xe(c.name) + '</Name><Type>Global</Type><HoursPerDay>' + (c.hoursDay || 8) + '</HoursPerDay><HoursPerWeek>' + U.sum(c.week || []) + '</HoursPerWeek></Calendar>'); });
-    const calObj = (id) => 9000 + Math.max(0, db.calendars.findIndex((c) => c.id === id));
-    out.push('<Project><ObjectId>1</ObjectId><Id>' + xe(p.code) + '</Id><Name>' + xe(p.name) + '</Name><PlannedStartDate>' + isoT(U.dnOf(p.plannedStart)) + '</PlannedStartDate>' + (p.mustFinish ? '<MustFinishByDate>' + isoT(U.dnOf(p.mustFinish), true) + '</MustFinishByDate>' : '') + '<DataDate>' + isoT(U.dnOf(p.dataDate) + 1) + '</DataDate><ActivityDefaultCalendarObjectId>' + calObj(p.calId) + '</ActivityDefaultCalendarObjectId>');
+    const out = ['<?xml version="1.0" encoding="UTF-8"?>', '<APIBusinessObjects xmlns="http://xmlns.oracle.com/Primavera/P6/V19.12/API/BusinessObjects" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'];
+    const cals = usedCals(p, db);
+    /* l'ultimo minuto della fascia è compreso: 08:00-11:59 sono quattro ore */
+    const times = (h) => slots(h).map(([a, b]) => '<WorkTime><Start>' + hm(a) + ':00</Start><Finish>' + hm(b - 1) + ':00</Finish></WorkTime>').join('') || '<WorkTime xsi:nil="true"/>';
+    cals.forEach((c, i) => {
+      const week = c.week || [8, 8, 8, 8, 8, 0, 0], wh = U.sum(week);
+      const exc = [];
+      for (let d = CAL_FROM; d <= CAL_TO; d++) { const w = (week[U.weekday(d)] || 0) > 0, k = Cal.isWork(c, d); if (w !== k) exc.push('<HolidayOrException><Date>' + U.isoOf(d) + 'T00:00:00</Date>' + times(k ? c.hoursDay || HPD : 0) + '</HolidayOrException>'); }
+      out.push('<Calendar><HoursPerDay>' + dec(c.hoursDay || HPD) + '</HoursPerDay><HoursPerMonth>' + Math.round(wh * 4.33) + '</HoursPerMonth><HoursPerWeek>' + dec(wh) + '</HoursPerWeek><HoursPerYear>' + dec(wh * 52) + '</HoursPerYear><IsDefault>0</IsDefault><IsPersonal>0</IsPersonal><Name>' + xe(c.name) + '</Name><ObjectId>' + (9000 + i) + '</ObjectId><Type>Global</Type><StandardWorkWeek>' + DAYS.map((n, d) => '<StandardWorkHours><DayOfWeek>' + n + '</DayOfWeek>' + times(week[(d + 6) % 7]) + '</StandardWorkHours>').join('') + '</StandardWorkWeek><HolidayOrExceptions>' + exc.join('') + '</HolidayOrExceptions></Calendar>');
+    });
+    const calObj = (id) => 9000 + Math.max(0, cals.findIndex((c) => c.id === id));
+    out.push('<Project><ActivityDefaultActivityType>' + (P6.type[p.defaults && p.defaults.actType] || P6.type.task) + '</ActivityDefaultActivityType><ActivityDefaultCalendarObjectId>' + calObj(p.calId) + '</ActivityDefaultCalendarObjectId><ActivityDefaultDurationType>' + (P6.dur[p.defaults && p.defaults.durType] || P6.dur.FDU) + '</ActivityDefaultDurationType><ActivityDefaultPercentCompleteType>' + (P6.pct[p.defaults && p.defaults.pctType] || P6.pct.phys) + '</ActivityDefaultPercentCompleteType><DataDate>' + isoT(U.dnOf(p.dataDate) + 1) + '</DataDate><Id>' + xe(p.code) + '</Id>' + (p.mustFinish ? '<MustFinishByDate>' + isoT(U.dnOf(p.mustFinish), true) + '</MustFinishByDate>' : '') + '<Name>' + xe(p.name) + '</Name><ObjectId>1</ObjectId><PlannedStartDate>' + isoT(U.dnOf(p.plannedStart)) + '</PlannedStartDate>' + (S.finishDay ? '<ScheduledFinishDate>' + isoT(S.finishDay, true) + '</ScheduledFinishDate>' : '') + '<Status>Active</Status>');
     const wid = new Map((p.wbs || []).map((w, i) => [w.id, 100 + i]));
     const root = (p.wbs || []).find((w) => !w.parent);
-    (p.wbs || []).filter((w) => w !== root).forEach((w) => out.push('<WBS><ObjectId>' + wid.get(w.id) + '</ObjectId><Code>' + xe(w.code) + '</Code><Name>' + xe(w.name) + '</Name><ParentObjectId>' + (w.parent && w.parent !== root.id ? wid.get(w.parent) : '') + '</ParentObjectId><ProjectObjectId>1</ProjectObjectId></WBS>'));
+    (p.wbs || []).filter((w) => w !== root).forEach((w, i) => out.push('<WBS><Code>' + xe(w.code) + '</Code><Name>' + xe(w.name) + '</Name><ObjectId>' + wid.get(w.id) + '</ObjectId><ParentObjectId>' + (w.parent && w.parent !== root.id ? wid.get(w.parent) : '') + '</ParentObjectId><ProjectObjectId>1</ProjectObjectId><SequenceNumber>' + (i + 1) * 10 + '</SequenceNumber><Status>Active</Status></WBS>'));
     const aid = new Map(p.activities.map((a, i) => [a.id, 1000 + i]));
-    const TYPE = { task: 'Task Dependent', rsrc: 'Resource Dependent', start: 'Start Milestone', finish: 'Finish Milestone', loe: 'Level of Effort', wbs: 'WBS Summary' };
     p.activities.forEach((a) => {
-      const d = scheduleDates(p, a);
-      out.push('<Activity><ObjectId>' + aid.get(a.id) + '</ObjectId><Id>' + xe(a.code) + '</Id><Name>' + xe(a.name) + '</Name><Type>' + TYPE[a.type] + '</Type><WBSObjectId>' + (a.wbsId === (root && root.id) ? '' : wid.get(a.wbsId) || '') + '</WBSObjectId><CalendarObjectId>' + calObj(a.calId || p.calId) + '</CalendarObjectId><PlannedDuration>' + (a.od || 0) * 8 + '</PlannedDuration><RemainingDuration>' + (a.af ? 0 : (a.as ? a.rd : a.od) || 0) * 8 + '</RemainingDuration><PhysicalPercentComplete>' + (a.af ? 100 : Number(a.pct) || 0) + '</PhysicalPercentComplete>' + (a.as ? '<ActualStartDate>' + isoT(U.dnOf(a.as)) + '</ActualStartDate>' : '') + (a.af ? '<ActualFinishDate>' + isoT(U.dnOf(a.af), true) + '</ActualFinishDate>' : '') + '<StartDate>' + isoT(a.as ? U.dnOf(a.as) : d.es) + '</StartDate><FinishDate>' + isoT(a.af ? U.dnOf(a.af) : d.ef, true) + '</FinishDate>' + (a.cstr && a.cstr.t ? '<PrimaryConstraintType>' + xe(M.CPM.CSTR[a.cstr.t]) + '</PrimaryConstraintType><PrimaryConstraintDate>' + isoT(U.dnOf(a.cstr.d)) + '</PrimaryConstraintDate>' : '') + '<ProjectObjectId>1</ProjectObjectId></Activity>');
+      const d = scheduleDates(p, a), r = (S.acts && S.acts[a.id]) || {}, h = hoursOf(cals, a.calId || p.calId), st = M.CPM.statusOf(a);
+      const ok = (v) => v !== null && v !== undefined;
+      const tag = (t, dn, end) => (ok(dn) ? '<' + t + '>' + isoT(dn, end) + '</' + t + '>' : '');
+      const fm = a.type === 'finish', sm = a.type === 'start';
+      const od = (a.type === 'loe' || a.type === 'wbs' ? r.odCalc : a.od) || 0;
+      const rem = a.af ? 0 : a.type === 'loe' || a.type === 'wbs' ? (ok(r.ef) ? Math.max(0, Cal.between(cals.find((c) => c.id === (a.calId || p.calId)) || M.CPM.DEFAULT_CAL, Math.max(d.es, a.as ? U.dnOf(p.dataDate) + 1 : d.es), r.ef)) : 0) : (a.as ? a.rd : a.od) || 0;
+      const phys = a.af ? 1 : Math.round((Number(a.pct) || 0) * 100) / 10000;
+      /* una milestone di fine inizia e finisce alla fine del giorno, una di inizio all'inizio */
+      const s0 = a.as ? U.dnOf(a.as) : fm ? d.ef : d.es, f0 = a.af ? U.dnOf(a.af) : sm ? d.es : d.ef;
+      const rs = fm ? d.ef : ok(d.rs) ? d.rs : d.es;
+      const c = a.cstr && a.cstr.t ? P6.cstr[a.cstr.t] : '';
+      out.push('<Activity>' + tag('ActualFinishDate', a.af ? U.dnOf(a.af) : null, !sm) + tag('ActualStartDate', a.as ? U.dnOf(a.as) : null, fm) + '<CalendarObjectId>' + calObj(a.calId || p.calId) + '</CalendarObjectId><DurationType>' + (P6.dur[a.durType] || P6.dur.FDU) + '</DurationType>' + tag('FinishDate', f0, !sm) + '<Id>' + xe(a.code) + '</Id><Name>' + xe(a.name) + '</Name><ObjectId>' + aid.get(a.id) + '</ObjectId><PercentCompleteType>' + (P6.pct[a.pctType] || P6.pct.phys) + '</PercentCompleteType><PhysicalPercentComplete>' + dec(phys) + '</PhysicalPercentComplete><PlannedDuration>' + dec(od * h) + '</PlannedDuration>' + tag('PlannedFinishDate', f0, !sm) + tag('PlannedStartDate', s0, fm) +
+        (c ? (a.cstr.d ? tag('PrimaryConstraintDate', U.dnOf(a.cstr.d), a.cstr.t[0] === 'F' || a.cstr.t === 'MFO') : '') + '<PrimaryConstraintType>' + c + '</PrimaryConstraintType>' : '') +
+        '<ProjectObjectId>1</ProjectObjectId><RemainingDuration>' + dec(rem * h) + '</RemainingDuration>' + (a.af ? '' : tag('RemainingEarlyFinishDate', sm ? d.es : d.ef, !sm) + tag('RemainingEarlyStartDate', rs, fm) + tag('RemainingLateFinishDate', d.lf, !sm) + tag('RemainingLateStartDate', fm ? d.lf : d.ls, fm)) + tag('StartDate', s0, fm) + '<Status>' + (P6.st[st] || P6.st.todo) + '</Status><Type>' + P6.type[a.type] + '</Type><WBSObjectId>' + (a.wbsId === (root && root.id) ? '' : wid.get(a.wbsId) || '') + '</WBSObjectId></Activity>');
     });
-    const RT2 = { FS: 'Finish to Start', SS: 'Start to Start', FF: 'Finish to Finish', SF: 'Start to Finish' };
-    (p.rels || []).forEach((r, i) => out.push('<Relationship><ObjectId>' + (5000 + i) + '</ObjectId><PredecessorActivityObjectId>' + aid.get(r.pred) + '</PredecessorActivityObjectId><SuccessorActivityObjectId>' + aid.get(r.succ) + '</SuccessorActivityObjectId><Type>' + RT2[r.type] + '</Type><Lag>' + (r.lag || 0) * 8 + '</Lag></Relationship>'));
+    (p.rels || []).forEach((r, i) => out.push('<Relationship><Lag>' + dec((r.lag || 0) * HPD) + '</Lag><ObjectId>' + (5000 + i) + '</ObjectId><PredecessorActivityObjectId>' + aid.get(r.pred) + '</PredecessorActivityObjectId><PredecessorProjectObjectId>1</PredecessorProjectObjectId><SuccessorActivityObjectId>' + aid.get(r.succ) + '</SuccessorActivityObjectId><SuccessorProjectObjectId>1</SuccessorProjectObjectId><Type>' + P6.rel[r.type] + '</Type></Relationship>'));
     out.push('</Project></APIBusinessObjects>');
-    void S;
-    return { blob: new Blob([out.join('\n')], { type: 'application/xml' }), name: p.code + '_PMXML.xml', notes: ['PMXML semplificato: progetto, WBS, attività, legami e calendari (solo ore). Risorse, costi, codici e UDF non sono inclusi.', 'Le date sono quelle dell\'ultima schedulazione; il programma che legge il file le ricalcola alla prima schedulazione.'] };
+    return { blob: new Blob([out.join('\n')], { type: 'application/xml' }), name: p.code + '_PMXML.xml', notes: ['PMXML semplificato: progetto, WBS, attività con date, percentuali e vincoli, legami e calendari con ore e giorni non lavorativi dal 2025 al 2030. Risorse, costi, codici e UDF non sono inclusi.', 'Le date sono quelle dell\'ultima schedulazione; il programma che legge il file le ricalcola alla prima schedulazione.'] };
   }
 
   /* ---------- MSPDI (XML) ---------- */
   const dur = (days) => 'PT' + Math.round((days || 0) * 8) + 'H0M0S';
+  /* campo Testo1, dove va l'ID attività di meridian */
+  const TEXT1 = '188743731';
+  const SUB = '<IsSubproject>0</IsSubproject><ExternalTask>0</ExternalTask>';
   function toMspXml(p, db) {
     const S = p.sched || {};
-    const out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', '<Project xmlns="http://schemas.microsoft.com/project">', '<Name>' + xe(p.code) + '</Name><Title>' + xe(p.name) + '</Title><ScheduleFromStart>1</ScheduleFromStart><StartDate>' + isoT(U.dnOf(p.plannedStart)) + '</StartDate>' + (S.finishDay ? '<FinishDate>' + isoT(S.finishDay, true) + '</FinishDate>' : '') + '<StatusDate>' + isoT(U.dnOf(p.dataDate), true) + '</StatusDate><MinutesPerDay>480</MinutesPerDay><MinutesPerWeek>2400</MinutesPerWeek><DaysPerMonth>20</DaysPerMonth><CalendarUID>' + (Math.max(0, db.calendars.findIndex((c) => c.id === p.calId)) + 1) + '</CalendarUID><DurationFormat>7</DurationFormat>'];
+    const cals = usedCals(p, db);
+    const calUid = (id) => Math.max(0, cals.findIndex((c) => c.id === id)) + 1;
+    const out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', '<Project xmlns="http://schemas.microsoft.com/project">', '<Name>' + xe(p.code) + '</Name><Title>' + xe(p.name) + '</Title><ScheduleFromStart>1</ScheduleFromStart><StartDate>' + isoT(U.dnOf(p.plannedStart)) + '</StartDate>' + (S.finishDay ? '<FinishDate>' + isoT(S.finishDay, true) + '</FinishDate>' : '') + '<CalendarUID>' + calUid(p.calId) + '</CalendarUID><MinutesPerDay>480</MinutesPerDay><MinutesPerWeek>2400</MinutesPerWeek><DaysPerMonth>20</DaysPerMonth><DefaultTaskType>1</DefaultTaskType><DurationFormat>7</DurationFormat><WorkFormat>2</WorkFormat><HonorConstraints>1</HonorConstraints><StatusDate>' + isoT(U.dnOf(p.dataDate), true) + '</StatusDate><CurrentDate>' + isoT(U.dnOf(p.dataDate), true) + '</CurrentDate>'];
+    out.push('<ExtendedAttributes><ExtendedAttribute><FieldID>' + TEXT1 + '</FieldID><FieldName>Text1</FieldName><Alias>ID attività</Alias></ExtendedAttribute></ExtendedAttributes>');
     out.push('<Calendars>');
-    db.calendars.forEach((c, i) => {
-      out.push('<Calendar><UID>' + (i + 1) + '</UID><Name>' + xe(c.name) + '</Name><IsBaseCalendar>1</IsBaseCalendar><WeekDays>');
-      for (let d = 1; d <= 7; d++) { const h = (c.week || [])[(d + 5) % 7] || 0; out.push('<WeekDay><DayType>' + d + '</DayType><DayWorking>' + (h ? 1 : 0) + '</DayWorking>' + (h > 15 ? '<WorkingTimes><WorkingTime><FromTime>00:00:00</FromTime><ToTime>' + String(Math.min(24, h)).padStart(2, '0') + ':00:00</ToTime></WorkingTime></WorkingTimes>' : (h ? '<WorkingTimes><WorkingTime><FromTime>08:00:00</FromTime><ToTime>12:00:00</ToTime></WorkingTime><WorkingTime><FromTime>13:00:00</FromTime><ToTime>' + String(13 + Math.max(0, Math.min(11, h - 4))).padStart(2, '0') + ':00:00</ToTime></WorkingTime></WorkingTimes>' : '')) + '</WeekDay>'); }
+    const times = (h) => '<WorkingTimes>' + slots(h).map(([a, b]) => '<WorkingTime><FromTime>' + hm(a) + ':00</FromTime><ToTime>' + hm(b) + ':00</ToTime></WorkingTime>').join('') + '</WorkingTimes>';
+    cals.forEach((c, i) => {
+      out.push('<Calendar><UID>' + (i + 1) + '</UID><Name>' + xe(c.name) + '</Name><IsBaseCalendar>1</IsBaseCalendar><BaseCalendarUID>-1</BaseCalendarUID><WeekDays>');
+      for (let d = 1; d <= 7; d++) { const h = (c.week || [])[(d + 5) % 7] || 0; out.push('<WeekDay><DayType>' + d + '</DayType><DayWorking>' + (h ? 1 : 0) + '</DayWorking>' + (h ? times(h) : '') + '</WeekDay>'); }
+      /* giorni non lavorativi nelle due forme del formato: giorno di tipo 0 (la sola che alcuni programmi leggono) ed eccezione */
+      const off = []; for (let d = CAL_FROM; d <= CAL_TO; d++) if (((c.week || [])[U.weekday(d)] || 0) > 0 && !Cal.isWork(c, d)) off.push(d);
+      off.forEach((d) => out.push('<WeekDay><DayType>0</DayType><DayWorking>0</DayWorking><TimePeriod><FromDate>' + U.isoOf(d) + 'T00:00:00</FromDate><ToDate>' + U.isoOf(d) + 'T23:59:00</ToDate></TimePeriod></WeekDay>'));
       out.push('</WeekDays><Exceptions>');
-      const from = U.dnYmd(2025, 0, 1), to = U.dnYmd(2030, 11, 31);
-      for (let d = from; d <= to; d++) if (((c.week || [])[U.weekday(d)] || 0) > 0 && !Cal.isWork(c, d)) out.push('<Exception><EnteredByOccurrences>0</EnteredByOccurrences><TimePeriod><FromDate>' + U.isoOf(d) + 'T00:00:00</FromDate><ToDate>' + U.isoOf(d) + 'T23:59:00</ToDate></TimePeriod><Occurrences>1</Occurrences><Type>1</Type><DayWorking>0</DayWorking></Exception>');
+      off.forEach((d) => out.push('<Exception><EnteredByOccurrences>0</EnteredByOccurrences><TimePeriod><FromDate>' + U.isoOf(d) + 'T00:00:00</FromDate><ToDate>' + U.isoOf(d) + 'T23:59:00</ToDate></TimePeriod><Occurrences>1</Occurrences><Type>1</Type><DayWorking>0</DayWorking></Exception>'));
       out.push('</Exceptions></Calendar>');
     });
-    out.push('</Calendars><Tasks>');
+    /* attività 0: il progetto. Il nodo WBS principale coincide con il progetto e non si ripete; senza questa riga alcuni programmi non leggono le attività */
+    out.push('</Calendars><Tasks><Task><UID>0</UID><ID>0</ID><Name>' + xe(p.name || p.code) + '</Name><Type>1</Type><IsNull>0</IsNull><OutlineNumber>0</OutlineNumber><OutlineLevel>0</OutlineLevel><Priority>500</Priority><Summary>1</Summary>' + SUB + '</Task>');
     let uid = 0;
     const uidOf = new Map();
     const kids = new Map(); (p.wbs || []).forEach((w) => { const k = w.parent || '__'; if (!kids.has(k)) kids.set(k, []); kids.get(k).push(w); });
     const actsBy = U.groupBy(p.activities, (a) => a.wbsId);
     const CT = { SNET: 4, SNLT: 5, FNET: 6, FNLT: 7, MSO: 2, MFO: 3, SO: 2, FO: 3, ALAP: 1 };
-    const walk = (w, lvl) => {
-      uid++; out.push('<Task><UID>' + uid + '</UID><ID>' + uid + '</ID><Name>' + xe(w.code + ' ' + w.name) + '</Name><WBS>' + xe(w.code) + '</WBS><OutlineLevel>' + lvl + '</OutlineLevel><Summary>1</Summary><Type>1</Type></Task>');
+    const walk = (w, lvl, path) => {
+      if (lvl > 0) { uid++; out.push('<Task><UID>' + uid + '</UID><ID>' + uid + '</ID><Name>' + xe(w.name || w.code) + '</Name><Type>1</Type><IsNull>0</IsNull><WBS>' + xe(path) + '</WBS><OutlineLevel>' + lvl + '</OutlineLevel><Summary>1</Summary>' + SUB + '<FixedCostAccrual>3</FixedCostAccrual><ConstraintType>0</ConstraintType></Task>'); }
       (actsBy.get(w.id) || []).forEach((a) => {
         uid++; uidOf.set(a.id, uid);
         const d = scheduleDates(p, a);
@@ -259,35 +318,51 @@
         let asDn = a.as ? U.dnOf(a.as) : null;
         const sr = S.acts && S.acts[a.id], DD = U.dnOf(p.dataDate);
         if (a.type === 'loe' && sr && !a.as && sr.es <= DD && sr.ef > DD + 1) { const cal = db.calendars.find((c) => c.id === (a.calId || p.calId)) || M.CPM.DEFAULT_CAL; asDn = sr.es; rem = Cal.between(cal, DD + 1, sr.ef); }
-        const milestone = M.CPM.isMile(a);
-        const start = a.as ? U.dnOf(a.as) : d.es, finish = a.af ? U.dnOf(a.af) : d.ef;
-        const preds = (p.rels || []).filter((r) => r.succ === a.id).map((r) => '<PredecessorLink><PredecessorUID>' + '{{' + r.pred + '}}' + '</PredecessorUID><Type>' + { FF: 0, FS: 1, SF: 2, SS: 3 }[r.type] + '</Type><LinkLag>' + (r.lag || 0) * 4800 + '</LinkLag><LagFormat>7</LagFormat></PredecessorLink>').join('');
-        out.push('<Task><UID>' + uid + '</UID><ID>' + uid + '</ID><Name>' + xe(a.name) + '</Name><Text1>' + xe(a.code) + '</Text1><OutlineLevel>' + (lvl + 1) + '</OutlineLevel><Summary>0</Summary><Milestone>' + (milestone ? 1 : 0) + '</Milestone><Type>1</Type>' + (start !== undefined && start !== null ? '<Start>' + isoT(start) + '</Start>' : '') + (finish !== undefined && finish !== null ? '<Finish>' + isoT(milestone && a.type === 'start' ? start : finish, !(milestone && a.type === 'start')) + '</Finish>' : '') + '<Duration>' + dur(milestone ? 0 : od) + '</Duration><RemainingDuration>' + dur(milestone ? 0 : rem) + '</RemainingDuration><PercentComplete>' + Math.round(a.af ? 100 : M.Costs.actPct(a, S.acts && S.acts[a.id], db)) + '</PercentComplete>' + (asDn !== null ? '<ActualStart>' + isoT(asDn) + '</ActualStart>' : '') + (a.af ? '<ActualFinish>' + isoT(U.dnOf(a.af), true) + '</ActualFinish>' : '') + '<ConstraintType>' + (a.cstr && a.cstr.t ? CT[a.cstr.t] : 0) + '</ConstraintType>' + (a.cstr && a.cstr.d ? '<ConstraintDate>' + isoT(U.dnOf(a.cstr.d)) + '</ConstraintDate>' : '') + '<CalendarUID>' + (Math.max(0, db.calendars.findIndex((c) => c.id === (a.calId || p.calId))) + 1) + '</CalendarUID>' + preds + '</Task>');
+        const milestone = M.CPM.isMile(a), end = !(milestone && a.type === 'start');
+        const start = a.as ? U.dnOf(a.as) : milestone && end ? d.ef : d.es, finish = a.af ? U.dnOf(a.af) : d.ef;
+        const pct = Math.round(a.af ? 100 : M.Costs.actPct(a, S.acts && S.acts[a.id], db));
+        /* durata effettiva: giorni lavorati dall'inizio alla fine reale o alla data date */
+        const cal0 = cals.find((c) => c.id === (a.calId || p.calId)) || M.CPM.DEFAULT_CAL;
+        const adur = asDn === null ? 0 : Math.max(0, Cal.between(cal0, asDn, a.af ? U.dnOf(a.af) + 1 : DD + 1));
+        const preds = (p.rels || []).filter((r) => r.succ === a.id).map((r) => '<PredecessorLink><PredecessorUID>' + '{{' + r.pred + '}}' + '</PredecessorUID><Type>' + { FF: 0, FS: 1, SF: 2, SS: 3 }[r.type] + '</Type><CrossProject>0</CrossProject><LinkLag>' + (r.lag || 0) * 4800 + '</LinkLag><LagFormat>7</LagFormat></PredecessorLink>').join('');
+        out.push('<Task><UID>' + uid + '</UID><ID>' + uid + '</ID><Name>' + xe(a.name) + '</Name><Type>1</Type><IsNull>0</IsNull><WBS>' + xe(path) + '</WBS><OutlineLevel>' + (lvl + 1) + '</OutlineLevel><Priority>500</Priority>' + (start !== undefined && start !== null ? '<Start>' + isoT(start, milestone && end) + '</Start>' : '') + (finish !== undefined && finish !== null ? '<Finish>' + isoT(end ? finish : start, end) + '</Finish>' : '') + '<Duration>' + dur(milestone ? 0 : od) + '</Duration><DurationFormat>7</DurationFormat><Work>PT0H0M0S</Work><EffortDriven>0</EffortDriven><Milestone>' + (milestone ? 1 : 0) + '</Milestone><Summary>0</Summary>' + SUB + '<FixedCost>0</FixedCost><FixedCostAccrual>3</FixedCostAccrual><PercentComplete>' + pct + '</PercentComplete>' + (asDn !== null ? '<ActualStart>' + isoT(asDn, milestone && end) + '</ActualStart>' : '') + (a.af ? '<ActualFinish>' + isoT(U.dnOf(a.af), end) + '</ActualFinish>' : '') + '<ActualDuration>' + dur(milestone ? 0 : adur) + '</ActualDuration><ActualWork>PT0H0M0S</ActualWork><RemainingDuration>' + dur(milestone ? 0 : rem) + '</RemainingDuration><ConstraintType>' + (a.cstr && a.cstr.t ? CT[a.cstr.t] : 0) + '</ConstraintType><CalendarUID>' + calUid(a.calId || p.calId) + '</CalendarUID>' + (a.cstr && a.cstr.d ? '<ConstraintDate>' + isoT(U.dnOf(a.cstr.d), a.cstr.t[0] === 'F' || a.cstr.t === 'MFO') + '</ConstraintDate>' : '') + '<IgnoreResourceCalendar>' + (a.type === 'rsrc' ? 0 : 1) + '</IgnoreResourceCalendar><PhysicalPercentComplete>' + Math.round(a.af ? 100 : Number(a.pct) || 0) + '</PhysicalPercentComplete>' + preds + '<ExtendedAttribute><FieldID>' + TEXT1 + '</FieldID><Value>' + xe(a.code) + '</Value></ExtendedAttribute></Task>');
       });
-      (kids.get(w.id) || []).forEach((c) => walk(c, lvl + 1));
+      (kids.get(w.id) || []).forEach((c) => walk(c, lvl + 1, path ? path + '.' + c.code : c.code));
     };
-    (kids.get('__') || []).forEach((w) => walk(w, 1));
+    const top = kids.get('__') || [];
+    if (top.length === 1) walk(top[0], 0, ''); else top.forEach((w) => walk(w, 1, w.code));
     out.push('</Tasks></Project>');
     const xml = out.join('\n').replace(/\{\{([^}]+)\}\}/g, (m, id) => String(uidOf.get(id) || 0));
     return { blob: new Blob([xml], { type: 'application/xml' }), name: p.code + '_MSPDI.xml', notes: ['Formato MSPDI (XML). I file .mpp non sono supportati.', 'I nodi WBS diventano attività di riepilogo; l\'ID attività di meridian va nel campo Testo1.', 'LOE e WBS Summary diventano attività normali con la durata calcolata; vincoli Start On e Finish On diventano Mandatory.', 'Risorse, costi, codici e baseline non sono inclusi.'] };
   }
 
+  /* codice corto dal nome del progetto: fino a 20 caratteri, senza parole tagliate */
+  function shortCode(t) {
+    t = String(t).trim(); if (t.length <= 20) return t;
+    const c = t.slice(0, 21), i = c.lastIndexOf(' ');
+    return (i > 3 ? c.slice(0, i) : t.slice(0, 20)).replace(/[\s\-_.,:]+$/, '');
+  }
   function parseMsp(text) {
     const doc = new DOMParser().parseFromString(text, 'application/xml');
     if (doc.getElementsByTagName('parsererror').length) throw new Error('XML non valido.');
     const g = (el, tag) => { const x = el.getElementsByTagName(tag)[0]; return x ? x.textContent : ''; };
-    const projName = g(doc.documentElement, 'Name') || 'Progetto MSP';
+    const own = (el, tag) => { const x = Array.from(el.children).find((c) => c.tagName === tag); return x ? x.textContent : ''; };
+    const projCode = shortCode(own(doc.documentElement, 'Name') || own(doc.documentElement, 'Title') || 'IMPORT');
+    const projName = own(doc.documentElement, 'Title') || own(doc.documentElement, 'Name') || 'Progetto importato';
     const tasks = Array.from(doc.getElementsByTagName('Task'));
-    const wbs = [{ id: 'W0', code: projName.slice(0, 12), name: projName, parent: null }];
-    const stack = [{ lvl: 0, id: 'W0' }];
+    const wbs = [{ id: 'W0', code: projCode, name: projName, parent: null }];
+    const stack = [{ lvl: 0, id: 'W0', path: '' }];
     const acts = [], rels = [], uidMap = {}, report = [];
     /* calendari: giorni lavorativi con le ore e giorni non lavorativi (eccezioni) */
     const hrs = (t) => { const m = /^(\d+):(\d+)/.exec(t || ''); return m ? +m[1] + +m[2] / 60 : 0; };
-    const calendars = Array.from(doc.getElementsByTagName('Calendar')).map((c) => {
+    /* i calendari personali delle risorse restano fuori con le risorse */
+    const calendars = Array.from(doc.getElementsByTagName('Calendar')).filter((c) => g(c, 'IsBaseCalendar') !== '0').map((c) => {
       const week = [0, 0, 0, 0, 0, 0, 0];
-      Array.from(c.getElementsByTagName('WeekDay')).forEach((w) => { const t = Number(g(w, 'DayType')); if (!t) return; let h = 0; Array.from(w.getElementsByTagName('WorkingTime')).forEach((x) => { h += hrs(g(x, 'ToTime')) - hrs(g(x, 'FromTime')); }); week[(t + 5) % 7] = g(w, 'DayWorking') === '1' ? Math.round(h) || 8 : 0; });
+      Array.from(c.getElementsByTagName('WeekDay')).forEach((w) => { const t = Number(g(w, 'DayType')); if (!t) return; let h = 0; Array.from(w.getElementsByTagName('WorkingTime')).forEach((x) => { const a = hrs(g(x, 'FromTime')); let b = hrs(g(x, 'ToTime')); if (b <= a) b += 24; h += b - a; }); week[(t + 5) % 7] = g(w, 'DayWorking') === '1' ? Math.round(h) || 8 : 0; });
+      /* giorni non lavorativi: eccezioni e giorni di tipo 0, che possono ripetere gli stessi */
       const holidays = [];
-      Array.from(c.getElementsByTagName('Exception')).forEach((e) => { if (g(e, 'DayWorking') === '1') return; const f = g(e, 'FromDate').slice(0, 10), t = g(e, 'ToDate').slice(0, 10); if (f) holidays.push(!t || t === f ? f : f + '..' + t); });
+      const day0 = Array.from(c.getElementsByTagName('WeekDay')).filter((w) => g(w, 'DayType') === '0');
+      day0.concat(Array.from(c.getElementsByTagName('Exception'))).forEach((e) => { if (g(e, 'DayWorking') === '1') return; const f = g(e, 'FromDate').slice(0, 10), t = g(e, 'ToDate').slice(0, 10); if (!f) return; const h = !t || t === f ? f : f + '..' + t; if (!holidays.includes(h)) holidays.push(h); });
       return { id: U.uid('cal'), xid: g(c, 'UID'), name: g(c, 'Name') || 'Calendario', type: 'global', week, hoursDay: Math.max.apply(null, week) || 8, recurring: [], holidays, workdays: [] };
     });
     const calOf = (uid) => (calendars.find((c) => c.xid === uid) || {}).id;
@@ -297,8 +372,13 @@
       const lvl = Number(g(t, 'OutlineLevel')) || 0; if (lvl === 0) return;
       const uid = g(t, 'UID');
       while (stack.length > 1 && stack[stack.length - 1].lvl >= lvl) stack.pop();
-      if (g(t, 'Summary') === '1') { const id = 'W' + uid; wbs.push({ id, code: (g(t, 'WBS') || uid).slice(0, 20), name: g(t, 'Name'), parent: stack[stack.length - 1].id }); stack.push({ lvl, id }); return; }
-      const code = g(t, 'Text1') || ('T' + (g(t, 'ID') || uid));
+      if (g(t, 'Summary') === '1') {
+        /* il codice WBS può essere completo (CIV.FON): nel nodo resta solo l'ultima parte */
+        const id = 'W' + uid, up = stack[stack.length - 1], path = g(t, 'WBS') || uid;
+        wbs.push({ id, code: (up.path && path.startsWith(up.path + '.') ? path.slice(up.path.length + 1) : path).slice(0, 20), name: g(t, 'Name'), parent: up.id }); stack.push({ lvl, id, path }); return;
+      }
+      const ext = Array.from(t.children).find((x) => x.tagName === 'ExtendedAttribute' && g(x, 'FieldID') === TEXT1);
+      const code = (ext && g(ext, 'Value')) || g(t, 'Text1') || ('T' + (g(t, 'ID') || uid));
       const ms = g(t, 'Milestone') === '1';
       const a = { id: code, code, name: g(t, 'Name'), wbsId: stack[stack.length - 1].id, type: ms ? 'finish' : 'task', od: ms ? 0 : durDays(g(t, 'Duration')), pct: Number(g(t, 'PercentComplete')) || 0, pctType: 'dur', durType: 'FDU', assign: [], costs: [], steps: [], codes: {}, udf: {}, drawings: [], notes: [] };
       const as = (g(t, 'ActualStart') || '').slice(0, 10), af = (g(t, 'ActualFinish') || '').slice(0, 10);
@@ -312,9 +392,24 @@
     if (R.length < rels.length) report.push(M.U.cnt(rels.length - R.length, 'legame verso un\'attività di riepilogo o esterna non importato', 'legami verso attività di riepilogo o esterne non importati') + '.');
     acts.forEach((a) => { if (a.type === 'finish' && !R.some((r) => r.succ === a.id)) a.type = 'start'; });
     const start = (g(doc.documentElement, 'StartDate') || '').slice(0, 10) || U.isoOf(U.todayDn());
-    const status = (g(doc.documentElement, 'StatusDate') || '').slice(0, 10);
+    /* data di stato al mattino: la giornata non è ancora lavorata, quindi vale il giorno prima (come nello XER) */
+    const st = own(doc.documentElement, 'StatusDate');
+    const status = st ? U.isoOf(U.dnOf(st.slice(0, 10)) - (st.length > 12 && Number(st.slice(11, 13)) < 12 ? 1 : 0)) : '';
+    /* che cosa c'è nel file e non entra */
+    const all = (tag) => Array.from(doc.getElementsByTagName(tag));
+    const res = all('Resource').filter((r) => g(r, 'Name')).length, asg = all('Assignment');
+    const cost = (el, tag) => Number(String(own(el, tag)).replace(',', '.')) > 0;
+    const fixed = tasks.filter((t) => cost(t, 'FixedCost') || cost(t, 'Cost')).length, asgCost = asg.filter((x) => ['Cost', 'ActualCost', 'RemainingCost'].some((k) => cost(x, k))).length;
+    const bl = tasks.filter((t) => Array.from(t.children).some((x) => x.tagName === 'Baseline')).length;
+    const alias = [...new Set(all('OutlineCode').concat(all('ExtendedAttribute')).filter((x) => own(x, 'FieldID') !== TEXT1).map((x) => own(x, 'Alias') || own(x, 'FieldName')).filter(Boolean))];
+    if (res || asg.length) report.push('Risorse e assegnazioni: nel file ci sono ' + U.cnt(res, 'risorsa', 'risorse') + ' e ' + U.cnt(asg.length, 'assegnazione', 'assegnazioni') + ', da questo formato non entrano.');
+    if (fixed || asgCost) report.push('Costi: ' + [fixed ? U.cnt(fixed, 'attività con un costo', 'attività con un costo') : '', asgCost ? U.cnt(asgCost, 'assegnazione con un costo', 'assegnazioni con un costo') : ''].filter(Boolean).join(' e ') + '; il progetto nasce con costi 0,00.');
+    if (bl) report.push((M.L ? M.L('baseline') : 'Baseline') + ': date e durate di riferimento di ' + U.cnt(bl, 'attività', 'attività') + '.');
+    if (alias.length) report.push('Codici e campi personalizzati: ' + alias.join(', ') + '.');
+    report.push('Tipo di attività: il formato non distingue ' + (M.L ? M.L('loe') : 'LOE') + ' e riepiloghi: entrano come attività normali, con la durata scritta nel file, e possono spostare la fine.');
+    if (res || asg.length || fixed || asgCost) report.push('Se il programma di partenza esporta anche in XER, quel formato porta con sé risorse, costi e codici.');
     const pcal = Array.from(doc.documentElement.children).find((x) => x.tagName === 'CalendarUID');
-    return { project: { code: projName.slice(0, 20), name: projName, plannedStart: start, mustFinish: '', dataDate: status || U.isoOf(U.dnOf(start) - 1), wbs, activities: acts, rels: R, calXid: pcal ? pcal.textContent : '' }, calendars, resources: [], codeTypes: [], report, counts: { attività: acts.length, legami: R.length, wbs: wbs.length, calendari: calendars.length } };
+    return { project: { code: projCode, name: projName, plannedStart: start, mustFinish: '', dataDate: status || U.isoOf(U.dnOf(start) - 1), wbs, activities: acts, rels: R, calXid: pcal ? pcal.textContent : '' }, calendars, resources: [], codeTypes: [], report, counts: { attività: acts.length, legami: R.length, wbs: wbs.length, calendari: calendars.length } };
   }
 
   M.Exchange = { toXer, parseXer, xerToProject, toP6Xml, toMspXml, parseMsp };

@@ -104,7 +104,8 @@
       const L = layout(ctx, ids);
       const z = S.ui.net.zoom || 1;
       const zoomed = z < 0.6 || S.ui.net.style === 'compatto';
-      let g = '';
+      let g = '', labs = '';
+      const nLab = new Map(); /* etichette già messe accanto a ogni nodo di arrivo: si impilano */
       L.lanes.forEach((l) => { g += '<g class="lane"><rect x="4" y="' + l.y + '" width="' + (L.W - 8) + '" height="' + (l.h) + '" class="laneb"/><g data-a="netLane" data-id="' + esc(l.id) + '" class="lanet"><rect x="8" y="' + (l.y + 3) + '" width="18" height="18" rx="3" class="lanebtn"/><text x="17" y="' + (l.y + 16) + '" text-anchor="middle" class="lanetx">' + (l.collapsed ? '+' : '-') + '</text><text x="32" y="' + (l.y + 17) + '" class="lanel">' + esc(l.label) + ' (' + l.count + ')</text></g></g>'; });
       const P = (id) => { const v = L.pos.get(id); return v; };
       L.rels.forEach((r) => {
@@ -124,7 +125,7 @@
         const col = lv ? (tr.levels.get(r.succ) <= 0 ? 'var(--g-trace-back)' : 'var(--g-trace-fwd)') : critEdge ? VH.pathColor(sc.path) : rr && rr.driving ? 'var(--muted)' : 'var(--g-baseline)';
         g += '<path d="' + d + '" fill="none" style="stroke:' + col + '" stroke-width="' + (critEdge || lv ? 2.2 : 1.3) + '"' + (rr && rr.driving ? '' : ' stroke-dasharray="5 4"') + ' marker-end="url(#na)"/>';
         g += '<path d="' + d + '" class="glkh" data-ctx="rel" data-id="' + esc(r.id) + '"/>';
-        if (r.type !== 'FS' || r.lag) { const lx = (x1 + x2) / 2, ly = (y1 + y2) / 2 - 4; g += '<text x="' + lx + '" y="' + ly + '" class="nlag" text-anchor="middle">' + esc(CPM.lagText(r)) + '</text>'; }
+        if (r.type !== 'FS' || r.lag) { const k = r.succ + (toFinish ? '|f' : '|s'), n = nLab.get(k) || 0; nLab.set(k, n + 1); const lx = x2 + (toFinish ? 6 : -6), ly = y2 - 5 - n * 11; labs += '<text x="' + lx + '" y="' + ly + '" class="nlag" text-anchor="' + (toFinish ? 'start' : 'end') + '">' + esc(CPM.lagText(r)) + '</text>'; }
       });
       L.lanes.filter((l) => l.collapsed && l.box).forEach((l) => {
         const ms = l.box.members; const ds = ms.map((a) => VH.dates(ctx, a));
@@ -133,6 +134,7 @@
         g += '<g class="nb" data-a="netLane" data-id="' + esc(l.id) + '" transform="translate(' + l.box.x + ',' + l.box.y + ')"><rect width="' + BW + '" height="' + BH + '" rx="6" style="fill:var(--head);stroke:' + (crit ? 'var(--g-crit-1)' : 'var(--muted)') + '" stroke-width="2" stroke-dasharray="6 3"/><text x="8" y="18" class="nid dark">' + esc(l.label.split(' ')[0]) + '</text><text x="8" y="38" class="nnm">' + ms.length + ' attività (compresso)</text><text x="8" y="58" class="nsm">' + U.fd(st) + ' - ' + U.fd(fi) + '</text></g>';
       });
       L.pos.forEach((v, id) => { if (!v.hidden) g += boxSvg(ctx, ctx.byId.get(id), v.x, v.y, tr, zoomed); });
+      g += labs;
       state = { W: L.W, H: L.H, pos: L.pos };
       const vbW = L.W / z, vbH = L.H / z;
       const net = S.ui.net;

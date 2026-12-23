@@ -151,7 +151,7 @@
     bars.forEach((b, i) => {
       const top = Math.max(b.y0, b.y1), bot = Math.min(b.y0, b.y1); const col = b.tot ? 'var(--summary)' : b.v >= 0 ? 'var(--c-2)' : 'var(--c-3)';
       g += '<rect x="' + (X(i) - bw / 2) + '" y="' + Y(top) + '" width="' + bw + '" height="' + Math.max(1, Y(bot) - Y(top)) + '" style="fill:' + col + '"><title>' + esc(b.l + ': ' + U.eur(b.v)) + '</title></rect>';
-      g += '<text x="' + X(i) + '" y="' + (Y(top) - 6) + '" class="lbl" text-anchor="middle">' + esc((b.tot || b.v < 0 ? '' : '+') + kf(b.v)) + '</text><text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(b.l) + '</text>';
+      g += '<text x="' + X(i) + '" y="' + ((b.y1 === b.y0 && top < 0 ? Y(0) : Y(top)) - 6) + '" class="lbl" text-anchor="middle">' + esc((b.tot || b.v < 0 ? '' : '+') + kf(b.v)) + '</text><text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(b.l) + '</text>';
       if (i < bars.length - 1) g += '<line x1="' + (X(i) + bw / 2) + '" x2="' + (X(i + 1) - bw / 2) + '" y1="' + Y(b.y1) + '" y2="' + Y(b.y1) + '" style="stroke:var(--muted)" stroke-dasharray="3 3"/>';
     });
     return g + '</svg>';
@@ -207,7 +207,7 @@
       const es = !wbs ? M.Costs.earnedSchedule(p, e, ctx.bl, ctx.bls, S.db) : null;
       const canB = S.can('baseline');
       const sameWork = S.projects((x) => x.work === p.work && x.id !== p.id && (x.status === 'BASE' || x.status === 'BKG'));
-      const bls = UI.table(['Ruolo', L('baseline'), 'Salvata', 'Fine'], VH.BL_ROLES().map(([k, l]) => { const b = p.baselines && p.baselines[k] ? S.proj(p.baselines[k]) : null; return '<tr><td>' + l + '</td><td>' + (canB ? UI.sel('blAssign', [['', 'non assegnata']].concat(sameWork.map((x) => [x.id, x.code])), b ? b.id : '', 'data-k="' + k + '"', 'sm') : esc(b ? b.code : 'non assegnata')) + '</td><td>' + (b ? U.fd(b.savedAt) : '') + '</td><td>' + (b && b.sched ? U.fd(b.sched.finishDay) : '') + '</td></tr>'; }));
+      const bls = UI.table(['Ruolo', L('baseline'), 'Data di salvataggio', 'Fine'], VH.BL_ROLES().map(([k, l]) => { const b = p.baselines && p.baselines[k] ? S.proj(p.baselines[k]) : null; return '<tr><td>' + l + '</td><td>' + (canB ? UI.sel('blAssign', [['', L('blNone')]].concat(sameWork.map((x) => [x.id, x.code])), b ? b.id : '', 'data-k="' + k + '"', 'sm') : esc(b ? b.code : L('blNone'))) + '</td><td>' + (b ? U.fd(b.savedAt) : '') + '</td><td>' + (b && b.sched ? U.fd(b.sched.finishDay) : '') + '</td></tr>'; }));
       /* riquadri a tre fasce: etichetta, valore, sigla con la formula; la frase lunga è nell'icona i */
       const cards = EVK.map((k) => { const ev = M.Info.EVI[k]; const l = ev.light(e); const v = e[k]; const fm = evLine(k); return '<div class="evk ' + (l || '') + '"><p class="ey"><span class="two" title="' + esc(L(ev.lx, 'esteso')) + '">' + esc(L(ev.lx, 'esteso')) + '</span>' + UI.i(k, true) + '</p><b class="' + (l === 'bad' ? 'neg' : '') + '">' + (KL[k] ? M.Links.num(fmtEV(k, v), KL[k], S.db.activeProject) : fmtEV(k, v)) + '</b><small>' + fm + '</small></div>'; }).join('');
       /* curve */

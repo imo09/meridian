@@ -39,7 +39,7 @@
     const groups = [];
     const acts = pick(p.activities, q, (a) => [a.code, a.name]).map((a) => ({ label: '<span class="mono">' + esc(a.code) + '</span> ' + esc(a.name), run: () => App.go('programma', 'gantt', { att: a.code }) }));
     groups.push(['Attività', acts]);
-    groups.push(['Progetti', pick(S.projects(), q, (x) => [x.code, x.name]).map((x) => ({ label: '<span class="mono">' + esc(x.code) + '</span> ' + esc(x.name || ''), sub: x.status, run: () => { if (x.id !== S.db.activeProject) S.setActive(x.id); } }))]);
+    groups.push([M.L('projMany'), pick(S.projects(), q, (x) => [x.code, x.name]).map((x) => ({ label: '<span class="mono">' + esc(x.code) + '</span> ' + esc(x.name || ''), sub: x.status, run: () => { if (x.id !== S.db.activeProject) S.setActive(x.id); } }))]);
     groups.push(['Tavole', pick(p.drawings || [], q, (d) => [d.code, d.title || d.name || '']).map((d) => ({ label: '<span class="mono">' + esc(d.code) + '</span> ' + esc(d.title || d.name || ''), run: () => App.go('struttura', 'tavole') }))]);
     groups.push(['Risorse', pick((S.db.resources || []).filter((r) => !r.group), q, (r) => [r.code || '', r.name]).map((r) => ({ label: esc(r.name), sub: r.code || '', run: () => { S.ui.risSel = r.id; S.saveUi(); App.go('risorse', 'anagrafica'); } }))]);
     if (M.Focus && M.Focus.list) groups.push(['Focus', pick(M.Focus.list(p), q, (f) => [f.name]).map((f) => ({ label: esc(f.name), run: () => { M.Focus.apply(f.id); App.go('programma', 'gantt'); } }))]);
