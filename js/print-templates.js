@@ -37,8 +37,8 @@
 
   /* sostituisce i campi automatici; le date (data date, data) in gg/mm/aa; i campi senza valore restano vuoti */
   function fields(text, ctx) {
-    /* l'etichetta accanto al campo segue il lessico del progetto */
-    text = String(text === null || text === undefined ? '' : text).replace(/\bData date(?= \{datadate\})/g, () => (M.L ? M.L('dataDate') : 'Data date'));
+    /* l'etichetta accanto al campo segue il lessico del progetto, in forma breve come nella barra superiore: nei fogli verticali lo spazio è poco */
+    text = String(text === null || text === undefined ? '' : text).replace(/\bData date(?= \{datadate\})/g, () => (!M.L || M.L('dataDate') === 'Data date' ? 'Data date' : M.L('dataDate') === 'Data di aggiornamento' ? 'Agg.' : M.L('dataDate')));
     ctx = ctx || {};
     const known = new Set(FIELDS.map((f) => f[0]));
     return String(text || '').replace(/\{(\w+)\}/g, (m, k) => {

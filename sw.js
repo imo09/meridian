@@ -1,5 +1,5 @@
 /* meridian - service worker generato da tools/build.py: cache dell'app per l'uso offline */
-const VERSION = 'meridian-85fbf16a21';
+const VERSION = 'meridian-ccadc0d693';
 const ASSETS = [
   'index.html',
   'css/app.css?v=b868fb6770',
@@ -95,7 +95,7 @@ const ASSETS = [
   'js/pdf.js?v=54c5eb3566',
   'js/print-layout.js?v=43ef5b5a7d',
   'js/print-packages.js?v=20c0f7b84b',
-  'js/print-templates.js?v=3748f01e83',
+  'js/print-templates.js?v=de217f635a',
   'js/printables.js?v=1ea1b8619a',
   'js/revenue.js?v=afbfe67971',
   'js/risk.js?v=71b21e7bb1',
