@@ -93,7 +93,8 @@
       document.querySelectorAll('[data-pbody]').forEach((el) => { const p = reg[el.getAttribute('data-pbody')]; if (p && p.after) { try { p.after(el); } catch (e) { console.error(e); } } });
     },
     /* ridisegna solo le zone dei pannelli; con un id solo il contenuto di quel pannello */
-    refresh(id) {
+    refresh(id) { return M.Fields ? M.Fields.keep(() => Panels.redraw(id)) : Panels.redraw(id); },
+    redraw(id) {
       if (id) {
         const el = document.querySelector('[data-pbody="' + id + '"]');
         if (!el) return;
@@ -185,6 +186,9 @@
     return Math.max(240, Math.min(max, Number(v) || 320));
   }
 
+  /* la chiusura della finestra separata non sempre arriva come messaggio: si controlla anche da qui */
+  function watchWin(id, w) { const t = setInterval(() => { if (!w.closed) return; clearInterval(t); Panels.back(id); }, 700); }
+
   /* ---------- azioni ---------- */
   M.A = M.A || {};
   Object.assign(M.A, {
@@ -205,6 +209,7 @@
       const w = window.open(location.pathname + '#/finestra/' + id, 'meridian-' + id, 'popup=yes,width=460,height=860');
       if (!w) { UI().toast('Il browser ha bloccato la finestra: consenti le finestre a comparsa per questo sito.', 'warn'); return; }
       Panels.set(id, { dock: 'window', prev: st.dock === 'window' ? (st.prev || 'right') : st.dock, open: true });
+      watchWin(id, w);
     },
     panelBack(el) { Panels.back(el.getAttribute('data-id'), true); },
     panelTab(el) {

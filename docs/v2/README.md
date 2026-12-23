@@ -7,7 +7,7 @@ Aggiornato al 21/12/2026.
 ## Come sono organizzati
 
 1. **[backlog.md](backlog.md)**: decisioni prese, voci della 2.0 per area con priorità e task collegati, voci rinviate.
-2. **[istruzioni/](istruzioni/)**: i task, numerati da T-01 a T-128, divisi in fasi e raggruppati in 30 blocchi ([blocchi.md](blocchi.md)), uno per sessione. Ogni task è una scheda autonoma: si esegue da solo, in una sessione, e si chiude con un commit.
+2. **[istruzioni/](istruzioni/)**: i task, numerati da T-01 a T-135, divisi in fasi e raggruppati in 32 blocchi ([blocchi.md](blocchi.md)), uno per sessione. Ogni task è una scheda autonoma: si esegue da solo, in una sessione, e si chiude con un commit.
 3. **[riferimenti/](riferimenti/)**: tabelle da usare durante lo sviluppo (palette, lessico, scorciatoie, menu contestuali, modello dei dati, stampe, progetti di collaudo).
 4. **Materiale visivo**: [mock-prossima-versione.html](../mock-prossima-versione.html) per l'aspetto, [identita/](../identita/) per i file del logo, [mock-revisione.html](mock-revisione.html) per la revisione (fase 10).
 5. **[revisione.md](revisione.md)**: esame completo dell'app dopo il collaudo, con riscontri, cause e soluzioni; [disposizione.md](disposizione.md) è la misura automatica dei difetti di disposizione (`node tools/disposizione.js`).
@@ -28,6 +28,7 @@ Aggiornato al 21/12/2026.
 | 8 | [09-guida-apprendimento.md](istruzioni/09-guida-apprendimento.md) | T-77 ... T-84, T-106, T-107 | Nuova guida, glossario, info rapida, apprendimento guidato, correzioni emerse scrivendo la guida |
 | 9 | [10-qualita-rilascio.md](istruzioni/10-qualita-rilascio.md) | T-85 ... T-88, T-103, T-108, T-94 ... T-97, T-90, T-89 | Immediatezza, prestazioni, accessibilità, test, telefono e tablet, scambio con il telefono, collaudo obbligatorio, rilascio 2.0 |
 | 10 | [11-revisione.md](istruzioni/11-revisione.md) | T-109 ... T-128 | Revisione: stato di modifica e permessi, Programma, misure comuni, pagine, esempi, eliminazione, tablet, controlli nel collaudo |
+| 11 | [12-correzioni.md](istruzioni/12-correzioni.md) | T-129 ... T-135 | Correzioni dopo le prove al computer |
 
 Le fasi vanno in ordine: ogni fase usa quello che costruiscono le precedenti. Dentro una fase i task vanno in ordine di numero, salvo cinque eccezioni: dopo la fase 5 viene la revisione T-104, T-98, T-99, T-105; nella fase 6 T-91, T-92 e T-93 vengono prima di T-59; nella fase 7 T-100, T-101 e T-102 vengono dopo T-76; nella fase 8 T-106 viene dopo T-83 e T-107 dopo T-84; nella fase 9 l'ordine è T-85, T-86, T-87, T-88, T-103, T-108, T-94, T-95, T-96, T-97; poi viene tutta la fase 10 (T-109 ... T-126) e solo alla fine, nel blocco B30, T-127, T-128, T-90 e T-89. Lo stato di avanzamento si legge in `docs/v2/diario.md` (creato da T-01).
 

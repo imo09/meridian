@@ -29,7 +29,7 @@
       const out = {};
       for (const [k, file] of Object.entries(FONTS)) {
         if (!bytes[file]) { const r = await fetch('fonts/pdf/' + file); if (!r.ok) throw new Error('Carattere ' + file + ' non trovato'); bytes[file] = await r.arrayBuffer(); }
-        out[k] = await doc.embedFont(bytes[file], { subset: false });
+        out[k] = await doc.embedFont(bytes[file], { subset: false, features: { liga: false } });
       }
       return out;
     },
@@ -80,11 +80,32 @@
     while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (font.widthOfTextAtSize(t.slice(0, mid) + '...', size) <= w) lo = mid; else hi = mid - 1; }
     return lo ? t.slice(0, lo) + '...' : '';
   }
+  /* testo più piccolo, fino a min, prima di accorciarlo con "..." */
+  function fitSize(font, text, size, w, min) {
+    const t = clean(text), k = font.widthOfTextAtSize(t, size);
+    const sz = k <= w || w <= 0 ? size : Math.max(min, Math.floor((size * w) / k * 20) / 20);
+    return { s: fit(font, t, sz, w), sz };
+  }
   const cellText = (c) => (c === null || c === undefined ? '' : typeof c === 'object' ? c.t : String(c));
 
   /* SVG con gli stili calcolati scritti negli elementi: un'immagine SVG non vede i fogli di stile della pagina */
   const PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'fill-opacity', 'stroke-opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'dominant-baseline', 'visibility', 'display'];
-  function inlineSvg(svgText, W, H) {
+  /* i caratteri dei grafici dentro l'immagine: senza, il testo esce con un carattere più largo e le etichette si tagliano */
+  let face = null;
+  async function chartFont() {
+    if (face !== null) return face;
+    const css = [];
+    for (const [file, w] of [[FONTS.regular, 400], [FONTS.bold, 700]]) {
+      try {
+        if (!bytes[file]) { const r = await fetch('fonts/pdf/' + file); if (!r.ok) continue; bytes[file] = await r.arrayBuffer(); }
+        const u = new Uint8Array(bytes[file]); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+        css.push('@font-face{font-family:"Grafico";font-weight:' + w + ';src:url(data:font/ttf;base64,' + btoa(t) + ') format("truetype")}');
+      } catch (e) { /* si usa il carattere del sistema */ }
+    }
+    face = css.join('');
+    return face;
+  }
+  function inlineSvg(svgText, W, H, fontCss) {
     const box = document.createElement('div');
     box.style.cssText = 'position:absolute;left:-100000px;top:0;width:' + W + 'px;height:' + H + 'px;overflow:hidden';
     box.innerHTML = svgText;
@@ -95,14 +116,18 @@
       if (!svg.getAttribute('xmlns')) svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
       const els = [svg].concat([...svg.querySelectorAll('*')]);
       const cs = els.map((el) => getComputedStyle(el));
-      els.forEach((el, i) => { if (el.tagName.toLowerCase() === 'title') return; const st = PROPS.map((k) => { const v = cs[i].getPropertyValue(k); return v ? k + ':' + v : ''; }).filter(Boolean).join(';'); el.setAttribute('style', st); el.removeAttribute('class'); });
+      /* prima si leggono tutti gli stili, poi si scrivono: tolta la classe a un elemento, quelli al suo interno perderebbero i propri */
+      const testo = getComputedStyle(document.documentElement).getPropertyValue('--f-b').trim().split(',')[0].replace(/["']/g, '');
+      const sts = els.map((el, i) => PROPS.map((k) => { let v = cs[i].getPropertyValue(k); if (v && k === 'font-family' && fontCss && testo && v.includes(testo)) v = '"Grafico", ' + v; return v ? k + ':' + v : ''; }).filter(Boolean).join(';'));
+      els.forEach((el, i) => { if (el.tagName.toLowerCase() === 'title') return; el.setAttribute('style', sts[i]); el.removeAttribute('class'); });
+      if (fontCss) { const st = document.createElementNS('http://www.w3.org/2000/svg', 'style'); st.textContent = fontCss; svg.insertBefore(st, svg.firstChild); }
       svg.querySelectorAll('title,[data-ctx]').forEach((el) => { if (el.tagName.toLowerCase() === 'title') el.remove(); else el.removeAttribute('data-ctx'); });
       return M.Theme.resolve(new XMLSerializer().serializeToString(svg));
     } finally { box.remove(); }
   }
   /* immagine pronta da disegnare su un canvas */
-  function svgImage(svgText, W, H) {
-    const xml = inlineSvg(svgText, W, H);
+  async function svgImage(svgText, W, H) {
+    const xml = inlineSvg(svgText, W, H, /<text/.test(svgText) ? await chartFont() : '');
     return new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = () => rej(new Error('Disegno non convertibile in immagine')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml); });
   }
   /* porzioni dell'immagine composte su un canvas a 200 punti per pollice, restituite come byte PNG */
@@ -186,9 +211,12 @@
           for (let k = 0; k < n; k++) {
             const kp = b.items[sl.from + k]; const x = it.x + k * (cw + gap);
             page.drawRectangle({ x, y: Y(it.y + it.h), width: cw, height: it.h, color: color('head'), borderColor: color('line'), borderWidth: 0.6 });
-            txt(fit(F.regular, kp.label, 7.5, cw - 10), x + 5, it.y + 11, 7.5, F.regular, 'muted');
-            txt(fit(F.bold, kp.value, 12, cw - 10), x + 5, it.y + 27, 12, F.bold, 'fg');
-            if (kp.note) txt(fit(F.regular, kp.note, 7, cw - 10), x + 5, it.y + 39, 7, F.regular, 'muted');
+            /* etichetta lunga: due righe */
+            const lab = twoRows(F.regular, kp.label, 7.5, cw - 10), dy = lab.length > 1 ? 5 : 0;
+            lab.forEach((r, q) => txt(r, x + 5, it.y + (dy ? 9.5 : 11) + q * 8.5, 7.5, F.regular, 'muted'));
+            const va = fitSize(F.bold, kp.value, 12, cw - 10, 9), no = fitSize(F.regular, kp.note || '', 7, cw - 10, 6);
+            txt(va.s, x + 5, it.y + 27 + dy, va.sz, F.bold, 'fg');
+            if (no.s) txt(no.s, x + 5, it.y + 38 + dy, no.sz, F.regular, 'muted');
           }
           continue;
         }
@@ -218,6 +246,13 @@
     if (o.beforeSave) await o.beforeSave(doc);
     return doc.save();
   }
+  /* testo su una riga o, se non ci sta, su due (la seconda accorciata) */
+  function twoRows(font, text, size, w) {
+    const t = clean(text); if (font.widthOfTextAtSize(t, size) <= w) return [t];
+    const ws = t.split(' '); let a = '';
+    while (ws.length > 1 && font.widthOfTextAtSize((a ? a + ' ' : '') + ws[0], size) <= w) a = (a ? a + ' ' : '') + ws.shift();
+    return a ? [a, fit(font, ws.join(' '), size, w)] : [fit(font, t, size, w)];
+  }
   /* tabella come testo vero: intestazione ripetuta, righe di gruppo con fondo e grassetto */
   function drawTable(page, F, b, it, sl, Y, txt) {
     const W = sl.widths; let y = it.y; const ROW = 14, HEAD = 16, fs = 8.5;
@@ -225,7 +260,7 @@
     const xs = []; let x = it.x; W.forEach((w) => { xs.push(x); x += w; });
     if (sl.head) {
       page.drawRectangle({ x: it.x, y: Y(y + HEAD), width: it.w, height: HEAD, color: color('head') });
-      b.cols.forEach((c, k) => { const s = fit(F.bold, c.label, 8, W[k] - 6); const tw = F.bold.widthOfTextAtSize(s, 8); txt(s, c.align === 'right' ? xs[k] + W[k] - 3 - tw : xs[k] + 3, y + 11, 8, F.bold, 'fg'); });
+      b.cols.forEach((c, k) => { const { s, sz } = fitSize(F.bold, c.label, 8, W[k] - 6, 6.5); const tw = F.bold.widthOfTextAtSize(s, sz); txt(s, c.align === 'right' ? xs[k] + W[k] - 3 - tw : xs[k] + 3, y + 11, sz, F.bold, 'fg'); });
       page.drawLine({ start: { x: it.x, y: Y(y + HEAD) }, end: { x: it.x + it.w, y: Y(y + HEAD) }, thickness: 0.7, color: color('muted') });
       y += HEAD;
     }
@@ -236,8 +271,8 @@
       const span = g && row.slice(1).every((c) => !cellText(c));
       b.cols.forEach((c, k) => {
         const ind = k === 0 && b.indent && b.indent[r] ? b.indent[r] * 8 : 0;
-        const f = g ? F.bold : F.regular; const s = fit(f, cellText(row[k]), fs, (span && !k ? it.w : W[k]) - 6 - ind); const tw = f.widthOfTextAtSize(s, fs);
-        txt(s, c.align === 'right' ? xs[k] + W[k] - 3 - tw : xs[k] + 3 + ind, y + 10, fs, f, 'fg');
+        const f = g ? F.bold : F.regular; const { s, sz } = fitSize(f, cellText(row[k]), fs, (span && !k ? it.w : W[k]) - 6 - ind, 6.5); const tw = f.widthOfTextAtSize(s, sz);
+        txt(s, c.align === 'right' ? xs[k] + W[k] - 3 - tw : xs[k] + 3 + ind, y + 10, sz, f, 'fg');
       });
       page.drawLine({ start: { x: it.x, y: Y(y + ROW) }, end: { x: it.x + it.w, y: Y(y + ROW) }, thickness: 0.3, color: color('line') });
       y += ROW;

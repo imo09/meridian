@@ -28,3 +28,13 @@ T.test('un Gantt più largo dell\'area si divide in larghezza e ripete la tabell
   const pb = M.PrintLayout.paginate([{ type: 'title', text: 'Uno' }, { type: 'pagebreak' }, { type: 'title', text: 'Due' }], t, {});
   T.eq(pb.length, 2);
 });
+T.test('una tabella corta non si divide e porta con sé il titolo; una lunga non lascia sole le ultime righe (T-133)', () => {
+  const t = M.PrintTpl.get(M.PrintTpl.list()[0].id), P = M.PrintLayout, A = P.paginate([], t, {})[0].area;
+  const tab = (n) => ({ type: 'table', cols: [{ label: 'X' }], rows: Array.from({ length: n }, (x, i) => ['r' + i]) });
+  const pieno = { type: 'svg', svg: '', w: A.w, h: A.h - 80 };
+  const a = P.paginate([pieno, { type: 'title', text: 'Titolo' }, tab(5)], t, {});
+  T.eq(a.map((p) => p.items.map((i) => i.block.type).join('+')), ['svg', 'title+table']);
+  const perPagina = P.paginate([tab(200)], t, {})[0].items[0].slice.r1;
+  const b = P.paginate([tab(perPagina + 1)], t, {});
+  T.eq(b.map((p) => p.items[0].slice.r1 - p.items[0].slice.r0), [perPagina - 2, 3]);
+});

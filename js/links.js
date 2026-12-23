@@ -180,7 +180,7 @@
   if (M.A) M.A.kpiGo = (el) => Links.kpi(el.getAttribute('data-k'), el.getAttribute('data-v'));
 
   /* menu contestuale di ogni tipo: sottomenu "Apri in..." (Ctrl+clic apre nella seconda finestra) */
-  const NAMES = { act: 'attività', wbs: 'nodo WBS', res: 'risorsa', dwg: 'tavola', iss: 'issue', risk: 'rischio', item: 'voce di elenco prezzi', line: 'riga', ver: 'versione', proj: 'progetto', log: 'riga del log' };
+  const NAMES = { act: 'attività', get wbs() { return M.Lex.low(M.L('wbsNode')); }, res: 'risorsa', dwg: 'tavola', iss: 'issue', risk: 'rischio', item: 'voce di elenco prezzi', line: 'riga', ver: 'versione', proj: 'progetto', log: 'riga del log' };
   Object.keys(NAMES).forEach((type) => {
     if (!M.Ctx) return;
     M.Ctx.register(type, (el) => {
@@ -199,6 +199,7 @@
     const q = () => document.querySelector('#main [data-ctx="act"][data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
     if (r.sub === 'gantt' && !q() && !((V && V.rows) || []).some((x) => x.a && x.a.id === id)) { M.Focus.setDraft({ filter: { logic: 'E', conds: [] } }, { render: false }); S.ui.collapsed = {}; if (S.ui.trace.on) S.ui.trace.hide = false; S.ui.sel = id; S.saveUi(); App().render(true); }
     if (V && V.select) V.select(id);
+    if (V && V.showBar && r.sub === 'gantt') requestAnimationFrame(() => V.showBar(id));
     const el = q();
     const gb = document.querySelector('#gr g.gb[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"] rect'), gr = document.getElementById('gr');
     if (gr && gb) gr.scrollLeft = Math.max(0, (Number(gb.getAttribute('x')) || 0) - gr.clientWidth * 0.3);

@@ -4,7 +4,7 @@ Prove a mano dove i controlli automatici non arrivano. Prima di cominciare: Port
 
 Ogni problema trovato diventa una voce nuova in [backlog.md](backlog.md) (codice dell'area e priorità) e, se blocca il rilascio, un task correttivo prima di T-89.
 
-Stato: **da eseguire**. Le prove si fanno con la pagina [verifiche-reali.html](verifiche-reali.html) (sul sito: meridian.nautargo.com/docs/v2/verifiche-reali.html): 100 prove numerate, 36 essenziali, che comprendono queste e le funzioni di ogni pagina dell'app. Per ognuna si legge dove andare, che cosa fare e che cosa aspettarsi; si spunta, si scrivono le note e alla fine si copia o si scarica il resoconto. Il resoconto riporta per intero le prove da correggere: da lì nascono le voci del backlog e gli esiti di queste tabelle. Preparato il 21/12/2026, dopo il collaudo automatico di T-97.
+Stato: **65 prove su 100 eseguite** al computer il 22/12/2026 (57 funzionano, 8 da correggere), con il resoconto in [prove/meridian-prove-2026-12-22.md](prove/meridian-prove-2026-12-22.md); restano da fare le 35 su dispositivi e programmi reali (12, 27 e dalla 68 alla 100). Le prove si fanno con la pagina [verifiche-reali.html](verifiche-reali.html) (sul sito: meridian.nautargo.com/docs/v2/verifiche-reali.html): 100 prove numerate, 36 essenziali, che comprendono queste e le funzioni di ogni pagina dell'app. Per ognuna si legge dove andare, che cosa fare e che cosa aspettarsi; si spunta, si scrivono le note e alla fine si copia o si scarica il resoconto. Il resoconto riporta per intero le prove da correggere: da lì nascono le voci del backlog e gli esiti di queste tabelle. Preparato il 21/12/2026, dopo il collaudo automatico di T-97.
 
 ## 1. Browser sui computer
 
@@ -25,10 +25,10 @@ Stato: **da eseguire**. Le prove si fanno con la pagina [verifiche-reali.html](v
 
 | Prova | Dispositivo | Esito | Data | Note |
 |---|---|---|---|---|
-| Tocco prolungato per i menu contestuali | iPad, Safari | da fare | | |
-| Gesti con il dito nel Gantt (tieni premuto e muovi, bordo della barra) | iPad, Safari | da fare | | |
-| Modulo da campo con foto | iPad, Safari | da fare | | |
-| App installata (Aggiungi a schermata Home) | iPad, Safari | da fare | | |
+| Tocco prolungato per i menu contestuali | Tablet Android, Chrome | da fare | | |
+| Gesti con il dito nel Gantt (tieni premuto e muovi, bordo della barra) | Tablet Android, Chrome | da fare | | |
+| Modulo da campo con foto | Tablet Android, Chrome | da fare | | |
+| App installata (Aggiungi a schermata Home) | Tablet Android, Chrome | da fare | | |
 | Quattro schede, Programma con ricerca e Focus, Gantt in orizzontale | telefono | da fare | | |
 | Aggiornamento da campo senza rete e coda | telefono | da fare | | |
 | Approvazione dalla campanella | telefono | da fare | | |

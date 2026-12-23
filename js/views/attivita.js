@@ -36,7 +36,10 @@
       if (sc && fields[sc]) { const va = fields[sc].get(ctx, a), vb = fields[sc].get(ctx, b); if (va !== vb) { if (va === null || va === undefined || va === '') return 1; if (vb === null || vb === undefined || vb === '') return -1; return (va < vb ? -1 : 1) * sd; } }
       const ra = ctx.s.acts[a.id] || {}, rb = ctx.s.acts[b.id] || {};
       const sa = a.as ? U.dnOf(a.as) : ra.es, sb = b.as ? U.dnOf(b.as) : rb.es;
-      if (sa !== sb) return (sa || 0) - (sb || 0);
+      /* attività nuove, ancora senza date: in fondo, nell'ordine in cui sono state scritte */
+      const na = sa === undefined || sa === null, nb = sb === undefined || sb === null;
+      if (na || nb) return na && nb ? p.activities.indexOf(a) - p.activities.indexOf(b) : na ? 1 : -1;
+      if (sa !== sb) return sa - sb;
       return a.code < b.code ? -1 : 1;
     };
     const g = (tr && S.ui.trace.sortLevel) ? 'none' : (fc.group || 'wbs');
@@ -67,7 +70,7 @@
       const keyOf = (a) => {
         const r = ctx.s.acts[a.id] || {};
         if (g === 'path') return r.crit ? 'Percorso critico ' + r.path : r.sub ? 'Sub-critiche' : 'Non critiche';
-        if (g === 'driverType') return r.driverType || 'Non schedulata';
+        if (g === 'driverType') return VH.driverLabel(r.driverType) || 'Non schedulata';
         if (g === 'status') return VH.status(a);
         if (g.startsWith('code_')) { const t = (S.db.codeTypes || []).find((x) => x.id === g.slice(5)); const v = (a.codes || {})[g.slice(5)]; const d = t && t.values.find((x) => x.code === v); return v ? v + (d ? ' ' + d.desc : '') : '(nessun valore)'; }
         return '';
@@ -110,7 +113,7 @@
     if (f.suffix && s) s += f.suffix(ctx, a);
     const cls = [f.num ? 'n' : '', f.mono ? 'mono' : '', f.cls ? f.cls(v) : ''].join(' ').trim();
     const tip = f.tip ? f.tip(ctx, a) : '';
-    if (k === 'code') { const r = ctx.s.acts[a.id] || {}; const col = r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : null; const wn = (ctx.s.log || []).filter((l) => l.actId === a.id && (l.lvl === 'warn' || l.lvl === 'err')); return '<td class="' + cls + '">' + (col ? '<i class="pdot" style="background:' + col + '"></i>' : '<i class="pdot"></i>') + esc(s) + (wn.length ? '<button type="button" class="rwarn' + (wn.some((l) => l.lvl === 'err') ? ' err' : '') + '" data-a="rowWarn" data-id="' + esc(a.id) + '" aria-label="' + wn.length + ' avvisi del calcolo" title="' + esc(wn.map((l) => l.text).join('\n')) + '">!</button>' : '') + '</td>'; }
+    if (k === 'code') { const r = ctx.s.acts[a.id] || {}; const col = r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : null; const wn = (ctx.s.log || []).filter((l) => l.actId === a.id && (l.lvl === 'warn' || l.lvl === 'err')); return '<td class="' + cls + '">' + (col ? '<i class="pdot" style="background:' + col + '"></i>' : '<i class="pdot"></i>') + esc(s) + (wn.length ? '<button type="button" class="rwarn' + (wn.some((l) => l.lvl === 'err') ? ' err' : '') + '" data-a="rowWarn" data-id="' + esc(a.id) + '" aria-label="' + wn.length + ' avvisi del calcolo" title="' + esc(wn.map((l) => M.Lex.retell(l.text)).join('\n')) + '">!</button>' : '') + '</td>'; }
     if (k === 'name') return '<td class="nm" title="' + esc(s) + '">' + esc(s) + '</td>';
     return '<td class="' + cls + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + esc(s) + (tip && s ? '<span class="tipdot" aria-hidden="true"></span>' : '') + '</td>';
   }
@@ -314,7 +317,7 @@
     const seg = view !== 'gantt' ? '' : '<div class="seg sm zseg" role="group" aria-label="Scala del tempo"><button type="button" class="btn sm" data-a="zoomStep" data-v="1" aria-label="Riduci la scala del tempo" title="Riduci"' + (zi === zs.length - 1 ? ' disabled' : '') + '>' + UI.ic('minus', 14) + '</button><button type="button" class="btn sm zlab" data-a="zoomMenu" aria-haspopup="menu" title="Scala del tempo" aria-label="Scala del tempo: ' + ZOOM[z].label + '">' + ZOOM[z].label + '</button><button type="button" class="btn sm" data-a="zoomStep" data-v="-1" aria-label="Ingrandisci la scala del tempo" title="Ingrandisci"' + (zi === 0 ? ' disabled' : '') + '>' + UI.ic('plus', 14) + '</button></div>';
     /* key: codice di M.Keys, la combinazione compare nel suggerimento e nel menu con i tre puntini */
     const b = (a, ic, t, ovf, extra, key) => { const k = key ? M.Keys.label(key) : ''; return '<button type="button" class="btn sm" data-a="' + a + '" data-ovf="' + ovf + '"' + (k ? ' data-kb="' + esc(k) + '"' : '') + ' title="' + esc(t) + (k ? ' (' + esc(k) + ')' : '') + '" aria-label="' + esc(t) + '"' + (extra || '') + '>' + UI.ic(ic, 16) + '<span class="bt">' + esc(t) + '</span></button>'; };
-    const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : '';
+    const changes = S.inPreview() ? UI.chip(U.cnt(S.preview.changes, 'modifica', 'modifiche') + ' in anteprima', 'warn') : '';
     return '<div class="ptool" role="toolbar" aria-label="Comandi del programma">' +
       (canEdit ? b('addAct', 'plus', 'Attività', 3, '', 'insert') + b('pasteOpen', 'paste', 'Incolla da Excel', 4) + (foc || cri ? '<span class="vr" aria-hidden="true"></span>' : '') : '') + foc + cri + changes +
       '<span class="sp"></span>' +
@@ -331,7 +334,20 @@
   /* il Gantt occupa l'altezza che resta nella finestra */
   const fitHeight = () => M.App.fit();
   /* larghezza della barra verticale della tabella (0 con le barre sovrapposte): il CSS la nasconde sotto il divisore e il Gantt */
-  function barWidth() { const gl = document.getElementById('gl'); if (gl) gl.parentNode.style.setProperty('--sbw', (gl.offsetWidth - gl.clientWidth) + 'px'); }
+  function barWidth() { const gl = document.getElementById('gl'); if (!gl) return; gl.parentNode.style.setProperty('--sbw', (gl.offsetWidth - gl.clientWidth) + 'px'); fixCols(gl); }
+  /* ID e Nome restano fermi scorrendo di lato, se accanto resta spazio per le altre colonne; altrimenti solo il primo, o nessuno */
+  function fixCols(gl) {
+    const th = [...gl.querySelectorAll('thead th')].slice(0, 2), ok = (k) => k === 'code' || k === 'name';
+    const w0 = th[0] && ok(th[0].getAttribute('data-k')) ? th[0].offsetWidth : 0, w1 = w0 && th[1] && ok(th[1].getAttribute('data-k')) ? th[1].offsetWidth : 0;
+    const n = !w0 || gl.scrollWidth <= gl.clientWidth ? 0 : w1 && w0 + w1 + 120 <= gl.clientWidth ? 2 : w0 + 120 <= gl.clientWidth ? 1 : 0;
+    gl.classList.toggle('fix1', n >= 1); gl.classList.toggle('fix2', n === 2);
+    gl.style.setProperty('--c0w', w0 + 'px'); gl.style.scrollPaddingLeft = (n === 2 ? w0 + w1 : n === 1 ? w0 : 0) + 'px';
+  }
+  /* scorre il Gantt in orizzontale fino alla barra, se non si vede */
+  function showBar(id) {
+    const gr = document.getElementById('gr'), b = M.Gesture && M.Gesture.barBox(id); if (!gr || !b) return;
+    if (b.x2 < gr.scrollLeft + 24 || b.x1 > gr.scrollLeft + gr.clientWidth - 40) gr.scrollLeft = Math.max(0, b.x1 - gr.clientWidth * 0.3);
+  }
   /* comandi che non entrano nella riga, un passo alla volta finché basta: sola icona, nome del Focus più corto, scala, pulsanti e Salva/Ripristina nel menu con i tre puntini */
   function toolOverflow() {
     const t = document.querySelector('.ptool'); if (!t) return;
@@ -356,6 +372,7 @@
   }
 
   M.Views.attivita = {
+    showBar,
     title: 'Attività e Gantt',
     render() {
       const cp = S.confirmed();
@@ -367,7 +384,7 @@
       const cks = cols();
       const fc = M.Focus.effective();
       const canEdit = S.can('schedule');
-      const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : '';
+      const changes = S.inPreview() ? UI.chip(U.cnt(S.preview.changes, 'modifica', 'modifiche') + ' in anteprima', 'warn') : '';
       const view = S.ui.view || 'gantt';
       let content;
       if (view === 'net') content = M.Views.reticolo.render(ctx, tr);
@@ -411,13 +428,14 @@
         let lock = false;
         gl.addEventListener('scroll', () => { if (lock) return; lock = true; gr.scrollTop = gl.scrollTop; lock = false; });
         gr.addEventListener('scroll', () => { if (lock) return; lock = true; gl.scrollTop = gr.scrollTop; lock = false; });
-        if (!M.Views.attivita._scrolled) {
+        if (!M.Views.attivita._scrolled || (M.Views.attivita._left && M.Views.attivita._left.id !== S.db.activeProject)) {
           M.Views.attivita._scrolled = true;
           const p = S.P(); const DD = U.dnOf(p.dataDate);
           const dd = gr.querySelector('.gtop .gdd'); if (dd) gr.scrollLeft = Math.max(0, Number(dd.getAttribute('x1')) - gr.clientWidth * 0.35);
           void DD;
-        }
-        if (M.Views.attivita._scrollToSel) { M.Views.attivita._scrollToSel = false; const t = M.Views.attivita._topTo; M.Views.attivita._topTo = null; if (t !== null && t !== undefined) { gl.scrollTop = t; gr.scrollTop = t; } }
+        } else if (M.Views.attivita._left && M.Views.attivita._left.id === S.db.activeProject) gr.scrollLeft = M.Views.attivita._left.x; /* la scala riprende da dove era */
+        gr.addEventListener('scroll', () => { M.Views.attivita._left = { id: S.db.activeProject, x: gr.scrollLeft }; });
+        if (M.Views.attivita._scrollToSel) { M.Views.attivita._scrollToSel = false; const t = M.Views.attivita._topTo; M.Views.attivita._topTo = null; if (t !== null && t !== undefined) { gl.scrollTop = t; gr.scrollTop = t; } const bid = S.ui.sel; requestAnimationFrame(() => showBar(bid)); }
         vScroll(gl);
         /* dopo il ripristino dello scorrimento della pagina le due metà tornano allineate */
         requestAnimationFrame(() => { if (gr.scrollTop !== gl.scrollTop) gr.scrollTop = gl.scrollTop; vUpdate(); });
@@ -468,7 +486,7 @@
         if (sel) w.rels.push({ id: U.uid('r'), pred: sel.id, succ: a.id, type: 'FS', lag: 0 });
         S.ui.sel = a.id; S.setPref('panels.detail.tab', 'generale', { render: false });
       });
-      UI.toast('Attività aggiunta' + (sel ? ' dopo ' + sel.code + ' (FS)' : '') + '. Completa i dati nel pannello dettagli.', 'ok');
+      UI.toast('Attività aggiunta' + (sel ? ' dopo ' + sel.code + ' (FS)' : '') + '.', 'ok', M.Panels.isOpen('detail') ? {} : { action: { label: 'Apri i dettagli', run: () => M.Panels.open('detail') } });
     },
     colsOpen() {
       const l = layout(); const cur = cols().filter((k) => k !== 'level'); const all = VH.fieldsAll();
@@ -617,7 +635,7 @@
     const el = document.getElementById('rp-prev'); if (!el) return;
     if (!o.find) { el.innerHTML = '<p class="help">Scrivi il testo da trovare.</p>'; return; }
     const good = rp.rows.filter((r) => r.ok).length;
-    el.innerHTML = '<p class="help">' + rp.rows.length + ' sostituzioni trovate' + (good < rp.rows.length ? ', ' + (rp.rows.length - good) + ' rifiutate' : '') + '.</p>' +
+    el.innerHTML = '<p class="help">' + U.cnt(rp.rows.length, 'sostituzione trovata', 'sostituzioni trovate') + (good < rp.rows.length ? ', ' + U.cnt(rp.rows.length - good, 'rifiutata', 'rifiutate') : '') + '.</p>' +
       UI.table(['', 'Attività', 'Campo', 'Prima', 'Dopo'], rp.rows.map((r, i) => '<tr' + (r.ok ? '' : ' class="muted"') + '><td><input type="checkbox" data-rp="' + i + '"' + (r.ok ? ' checked' : ' disabled') + ' aria-label="Sostituisci in ' + esc(r.code) + '"></td><td class="mono">' + esc(r.code) + '</td><td>' + esc(r.label) + '</td><td><s>' + esc(r.before) + '</s></td><td>' + esc(r.after) + (r.ok ? '' : '<br><span class="chip bad">' + esc(r.why) + '</span>') + '</td></tr>'), { empty: 'Nessuna corrispondenza', cls: 'compact' });
   }
   function rApply() {
@@ -664,7 +682,7 @@
   M.Keys.register({ id: 'replace', group: 'Generale', label: 'Trova e sostituisci', keys: ['Ctrl+h'], inField: true, when: () => !M.App.isPhone(), run: replaceOpen });
 
   /* ---------- barra dei Focus ---------- */
-  const GROUPS = () => [['wbs', 'WBS'], ['none', 'Nessuno'], ['path', 'Percorso critico'], ['driverType', 'Tipo di driver'], ['status', 'Stato']].concat((S.db.codeTypes || []).map((t) => ['code_' + t.id, 'Codice ' + t.name]));
+  const GROUPS = () => [['wbs', M.L('wbs')], ['none', 'Nessuno'], ['path', 'Percorso critico'], ['driverType', 'Tipo di driver'], ['status', 'Stato']].concat((S.db.codeTypes || []).map((t) => ['code_' + t.id, 'Codice ' + t.name]));
   const SPECIALS = (p) => [['', 'Nessuno']].concat(FILTERS.filter(([k]) => k !== 'all')).concat([['la14', 'Look-ahead 2 settimane'], ['la28', 'Look-ahead 4 settimane'], ['warnings', 'Con avvisi del log'], ['mine', 'Modificate da me'], ['moved', 'Spostate dall\'anteprima']])
     .concat(((p.sched || {}).paths || []).map((x) => ['path:' + x.n, 'Percorso critico ' + x.n])).concat((p.drawings || []).map((d) => ['dw:' + d.id, 'Tavola ' + d.code]));
   /* elenco dei Focus (contenuto del selettore "Focus"): un pulsante e un menu per ognuno, riordino trascinando, Salva focus */
@@ -684,7 +702,7 @@
     UI.popover(el, '<b class="pt">Visualizza</b>' + tg('baseline', M.L('baseline')) + tg('links', 'Legami') + tg('progLine', 'Linea di avanzamento') + tg('nonWork', 'Giorni non lavorativi') +
       '<label class="fld">Scala del tempo<select class="inp sm" data-c="zoomSel">' + Object.entries(ZOOM).map(([k, v]) => '<option value="' + k + '"' + (fc.zoom === k ? ' selected' : '') + '>' + v.label + '</option>').join('') + '</select></label>' +
       '<label class="fld">Raggruppa<select class="inp sm" data-c="groupSel">' + GROUPS().map(([k, v]) => '<option value="' + k + '"' + (fc.group === k ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label>' +
-      '<button type="button" class="menuit" data-a="colsOpen">Colonne...</button>' + (S.can('schedule') ? '<button type="button" class="menuit' + (S.pref('quickLink') !== false ? ' on' : '') + '" role="menuitemcheckbox" aria-checked="' + (S.pref('quickLink') !== false) + '" data-a="quickLinkTgl" title="Riga rapida: la nuova attività si lega fine-inizio all\'ultima del gruppo">Lega le nuove attività alla precedente' + (S.pref('quickLink') !== false ? UI.ic('check', 15) : '') + '</button>' : '') + '<p class="help">Le scelte cambiano il Focus attivo: Salva le rende stabili.</p>');
+      '<button type="button" class="menuit" data-a="colsOpen">Colonne...</button>' + '<button type="button" class="menuit' + (M.Panels.isOpen('detail') ? ' on' : '') + '" role="menuitemcheckbox" aria-checked="' + M.Panels.isOpen('detail') + '" data-a="detailTgl">Pannello Dettagli <small>' + esc(M.Keys.label('toggleDetail')) + '</small></button>' + (S.can('schedule') ? '<button type="button" class="menuit' + (S.pref('quickLink') !== false ? ' on' : '') + '" role="menuitemcheckbox" aria-checked="' + (S.pref('quickLink') !== false) + '" data-a="quickLinkTgl" title="Riga rapida: la nuova attività si lega fine-inizio all\'ultima del gruppo">Lega le nuove attività alla precedente' + (S.pref('quickLink') !== false ? UI.ic('check', 15) : '') + '</button>' : '') + '<p class="help">Le scelte cambiano il Focus attivo: Salva le rende stabili.</p>');
   }
   function focusMenu(el) {
     const f = M.Focus.get(el.getAttribute('data-id')); if (!f) return;
@@ -789,6 +807,7 @@
     progLegend() { const b = document.querySelector('.ptool [data-a="progMore"]'); const f = M.Views.attivita._legend; if (b && f) UI.popover(b, '<b class="pt">Legenda</b>' + f()); },
     quickLinkTgl() { S.setPref('quickLink', S.pref('quickLink') === false, { render: false }); UI.closePop(); UI.toast(S.pref('quickLink') !== false ? 'Le nuove attività della riga rapida si legano alla precedente.' : 'Le nuove attività della riga rapida non si legano.', 'info'); },
     focusMenu(el) { if (UI.popOpenFor(el)) { UI.closePop(); return; } focusMenu(el); },
+    detailTgl() { UI.closePop(); if (!S.ui.sel) { UI.toast('Seleziona un\'attività.', 'info'); return; } M.Panels.toggle('detail'); },
     viewMenu(el) { if (UI.popOpenFor(el)) { UI.closePop(); return; } viewMenu(el); },
     viewOpt(el) { const k = el.getAttribute('data-k'); const g = M.Focus.effective().gantt || {}; M.Focus.setDraft({ gantt: { [k]: !g[k] } }); },
     focusRevert() { M.Focus.clearDraft(); },
@@ -1270,6 +1289,10 @@
   });
   const onCell = () => { const r = M.App.route(); return r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net' && !!S.ui.cell && !editing && !!document.querySelector('#gl td[data-on]'); };
   const onEdit = () => !!editing;
+  /* Tab su una cella selezionata: cella accanto; dal primo e dall'ultimo bordo si esce dalla tabella */
+  const onTabCell = (d) => { if (!onCell()) return false; const f = document.activeElement; if (f && f !== document.body && !f.closest('#gl')) return false; const j = cols().indexOf(S.ui.cell.col); return j >= 0 && j + d >= 0 && j + d < cols().length; };
+  M.Keys.register({ id: 'cellTab', group: 'Tabella', label: 'Cella a destra', keys: ['Tab'], hidden: true, when: () => onTabCell(1), run: () => cellMove(0, 1) });
+  M.Keys.register({ id: 'cellTabBack', group: 'Tabella', label: 'Cella a sinistra', keys: ['Maiusc+Tab'], hidden: true, when: () => onTabCell(-1), run: () => cellMove(0, -1) });
   M.Keys.register({ id: 'editCell', group: 'Tabella', label: 'Modifica la cella', keys: ['F2'], when: onCell, run: () => cellEdit() });
   M.Keys.register({ id: 'cellOk', group: 'Tabella', label: 'Conferma la cella e scendi', keys: ['Enter'], first: true, inField: true, when: onEdit, run: () => cellOk(1, 0) });
   M.Keys.register({ id: 'cellOkUp', group: 'Tabella', label: 'Conferma la cella e sali', keys: ['Maiusc+Enter'], first: true, inField: true, when: onEdit, run: () => cellOk(-1, 0) });
@@ -1281,6 +1304,8 @@
   /* riga rapida (solo per il disegno: buildRows resta com'è): nel gruppo dell'attività selezionata, in quello aperto con il pulsante + e sempre in fondo all'ultimo gruppo */
   let quickOpen = null, quickKeep = [];
   const quickOn = (tr) => !tr && S.can('schedule') && (M.Focus.effective().group || 'wbs') === 'wbs' && !M.App.isPhone();
+  /* attività a cui si lega quella nuova: l'ultima del gruppo, mai una milestone di fine (Fine lavori) */
+  function quickPred(out, i, last, wid) { for (let j = last; j > i; j--) { const a = out[j].a; if (a && a.wbsId === wid && a.type !== 'finish') return a.id; } return null; }
   function withQuick(rows, tr) {
     if (!quickOn(tr)) return rows;
     const out = rows.slice();
@@ -1296,7 +1321,7 @@
       if (last < 0 && hasSub && quickOpen !== wid) continue; /* nodo che contiene solo altri nodi */
       const si = ultimo || want.has(wid); ultimo = false;
       if (!si) continue;
-      out.splice(last >= 0 ? last + 1 : i + 1, 0, { q: true, wbsId: wid, lvl: g.lvl + 1, after: last >= 0 ? out[last].a.id : null, label: g.label });
+      out.splice(last >= 0 ? last + 1 : i + 1, 0, { q: true, wbsId: wid, lvl: g.lvl + 1, after: quickPred(out, i, last, wid), label: g.label });
     }
     return out;
   }
@@ -1599,7 +1624,7 @@
     const dur = CPM.isMile(a) ? '' : '<dt>' + esc(M.L('od')) + '</dt><dd>' + U.int(a.type === 'loe' ? r.odCalc || 0 : a.od || 0) + ' g</dd>' + (a.as && !a.af ? '<dt>' + esc(M.L('rd')) + '</dt><dd>' + U.int(a.rd !== undefined ? a.rd : a.od) + ' g</dd>' : '');
     return '<b>' + esc(a.code) + ' ' + esc(a.name) + '</b><dl><dt>Date</dt><dd>' + U.fd(d.start) + (d.sA ? ' A' : '') + ' - ' + U.fd(d.finish) + (d.fA ? ' A' : '') + '</dd>' + dur +
       '<dt>' + esc(M.L('tf', 'esteso')) + '</dt><dd' + (r.tf < 0 ? ' class="neg"' : '') + '>' + (r.tf === null || r.tf === undefined ? '-' : U.int(r.tf) + ' g') + '</dd>' +
-      (b.start !== undefined || b.finish !== undefined ? '<dt>' + esc(M.L('baseline')) + '</dt><dd>' + U.fd(b.start) + ' - ' + U.fd(b.finish) + (vs !== null || vf !== null ? ' <small>(inizio ' + (vs === null ? '-' : U.signed(vs)) + ', fine ' + (vf === null ? '-' : U.signed(vf)) + ' g)</small>' : '') + '</dd>' : '') + '</dl>' + (r.why ? '<p>' + esc(r.why) + '</p>' : '');
+      (b.start !== undefined || b.finish !== undefined ? '<dt>' + esc(M.L('baseline')) + '</dt><dd>' + U.fd(b.start) + ' - ' + U.fd(b.finish) + (vs !== null || vf !== null ? ' <small>(inizio ' + (vs === null ? '-' : U.vsBase(vs)) + '; fine ' + (vf === null ? '-' : U.vsBase(vf)) + ')</small>' : '') + '</dd>' : '') + '</dl>' + (r.why ? '<p>' + esc(M.Lex.retell(r.why)) + '</p>' : '');
   }
   document.addEventListener('pointermove', (ev) => {
     if (ev.pointerType === 'touch' || (M.Gesture && M.Gesture.active()) || ev.buttons) { if (cardId) cardHide(); return; }

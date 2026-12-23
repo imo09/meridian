@@ -16,7 +16,8 @@ const OUT = path.join(__dirname, 'out', 'scenari');
   fs.mkdirSync(OUT, { recursive: true });
   const srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: ROOT, stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 900));
-  const browser = await chromium.launch();
+  /* lingua italiana anche per i campi del browser: le date si scrivono gg/mm/aaaa */
+  const browser = await chromium.launch({ args: ['--lang=it-IT'], env: Object.assign({}, process.env, { LANGUAGE: 'it', LANG: 'it_IT.UTF-8' }) });
   const dir = path.join(__dirname, 'scenari');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js') && f.includes(filtro)).sort();
   const tutti = [];
@@ -35,7 +36,7 @@ const OUT = path.join(__dirname, 'out', 'scenari');
       /* nuova finestra con i dati del browser vuoti; opzioni: viewport, expert, welcome (lascia il benvenuto del primo avvio), progetti (id di collaudo da caricare) */
       async apri(o) {
         o = o || {};
-        const ctx = await browser.newContext({ viewport: o.viewport || { width: 1600, height: 1000 }, acceptDownloads: true, hasTouch: !!o.touch });
+        const ctx = await browser.newContext({ viewport: o.viewport || { width: 1600, height: 1000 }, acceptDownloads: true, hasTouch: !!o.touch, locale: 'it-IT' });
         await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ORIGIN });
         const page = await ctx.newPage();
         page.setDefaultTimeout(10000);

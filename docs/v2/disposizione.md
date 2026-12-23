@@ -2,7 +2,7 @@
 
 Esito di `node tools/disposizione.js`: misure dei comandi in 44 pagine a quattro formati (stretto 1.280 x 800, computer 1.366 x 768, grande 1.920 x 1.080, tocco 1.024 x 768), ognuno con i due lessici (Project management e Costruzioni). Regole in [revisione.md](revisione.md), sezione 5.
 
-Eseguito il 22/12/2026. **Difetti: 0.**
+Eseguito il 23/12/2026. **Difetti: 0.**
 
 | Controllo | Cosa conta | stretto | computer | grande | tocco |
 |---|---|---|---|---|---|

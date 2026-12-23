@@ -78,11 +78,11 @@
     const r = M.App.route(); const bits = ['<b class="mono">' + esc(p.code) + '</b>'];
     if (r.mod === 'programma' && r.sub !== 'schedulazione' && S.ui.view !== 'net' && M.Views.attivita.rows) {
       const n = M.Views.attivita.rows.filter((x) => x.a).length; const tot = p.activities.filter((a) => a.type !== 'wbs').length;
-      bits.push(n === tot ? U.int(n) + ' righe' : U.int(n) + ' di ' + U.int(tot) + ' righe');
+      bits.push(n === tot ? U.cnt(n, 'riga', 'righe') : U.int(n) + ' di ' + U.int(tot) + ' righe');
       bits.push('Focus ' + esc(M.Focus.effective().name));
     } else {
       const tb = document.querySelector('#main table[data-grid], #main table.tb');
-      if (tb && tb.tBodies[0]) { const n = [...tb.tBodies[0].rows].filter((x) => !x.querySelector('td.empty')).length; bits.push(U.int(n) + ' righe'); }
+      if (tb && tb.tBodies[0]) { const n = [...tb.tBodies[0].rows].filter((x) => !x.querySelector('td.empty')).length; bits.push(U.cnt(n, 'riga', 'righe')); }
     }
     bits.push(S.S().recalcMode === 'preview' ? 'Ricalcolo in anteprima' : 'Ricalcolo manuale');
     return bits.map((b) => '<span>' + b + '</span>').join('');

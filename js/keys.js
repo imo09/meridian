@@ -106,6 +106,7 @@
     const b = Keys.bindings();
     const c = Keys.combo(ev);
     if (!c) return;
+    if (M.Fields && M.Fields.lost && !inField && ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey) return;
     if (typer && !inField && !inModal && ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && typer(ev)) { ev.preventDefault(); return; }
     /* first: tasti di un componente aperto sopra la pagina (menu, ricerca), che vincono sugli altri */
     const cand = actions.filter((x) => b[x.id].includes(c) && (!inField || x.inField) && (!inModal || x.inModal) && x.when());

@@ -880,7 +880,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <p><strong>Cosa succede</strong>: il Focus si salva con le sue regole e si applica subito. Per un cambio al volo, senza editor, il raggruppamento si sceglie anche in <strong>Visualizza</strong>, riga <strong>Raggruppa</strong>. Trascinando una o più righe su un'intestazione di gruppo si cambia la loro <span data-term="wbs"></span> o il valore del codice del raggruppamento.</p>
 
 <h3 id="g-programma-attivita"><span class="n">4.5</span>Attività: tipo, durata e vincoli</h3>
-<p>Le proprietà di un'attività stanno nel pannello <strong>Dettagli</strong>, con le schede <strong>Stato</strong>, <strong>Generale</strong>, <strong>Legami</strong>, <strong>Costi e ricavi</strong> e <strong>Note e tavole</strong> (con il pannello agganciato in basso Stato, Legami e Costi stanno affiancati). Il pannello si apre con il doppio clic sulla riga o sulla barra, con <kbd>Ctrl+J</kbd> o con <kbd>Maiusc+F2</kbd>.</p>
+<p>Le proprietà di un'attività stanno nel pannello <strong>Dettagli</strong>, con le schede <strong>Stato</strong>, <strong>Generale</strong>, <strong>Legami</strong>, <strong>Costi e ricavi</strong> e <strong>Note e tavole</strong> (con il pannello agganciato in basso Stato, Legami e Costi stanno affiancati). All'inizio il pannello è chiuso: si apre con <kbd>Maiusc+F2</kbd>, con il doppio clic sulla barra, con <strong>Visualizza › Pannello Dettagli</strong> o con il clic destro, <strong>Informazioni attività</strong>, e resta aperto finché non lo chiudi. Il doppio clic su una cella della tabella modifica la cella.</p>
 
 <h4 id="g-programma-attivita-tipo">Scegliere il tipo di attività e di durata</h4>
 <p><strong>Prima di cominciare</strong>: tipo di durata e tipo di percentuale si vedono solo con il <strong>Livello</strong> <strong>Esperto</strong>, in <span class="path">Impostazioni › Interfaccia</span>.</p>
@@ -1229,7 +1229,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <h4 id="g-avanzamento-inserimento-step">Aggiornare l'avanzamento con gli step</h4>
 <p><strong>Prima di cominciare</strong>: l'attività ha degli step; nella colonna <span data-term="physPct"></span> la percentuale compare con la scritta "calc." (nel progetto dimostrativo A1020 Fondazioni, 70,00%).</p>
 <ol class="steps">
-  <li><div>Apri <span class="path">Programma › Gantt</span> e fai doppio clic sul nome dell'attività: si apre il pannello dei dettagli sulla scheda <strong>Stato</strong>.</div></li>
+  <li><div>Apri <span class="path">Programma › Gantt</span>, seleziona l'attività e premi <kbd>Maiusc+F2</kbd> (oppure fai doppio clic sulla barra): si apre il pannello <strong>Dettagli</strong>; scegli la scheda <strong>Stato</strong>.</div></li>
   <li><div>Scorri fino alla sezione <strong>Step</strong>.</div></li>
   <li><div>Nella colonna <strong>% completato</strong> scrivi l'avanzamento di ogni step, per esempio 100 su Casserature.</div></li>
 </ol>
@@ -1527,7 +1527,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <div class="box warn"><span class="lab">Attenzione</span><p>La colonna <strong>A finire</strong> è consuntivo più rimanente a budget; il riquadro <strong><span data-term="eac" data-forma="esteso"></span></strong> usa invece il metodo scelto in Amministrazione, quindi i due totali possono differire.</p></div>
 
 <h3 id="g-costi-ricavi"><span class="n">7.2</span>Ricavi e produzione</h3>
-<p>I ricavi sono righe di ricavo sulle attività, legate alle voci dell'elenco prezzi (vedi <a href="#g-struttura-prezzi">3.9</a>). L'importo di una riga è quantità contrattuale per prezzo; il prodotto è quantità eseguita per prezzo oppure, se la quantità eseguita è vuota, importo per <span data-term="physPct" data-min></span>. Senza righe di ricavo meridian stima i ricavi dal valore contrattuale più le varianti approvate e il prodotto come ricavi per <a href="#g-gl-ev"><span data-term="ev" data-min></span></a> / <a href="#g-gl-bac"><span data-term="bac" data-min></span></a> (scritto "stimata").</p>
+<p>I ricavi sono righe di ricavo sulle attività, legate alle voci dell'elenco prezzi (vedi <a href="#g-struttura-prezzi">3.9</a>). L'importo di una riga è quantità contrattuale per prezzo; il prodotto è quantità eseguita per prezzo oppure, se la quantità eseguita è vuota, importo per <span data-term="physPct" data-min></span>. Senza righe di ricavo meridian stima i ricavi dal valore contrattuale più le varianti approvate e il prodotto come ricavi per <a href="#g-gl-ev"><span data-term="ev" data-min></span></a> / <a href="#g-gl-bac"><span data-term="bac" data-min></span></a> (scritto "stimata"). Con righe per una parte del contratto, il resto è stimato allo stesso modo.</p>
 
 <h4 id="g-costi-ricavi-aggiungere">Aggiungere righe di ricavo a un'attività</h4>
 <p><strong>Prima di cominciare</strong>: l'elenco prezzi ha almeno una voce, altrimenti il pulsante <strong>Riga di ricavo</strong> è spento.</p>
@@ -1538,8 +1538,8 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Scrivi la <strong>Quantità contrattuale</strong>: <strong>Importo</strong> si calcola (1.200,00 m³ a 180,00 € danno 216.000,00 €).</div></li>
   <li><div>Lascia vuota <strong>Q.tà eseguita</strong> e il prodotto si calcola con il valore di <span data-term="physPct" data-min></span> dell'attività (A1020 al 70,00%: <strong>Prodotto</strong> 151.200,00 con la nota "da % fisica"), oppure scrivi la quantità misurata (500,00 m³ danno 90.000,00).</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: la voce dell'elenco prezzi somma quantità e importi delle righe che la usano. Il riquadro <strong><span data-term="revTotal" data-forma="esteso"></span></strong> diventa la somma delle righe più le varianti approvate e non usa più il valore contrattuale. Le date non cambiano.</p>
-<div class="box warn"><span class="lab">Attenzione</span><p>Appena c'è una riga di ricavo, i ricavi vengono solo dalle righe: inserisci il computo completo. Se la somma delle righe differisce dal valore contrattuale di oltre lo 0,50%, la Sintesi e la pagina Ricavi e SIL mostrano un avviso con la differenza.</p></div>
+<p><strong>Cosa succede</strong>: la voce dell'elenco prezzi somma quantità e importi delle righe che la usano. Il riquadro <strong><span data-term="revTotal" data-forma="esteso"></span></strong> resta il valore contrattuale più le varianti approvate: la parte che non ha ancora righe si legge come <strong>Da ripartire</strong> e il suo prodotto è stimato. Le date non cambiano.</p>
+<div class="box warn"><span class="lab">Attenzione</span><p>Puoi inserire il computo un po' alla volta: <strong>Da ripartire</strong> scende a ogni riga. Se la somma delle righe supera il valore contrattuale di oltre lo 0,50%, valgono le righe e la Sintesi e la pagina Ricavi e SIL mostrano un avviso con la differenza.</p></div>
 <div class="box tip"><span class="lab">Buona pratica</span><p>La <strong>Q.tà eseguita</strong> si può scrivere anche con il solo permesso sull'avanzamento: in <span class="path">Avanzamento › Inserimento e approvazioni</span> il collegamento <strong>Quantità eseguite</strong> accanto all'attività apre direttamente la scheda. Per molte righe usa <strong>Incolla righe da Excel</strong> (colonne ID attività, Voce (codice), Quantità contrattuale, Quantità eseguita).</p></div>
 
 <h4 id="g-costi-ricavi-sil">Controllare la produzione e il SIL per periodo</h4>
@@ -1584,7 +1584,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
   <li><div>Apri <span class="path">Struttura › <span data-term="project"></span> e <span data-term="wbs"></span></span>.</div></li>
   <li><div>Nel campo <strong>Valore contrattuale</strong> scrivi l'importo in euro (nel dimostrativo 5.300.000,00) e premi <kbd>Tab</kbd>.</div></li>
 </ol>
-<p><strong>Cosa succede</strong>: il riquadro <strong>Valore contrattuale iniziale</strong> di Contratto e varianti prende l'importo. Se nessuna attività ha righe di ricavo, anche il riquadro <strong><span data-term="revTotal" data-forma="esteso"></span></strong> della Sintesi parte da questo valore.</p>
+<p><strong>Cosa succede</strong>: il riquadro <strong>Valore contrattuale iniziale</strong> di Contratto e varianti prende l'importo. Anche il riquadro <strong><span data-term="revTotal" data-forma="esteso"></span></strong> della Sintesi parte da questo valore, finché le righe di ricavo non lo superano.</p>
 
 <h4 id="g-costi-contratto-variante">Registrare una variante o un extra</h4>
 <p><strong>Prima di cominciare</strong>: serve un ruolo che può modificare i costi.</p>
@@ -2764,7 +2764,7 @@ ul.check li::before{content:""; position:absolute; left:2px; top:6px; width:14px
 <p>Tipo di attività che copre il proprio nodo della <a href="#g-gl-wbs"><span data-term="wbs" data-min></span></a> dalla prima all'ultima data delle attività che contiene. Non è mai critica.</p>
 <p class="gl-dove">Dove si vede in meridian: <a href="#g-programma-attivita">Programma › Gantt, pannello dettagli</a>.</p>
 <h3 id="g-gl-revenue"><span data-term="revenue" data-base="pm"></span><span class="gl-alt"> - <span data-term="revenue" data-base="cos" data-forma="esteso"></span></span></h3>
-<p>Importi dovuti dal committente. Si calcolano dalle righe di ricavo sull'elenco prezzi; se mancano, meridian li stima dal valore contrattuale.</p>
+<p>Importi dovuti dal committente. Si calcolano dalle righe di ricavo sull'elenco prezzi; la parte del contratto senza righe è stimata.</p>
 <p><strong>Esempio</strong>: Edificio A non ha righe di ricavo: i ricavi sono stimati.</p>
 <p class="gl-dove">Dove si vede in meridian: <a href="#g-costi-ricavi">Costi e ricavi › Ricavi e SIL</a>.</p>
 <h3 id="g-gl-revTotal"><span data-term="revTotal" data-base="pm"></span><span class="gl-alt"> - <span data-term="revTotal" data-base="cos" data-forma="esteso"></span></span></h3>

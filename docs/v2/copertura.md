@@ -125,3 +125,29 @@ Aggiornato al 22/12/2026.
 | REV-16 | `tools/collaudo.js#node tools/disposizione.js --obbligatorio`; `tools/collaudo.js#node tools/clic.js --obbligatorio` |
 | REV-17 | `tools/disposizione.js#['testi', 'segnaposto, valori, voci scelte nei menu e scritte`; `tools/collaudo.js#node tools/disposizione.js --obbligatorio` |
 | REV-18 | `tools/regole.js#RE_ARTICOLI`; `tools/disposizione.js#const LESSICI = `; `tools/collaudo.js#node tools/disposizione.js --obbligatorio` |
+| COR-01 | `tools/scenari/06-tastiera.js#Inserimento: 15/11/2026 scritta con la tastiera`; `tools/scenari/06-tastiera.js#data scritta a metà` |
+| COR-02 | `tools/scenari/06-tastiera.js#dopo Invio il cursore resta sulla data`; `tools/scenari/06-tastiera.js#Tab va alla cella a destra` |
+| COR-03 | `tools/scenari/06-tastiera.js#senza ripresa un avviso la chiede` |
+| COR-04 | `tools/scenari/07-gantt.js#Invio dalla ricerca: la barra è in vista`; `tools/scenari/07-gantt.js#la scala del tempo resta dove era` |
+| COR-05 | `tools/scenari/07-gantt.js#il menu sta nello schermo`; `tools/scenari/07-gantt.js#voce si raggiunge con la rotella` |
+| COR-06 | `tools/scenari/07-gantt.js#il riquadro Visualizza si chiude` |
+| COR-07 | `tools/scenari/07-gantt.js#le attività nuove restano in fondo al gruppo`; `tools/scenari/07-gantt.js#dopo una fine lavori la riga rapida non lega` |
+| COR-08 | `tools/scenari/07-gantt.js#ID e Nome fermi scorrendo di lato` |
+| COR-09 | `tools/scenari/07-gantt.js#la freccia Avanti si vede quando serve` |
+| COR-10 | `tools/scenari/07-gantt.js#avviso mostra i legami nascosti` |
+| COR-11 | `tools/scenari/08-pagine.js#una pagina nuova si apre dall`; `tools/scenari/08-pagine.js#Indietro riprende il punto` |
+| COR-12 | `tools/scenari/08-pagine.js#al massimo tre avvisi, senza doppioni`; `tools/scenari/08-pagine.js#un Annulla superato sparisce`; `tools/scenari/08-pagine.js#con una finestra aperta un solo avviso` |
+| COR-13 | `tools/scenari/08-pagine.js#un\'attività non apre i Dettagli`; `tools/scenari/08-pagine.js#aperti, restano aperti`; `tools/scenari/08-pagine.js#nei Dettagli nessuna scheda scorre di lato` |
+| COR-14 | `tools/scenari/08-pagine.js#: dentro lo schermo`; `tools/scenari/08-pagine.js#chiusa la finestra separata il pannello torna qui` |
+| COR-15 | `tools/scenari/08-pagine.js#tabelle intere a ` |
+| COR-16 | `tools/test/casi/15-prezzi.js#incolla prezzi: la voce con il prezzo errato entra senza prezzo` |
+| COR-17 | `tools/test/casi/16-ricavi.js#righe per una parte del contratto: il resto è da ripartire` |
+| COR-18 | `tools/scenari/09-grafici.js#grafico stampato con linea della data` |
+| COR-19 | `tools/scenari/09-grafici.js#testi dei grafici di almeno 10 px` |
+| COR-20 | `tools/scenari/09-grafici.js#costi per mese senza scritte sopra le barre` |
+| COR-21 | `tools/scenari/09-grafici.js#elementi applicati` |
+| COR-22 | `tools/scenari/10-testi.js#termini tradotti`; `tools/scenari/10-testi.js#Cash flow: frase corretta`; `tools/scenari/10-testi.js#tabelle intere anche con i termini lunghi` |
+| COR-23 | `tools/scenari/10-testi.js#singolare e plurale`; `tools/scenari/10-testi.js#spostamento di un nodo con il codice`; `tools/scenari/10-testi.js#messaggio di F9 senza` |
+| COR-24 | `tools/scenari/10-testi.js#parole degli scostamenti`; `tools/scenari/10-testi.js#Schedulazione: ritardo e più tardi scritti` |
+| COR-25 | `tools/scenari/10-testi.js#un passo già fatto non salta da solo`; `tools/scenari/10-testi.js#un passo già fatto si chiude continuando a lavorare` |
+| COR-26 | `tools/scenari/10-testi.js#eliminato l\'esempio: nodo, calendari e risorse come prima` |

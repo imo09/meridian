@@ -33,7 +33,7 @@ for (const f of elenco(ROOT)) {
     if (R.minuscole && !/\.(webmanifest|json|txt)$/.test(f) && /nautargo/.test(riga.replace(/<b>nautargo<\/b>|\*\*nautargo\*\*|nautargo\.com|'nautargo'|"nautargo"/g, ''))) segnala(f, n, 'nautargo in grassetto', riga);
     if (R.software && f !== 'js/exchange.js' && !f.startsWith('docs/') && /\bP6\b|Primavera|MS Project|Microsoft Project|\bOracle\b/.test(riga)) segnala(f, n, 'software', riga);
     if (R.colori && f.startsWith('js/') && f !== 'js/palettes.js' && f !== 'js/brand.js' && /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![0-9a-zA-Z])/.test(riga)) segnala(f, n, 'colori', riga);
-    if (R.tasti && f.startsWith('js/') && f !== 'js/keys.js' && /addEventListener\(\s*['"]key(down|up)/.test(riga)) segnala(f, n, 'tasti', riga);
+    if (R.tasti && f.startsWith('js/') && f !== 'js/keys.js' && f !== 'js/fields.js' && /addEventListener\(\s*['"]key(down|up)/.test(riga)) segnala(f, n, 'tasti', riga);
     if (R.articoli && f.startsWith('js/')) for (const m of riga.matchAll(RE_ARTICOLI)) segnala(f, n, 'articoli', riga.slice(Math.max(0, m.index - 40), m.index + 60));
   });
 }

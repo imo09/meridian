@@ -25,6 +25,11 @@
   U.keur = (x) => (x === null || x === undefined ? '' : U.num(x / 1000, 2) + ' k€');
   U.pct = (x) => (x === null || x === undefined ? '' : U.num(x, 2) + '%');
   U.signed = (x, d) => (x > 0 ? '+' : '') + U.num(x, d === undefined ? 0 : d);
+  /* scostamento in giorni con la parola accanto (D-45): rispetto al riferimento negativo = ritardo; rispetto al calcolo di prima positivo = più tardi */
+  U.vsBase = (v) => U.signed(v) + ' g' + (v < 0 ? ', ritardo' : v > 0 ? ', anticipo' : '');
+  U.vsPrev = (v) => U.signed(v) + ' g' + (v > 0 ? ', più tardi' : v < 0 ? ', prima' : '');
+  /* numero con la parola al singolare o al plurale */
+  U.cnt = (n, uno, tanti) => U.int(n) + ' ' + (Number(n) === 1 ? uno : tanti);
   /* legge un numero scritto all'italiana o all'inglese */
   U.parseNum = function (s) {
     if (typeof s === 'number') return s;
@@ -73,7 +78,7 @@
     if (typeof s === 'number') { if (s > 20000 && s < 80000) return Math.round(s - 25569); return null; }
     s = String(s).trim().replace(/\s+A$/, '');
     let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
-    if (m) return U.dnYmd(+m[1], +m[2] - 1, +m[3]);
+    if (m) return U.dnYmd(+m[1] < 100 ? +m[1] + 2000 : +m[1], +m[2] - 1, +m[3]);
     m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/.exec(s);
     if (m) { let y = +m[3]; if (y < 100) y += 2000; return U.dnYmd(y, +m[2] - 1, +m[1]); }
     if (/^\d+(\.\d+)?$/.test(s)) return U.parseDate(Number(s));

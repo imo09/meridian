@@ -2,6 +2,8 @@
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;
+  /* titoli predefiniti dei pacchetti con un termine del lessico; quelli scritti dalla persona restano come sono */
+  const titolo = (t) => (t === 'Costi per WBS' ? 'Costi per ' + M.Lex.low(M.L('wbs')) : t === 'Issue log' && M.L('issue') !== 'Issue' ? 'Registro ' + M.Lex.low(M.L('issue')) : t);
   const PAPERS = ['A4', 'A3', 'A2', 'A1', 'A0', 'Letter'];
   let job = null; /* generazione in corso: { signal } */
   const snaps = {}; /* blocchi della schermata catturati al momento di Ctrl+P (pagine senza elemento proprio) */
@@ -128,7 +130,7 @@
       const items = (o.items || s.items).map((it) => {
         const el = M.Printables.get(it.printable); if (!el) return null;
         const blocks = it.printable === 'schermata' && snaps[it.id] ? snaps[it.id] : M.Printables.blocks(it.printable, it.opts, ctx);
-        return { title: it.title || el.label, blocks, paper: it.paper || el.paper || tpl.paper, orient: it.orient || el.orient || tpl.orient };
+        return { title: titolo(it.title) || el.label, blocks, paper: it.paper || el.paper || tpl.paper, orient: it.orient || el.orient || tpl.orient };
       }).filter(Boolean);
       const pkg = o.pkgName || 'Stampa';
       const fctx = M.PrintTpl.context(p, { pacchetto: o.pkgName || '' });

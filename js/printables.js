@@ -123,12 +123,13 @@
     const p = ctx.p, rows = M.Costs.curves(p, ctx.s, ctx.bl, ctx.bls, S.db, ctx.ev);
     const ddi = rows.findIndex((r) => r.key === U.monthKey(U.dnOf(p.dataDate)));
     const kf = (v) => U.num(v / 1000, 0);
-    return M.UI.lineChart({ w: w || 1000, h: h || 380, mr: 150, labels: rows.map((r) => U.monthLabel(r.key, true)), yFmt: (v) => U.num(v / 1000, 0), series: [
-      { name: L('pv'), color: 'var(--c-4)', pts: rows.map((r, i) => [i, r.pv]), endFmt: (v) => L('pv') + ' ' + kf(v) },
+    const e = ctx.ev, mk = (k, v, c) => ({ x: ddi, y: v, color: c, label: L(k) + ' ' + kf(v) });
+    return M.UI.lineChart({ w: w || 1000, h: h || 320, mr: 150, labels: rows.map((r) => U.monthLabel(r.key, true)), yFmt: (v) => U.num(v / 1000, 0), series: [
+      { name: L('pv'), color: 'var(--c-4)', pts: rows.map((r, i) => [i, r.pv]), endFmt: (v) => kf(v) },
       { name: L('ev'), color: 'var(--c-2)', w: 3, pts: rows.map((r, i) => (r.ev !== undefined ? [i, r.ev] : null)), label: false },
       { name: L('ac'), color: 'var(--c-3)', w: 3, pts: rows.map((r, i) => (r.ac !== undefined ? [i, r.ac] : null)), label: false },
       { name: 'Stima a finire', color: 'var(--c-3)', dash: '4 4', pts: rows.map((r, i) => (r.fc !== undefined ? [i, r.fc] : null)), endFmt: (v) => L('eac') + ' ' + kf(v) }
-    ], vline: ddi, vlabel: L('dataDate'), aria: 'Curve cumulate' });
+    ], vline: ddi, vlabel: L('dataDate') + ' ' + U.fd(p.dataDate), marksCol: true, marks: ddi < 0 ? [] : [mk('pv', e.PV, 'var(--c-4)'), mk('ev', e.EV, 'var(--c-2)'), mk('ac', e.AC, 'var(--c-3)')], aria: 'Curve cumulate' });
   }
   const svgSize = (s) => { const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(s); return m ? [Number(m[1]), Number(m[2])] : [1000, 400]; };
   const chart = (s) => { const z = svgSize(s); return svgB(s, z[0], z[1]); };
@@ -146,7 +147,7 @@
       const act = M.Risk.active(p);
       return [title(p.code + ' - ' + (p.workName || p.name)),
         text(L('dataDate') + ' ' + U.fd(p.dataDate) + ', ' + low('baseline') + ' ' + (ctx.bl ? ctx.bl.code : 'da assegnare') + '.', { size: 9 }),
-        kpis([{ label: 'Fine prevista', value: U.fd(f), note: bf !== null ? 'rispetto a ' + low('baseline') + ' ' + U.signed(dv || 0) + ' g' : '' }, { label: L('spi'), value: U.num(e.SPI) }, { label: L('cpi'), value: U.num(e.CPI) }, { label: L('bac'), value: U.keur(e.BAC) }, { label: L('eac'), value: U.keur(e.EAC), note: L('vac') + ' ' + U.keur(e.VAC) }, { label: L('ev'), value: U.keur(e.EV), note: e.BAC ? U.pct((e.EV / e.BAC) * 100) + ' del ' + L('bac') : '' }, { label: L('contingency'), value: U.keur(M.Risk.reserve(p)), note: act.length + ' elementi accesi' }, { label: 'Attività', value: String(p.activities.filter((a) => a.type !== 'wbs').length) }]),
+        kpis([{ label: 'Fine prevista', value: U.fd(f), note: bf !== null ? U.vsBase(dv || 0) + ' su ' + low('baseline') : '' }, { label: L('spi'), value: U.num(e.SPI) }, { label: L('cpi'), value: U.num(e.CPI) }, { label: L('bac'), value: U.keur(e.BAC) }, { label: L('eac'), value: U.keur(e.EAC), note: L('vac') + ' ' + U.keur(e.VAC) }, { label: L('ev'), value: U.keur(e.EV), note: e.BAC ? U.pct((e.EV / e.BAC) * 100) + ' del ' + L('bac') : '' }, { label: L('contingency'), value: U.keur(M.Risk.reserve(p)), note: U.cnt(act.length, 'elemento acceso', 'elementi accesi') }, { label: 'Attività', value: String(p.activities.filter((a) => a.type !== 'wbs').length) }]),
         title(L('critPath') + ': catene principali'),
         table([col('Percorso', 0.8), col('Attività', 0.8, 'right'), col('Durata (g)', 0.9, 'right'), col('Inizio', 1), col('Fine', 1), col(L('tf') + ' (g)', 0.9, 'right'), col('Prima e ultima attività', 3)],
           paths.map((x) => ['P' + x.n, I(x.count), I(x.length), D(x.start), D(x.finish - 1), I(x.float), actCode(p, x.members[0]) + ' ... ' + actCode(p, x.members[x.members.length - 1])]), { title: 'Percorsi critici' }),
@@ -191,7 +192,7 @@
       const EVI = M.Info.EVI;
       const hist = (ctx.p.periodHistory || []).slice().sort((a, b) => (a.end < b.end ? -1 : 1));
       return [kpis(K.map((k) => ({ label: L(k.toLowerCase(), 'esteso') || k, value: fmt(k, e[k]) }))),
-        table([col('Indice', 1.4), col('Valore', 1, 'right'), col('Formula', 3), col('Lettura', 4)], K.map((k) => { const x = EVI[k] || {}; return [L(k.toLowerCase(), 'esteso') || k, fmt(k, e[k]), fill(x.f || ''), x.say ? x.say(e) : '']; }), { title: 'Indici' }),
+        table([col('Indice', 1.9), col('Valore', 0.8, 'right'), col('Formula', 3.4), col('Lettura', 3.9)], K.map((k) => { const x = EVI[k] || {}; return [L(k.toLowerCase(), 'esteso') || k, fmt(k, e[k]), fill(x.f || ''), x.say ? x.say(e) : '']; }), { title: 'Indici' }),
         title('Curve cumulate (k€)'), chart(evCurves(ctx)),
         title('Andamento per periodo'),
         table([col('Periodo', 1.2), col(L('pv'), 1, 'right'), col(L('ev'), 1, 'right'), col(L('ac'), 1, 'right'), col(L('spi'), 0.8, 'right'), col(L('cpi'), 0.8, 'right')],
@@ -217,7 +218,7 @@
       const cbs = (k) => { const c = (S.db.costAccounts || []).find((x) => x.id === k); return c ? c.code + ' ' + c.name : k; };
       const body = rows.map((r) => { const atc = r.act + r.rem; return [o.dim === 'cbs' ? cbs(r.label) : r.label, N(r.bud), N(r.ev), N(r.act), N(r.rem), N(atc), N(r.bud - atc), r.act ? N(r.ev / r.act) : '']; });
       body.push(['Totale', N(tot.bud), N(tot.ev), N(tot.act), N(tot.rem), N(tot.act + tot.rem), N(tot.bud - tot.act - tot.rem), tot.act ? N(tot.ev / tot.act) : '']);
-      return [kpis([{ label: L('revTotal'), value: U.keur(rv.total) }, { label: L('ac'), value: U.keur(ctx.ev.AC) }, { label: L('eac'), value: U.keur(ctx.ev.EAC) }, { label: 'Margine previsto', value: U.keur(rv.total - ctx.ev.EAC), note: rv.total ? U.pct(((rv.total - ctx.ev.EAC) / rv.total) * 100) : '' }]),
+      return [kpis([{ label: L('revTotal'), value: U.keur(rv.total), note: rv.open ? 'da ripartire ' + U.keur(rv.open) : '' }, { label: L('ac'), value: U.keur(ctx.ev.AC) }, { label: L('eac'), value: U.keur(ctx.ev.EAC) }, { label: 'Margine previsto', value: U.keur(rv.total - ctx.ev.EAC), note: rv.total ? U.pct(((rv.total - ctx.ev.EAC) / rv.total) * 100) : '' }]),
         table([col('Voce', 3), col(L('bac'), 1.1, 'right'), col(L('ev'), 1.1, 'right'), col(L('ac'), 1.1, 'right'), col(L('etc'), 1.1, 'right'), col(L('eac'), 1.1, 'right'), col('Differenza', 1.1, 'right'), col(L('cpi'), 0.7, 'right')], body, { title: 'Costi', groups: [body.length - 1] })];
     } });
 
@@ -227,7 +228,7 @@
       const c = C && C.cashRows ? C.cashRows(ctx) : { list: [] };
       const cur = M.Revenue.curve(ctx.p, ctx);
       const out = [];
-      if (C && C.cashChart && c.list.length) out.push(chart(C.cashChart(c.list)));
+      if (C && C.cashChart && c.list.length) out.push(chart(C.cashChart(c.list)), text('Per ogni mese la barra a sinistra sono le entrate, quella a destra le uscite; la linea è il saldo cumulato.', { size: 8 }));
       out.push(table([col('Periodo', 1.3), col('Uscite', 1, 'right'), col('Entrate', 1, 'right'), col('Saldo', 1, 'right'), col('Saldo cumulato', 1.1, 'right')], c.list.map((x) => [U.monthLabel(x.key, true), N(x.out), N(x.in), N(x.bal), N(x.cum)]), { title: 'Cash flow' }));
       out.push(title(L('prod') + ' per periodo'));
       out.push(table([col('Periodo', 1.3), col(L('prodPlan'), 1, 'right'), col(L('prod'), 1, 'right'), col('Cumulata programmata', 1.1, 'right'), col('Cumulata prodotta', 1.1, 'right')], cur.map((r) => [U.monthLabel(r.key, true), N(r.plan), r.prod === null || r.prod === undefined ? '' : N(r.prod), N(r.planCum), r.prodCum === null || r.prodCum === undefined ? '' : N(r.prodCum)]), { title: 'SIL' }));
@@ -240,11 +241,11 @@
       const d = C.resultData(ctx), p = ctx.p;
       const r = (l, a, b) => [l, a === null ? '-' : N(a), N(b), a === null ? '' : N(b - a)];
       const MF = p.mustFinish ? U.dnOf(p.mustFinish) : null, f = fin(ctx);
-      return [kpis([{ label: 'Risultato', value: U.keur(d.res1), note: d.rev1 ? U.pct((d.res1 / d.rev1) * 100) + ' dei ricavi' : '' }, { label: 'Risultato con opportunità e rischi', value: U.keur(d.fin1) }, { label: L('contingency'), value: U.keur(M.Risk.reserve(p)) }, { label: 'Fine prevista', value: U.fd(f), note: MF ? 'contrattuale ' + U.fd(MF) + ', ' + U.signed(wdays(ctx, MF, f) || 0) + ' g' : '' }]),
+      return [kpis([{ label: 'Risultato', value: U.keur(d.res1), note: d.rev1 ? U.pct((d.res1 / d.rev1) * 100) + ' dei ricavi' : '' }, { label: 'Risultato con opportunità e rischi', value: U.keur(d.fin1) }, { label: L('contingency'), value: U.keur(M.Risk.reserve(p)) }, { label: 'Fine prevista', value: U.fd(f), note: MF ? 'contrattuale ' + U.fd(MF) + ', ' + U.vsPrev(wdays(ctx, MF, f) || 0) : '' }]),
         table([col('', 2.6), col('Budget iniziale', 1, 'right'), col('Previsione attuale', 1, 'right'), col('Variazione', 1, 'right')],
           [r(L('revTotal'), d.rev0, d.rev1), r('Costi totali', d.cost0, d.cost1), r('Risultato', d.res0, d.res1), r('Opportunità accese', null, d.opp), r('Rischi accesi', null, -d.thr), r(L('issue') + ' (voci accese)', null, -d.iss), r('Risultato con opportunità e rischi', d.fin0, d.fin1)], { title: 'Prospetto', groups: [2, 6] }),
         title('Dal ricavo al risultato'), chart(C.waterfall(d)),
-        title('Curve cumulate (k€)'), chart(evCurves(ctx, 1000, 360))];
+        title('Curve cumulate (k€)'), chart(evCurves(ctx, 900, 320))];
     } });
 
   const irCols = (kind) => [col('ID', 0.6), col('Tipo', 0.9), col('Titolo', 3.2), col('Responsabile', 1.1), col('Stato', 0.8)].concat(kind === 'risk' ? [col('P x I', 0.6), col('Probabilità', 0.9, 'right')] : [col('Priorità', 0.7)]).concat([col('Giorni', 0.6, 'right'), col('Euro', 1, 'right'), col(L('expected'), 1, 'right'), col('Attività', 0.7), col(kind === 'risk' ? 'Risposta' : 'Azione', 1.8), col('Creato', 0.8)]);

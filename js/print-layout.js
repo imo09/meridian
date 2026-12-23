@@ -52,11 +52,14 @@
     newPage();
     /* altezza di un grafico non diviso, per non lasciare il suo titolo da solo in fondo alla pagina */
     const svgH = (b) => { if (!b || b.type !== 'svg' || b.split === 'x') return ROW * 3; const W0 = b.crop ? b.crop.x1 - b.crop.x0 : b.w; return Math.min(A.h - TITLE_H - SPACE, b.h * Math.min(1.2, A.w / W0)); };
+    /* tabella corta (fino a 12 righe): intera nella stessa pagina, con il suo titolo; più lunga: almeno 3 righe per parte */
+    const short = (b) => b && b.type === 'table' && b.rows.length && b.rows.length <= 12 && HEAD + b.rows.length * ROW + TITLE_H + SPACE <= A.h;
+    const nextH = (b) => (short(b) ? HEAD + b.rows.length * ROW : svgH(b));
     (blocks || []).forEach((b, bi) => {
       if (!b) return;
       if (page.items.length) y += SPACE;
       if (b.type === 'pagebreak') { if (page.items.length) newPage(); return; }
-      if (b.type === 'title') { ensure(TITLE_H + SPACE + svgH(blocks[bi + 1])); put(b, A.x, TITLE_H, A.w); return; }
+      if (b.type === 'title') { ensure(TITLE_H + SPACE + nextH(blocks[bi + 1])); put(b, A.x, TITLE_H, A.w); return; }
       if (b.type === 'text') {
         const sz = b.size || 9, lh = sz * 1.35; const lines = wrap(b.text, sz, A.w);
         let i = 0;
@@ -73,9 +76,11 @@
         if (!n) { ensure(HEAD + ROW); put(b, A.x, HEAD + ROW, A.w, { r0: 0, r1: 0, head: true, widths, empty: true }); return; }
         let r = 0, first = true;
         while (r < n) {
-          ensure(HEAD + ROW * Math.min(3, n - r));
+          ensure(first && short(b) ? HEAD + n * ROW : HEAD + ROW * Math.min(3, n - r));
           let k = Math.max(1, Math.floor((left() - (first || b.repeatHead !== false ? HEAD : 0)) / ROW));
           k = Math.min(k, n - r);
+          /* le ultime righe non vanno da sole nella pagina dopo */
+          if (n - r - k > 0 && n - r - k < 3 && k > 5) k -= 3 - (n - r - k);
           /* una riga di gruppo non resta sola in fondo alla pagina */
           while (k > 1 && r + k < n && grp.has(r + k - 1)) k--;
           const head = first || b.repeatHead !== false;

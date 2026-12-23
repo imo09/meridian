@@ -116,6 +116,21 @@
     respEnhance: { pm: ['Migliorare', 'Migliorare'], cos: ['Migliorare', 'Migliorare'] },
     respShare: { pm: ['Condividere', 'Condividere'], cos: ['Condividere', 'Condividere'] }
   };
+  /* forme usate dentro le frasi: seguono la base scelta, ma non sono voci del glossario né personalizzabili */
+  const FRASI = {
+    epsNode: { pm: ['Nodo EPS', 'Nodo EPS'], cos: ['Nodo delle commesse', 'Nodo delle commesse'] },
+    epsBranch: { pm: ['Ramo EPS', 'Ramo EPS'], cos: ['Ramo delle commesse', 'Ramo delle commesse'] },
+    epsTree: { pm: ['Albero EPS', 'Albero EPS'], cos: ['Albero delle commesse', 'Albero delle commesse'] },
+    obsNode: { pm: ['Nodo OBS', 'Nodo OBS'], cos: ['Nodo dell\'organigramma', 'Nodo dell\'organigramma'] },
+    obsBranch: { pm: ['Ramo OBS', 'Ramo OBS'], cos: ['Ramo dell\'organigramma', 'Ramo dell\'organigramma'] },
+    wbsNode: { pm: ['Nodo WBS', 'Nodo WBS'], cos: ['Nodo della struttura lavori', 'Nodo della struttura lavori'] },
+    blNew: { pm: ['Nuova baseline', 'Nuova baseline'], cos: ['Nuovo programma di riferimento', 'Nuovo programma di riferimento'] },
+    blShort: { pm: ['BL', 'Baseline'], cos: ['riferimento', 'Programma di riferimento'] },
+    float: { pm: ['Float', 'Float'], cos: ['Scorrimento', 'Scorrimento'] },
+    cutoffNext: { pm: ['Prossimo cut-off', 'Prossimo cut-off'], cos: ['Prossima chiusura del periodo', 'Prossima chiusura del periodo'] },
+    cutoffPrev: { pm: ['Rispetto al cut-off precedente', 'Rispetto al cut-off precedente'], cos: ['Rispetto alla chiusura precedente', 'Rispetto alla chiusura precedente'] },
+    cutoffAt: { pm: ['Il cut-off', 'Il cut-off'], cos: ['La chiusura del periodo', 'La chiusura del periodo'] }
+  };
   const BASES = [['pm', 'Project management'], ['cos', 'Costruzioni']];
 
   /* forma: 'breve' (predefinita) o 'esteso' (anche 'lungo') */
@@ -125,14 +140,14 @@
     const lx = (S && S.db && S.P && S.P() && S.P().lexicon) || { base: 'pm', custom: {} };
     const c = (lx.custom || {})[key];
     if (c !== undefined && c !== null && c !== '') return Array.isArray(c) ? (c[i] || c[0]) : String(c);
-    const t = TERMS[key];
+    const t = TERMS[key] || FRASI[key];
     if (!t) { console.warn('lessico: chiave sconosciuta', key); return '[' + key + ']'; }
     return (t[lx.base] || t.pm)[i];
   }
 
   /* termine di una base data (pm o cos), senza voci personalizzate e senza M.Store: lo usa anche la guida */
   function label(key, base, forma) {
-    const t = TERMS[key];
+    const t = TERMS[key] || FRASI[key];
     if (!t) return '[' + key + ']';
     return (t[base] || t.pm)[forma === 'esteso' || forma === 'lungo' ? 1 : 0];
   }
@@ -148,9 +163,15 @@
 
   /* minuscola iniziale per l'uso dentro una frase, salvo acronimi (SPI resta SPI) */
   function low(s) { s = String(s); return s.length > 1 && s[1] === s[1].toLowerCase() && s[1] !== s[1].toUpperCase() ? s[0].toLowerCase() + s.slice(1) : s; }
+  /* articoli davanti a "scorrimento": lo, dello, allo */
   /* testo con segnaposto: {chiave}, {chiave|esteso}, {~chiave} in minuscolo */
-  function fill(t) { return String(t).replace(/\{(~?)(\w+)(?:\|(\w+))?\}/g, (m, lo, k, f) => { const v = L(k, f); return lo ? low(v) : v; }); }
+  function fill(t) { return String(t).replace(/\{(~?)(\w+)(?:\|(\w+))?\}/g, (m, lo, k, f) => { const v = L(k, f); return lo ? low(v) : v; }).replace(/\b(il|del|al|dal|nel|sul) (?=scorrimento)/g, (m, a) => ({ il: 'lo ', del: 'dello ', al: 'allo ', dal: 'dallo ', nel: 'nello ', sul: 'sullo ' })[a]); }
 
-  M.Lex = { TERMS, BASES, label, set, low, fill };
+  /* messaggi salvati con il calcolo: i termini seguono il lessico di oggi, non quello di quando sono stati scritti */
+  function retell(t) {
+    return [['dataDate'], ['tf', 'esteso']].reduce((s, [k, f]) => BASES.reduce((x, [b]) => { const v = low(label(k, b, f)), n = low(L(k, f)); return v === n || n.includes(v) ? x : x.split(v).join(n); }, s), String(t || ''));
+  }
+
+  M.Lex = { TERMS, BASES, label, set, low, fill, retell };
   M.L = L;
 })(window.M = window.M || {});

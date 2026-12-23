@@ -289,6 +289,8 @@
     const sc = M.CPM.schedule(c, S.db, S.schedOpt());
     if (!sc.ok && (sc.log || []).some((l) => l.code === 'loop')) { M.UI.toast('Legame rifiutato: ' + code(from) + ' → ' + code(to) + ' crea un legame circolare.', 'warn'); return; }
     G.commit(addRel(from, to, type), 'Legame ' + type + ' ' + code(from) + ' → ' + code(to));
+    /* legami nascosti: senza avviso il gesto sembra non aver fatto nulla */
+    if (S.ui.view !== 'net' && !(M.Focus.effective().gantt || {}).links) M.UI.toast('Legame ' + type + ' ' + code(from) + ' → ' + code(to) + ' creato. Nel Gantt i legami sono nascosti.', 'ok', { action: { label: 'Mostra i legami', run: () => M.Focus.setDraft({ gantt: { links: true } }) } });
   }
   /* legame da comando (Lega a... del menu contestuale): stessi controlli del gesto */
   G.linkTo = function (from, to, type) {

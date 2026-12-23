@@ -409,7 +409,7 @@ abbr.term-h { text-decoration: none; cursor: help; }
 .kpis.sm .kpi .v { font-size: 22px; }
 /* riquadri a tre fasce di altezza fissa (Costi e ricavi): tutti alti uguali in ogni sottopagina */
 .kpis.k3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-.kpis.k3 .kpi { padding: var(--s3); display: grid; grid-template-rows: 32px auto 32px; gap: var(--s1); }
+.kpis.k3 .kpi { padding: var(--s3); display: grid; grid-template-rows: 32px auto minmax(32px, auto); gap: var(--s1); }
 .kpis.k3 .kpi .v { font-size: var(--t6); line-height: 1.2; margin: 0; white-space: nowrap; }
 .kpis.k3 .kpi p { font-size: var(--t1); line-height: 16px; }
 .kpis.k3 .kpi .ey, .evk .ey { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s1); font-size: var(--t2); line-height: 16px; letter-spacing: .01em; text-transform: none; }
@@ -434,6 +434,17 @@ table.tb { border-collapse: collapse; width: 100%; font-size: 14px; }
 /* righe di gruppo su tutta la larghezza: resta fermo il titolo */
 .tw[data-scroll] tr.grp > td[colspan]:first-child > :first-child { position: sticky; left: var(--s2); }
 :where(.tw[data-scroll]) :where(td:first-child:not([colspan])) { background: var(--surface); }
+/* finestre fino a 1.440 px: meno aria tra le colonne, così le tabelle larghe scorrono poco o niente */
+@media (max-width: 1440px) {
+  .main .tw[data-scroll] .tb :is(th, td) { padding-left: 6px; padding-right: 6px; }
+  .main .tw[data-scroll] .tb.compact :is(th, td) { padding-left: 4px; padding-right: 4px; }
+  .main .tw[data-scroll] .tb td input.inp:not(.xs, .xxs) { min-width: 84px; padding-left: 6px; padding-right: 6px; }
+  .main .tw[data-scroll] .tb td input.inp.wn { min-width: 116px; }
+  .main .tw[data-scroll] .tb td select.inp:not(.xs) { padding-left: 6px; padding-right: 2px; }
+  .main .tw[data-scroll] .tb td .inp:is(.xs, .xxs) { min-width: 64px; padding-left: 4px; padding-right: 4px; }
+  /* Portafoglio: i programmi correnti prima dell'albero, su tutta la larghezza */
+  .pf-corr { order: -1; }
+}
 /* le altre tabelle stanno nella scheda: se manca spazio i testi vanno a capo, i numeri no */
 .main .tw:not([data-scroll]) .tb :is(th, td:not(.n, .mono, .ra)) { white-space: normal; }
 /* campi larghi quanto la colonna, mai sotto il loro valore */
@@ -448,6 +459,7 @@ table.tb tbody td select.inp:not(.xs) { min-width: 120px; }
 /* righe con una nota sotto il campo: i comandi restano alla stessa quota */
 /* Avanzamento › Inserimento: le verifiche vanno a capo una sotto l'altra, per leggersi intere */
 .tb.pent th { white-space: normal; } .tb.pent td:last-child { white-space: normal; } .tb.pent td:last-child .chip { white-space: nowrap; margin: 1px 0; }
+.pf-corr .tb th, .tb.asgt th { white-space: normal; }
 /* Controllo › Confronti: comandi su una riga, 12 px tra i riquadri e la tabella */
 .tool.cmp { padding: 0 0 var(--s3); border: 0; gap: var(--s2) var(--s3); } .tool.cmp select.inp { max-width: 192px; } .kpis.sm.cmp { margin-bottom: var(--s3); }
 .tb.t2 td { vertical-align: top; line-height: var(--ctl-s); }
@@ -557,7 +569,7 @@ body:not(.expert) .adv { display: none !important; }
 .gr { flex: 1 1 auto; overflow: auto; background: var(--surface); }
 /* una sola barra verticale: quella della tabella (larga --sbw) finisce sotto il divisore e il Gantt; barra orizzontale sempre presente nelle due parti, così l'altezza utile è la stessa */
 #gl { overflow: scroll; margin-right: calc(-1 * var(--sbw, 0px)); scrollbar-gutter: auto; }
-#gr { overflow: scroll; }
+#gr { overflow: scroll; user-select: none; }
 .gsplit, #gr { position: relative; z-index: 2; }
 .gsplit { flex: 0 0 8px; cursor: col-resize; background: var(--line-2); border-left: 1px solid var(--line); border-right: 1px solid var(--line); display: flex; align-items: center; justify-content: center; touch-action: none; }
 .gsplit i { display: block; width: 2px; height: 28px; border-left: 2px dotted var(--muted); }
@@ -573,6 +585,13 @@ table.gt { border-collapse: separate; border-spacing: 0; font-size: 13px; table-
 .gt td { height: var(--rowh, 28px); padding: 0 6px; border-bottom: 1px solid var(--line-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gt td.n { text-align: right; font-variant-numeric: tabular-nums; }
 .gt td.nm { max-width: 320px; }
+/* ID e Nome fermi scorrendo la tabella di lato (classi messe da fixCols in js/views/attivita.js) */
+.fix1 .gt :is(th, tr.ar td):first-child, .fix2 .gt :is(th, tr.ar td):nth-child(2), .fix2 .gt tr.grp td:first-child { position: sticky; left: 0; z-index: 1; }
+:where(.fix1, .fix2) :where(.gt tr.ar td) { background: var(--surface); }
+.fix2 .gt :is(th, tr.ar td):nth-child(2) { left: var(--c0w); }
+.fix1:not(.fix2) .gt :is(th, tr.ar td):first-child, .fix2 .gt :is(th, tr.ar td):nth-child(2) { border-right: 1px solid var(--line); }
+#gl.fix1 thead th:first-child, #gl.fix2 thead th:nth-child(2) { z-index: 3; background: var(--head); }
+#gl:is(.fix1, .fix2) td.cedit { z-index: 2; }
 .gt tr.ar { cursor: pointer; }
 .gt tr.ar:hover td { background: var(--head); }
 .gt tr.sel td { background: var(--sel); }
@@ -618,6 +637,7 @@ body.panready #gr, body.panready #gr * { cursor: grab !important; } body.panning
 /* tablet: doppio tocco senza ingrandimento; maniglia della cella attiva per l'intervallo */
 body.tablet #gl table { touch-action: manipulation; }
 #gl td[data-on] { position: relative; }
+#gl.fix1 td[data-on]:first-child, #gl.fix2 td[data-on]:nth-child(2) { position: sticky; }
 .chdl { position: absolute; right: 1px; bottom: 1px; width: 12px; height: 12px; border-radius: 2px; background: var(--focus); border: 2px solid var(--surface); touch-action: none; cursor: crosshair; }
 .chdl::after { content: ''; position: absolute; inset: -14px; }
 /* tablet: il Gantt si scorre al dito dal motore dei gesti; sagoma evidenziata quando il gesto è pronto */
@@ -672,6 +692,19 @@ svg.net.drag { cursor: grabbing; }
 .dpanel .pane { padding: 10px 0 4px; gap: 12px 18px; }
 .dpanel .grid3 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .dpanel .dsec { border-top: 1px solid var(--line-2); padding-top: 8px; margin-top: 6px; }
+/* pannello stretto: le righe delle tabelle diventano schede con il nome sopra ogni valore, senza scorrere di lato */
+.pnlb[data-pbody="detail"] { container-type: inline-size; }
+@container (max-width: 560px) {
+  .dpanel .tw { overflow: visible; }
+  .dpanel table.tb, .dpanel .tb tbody { display: block; }
+  .dpanel .tb thead { display: none; }
+  .dpanel .tb tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2) var(--s3); position: relative; padding: var(--s2) 0 var(--s3); border-bottom: 1px solid var(--line); }
+  .dpanel .tb tbody td { display: block; min-width: 0; padding: 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; background: none; }
+  .dpanel .tb tbody td[data-l]::before { content: attr(data-l); display: block; font: 600 12px var(--f-c); color: var(--muted); }
+  .dpanel .tb tbody td:is([colspan], :first-child[data-l]) { grid-column: 1 / -1; padding-right: 36px; }
+  .dpanel .tb tbody td:last-child:not([data-l], [colspan]) { position: absolute; top: var(--s2); right: 0; }
+  .dpanel .tb tbody td :is(.inp, select.inp:not(.xs), .inp:is(.xs, .xxs)) { width: 100%; min-width: 0; max-width: none; }
+}
 .dpanel details.dsec summary { cursor: pointer; font-weight: 600; font-size: 13px; padding: 4px 0; }
 .dpanel .tbl-w, .dpanel .tw { overflow-x: auto; }
 .dpanel.bottom .dtop { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; border-bottom: 1px solid var(--line-2); padding-bottom: 6px; }
@@ -824,7 +857,7 @@ dd.calc { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .drop { border: 2px dashed var(--line); border-radius: var(--r3); padding: 22px; text-align: center; background: var(--head); }
 .drop.over { background: var(--on-bg); border-color: var(--primary); color: var(--on-fg); }
 .drop .filew { margin: var(--s2) 0; }
-.mapgrid { overflow: auto; max-height: 46vh; border: 1px solid var(--line); border-radius: var(--r2); margin-top: 10px; }
+.mapgrid { flex: none; min-height: 160px; overflow: auto; max-height: 46vh; border: 1px solid var(--line); border-radius: var(--r2); margin-top: 10px; }
 .mapgrid th { position: sticky; top: 0; }
 .colpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 12px; max-height: 50vh; overflow: auto; }
 
@@ -835,9 +868,13 @@ dd.calc { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .modal-h { display: flex; align-items: center; gap: 8px; padding: 14px 16px 10px 20px; border-bottom: 1px solid var(--line-2); }
 .modal-h h2 { flex: 1 1 auto; }
 .modal-b { padding: 14px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+/* le parti alte non si schiacciano quando la finestra è bassa: scorre la finestra */
+.modal-b > :is(.tw, .chart, .cvpre) { flex: none; }
 .modal-b p { margin: 0; }
 .modal-f { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid var(--line-2); }
 #toasts { position: fixed; right: 16px; bottom: 16px; z-index: 100; display: flex; flex-direction: column; gap: 8px; max-width: min(440px, calc(100vw - 32px)); }
+/* con una finestra aperta gli avvisi stanno in alto al centro: i pulsanti della finestra restano liberi */
+#toasts.su { right: 50%; bottom: auto; top: 8px; transform: translateX(50%); }
 .toast { padding: 10px 14px; border-radius: var(--r3); box-shadow: 0 6px 20px rgba(0, 0, 0, .18); font-size: 14px; transition: opacity .4s, transform .4s; }
 .toast.ok { background: var(--surface); border-left: 0; color: var(--fg); outline: 2px solid var(--g-loe); } .toast.info { background: var(--surface); outline: 2px solid var(--on-bg); } .toast.warn { background: var(--warn-bg); color: var(--warn); } .toast.bad { background: var(--bad-bg); color: var(--bad); }
 .toast:has(.tact) { display: flex; align-items: center; gap: 12px; }
@@ -1134,15 +1171,15 @@ g.flash rect { stroke: var(--bar); stroke-width: 3; }
 @media (max-width: 900px) { .fed { grid-template-columns: 1fr; } }
 
 /* menu contestuale */
-.ctxm { position: fixed; z-index: 120; min-width: 220px; max-width: 340px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r3); box-shadow: 0 12px 32px rgba(15, 42, 64, .22); padding: 4px; display: flex; flex-direction: column; }
-.ctxi { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: var(--r2); background: none; text-align: left; cursor: pointer; color: var(--fg); font-size: 14px; }
+.ctxm { position: fixed; z-index: 120; min-width: 220px; max-width: 340px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r3); box-shadow: 0 12px 32px rgba(15, 42, 64, .22); padding: 4px; display: flex; flex-direction: column; max-height: calc(100vh - 8px); overflow-y: auto; overscroll-behavior: contain; }
+.ctxi { flex: none; display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: var(--r2); background: none; text-align: left; cursor: pointer; color: var(--fg); font-size: 14px; }
 .ctxi:hover, .ctxi:focus { background: var(--on-bg); color: var(--on-fg); outline: none; }
 .ctxi[aria-disabled] { color: var(--muted); opacity: .6; cursor: default; }
 .ctxi[aria-disabled]:hover, .ctxi[aria-disabled]:focus { background: var(--head); color: var(--muted); }
 .ctxi .ctxic { width: 18px; display: inline-flex; justify-content: center; flex: none; }
 .ctxi .ctxl { flex: 1; }
 .ctxi kbd { font-size: 11px; color: var(--muted); }
-.ctxsep { height: 1px; background: var(--line-2); margin: 4px 6px; }
+.ctxsep { flex: none; height: 1px; background: var(--line-2); margin: 4px 6px; }
 
 /* numeri cliccabili: aprono l'elenco che li genera */
 .klink { border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: inherit; text-decoration: none; }
@@ -1154,7 +1191,8 @@ g.flash rect { stroke: var(--bar); stroke-width: 3; }
 .main:has(> .ptool) { flex-direction: row; flex-wrap: wrap; align-items: center; padding-top: 8px; padding-bottom: 8px; gap: 0; }
 .main:has(> .ptool) > .crumb { margin: 0; flex: 0 0 auto; height: 44px; padding: 0 4px 0 8px; background: var(--surface); border: 1px solid var(--line); border-width: 1px 0 0 1px; border-radius: var(--r3) 0 0 0; }
 /* nella riga restano Indietro e il nome della sottopagina: il resto del percorso è nella barra laterale */
-.main:has(> .ptool) > .crumb [data-a="forward"], .main:has(> .ptool) > .crumb .cpath a { display: none; }
+/* Avanti compare solo quando c'è una pagina a cui andare */
+.main:has(> .ptool) > .crumb [data-a="forward"]:disabled, .main:has(> .ptool) > .crumb .cpath a { display: none; }
 .main:has(> .ptool) > .crumb .navb { width: 28px; height: 28px; }
 .main:has(> .ptool) > .crumb .cpath { font-size: 0; margin-left: 4px; }
 .main:has(> .ptool) > .crumb :is(b, h1) { font-size: 14px; }
@@ -1269,6 +1307,8 @@ td[data-letter]::after { content: attr(data-letter); position: absolute; top: 1p
 .irtool .sw { min-height: var(--ctl-s); }
 .irtool input[type="search"] { width: 170px; }
 .irreg tr.closed td { color: var(--muted); }
+.irreg tbody tr:not(.tot) td:is(:nth-child(3), :nth-child(12)) { white-space: normal; min-width: 180px; } .irreg tbody tr:not(.tot) td:nth-child(12) { min-width: 88px; }
+.irreg th { white-space: normal; }
 .hc.on { outline: 2px solid var(--fg); outline-offset: 1px; }
 .hc:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .band.study { background: var(--sky); color: var(--fg); border-bottom-color: var(--c-1); }

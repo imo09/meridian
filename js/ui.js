@@ -194,10 +194,11 @@
     popEl.innerHTML = '<button type="button" class="pop-x" data-a="closePop" aria-label="Chiudi">' + UI.ic('x', 16) + '</button>' + html;
     document.body.appendChild(popEl);
     popFor = anchor;
-    const pw = Math.min(360, window.innerWidth - 16);
+    /* larghezza utile senza la barra di scorrimento della pagina */
+    const vw = document.documentElement.clientWidth, pw = Math.min(360, vw - 16);
     popEl.style.width = pw + 'px';
     let left = r.left + window.scrollX - 12;
-    left = Math.max(8 + window.scrollX, Math.min(left, window.scrollX + window.innerWidth - pw - 8));
+    left = Math.max(8 + window.scrollX, Math.min(left, window.scrollX + vw - pw - 8));
     let top = r.bottom + window.scrollY + 6;
     popEl.style.left = left + 'px'; popEl.style.top = top + 'px';
     const ph = popEl.offsetHeight;
@@ -281,20 +282,29 @@
   /* finestra modale */
   let modalStack = [];
   UI.modal = function (o) {
+    /* un riquadro aperto (Visualizza, Notifiche) coprirebbe la finestra */
+    UI.closePop();
     const wrap = document.createElement('div');
     wrap.className = 'modal-bg';
     const id = 'm' + Date.now();
     wrap.innerHTML = '<div class="modal ' + (o.wide ? 'wide' : '') + (o.xwide ? ' xwide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="' + id + '"><div class="modal-h"><h2 id="' + id + '">' + esc(o.title) + '</h2>' + (o.info ? UI.i(o.info) : '') + '<button type="button" class="ibx" data-a="closeModal" aria-label="Chiudi">' + UI.ic('x', 18) + '</button></div><div class="modal-b">' + o.body + '</div>' + (o.foot !== false ? '<div class="modal-f">' + (o.foot || '<button type="button" class="btn" data-a="closeModal">Chiudi</button>') + '</div>' : '') + '</div>';
     document.body.appendChild(wrap);
     modalStack.push({ el: wrap, onClose: o.onClose, opener: document.activeElement && document.activeElement !== document.body ? document.activeElement : null });
+    toastRoom();
     wrap.addEventListener('mousedown', (e) => { if (e.target === wrap && !o.sticky) UI.closeModal(); });
     const f = wrap.querySelector('[autofocus], input, select, textarea, button.btn-p');
-    if (f) setTimeout(() => f.focus(), 30);
+    /* la finestra si apre dall'inizio: se il primo campo è più in basso, il cursore va al primo comando in vista */
+    if (f) setTimeout(() => {
+      const b = wrap.querySelector('.modal-b'), r = b && b.contains(f) && !f.hasAttribute('autofocus') ? f.getBoundingClientRect() : null;
+      const giu = r && r.bottom > b.getBoundingClientRect().bottom;
+      const g = giu ? b.querySelector('button:not([disabled]), a[href]') || wrap.querySelector('.modal-f .btn-p:not([disabled]), .modal-f .btn') : null;
+      (g || f).focus(giu ? { preventScroll: true } : undefined);
+    }, 30);
     if (o.after) o.after(wrap);
     return wrap;
   };
   /* alla chiusura il focus torna all'elemento che ha aperto la finestra, se c'è ancora */
-  UI.closeModal = function () { const m = modalStack.pop(); if (m) { const had = m.el.contains(document.activeElement); m.el.remove(); if (m.onClose) m.onClose(); if (had || document.activeElement === document.body) giveBack(m.el, m.opener); } };
+  UI.closeModal = function () { const m = modalStack.pop(); if (m) { const tb = document.getElementById('toasts'); if (tb) toastPlace(tb); const had = m.el.contains(document.activeElement); m.el.remove(); if (m.onClose) m.onClose(); if (had || document.activeElement === document.body) giveBack(m.el, m.opener); } };
   UI.modalOpen = () => modalStack.length > 0;
   UI.topModal = () => (modalStack.length ? modalStack[modalStack.length - 1].el : null);
   UI.confirm = function (title, text, okLabel, cb, danger) {
@@ -307,13 +317,28 @@
 
   /* avvisi */
   /* o.action = { label, run }: pulsante nel messaggio, che resta visibile 6 secondi */
+  /* al massimo tre avvisi; uno uguale sostituisce il precedente; con Annulla o Ripeti vale solo finché l'ultima modifica è quella */
+  const TOASTS = 3;
+  let toasts = [];
+  const tkey = () => { const s = M.Store || {}, u = s.undo || [], r = s.redo || []; return [u[u.length - 1], r[r.length - 1]]; };
+  const drop = (t) => { toasts = toasts.filter((x) => x !== t); t.el.remove(); };
+  function toastStale() { const k = tkey(); toasts.filter((t) => t.key && (t.key[0] !== k[0] || t.key[1] !== k[1])).forEach(drop); }
+  /* lontano dai pulsanti: in alto al centro con una finestra aperta, a sinistra del pannello di destra */
+  function toastRoom() { const box = document.getElementById('toasts'); if (!box) return; toasts.slice(0, -1).forEach(drop); toastPlace(box); }
+  function toastPlace(box) {
+    box.classList.toggle('su', UI.modalOpen());
+    const d = document.querySelector('.dock-r');
+    box.style.right = d && !UI.modalOpen() && d.offsetWidth < window.innerWidth / 2 ? d.offsetWidth + 16 + 'px' : '';
+  }
   UI.toast = function (msg, kind, o) {
     o = o || {};
+    if (!UI._toastOn && M.Store && M.Store.on) { UI._toastOn = true; M.Store.on((why) => { if (why === 'change') toastStale(); }); }
     let box = document.getElementById('toasts');
     if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
     const t = document.createElement('div');
     t.className = 'toast ' + (kind || 'ok');
-    const out = () => { t.classList.add('out'); setTimeout(() => t.remove(), 400); };
+    const rec = { el: t, msg: String(msg) };
+    const out = () => { toasts = toasts.filter((x) => x !== rec); t.classList.add('out'); setTimeout(() => t.remove(), 400); };
     /* uno o più pulsanti: o.action oppure o.actions */
     const acts = o.actions || (o.action ? [o.action] : []);
     if (acts.length) {
@@ -324,6 +349,11 @@
         t.appendChild(b);
       });
     } else t.textContent = msg;
+    if (acts.some((a) => a.label === 'Annulla' || a.label === 'Ripeti')) rec.key = tkey();
+    toastStale();
+    toasts.filter((x) => x.msg === rec.msg).forEach(drop);
+    toasts.push(rec); while (toasts.length > (UI.modalOpen() ? 1 : TOASTS)) drop(toasts[0]);
+    toastPlace(box);
     box.appendChild(t);
     setTimeout(out, acts.length ? 6000 : kind === 'bad' ? 7000 : 3800);
   };
@@ -378,6 +408,9 @@
      Le etichette a fine curva che non stanno nel margine destro vanno su due righe; se non basta il margine cresce */
   let penna = null;
   function textW(s) { if (!penna) penna = document.createElement('canvas').getContext('2d'); penna.font = '700 12px ' + (getComputedStyle(document.documentElement).getPropertyValue('--f-b') || 'sans-serif'); return penna.measureText(s).width * 1.03; }
+  UI.textW = textW;
+  /* ogni quanti periodi scrivere l'etichetta perché due vicine non si tocchino */
+  UI.labStep = (labels, passo) => Math.max(1, Math.ceil((Math.max.apply(null, [0].concat(labels.map(textW))) + 6) / (passo || 1)));
   /* divide un testo in due righe il più possibile uguali */
   function twoLines(s) {
     const w = String(s).split(' '); let best = [s], bw = textW(s);
@@ -400,8 +433,8 @@
     const Y = (v) => mt + ih - ((v - minY) / (maxY - minY || 1)) * ih;
     let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="' + esc(o.aria || 'Grafico') + '">';
     for (let k = 0; k <= 4; k++) { const v = minY + ((maxY - minY) * k) / 4; const y = Y(v); g += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + y + '" y2="' + y + '" class="cgl"/><text x="' + (ml - 8) + '" y="' + (y + 4) + '" class="ax" text-anchor="end">' + esc(o.yFmt ? o.yFmt(v) : U.num(v, 0)) + '</text>'; }
-    const step = Math.max(1, Math.ceil(n / (o.maxLabels || 14)));
-    o.labels.forEach((l, i) => { if (i % step === 0 || i === n - 1) g += '<text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(l) + '</text>'; });
+    const step = Math.max(Math.ceil(n / (o.maxLabels || 14)), UI.labStep(o.labels, iw / Math.max(1, n - 1)));
+    o.labels.forEach((l, i) => { if ((i % step === 0 && (i === n - 1 || n - 1 - i >= step)) || i === n - 1) g += '<text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(l) + '</text>'; });
     if (o.band) g += '<rect x="' + ml + '" y="' + Y(o.band[1]) + '" width="' + iw + '" height="' + Math.max(0, Y(o.band[0]) - Y(o.band[1])) + '" class="band-ref"/>' + (o.refLine !== undefined ? '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(o.refLine) + '" y2="' + Y(o.refLine) + '" class="refl"/><text x="' + (W - mr + 6) + '" y="' + (Y(o.refLine) + 4) + '" class="ax">' + esc(o.refLabel || '') + '</text>' : '');
     (o.areas || []).forEach((a) => { g += '<path d="M' + X(a.x) + ' ' + Y(a.y1) + 'L' + X(a.x) + ' ' + Y(a.y2) + '" class="vbr" style="stroke:' + a.color + '"/><text x="' + (X(a.x) - 6) + '" y="' + ((Y(a.y1) + Y(a.y2)) / 2 + 4) + '" class="lbl" text-anchor="end" style="fill:' + a.color + '">' + esc(a.label) + '</text>'; });
     if (o.vline !== undefined && o.vline !== null) g += '<line x1="' + X(o.vline) + '" x2="' + X(o.vline) + '" y1="' + mt + '" y2="' + (mt + ih) + '" class="ddl"/><text x="' + (X(o.vline) + 4) + '" y="' + (mt + 10) + '" class="ax">' + esc(o.vlabel || '') + '</text>';
@@ -445,6 +478,7 @@
     const Y = (v) => mt + ih - (v / maxY) * ih;
     let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="' + esc(o.aria || 'Istogramma') + '">';
     for (let k = 0; k <= 4; k++) { const v = (maxY * k) / 4; g += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="cgl"/><text x="' + (ml - 8) + '" y="' + (Y(v) + 4) + '" class="ax" text-anchor="end">' + esc(o.yFmt ? o.yFmt(v) : U.num(v, 0)) + '</text>'; }
+    const step = UI.labStep(o.labels, iw / Math.max(1, n));
     o.labels.forEach((l, i) => {
       let acc = 0;
       const tot = U.sum(o.stacks[i]);
@@ -452,10 +486,10 @@
       const cap = o.cap ? o.cap[i] : null;
       if (cap !== null && cap !== undefined && tot > cap) g += '<rect x="' + (X(i) - bw / 2) + '" y="' + Y(tot) + '" width="' + bw + '" height="' + Math.max(0, Y(cap) - Y(tot)) + '" class="over"/>';
       if (o.showTotals && tot) g += '<text x="' + X(i) + '" y="' + (Y(tot) - 5) + '" class="lbl" text-anchor="middle">' + esc(o.yFmt ? o.yFmt(tot) : U.num(tot, 0)) + '</text>';
-      g += '<text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(l) + '</text>';
+      if (i % step === 0) g += '<text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(l) + '</text>';
     });
     if (o.cap) { let d = ''; o.cap.forEach((c, i) => { const x0 = X(i) - (iw / n) / 2, x1 = X(i) + (iw / n) / 2; d += (i ? 'L' : 'M') + x0 + ' ' + Y(c || 0) + 'L' + x1 + ' ' + Y(c || 0); }); g += '<path d="' + d + '" class="capl"/>'; }
-    if (o.line) { let d = ''; o.line.forEach((c, i) => { d += (i ? 'L' : 'M') + X(i) + ' ' + Y(c || 0); }); g += '<path d="' + d + '" fill="none" style="stroke:' + (o.lineColor || 'var(--top)') + '" stroke-width="2.5"/>'; o.line.forEach((c, i) => { if (i === o.line.length - 1) g += '<text x="' + (X(i) - 4) + '" y="' + (Y(c) - 8) + '" class="lbl" text-anchor="end">' + esc(o.lineName + ' ' + (o.yFmt ? o.yFmt(c) : U.num(c, 0))) + '</text>'; }); }
+    if (o.line) { let d = ''; o.line.forEach((c, i) => { d += (i ? 'L' : 'M') + X(i) + ' ' + Y(c || 0); }); g += '<path d="' + d + '" fill="none" style="stroke:' + (o.lineColor || 'var(--top)') + '" stroke-width="2.5"><title>' + esc(o.lineName || '') + '</title></path>'; }
     return g + '</svg>';
   };
 

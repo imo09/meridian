@@ -104,7 +104,7 @@
     crit: { lab: () => [L('crit')], w: 56, get: (c, a) => ((c.s.acts[a.id] || {}).crit ? 'sì' : (c.s.acts[a.id] || {}).sub ? 'sub' : ''), set: null },
     path: { lab: () => [L('critPath'), 'Perc.'], w: 50, num: 1, get: (c, a) => (c.s.acts[a.id] || {}).path || '' },
     driverPred: { lab: () => ['Predecessore ' + low('driving'), 'Pred. ' + low('driving')], w: 100, mono: 1, get: (c, a) => ((c.s.acts[a.id] || {}).driverPreds || []).map((id) => (c.byId.get(id) || {}).code).join(', '), tip: (c, a) => (c.s.acts[a.id] || {}).why },
-    driverType: { label: 'Tipo di driver', w: 104, get: (c, a) => VH.driverLabel((c.s.acts[a.id] || {}).driverType), tip: (c, a) => (c.s.acts[a.id] || {}).why },
+    driverType: { label: 'Tipo di driver', w: 104, get: (c, a) => VH.driverLabel((c.s.acts[a.id] || {}).driverType), tip: (c, a) => M.Lex.retell((c.s.acts[a.id] || {}).why) },
     drivenCount: { lab: () => ['Successori spinti', 'Succ. spinti'], short: 'Succ. spinti', w: 88, num: 1, get: (c, a) => (c.s.acts[a.id] || {}).drivenCount },
     margin: { label: 'Margine sul 2° vincolo', short: 'Margine 2°', w: 86, get: (c, a) => { const m = (c.s.acts[a.id] || {}).margin; return m ? m.days + ' g (' + m.by + ')' : ''; } },
     cstr: { lab: () => [L('cstr')], w: 130, get: (c, a) => (a.cstr && a.cstr.t ? a.cstr.t + (a.cstr.d ? ' ' + U.fd(a.cstr.d) : '') : ''), set: (a, v) => { if (!v) { delete a.cstr; return null; } const m = /^(SNET|FNET|SNLT|FNLT|SO|FO|MSO|MFO|ALAP)\s*(.*)$/i.exec(String(v).trim()); if (!m) return 'vincolo non valido (es. SNET 03/03/27)'; const d = m[2] ? U.parseDate(m[2]) : null; a.cstr = { t: m[1].toUpperCase(), d: d !== null ? U.isoOf(d) : '' }; return null; } },

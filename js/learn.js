@@ -105,6 +105,15 @@
     return root;
   }
 
+  /* cambia a ogni modifica o calcolo del progetto aperto, non con le preferenze o le pagine */
+  function segno() {
+    const p = S.P() || {}, lg = p.log || [];
+    let i = lg.length - 1;
+    /* le viste (Focus) convertite o salvate non sono lavoro sul piano */
+    while (i >= 0 && (lg[i].changes || []).length && lg[i].changes.every((c) => c.field === 'focus')) i--;
+    return [p.id, (lg[i] || {}).id, (p.versions || []).length].join('|');
+  }
+
   function show() {
     const a = active();
     if (!a || !document.body) return;
@@ -112,7 +121,10 @@
     const root = (st && st.root) || build();
     if (st && st.timer) clearTimeout(st.timer);
     const el = target(a.step);
-    st = { root, key: a.path.id + '/' + a.index, wait: 0, done: false, timer: 0, found: el, rect: '', mode: '' };
+    st = { root, key: a.path.id + '/' + a.index, wait: 0, done: false, timer: 0, found: el, rect: '', mode: '', prima: false };
+    /* passo già fatto quando si apre: si legge e si va avanti con il pulsante, oppure continuando a lavorare sul piano */
+    st.segno = segno();
+    if (typeof a.step.check === 'function') { try { st.prima = !!a.step.check(); } catch (e) { st.prima = false; } }
     if (!el) {
       /* elemento assente: prima la route, poi fino a 2 secondi di attesa, poi il suggerimento al centro */
       route(a.step);
@@ -162,10 +174,10 @@
       (s.concept ? '<p class="lcon">' + esc(txt(s.concept)) + '</p>' : '') +
       (s.action ? '<p class="lact"><b>Cosa fare</b> ' + esc(txt(s.action)) + '</p>' : '') +
       (hint ? '<p class="lhint">' + esc(hint) + '</p>' : '') +
-      (st.done ? '<p class="ldone" role="status">Fatto</p>' : '') +
+      (st.done ? '<p class="ldone" role="status">Fatto</p>' : st.prima ? '<p class="ldone" role="status">Già fatto: premi Avanti.</p>' : '') +
       '<div class="lft">' + (ank ? '<button type="button" class="lnk" data-a="learnDeepen" data-g="' + esc(ank) + '">Approfondisci</button>' : '') + '<span class="sp"></span>' +
       '<button type="button" class="btn sm" data-a="learnBack"' + (a.index ? '' : ' disabled') + '>Indietro</button>' +
-      '<button type="button" class="btn sm" data-a="learnSkip">' + (s.check ? 'Salta' : 'Avanti') + '</button>' +
+      '<button type="button" class="' + (st.prima ? 'btn-p' : 'btn') + ' sm" data-a="learnSkip">' + (s.check && !st.prima ? 'Salta' : 'Avanti') + '</button>' +
       '<button type="button" class="btn sm" data-a="learnExit">Esci</button></div>';
     st.root.classList.toggle('done', st.done);
   }
@@ -233,7 +245,7 @@
     const a = active();
     if (!a) return false;
     if (!st) { show(); return false; }
-    if (st.done || typeof a.step.check !== 'function') return false;
+    if (st.done || (st.prima && st.segno === segno()) || typeof a.step.check !== 'function') return false;
     let ok = false;
     try { ok = !!a.step.check(); } catch (e) { ok = false; }
     if (!ok) return false;

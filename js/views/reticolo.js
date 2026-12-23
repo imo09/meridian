@@ -92,10 +92,10 @@
       const F = new Set(S.ui.net.fields || NODE_FIELDS.filter((f) => f[2]).map((f) => f[0]));
       g += '<rect width="' + BW + '" height="20" rx="6" style="fill:' + col + '"/><rect y="14" width="' + BW + '" height="6" style="fill:' + col + '"/><text x="8" y="14" class="nid">' + esc(a.code) + '</text><text x="' + (BW - 8) + '" y="14" class="nfl" text-anchor="end">' + (!F.has('tf') ? '' : r.tf === null || r.tf === undefined ? (a.af ? 'conclusa' : '') : esc(M.L('tf')) + ' ' + r.tf) + '</text>' +
         (F.has('name') ? '<text x="8" y="37" class="nnm">' + esc(nm) + '</text>' : '') +
-        '<text x="8" y="54" class="nsm">' + (!F.has('dur') ? '' : CPM.isMile(a) ? esc(M.Lex.low(M.L('milestone'))) : 'Dur. ' + (a.type === 'loe' ? (r.odCalc || 0) : a.od || 0) + ' g') + (F.has('pct') ? '  ' + U.pct(M.Costs.actPct(a, r, S.db)) : '') + '</text><text x="' + (BW - 8) + '" y="54" class="nsm" text-anchor="end">' + (r.driverType ? esc(r.driverType) : '') + '</text>' +
+        '<text x="8" y="54" class="nsm">' + (!F.has('dur') ? '' : CPM.isMile(a) ? esc(M.Lex.low(M.L('milestone'))) : 'Dur. ' + (a.type === 'loe' ? (r.odCalc || 0) : a.od || 0) + ' g') + (F.has('pct') ? '  ' + U.pct(M.Costs.actPct(a, r, S.db)) : '') + '</text><text x="' + (BW - 8) + '" y="54" class="nsm" text-anchor="end">' + esc(M.VH.driverLabel(r.driverType)) + '</text>' +
         '<text x="8" y="68" class="nsm">' + (F.has('dates') && d.start !== null ? U.fd(d.start) + (d.sA ? ' A' : '') : '') + '</text><text x="' + (BW - 8) + '" y="68" class="nsm" text-anchor="end">' + (F.has('dates') && d.finish !== null ? U.fd(d.finish) + (d.fA ? ' A' : '') : '') + '</text>';
     }
-    return g + '<title>' + esc(a.code + ' ' + a.name + (r.why ? '\n' + r.why : '')) + '</title></g>';
+    return g + '<title>' + esc(a.code + ' ' + a.name + (r.why ? '\n' + M.Lex.retell(r.why) : '')) + '</title></g>';
   }
 
   M.Views.reticolo = {

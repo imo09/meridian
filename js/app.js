@@ -127,7 +127,9 @@
     /* telefono ruotato: Gantt semplificato nella scheda Programma */
     isLandscape() { return App.isPhone() && !!(window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 499px)').matches); },
 
-    render(keepScroll) {
+    /* con keepScroll (stessa pagina) il cursore resta sul campo in cui era */
+    render(keepScroll) { return keepScroll ? M.Fields.keep(() => App.draw(true)) : App.draw(false); },
+    draw(keepScroll) {
       UI.closePop(); UI.closeContext();
       if (M.Views.ricerca) M.Views.ricerca.close();
       const phone = App.isPhone();
@@ -173,6 +175,9 @@
       const dkb = root.querySelector('.dock-b'); if (dkb && window.ResizeObserver) { App._fitRo = new ResizeObserver(() => App.fit()); App._fitRo.observe(dkb); }
       if (M.Storage) M.Storage.fillImages(root);
       if (scr) App.restoreScroll(scr);
+      /* pagina nuova: si parte dall'alto (Indietro e Avanti rimettono poi il loro punto) */
+      else if (App._page !== S.ui.route) window.scrollTo(0, 0);
+      App._page = S.ui.route;
       App.saveState();
       if (M.Links) M.Links.flush();
       if (App._bellKeep) { App._bellKeep = false; const b = root.querySelector('[data-a="bellMenu"]'); if (b) M.A.bellMenu(b, null, true); }
@@ -203,7 +208,8 @@
     },
     isSolo() { return /^#\/?finestra\//.test(location.hash); },
     /* ridisegna una sola zona: top, band, rail (di App) o una regione della vista; altrimenti tutta la pagina */
-    renderRegion(nome) {
+    renderRegion(nome) { return M.Fields.keep(() => App.drawRegion(nome)); },
+    drawRegion(nome) {
       const el = document.querySelector('[data-region="' + nome + '"]');
       if (!el || App.isPhone()) { App.render(true); return; }
       if (nome === 'top' || nome === 'band' || nome === 'rail') {
@@ -299,7 +305,7 @@
       const d = S.previewDiff();
       let txt;
       if (!d || d.error) txt = '<b>Anteprima non confermata</b>: il calcolo segnala errori (vedi log).';
-      else txt = '<b>Anteprima non confermata</b> - ' + d.moved.length + ' attività spostate, fine ' + (d.dFinish ? '<b class="' + (d.dFinish > 0 ? 'neg' : 'pos') + '">' + U.signed(d.dFinish) + ' g</b>' : 'invariata') + ' (' + U.fd(d.finishTo) + ')' + (d.critChanged ? ', <b>percorso critico cambiato</b>' : '') + '.';
+      else txt = '<b>Anteprima non confermata</b> - ' + U.cnt(d.moved.length, 'attività spostata', 'attività spostate') + ', fine ' + (d.dFinish ? '<b class="' + (d.dFinish > 0 ? 'neg' : 'pos') + '">' + U.vsPrev(d.dFinish) + '</b>' : 'invariata') + ' (' + U.fd(d.finishTo) + ')' + (d.critChanged ? ', <b>percorso critico cambiato</b>' : '') + '.';
       const conflict = S.conflict ? '<span class="chip bad">Conflitto: versione ' + S.conflict.version + ' confermata da ' + esc(S.conflict.by || 'altro utente') + '</span>' + UI.i('conflict') : '';
       return App.studyBand() + '<div class="band" role="status" data-region="band">' + UI.ic('alert') + '<span>' + txt + '</span>' + conflict + UI.i('preview') + '<span class="sp"></span><button type="button" class="btn sm" data-a="previewDetails">Vedi cosa cambia</button><button type="button" class="btn sm" data-a="previewCancel">Annulla</button><button type="button" class="btn-p sm" data-a="previewConfirm">Conferma tutto</button></div>';
     },
@@ -450,11 +456,11 @@
       }
       const before = c.sched && c.sched.finishDay;
       const r = S.f9(el && el.note);
-      if (!r.ok) { UI.toast('Schedulazione non riuscita: ' + r.sched.errors + ' errori (loop). Apri il log.', 'bad'); App.go('schedula'); return; }
+      if (!r.ok) { UI.toast('Schedulazione non riuscita: ' + U.cnt(r.sched.errors, 'errore', 'errori') + ' (loop). Apri il log.', 'bad'); App.go('schedula'); return; }
       const d = before ? M.Cal.between(S.cal(c.calId) || M.CPM.DEFAULT_CAL, before + 1, r.sched.finish) : 0;
-      UI.toast('Schedulato: fine ' + U.fd(r.sched.finishDay) + (d ? ' (' + U.signed(d) + ' g)' : '') + ', ' + r.sched.errors + ' errori, ' + r.sched.warnings + ' avvisi, ' + r.sched.paths.length + ' percorsi critici.', 'ok');
+      UI.toast('Schedulato: fine ' + U.fd(r.sched.finishDay) + (d ? ' (' + U.vsPrev(d) + ')' : '') + ', ' + U.cnt(r.sched.errors, 'errore', 'errori') + ', ' + U.cnt(r.sched.warnings, 'avviso', 'avvisi') + ', ' + U.cnt(r.sched.paths.length, 'percorso critico', 'percorsi critici') + '.', 'ok');
     },
-    previewCancel() { UI.confirm('Annullare l\'anteprima?', 'Tutte le modifiche fatte in anteprima verranno scartate e torni allo schedule confermato.', 'Annulla anteprima', () => { S.cancelPreview(); UI.toast('Anteprima annullata: ripristinato lo schedule confermato.', 'info'); }, true); },
+    previewCancel() { UI.confirm('Annullare l\'anteprima?', 'Tutte le modifiche fatte in anteprima verranno scartate e torni al programma confermato.', 'Annulla anteprima', () => { S.cancelPreview(); UI.toast('Anteprima annullata: ripristinato il programma confermato.', 'info'); }, true); },
     previewConfirm() {
       const d = S.previewDiff();
       if (!d || d.error) { UI.toast('L\'anteprima contiene errori di calcolo: correggili o annulla.', 'bad'); return; }
@@ -476,7 +482,7 @@
     },
     previewForce() { UI.closeModal(); M.A.previewDoConfirm(null, null, true); },
     previewCancelNow() { UI.closeModal(); S.cancelPreview(); },
-    previewDetails() { const d = S.previewDiff(); UI.modal({ title: 'Cosa cambia rispetto allo schedule confermato', wide: true, info: 'preview', body: M.Views.previewSummary(d, true) }); },
+    previewDetails() { const d = S.previewDiff(); UI.modal({ title: 'Cosa cambia rispetto al programma confermato', wide: true, info: 'preview', body: M.Views.previewSummary(d, true) }); },
     /* selettore del progetto: ultimi tre aperti, poi correnti, copie e baseline */
     projMenu(el) {
       if (UI.popOpenFor(el)) { UI.closePop(); return; }
@@ -557,12 +563,12 @@
         return;
       }
       const caps = M.Views.admin.CAPS.filter(([k]) => S.role().caps.includes(k));
-      pop(caps.length ? 'Modifica parziale' : 'Ruolo in sola lettura', '<p>Il ruolo ' + esc(S.role().name) + (caps.length ? ' permette solo:</p><ul class="plain">' + caps.map(([, l]) => '<li>' + esc(l) + '</li>').join('') + '</ul>' : ' consulta senza modificare.</p>'), '<button type="button" class="btn-p sm" data-a="lockUser">Cambia utente</button>');
+      pop(caps.length ? 'Modifica parziale' : 'Ruolo in sola lettura', '<p>Il ruolo ' + esc(S.role().name) + (caps.length ? ' permette solo:</p><ul class="plain">' + caps.map(([, l]) => '<li>' + esc(M.Lex.fill(l)) + '</li>').join('') + '</ul>' : ' consulta senza modificare.</p>'), '<button type="button" class="btn-p sm" data-a="lockUser">Cambia utente</button>');
     },
     lockUser() { UI.closePop(); const b = document.querySelector('.top [data-a="userMenu"]'); if (b) M.A.userMenu(b); },
     userMenu(el) {
       const u = S.user();
-      const html = '<b class="pt">Utente attivo: ' + esc(u.name + ' - ' + S.role().name) + '</b><p class="small">I permessi dipendono dal ruolo e dal ramo OBS. Cambia utente per provare i ruoli.</p>' + S.db.users.map((x) => '<button type="button" class="menuit' + (x.id === u.id ? ' on' : '') + '" data-a="switchUser" data-id="' + x.id + '">' + esc(x.name) + ' <small>' + esc((S.ROLES[x.role] || {}).name || x.role) + '</small></button>').join('') + '<hr>' +
+      const html = '<b class="pt">Utente attivo: ' + esc(u.name + ' - ' + S.role().name) + '</b><p class="small">I permessi dipendono dal ruolo e dal ' + esc(M.Lex.low(M.L('obsBranch'))) + '. Cambia utente per provare i ruoli.</p>' + S.db.users.map((x) => '<button type="button" class="menuit' + (x.id === u.id ? ' on' : '') + '" data-a="switchUser" data-id="' + x.id + '">' + esc(x.name) + ' <small>' + esc((S.ROLES[x.role] || {}).name || x.role) + '</small></button>').join('') + '<hr>' +
         '<a class="menuit" href="#/impostazioni">Impostazioni <small>' + esc(M.Keys.label('settings')) + '</small></a><a class="menuit" href="#/amministrazione">Amministrazione</a>';
       UI.popover(el, html);
     },
@@ -614,8 +620,8 @@
   /* riepilogo dell'anteprima (usato da banda e conferma) */
   M.Views.previewSummary = function (d, full) {
     if (!d) return '<p>Nessuna anteprima aperta.</p>';
-    const rows = d.moved.slice(0, full ? 500 : 12).map((m) => '<tr><td class="mono">' + esc(m.act.code) + '</td><td>' + esc(m.act.name) + '</td><td class="n ' + UI.dayCls(-(m.ds || 0)) + '">' + (m.isNew ? 'nuova' : U.signed(m.ds || 0) + ' g') + '</td><td class="n ' + UI.dayCls(-(m.df || 0)) + '">' + (m.isNew ? '' : U.signed(m.df || 0) + ' g') + '</td><td>' + (m.isNew ? '' : m.critFrom === m.critTo ? (m.critTo ? 'critica' : '') : m.critTo ? '<b class="neg">diventa critica</b>' : '<b class="pos">non più critica</b>') + '</td></tr>');
-    return '<div class="kpis"><div class="kpi"><p class="ey">Fine progetto</p><div class="v ' + UI.dayCls(-d.dFinish) + '">' + U.fd(d.finishTo) + '</div><p>' + (d.dFinish ? U.signed(d.dFinish) + ' g rispetto a ' + U.fd(d.finishFrom) : 'invariata') + '</p></div><div class="kpi"><p class="ey">Attività spostate</p><div class="v">' + d.moved.length + '</div><p>' + d.changes + ' modifiche in anteprima</p></div><div class="kpi"><p class="ey">Percorsi critici</p><div class="v">' + d.pathsTo + '</div><p>' + (d.critChanged ? 'cambiato (prima ' + d.pathsFrom + ')' : 'invariato') + '</p></div></div>' +
+    const rows = d.moved.slice(0, full ? 500 : 12).map((m) => '<tr><td class="mono">' + esc(m.act.code) + '</td><td>' + esc(m.act.name) + '</td><td class="n ' + UI.dayCls(-(m.ds || 0)) + '">' + (m.isNew ? 'nuova' : U.vsPrev(m.ds || 0)) + '</td><td class="n ' + UI.dayCls(-(m.df || 0)) + '">' + (m.isNew ? '' : U.vsPrev(m.df || 0)) + '</td><td>' + (m.isNew ? '' : m.critFrom === m.critTo ? (m.critTo ? 'critica' : '') : m.critTo ? '<b class="neg">diventa critica</b>' : '<b class="pos">non più critica</b>') + '</td></tr>');
+    return '<div class="kpis"><div class="kpi"><p class="ey">Fine progetto</p><div class="v ' + UI.dayCls(-d.dFinish) + '">' + U.fd(d.finishTo) + '</div><p>' + (d.dFinish ? U.vsPrev(d.dFinish) + ', rispetto a ' + U.fd(d.finishFrom) : 'invariata') + '</p></div><div class="kpi"><p class="ey">Attività spostate</p><div class="v">' + d.moved.length + '</div><p>' + U.cnt(d.changes, 'modifica', 'modifiche') + ' in anteprima</p></div><div class="kpi"><p class="ey">Percorsi critici</p><div class="v">' + d.pathsTo + '</div><p>' + (d.critChanged ? 'cambiato (prima ' + d.pathsFrom + ')' : 'invariato') + '</p></div></div>' +
       UI.table(['ID', 'Attività', { t: 'Delta inizio', n: 1 }, { t: 'Delta fine', n: 1 }, 'Criticità'], rows, { empty: 'Nessuna attività spostata' }) + (!full && d.moved.length > 12 ? '<p class="help">Altre ' + (d.moved.length - 12) + ' attività: usa "Vedi cosa cambia".</p>' : '');
   };
 
@@ -638,7 +644,8 @@
   });
   /* nome del file scelto accanto al pulsante di UI.file */
   document.addEventListener('change', (ev) => { const w = ev.target.type === 'file' && ev.target.closest('.filew'); if (w) w.querySelector('.fname').textContent = [...ev.target.files].map((f) => f.name).join(', ') || 'Nessun file scelto'; });
-  document.addEventListener('change', (ev) => { const el = ev.target.closest('[data-c]'); if (el) dispatch(M.C, el.getAttribute('data-c'), el, ev); });
+  /* cambi dei campi: date, menu e ordine tra modifica e cursore in js/fields.js */
+  M.Fields.onChange((el, ev) => dispatch(M.C, el.getAttribute('data-c'), el, ev));
   const inputDeb = U.debounce((el, ev) => dispatch(M.I, el.getAttribute('data-i'), el, ev), 220);
   document.addEventListener('input', (ev) => { const el = ev.target.closest('[data-i]'); if (el) inputDeb(el, ev); });
   document.addEventListener('paste', (ev) => {
