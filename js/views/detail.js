@@ -179,10 +179,12 @@
   /* il pannello: disponibile nei moduli con le attività quando ce n'è una selezionata */
   M.Panels.register({
     id: 'detail', title: 'Dettagli', icon: 'info', sheetHead: true,
-    def: { dock: 'right', pinned: true, size: 320, open: true },
+    def: { dock: 'right', pinned: true, size: 380, open: false },
     when: (r) => MODS.includes(r.mod) && !!S.ui.sel && !!cur(S.P()),
     render: () => M.Views.detail.render(VH.ctx()),
-    after: (el) => { el.querySelectorAll('details[data-k]').forEach((d) => d.addEventListener('toggle', () => { S.ui[d.getAttribute('data-k')] = d.open; S.saveUi(); })); }
+    /* nel pannello stretto ogni riga di tabella diventa una scheda: ogni valore porta il nome della sua colonna (css/app.css) */
+    after: (el) => { el.querySelectorAll('.dpanel table.tb').forEach((t) => { const h = [...t.querySelectorAll('thead th')].map((x) => x.textContent.trim()); t.querySelectorAll('tbody tr').forEach((r) => { if (r.children.length === h.length) [...r.children].forEach((c, i) => { if (h[i]) c.setAttribute('data-l', h[i]); }); }); });
+      el.querySelectorAll('details[data-k]').forEach((d) => d.addEventListener('toggle', () => { S.ui[d.getAttribute('data-k')] = d.open; S.saveUi(); })); }
   });
   /* aggiorna il pannello dopo un cambio di selezione: solo il contenuto se è già nella pagina */
   M.Views.detail.recalcAssign = recalcAssign;

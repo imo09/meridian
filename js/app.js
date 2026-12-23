@@ -175,6 +175,9 @@
       const dkb = root.querySelector('.dock-b'); if (dkb && window.ResizeObserver) { App._fitRo = new ResizeObserver(() => App.fit()); App._fitRo.observe(dkb); }
       if (M.Storage) M.Storage.fillImages(root);
       if (scr) App.restoreScroll(scr);
+      /* pagina nuova: si parte dall'alto (Indietro e Avanti rimettono poi il loro punto) */
+      else if (App._page !== S.ui.route) window.scrollTo(0, 0);
+      App._page = S.ui.route;
       App.saveState();
       if (M.Links) M.Links.flush();
       if (App._bellKeep) { App._bellKeep = false; const b = root.querySelector('[data-a="bellMenu"]'); if (b) M.A.bellMenu(b, null, true); }

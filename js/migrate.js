@@ -13,7 +13,7 @@
       splash: true,
       expert: !!s.expert,
       sidebar: { width: 232, collapsed: false, order: { progetto: ['programma', 'avanzamento', 'controllo', 'costi', 'risorse'] }, favorites: [], open: { programma: true } },
-      panels: { detail: { dock: 'right', pinned: true, size: 320, collapsed: false, tab: 'stato' }, guide: { dock: 'right', pinned: false, size: 420 }, history: { dock: 'right', pinned: false, size: 380 }, schedule: { dock: 'right', pinned: false, size: 380 } },
+      panels: { detail: { dock: 'right', pinned: true, size: 380, collapsed: false, tab: 'stato' }, guide: { dock: 'right', pinned: false, size: 420 }, history: { dock: 'right', pinned: false, size: 380 }, schedule: { dock: 'right', pinned: false, size: 380 } },
       tableWidth: 560,
       shortcuts: {},
       gestures: { onBar: 'linkFS', sameRow: 'moveConstraint', startedRem: 'resume', rightEdge: 'duration', emptyRow: 'create', actualPart: 'off', alt: 'ask', snap: 'workdays' },

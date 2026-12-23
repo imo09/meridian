@@ -135,3 +135,10 @@ Aggiornato al 22/12/2026.
 | COR-08 | `tools/scenari/07-gantt.js#ID e Nome fermi scorrendo di lato` |
 | COR-09 | `tools/scenari/07-gantt.js#la freccia Avanti si vede quando serve` |
 | COR-10 | `tools/scenari/07-gantt.js#avviso mostra i legami nascosti` |
+| COR-11 | `tools/scenari/08-pagine.js#una pagina nuova si apre dall`; `tools/scenari/08-pagine.js#Indietro riprende il punto` |
+| COR-12 | `tools/scenari/08-pagine.js#al massimo tre avvisi, senza doppioni`; `tools/scenari/08-pagine.js#un Annulla superato sparisce`; `tools/scenari/08-pagine.js#con una finestra aperta un solo avviso` |
+| COR-13 | `tools/scenari/08-pagine.js#un\'attività non apre i Dettagli`; `tools/scenari/08-pagine.js#aperti, restano aperti`; `tools/scenari/08-pagine.js#nei Dettagli nessuna scheda scorre di lato` |
+| COR-14 | `tools/scenari/08-pagine.js#: dentro lo schermo`; `tools/scenari/08-pagine.js#chiusa la finestra separata il pannello torna qui` |
+| COR-15 | `tools/scenari/08-pagine.js#tabelle intere a ` |
+| COR-16 | `tools/test/casi/15-prezzi.js#incolla prezzi: la voce con il prezzo errato entra senza prezzo` |
+| COR-17 | `tools/test/casi/16-ricavi.js#righe per una parte del contratto: il resto è da ripartire` |

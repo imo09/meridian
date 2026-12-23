@@ -486,7 +486,7 @@
         if (sel) w.rels.push({ id: U.uid('r'), pred: sel.id, succ: a.id, type: 'FS', lag: 0 });
         S.ui.sel = a.id; S.setPref('panels.detail.tab', 'generale', { render: false });
       });
-      UI.toast('Attività aggiunta' + (sel ? ' dopo ' + sel.code + ' (FS)' : '') + '. Completa i dati nel pannello dettagli.', 'ok');
+      UI.toast('Attività aggiunta' + (sel ? ' dopo ' + sel.code + ' (FS)' : '') + '.', 'ok', M.Panels.isOpen('detail') ? {} : { action: { label: 'Apri i dettagli', run: () => M.Panels.open('detail') } });
     },
     colsOpen() {
       const l = layout(); const cur = cols().filter((k) => k !== 'level'); const all = VH.fieldsAll();
@@ -702,7 +702,7 @@
     UI.popover(el, '<b class="pt">Visualizza</b>' + tg('baseline', M.L('baseline')) + tg('links', 'Legami') + tg('progLine', 'Linea di avanzamento') + tg('nonWork', 'Giorni non lavorativi') +
       '<label class="fld">Scala del tempo<select class="inp sm" data-c="zoomSel">' + Object.entries(ZOOM).map(([k, v]) => '<option value="' + k + '"' + (fc.zoom === k ? ' selected' : '') + '>' + v.label + '</option>').join('') + '</select></label>' +
       '<label class="fld">Raggruppa<select class="inp sm" data-c="groupSel">' + GROUPS().map(([k, v]) => '<option value="' + k + '"' + (fc.group === k ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label>' +
-      '<button type="button" class="menuit" data-a="colsOpen">Colonne...</button>' + (S.can('schedule') ? '<button type="button" class="menuit' + (S.pref('quickLink') !== false ? ' on' : '') + '" role="menuitemcheckbox" aria-checked="' + (S.pref('quickLink') !== false) + '" data-a="quickLinkTgl" title="Riga rapida: la nuova attività si lega fine-inizio all\'ultima del gruppo">Lega le nuove attività alla precedente' + (S.pref('quickLink') !== false ? UI.ic('check', 15) : '') + '</button>' : '') + '<p class="help">Le scelte cambiano il Focus attivo: Salva le rende stabili.</p>');
+      '<button type="button" class="menuit" data-a="colsOpen">Colonne...</button>' + '<button type="button" class="menuit' + (M.Panels.isOpen('detail') ? ' on' : '') + '" role="menuitemcheckbox" aria-checked="' + M.Panels.isOpen('detail') + '" data-a="detailTgl">Pannello Dettagli <small>' + esc(M.Keys.label('toggleDetail')) + '</small></button>' + (S.can('schedule') ? '<button type="button" class="menuit' + (S.pref('quickLink') !== false ? ' on' : '') + '" role="menuitemcheckbox" aria-checked="' + (S.pref('quickLink') !== false) + '" data-a="quickLinkTgl" title="Riga rapida: la nuova attività si lega fine-inizio all\'ultima del gruppo">Lega le nuove attività alla precedente' + (S.pref('quickLink') !== false ? UI.ic('check', 15) : '') + '</button>' : '') + '<p class="help">Le scelte cambiano il Focus attivo: Salva le rende stabili.</p>');
   }
   function focusMenu(el) {
     const f = M.Focus.get(el.getAttribute('data-id')); if (!f) return;
@@ -807,6 +807,7 @@
     progLegend() { const b = document.querySelector('.ptool [data-a="progMore"]'); const f = M.Views.attivita._legend; if (b && f) UI.popover(b, '<b class="pt">Legenda</b>' + f()); },
     quickLinkTgl() { S.setPref('quickLink', S.pref('quickLink') === false, { render: false }); UI.closePop(); UI.toast(S.pref('quickLink') !== false ? 'Le nuove attività della riga rapida si legano alla precedente.' : 'Le nuove attività della riga rapida non si legano.', 'info'); },
     focusMenu(el) { if (UI.popOpenFor(el)) { UI.closePop(); return; } focusMenu(el); },
+    detailTgl() { UI.closePop(); if (!S.ui.sel) { UI.toast('Seleziona un\'attività.', 'info'); return; } M.Panels.toggle('detail'); },
     viewMenu(el) { if (UI.popOpenFor(el)) { UI.closePop(); return; } viewMenu(el); },
     viewOpt(el) { const k = el.getAttribute('data-k'); const g = M.Focus.effective().gantt || {}; M.Focus.setDraft({ gantt: { [k]: !g[k] } }); },
     focusRevert() { M.Focus.clearDraft(); },

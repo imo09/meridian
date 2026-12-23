@@ -194,10 +194,11 @@
     popEl.innerHTML = '<button type="button" class="pop-x" data-a="closePop" aria-label="Chiudi">' + UI.ic('x', 16) + '</button>' + html;
     document.body.appendChild(popEl);
     popFor = anchor;
-    const pw = Math.min(360, window.innerWidth - 16);
+    /* larghezza utile senza la barra di scorrimento della pagina */
+    const vw = document.documentElement.clientWidth, pw = Math.min(360, vw - 16);
     popEl.style.width = pw + 'px';
     let left = r.left + window.scrollX - 12;
-    left = Math.max(8 + window.scrollX, Math.min(left, window.scrollX + window.innerWidth - pw - 8));
+    left = Math.max(8 + window.scrollX, Math.min(left, window.scrollX + vw - pw - 8));
     let top = r.bottom + window.scrollY + 6;
     popEl.style.left = left + 'px'; popEl.style.top = top + 'px';
     const ph = popEl.offsetHeight;
@@ -289,6 +290,7 @@
     wrap.innerHTML = '<div class="modal ' + (o.wide ? 'wide' : '') + (o.xwide ? ' xwide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="' + id + '"><div class="modal-h"><h2 id="' + id + '">' + esc(o.title) + '</h2>' + (o.info ? UI.i(o.info) : '') + '<button type="button" class="ibx" data-a="closeModal" aria-label="Chiudi">' + UI.ic('x', 18) + '</button></div><div class="modal-b">' + o.body + '</div>' + (o.foot !== false ? '<div class="modal-f">' + (o.foot || '<button type="button" class="btn" data-a="closeModal">Chiudi</button>') + '</div>' : '') + '</div>';
     document.body.appendChild(wrap);
     modalStack.push({ el: wrap, onClose: o.onClose, opener: document.activeElement && document.activeElement !== document.body ? document.activeElement : null });
+    toastRoom();
     wrap.addEventListener('mousedown', (e) => { if (e.target === wrap && !o.sticky) UI.closeModal(); });
     const f = wrap.querySelector('[autofocus], input, select, textarea, button.btn-p');
     if (f) setTimeout(() => f.focus(), 30);
@@ -296,7 +298,7 @@
     return wrap;
   };
   /* alla chiusura il focus torna all'elemento che ha aperto la finestra, se c'è ancora */
-  UI.closeModal = function () { const m = modalStack.pop(); if (m) { const had = m.el.contains(document.activeElement); m.el.remove(); if (m.onClose) m.onClose(); if (had || document.activeElement === document.body) giveBack(m.el, m.opener); } };
+  UI.closeModal = function () { const m = modalStack.pop(); if (m) { const tb = document.getElementById('toasts'); if (tb) toastPlace(tb); const had = m.el.contains(document.activeElement); m.el.remove(); if (m.onClose) m.onClose(); if (had || document.activeElement === document.body) giveBack(m.el, m.opener); } };
   UI.modalOpen = () => modalStack.length > 0;
   UI.topModal = () => (modalStack.length ? modalStack[modalStack.length - 1].el : null);
   UI.confirm = function (title, text, okLabel, cb, danger) {
@@ -309,13 +311,28 @@
 
   /* avvisi */
   /* o.action = { label, run }: pulsante nel messaggio, che resta visibile 6 secondi */
+  /* al massimo tre avvisi; uno uguale sostituisce il precedente; con Annulla o Ripeti vale solo finché l'ultima modifica è quella */
+  const TOASTS = 3;
+  let toasts = [];
+  const tkey = () => { const s = M.Store || {}, u = s.undo || [], r = s.redo || []; return [u[u.length - 1], r[r.length - 1]]; };
+  const drop = (t) => { toasts = toasts.filter((x) => x !== t); t.el.remove(); };
+  function toastStale() { const k = tkey(); toasts.filter((t) => t.key && (t.key[0] !== k[0] || t.key[1] !== k[1])).forEach(drop); }
+  /* lontano dai pulsanti: in alto al centro con una finestra aperta, a sinistra del pannello di destra */
+  function toastRoom() { const box = document.getElementById('toasts'); if (!box) return; toasts.slice(0, -1).forEach(drop); toastPlace(box); }
+  function toastPlace(box) {
+    box.classList.toggle('su', UI.modalOpen());
+    const d = document.querySelector('.dock-r');
+    box.style.right = d && !UI.modalOpen() && d.offsetWidth < window.innerWidth / 2 ? d.offsetWidth + 16 + 'px' : '';
+  }
   UI.toast = function (msg, kind, o) {
     o = o || {};
+    if (!UI._toastOn && M.Store && M.Store.on) { UI._toastOn = true; M.Store.on((why) => { if (why === 'change') toastStale(); }); }
     let box = document.getElementById('toasts');
     if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
     const t = document.createElement('div');
     t.className = 'toast ' + (kind || 'ok');
-    const out = () => { t.classList.add('out'); setTimeout(() => t.remove(), 400); };
+    const rec = { el: t, msg: String(msg) };
+    const out = () => { toasts = toasts.filter((x) => x !== rec); t.classList.add('out'); setTimeout(() => t.remove(), 400); };
     /* uno o più pulsanti: o.action oppure o.actions */
     const acts = o.actions || (o.action ? [o.action] : []);
     if (acts.length) {
@@ -326,6 +343,11 @@
         t.appendChild(b);
       });
     } else t.textContent = msg;
+    if (acts.some((a) => a.label === 'Annulla' || a.label === 'Ripeti')) rec.key = tkey();
+    toastStale();
+    toasts.filter((x) => x.msg === rec.msg).forEach(drop);
+    toasts.push(rec); while (toasts.length > (UI.modalOpen() ? 1 : TOASTS)) drop(toasts[0]);
+    toastPlace(box);
     box.appendChild(t);
     setTimeout(out, acts.length ? 6000 : kind === 'bad' ? 7000 : 3800);
   };
