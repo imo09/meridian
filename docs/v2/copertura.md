@@ -142,3 +142,7 @@ Aggiornato al 22/12/2026.
 | COR-15 | `tools/scenari/08-pagine.js#tabelle intere a ` |
 | COR-16 | `tools/test/casi/15-prezzi.js#incolla prezzi: la voce con il prezzo errato entra senza prezzo` |
 | COR-17 | `tools/test/casi/16-ricavi.js#righe per una parte del contratto: il resto è da ripartire` |
+| COR-18 | `tools/scenari/09-grafici.js#grafico stampato con linea della data` |
+| COR-19 | `tools/scenari/09-grafici.js#testi dei grafici di almeno 10 px` |
+| COR-20 | `tools/scenari/09-grafici.js#costi per mese senza scritte sopra le barre` |
+| COR-21 | `tools/scenari/09-grafici.js#elementi applicati` |

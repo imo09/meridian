@@ -123,12 +123,13 @@
     const p = ctx.p, rows = M.Costs.curves(p, ctx.s, ctx.bl, ctx.bls, S.db, ctx.ev);
     const ddi = rows.findIndex((r) => r.key === U.monthKey(U.dnOf(p.dataDate)));
     const kf = (v) => U.num(v / 1000, 0);
-    return M.UI.lineChart({ w: w || 1000, h: h || 380, mr: 150, labels: rows.map((r) => U.monthLabel(r.key, true)), yFmt: (v) => U.num(v / 1000, 0), series: [
-      { name: L('pv'), color: 'var(--c-4)', pts: rows.map((r, i) => [i, r.pv]), endFmt: (v) => L('pv') + ' ' + kf(v) },
+    const e = ctx.ev, mk = (k, v, c) => ({ x: ddi, y: v, color: c, label: L(k) + ' ' + kf(v) });
+    return M.UI.lineChart({ w: w || 1000, h: h || 320, mr: 150, labels: rows.map((r) => U.monthLabel(r.key, true)), yFmt: (v) => U.num(v / 1000, 0), series: [
+      { name: L('pv'), color: 'var(--c-4)', pts: rows.map((r, i) => [i, r.pv]), endFmt: (v) => kf(v) },
       { name: L('ev'), color: 'var(--c-2)', w: 3, pts: rows.map((r, i) => (r.ev !== undefined ? [i, r.ev] : null)), label: false },
       { name: L('ac'), color: 'var(--c-3)', w: 3, pts: rows.map((r, i) => (r.ac !== undefined ? [i, r.ac] : null)), label: false },
       { name: 'Stima a finire', color: 'var(--c-3)', dash: '4 4', pts: rows.map((r, i) => (r.fc !== undefined ? [i, r.fc] : null)), endFmt: (v) => L('eac') + ' ' + kf(v) }
-    ], vline: ddi, vlabel: L('dataDate'), aria: 'Curve cumulate' });
+    ], vline: ddi, vlabel: L('dataDate') + ' ' + U.fd(p.dataDate), marksCol: true, marks: ddi < 0 ? [] : [mk('pv', e.PV, 'var(--c-4)'), mk('ev', e.EV, 'var(--c-2)'), mk('ac', e.AC, 'var(--c-3)')], aria: 'Curve cumulate' });
   }
   const svgSize = (s) => { const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(s); return m ? [Number(m[1]), Number(m[2])] : [1000, 400]; };
   const chart = (s) => { const z = svgSize(s); return svgB(s, z[0], z[1]); };
@@ -191,7 +192,7 @@
       const EVI = M.Info.EVI;
       const hist = (ctx.p.periodHistory || []).slice().sort((a, b) => (a.end < b.end ? -1 : 1));
       return [kpis(K.map((k) => ({ label: L(k.toLowerCase(), 'esteso') || k, value: fmt(k, e[k]) }))),
-        table([col('Indice', 1.4), col('Valore', 1, 'right'), col('Formula', 3), col('Lettura', 4)], K.map((k) => { const x = EVI[k] || {}; return [L(k.toLowerCase(), 'esteso') || k, fmt(k, e[k]), fill(x.f || ''), x.say ? x.say(e) : '']; }), { title: 'Indici' }),
+        table([col('Indice', 1.9), col('Valore', 0.8, 'right'), col('Formula', 3.4), col('Lettura', 3.9)], K.map((k) => { const x = EVI[k] || {}; return [L(k.toLowerCase(), 'esteso') || k, fmt(k, e[k]), fill(x.f || ''), x.say ? x.say(e) : '']; }), { title: 'Indici' }),
         title('Curve cumulate (k€)'), chart(evCurves(ctx)),
         title('Andamento per periodo'),
         table([col('Periodo', 1.2), col(L('pv'), 1, 'right'), col(L('ev'), 1, 'right'), col(L('ac'), 1, 'right'), col(L('spi'), 0.8, 'right'), col(L('cpi'), 0.8, 'right')],
@@ -227,7 +228,7 @@
       const c = C && C.cashRows ? C.cashRows(ctx) : { list: [] };
       const cur = M.Revenue.curve(ctx.p, ctx);
       const out = [];
-      if (C && C.cashChart && c.list.length) out.push(chart(C.cashChart(c.list)));
+      if (C && C.cashChart && c.list.length) out.push(chart(C.cashChart(c.list)), text('Per ogni mese la barra a sinistra sono le entrate, quella a destra le uscite; la linea è il saldo cumulato.', { size: 8 }));
       out.push(table([col('Periodo', 1.3), col('Uscite', 1, 'right'), col('Entrate', 1, 'right'), col('Saldo', 1, 'right'), col('Saldo cumulato', 1.1, 'right')], c.list.map((x) => [U.monthLabel(x.key, true), N(x.out), N(x.in), N(x.bal), N(x.cum)]), { title: 'Cash flow' }));
       out.push(title(L('prod') + ' per periodo'));
       out.push(table([col('Periodo', 1.3), col(L('prodPlan'), 1, 'right'), col(L('prod'), 1, 'right'), col('Cumulata programmata', 1.1, 'right'), col('Cumulata prodotta', 1.1, 'right')], cur.map((r) => [U.monthLabel(r.key, true), N(r.plan), r.prod === null || r.prod === undefined ? '' : N(r.prod), N(r.planCum), r.prodCum === null || r.prodCum === undefined ? '' : N(r.prodCum)]), { title: 'SIL' }));
@@ -244,7 +245,7 @@
         table([col('', 2.6), col('Budget iniziale', 1, 'right'), col('Previsione attuale', 1, 'right'), col('Variazione', 1, 'right')],
           [r(L('revTotal'), d.rev0, d.rev1), r('Costi totali', d.cost0, d.cost1), r('Risultato', d.res0, d.res1), r('Opportunità accese', null, d.opp), r('Rischi accesi', null, -d.thr), r(L('issue') + ' (voci accese)', null, -d.iss), r('Risultato con opportunità e rischi', d.fin0, d.fin1)], { title: 'Prospetto', groups: [2, 6] }),
         title('Dal ricavo al risultato'), chart(C.waterfall(d)),
-        title('Curve cumulate (k€)'), chart(evCurves(ctx, 1000, 360))];
+        title('Curve cumulate (k€)'), chart(evCurves(ctx, 900, 320))];
     } });
 
   const irCols = (kind) => [col('ID', 0.6), col('Tipo', 0.9), col('Titolo', 3.2), col('Responsabile', 1.1), col('Stato', 0.8)].concat(kind === 'risk' ? [col('P x I', 0.6), col('Probabilità', 0.9, 'right')] : [col('Priorità', 0.7)]).concat([col('Giorni', 0.6, 'right'), col('Euro', 1, 'right'), col(L('expected'), 1, 'right'), col('Attività', 0.7), col(kind === 'risk' ? 'Risposta' : 'Azione', 1.8), col('Creato', 0.8)]);

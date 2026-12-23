@@ -293,7 +293,13 @@
     toastRoom();
     wrap.addEventListener('mousedown', (e) => { if (e.target === wrap && !o.sticky) UI.closeModal(); });
     const f = wrap.querySelector('[autofocus], input, select, textarea, button.btn-p');
-    if (f) setTimeout(() => f.focus(), 30);
+    /* la finestra si apre dall'inizio: se il primo campo è più in basso, il cursore va al primo comando in vista */
+    if (f) setTimeout(() => {
+      const b = wrap.querySelector('.modal-b'), r = b && b.contains(f) && !f.hasAttribute('autofocus') ? f.getBoundingClientRect() : null;
+      const giu = r && r.bottom > b.getBoundingClientRect().bottom;
+      const g = giu ? b.querySelector('button:not([disabled]), a[href]') || wrap.querySelector('.modal-f .btn-p:not([disabled]), .modal-f .btn') : null;
+      (g || f).focus(giu ? { preventScroll: true } : undefined);
+    }, 30);
     if (o.after) o.after(wrap);
     return wrap;
   };
@@ -402,6 +408,9 @@
      Le etichette a fine curva che non stanno nel margine destro vanno su due righe; se non basta il margine cresce */
   let penna = null;
   function textW(s) { if (!penna) penna = document.createElement('canvas').getContext('2d'); penna.font = '700 12px ' + (getComputedStyle(document.documentElement).getPropertyValue('--f-b') || 'sans-serif'); return penna.measureText(s).width * 1.03; }
+  UI.textW = textW;
+  /* ogni quanti periodi scrivere l'etichetta perché due vicine non si tocchino */
+  UI.labStep = (labels, passo) => Math.max(1, Math.ceil((Math.max.apply(null, [0].concat(labels.map(textW))) + 6) / (passo || 1)));
   /* divide un testo in due righe il più possibile uguali */
   function twoLines(s) {
     const w = String(s).split(' '); let best = [s], bw = textW(s);
@@ -424,8 +433,8 @@
     const Y = (v) => mt + ih - ((v - minY) / (maxY - minY || 1)) * ih;
     let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="' + esc(o.aria || 'Grafico') + '">';
     for (let k = 0; k <= 4; k++) { const v = minY + ((maxY - minY) * k) / 4; const y = Y(v); g += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + y + '" y2="' + y + '" class="cgl"/><text x="' + (ml - 8) + '" y="' + (y + 4) + '" class="ax" text-anchor="end">' + esc(o.yFmt ? o.yFmt(v) : U.num(v, 0)) + '</text>'; }
-    const step = Math.max(1, Math.ceil(n / (o.maxLabels || 14)));
-    o.labels.forEach((l, i) => { if (i % step === 0 || i === n - 1) g += '<text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(l) + '</text>'; });
+    const step = Math.max(Math.ceil(n / (o.maxLabels || 14)), UI.labStep(o.labels, iw / Math.max(1, n - 1)));
+    o.labels.forEach((l, i) => { if ((i % step === 0 && (i === n - 1 || n - 1 - i >= step)) || i === n - 1) g += '<text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(l) + '</text>'; });
     if (o.band) g += '<rect x="' + ml + '" y="' + Y(o.band[1]) + '" width="' + iw + '" height="' + Math.max(0, Y(o.band[0]) - Y(o.band[1])) + '" class="band-ref"/>' + (o.refLine !== undefined ? '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(o.refLine) + '" y2="' + Y(o.refLine) + '" class="refl"/><text x="' + (W - mr + 6) + '" y="' + (Y(o.refLine) + 4) + '" class="ax">' + esc(o.refLabel || '') + '</text>' : '');
     (o.areas || []).forEach((a) => { g += '<path d="M' + X(a.x) + ' ' + Y(a.y1) + 'L' + X(a.x) + ' ' + Y(a.y2) + '" class="vbr" style="stroke:' + a.color + '"/><text x="' + (X(a.x) - 6) + '" y="' + ((Y(a.y1) + Y(a.y2)) / 2 + 4) + '" class="lbl" text-anchor="end" style="fill:' + a.color + '">' + esc(a.label) + '</text>'; });
     if (o.vline !== undefined && o.vline !== null) g += '<line x1="' + X(o.vline) + '" x2="' + X(o.vline) + '" y1="' + mt + '" y2="' + (mt + ih) + '" class="ddl"/><text x="' + (X(o.vline) + 4) + '" y="' + (mt + 10) + '" class="ax">' + esc(o.vlabel || '') + '</text>';
@@ -469,6 +478,7 @@
     const Y = (v) => mt + ih - (v / maxY) * ih;
     let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="' + esc(o.aria || 'Istogramma') + '">';
     for (let k = 0; k <= 4; k++) { const v = (maxY * k) / 4; g += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="cgl"/><text x="' + (ml - 8) + '" y="' + (Y(v) + 4) + '" class="ax" text-anchor="end">' + esc(o.yFmt ? o.yFmt(v) : U.num(v, 0)) + '</text>'; }
+    const step = UI.labStep(o.labels, iw / Math.max(1, n));
     o.labels.forEach((l, i) => {
       let acc = 0;
       const tot = U.sum(o.stacks[i]);
@@ -476,10 +486,10 @@
       const cap = o.cap ? o.cap[i] : null;
       if (cap !== null && cap !== undefined && tot > cap) g += '<rect x="' + (X(i) - bw / 2) + '" y="' + Y(tot) + '" width="' + bw + '" height="' + Math.max(0, Y(cap) - Y(tot)) + '" class="over"/>';
       if (o.showTotals && tot) g += '<text x="' + X(i) + '" y="' + (Y(tot) - 5) + '" class="lbl" text-anchor="middle">' + esc(o.yFmt ? o.yFmt(tot) : U.num(tot, 0)) + '</text>';
-      g += '<text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(l) + '</text>';
+      if (i % step === 0) g += '<text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle">' + esc(l) + '</text>';
     });
     if (o.cap) { let d = ''; o.cap.forEach((c, i) => { const x0 = X(i) - (iw / n) / 2, x1 = X(i) + (iw / n) / 2; d += (i ? 'L' : 'M') + x0 + ' ' + Y(c || 0) + 'L' + x1 + ' ' + Y(c || 0); }); g += '<path d="' + d + '" class="capl"/>'; }
-    if (o.line) { let d = ''; o.line.forEach((c, i) => { d += (i ? 'L' : 'M') + X(i) + ' ' + Y(c || 0); }); g += '<path d="' + d + '" fill="none" style="stroke:' + (o.lineColor || 'var(--top)') + '" stroke-width="2.5"/>'; o.line.forEach((c, i) => { if (i === o.line.length - 1) g += '<text x="' + (X(i) - 4) + '" y="' + (Y(c) - 8) + '" class="lbl" text-anchor="end">' + esc(o.lineName + ' ' + (o.yFmt ? o.yFmt(c) : U.num(c, 0))) + '</text>'; }); }
+    if (o.line) { let d = ''; o.line.forEach((c, i) => { d += (i ? 'L' : 'M') + X(i) + ' ' + Y(c || 0); }); g += '<path d="' + d + '" fill="none" style="stroke:' + (o.lineColor || 'var(--top)') + '" stroke-width="2.5"><title>' + esc(o.lineName || '') + '</title></path>'; }
     return g + '</svg>';
   };
 
