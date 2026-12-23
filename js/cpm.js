@@ -263,7 +263,7 @@
       const r = { id: a.id, st: statusOf(a), cal: calOf(a).id, cands: [], drivers: [], driverPreds: [], drivenCount: 0, tf: null, ff: null, dist: null };
       if (inside.length) { r.es = Math.min.apply(null, inside.map((x) => res[x.id].es)); r.ef = Math.max.apply(null, inside.map((x) => res[x.id].ef)); }
       else { r.es = PS; r.ef = PS; }
-      r.ls = r.es; r.lf = r.ef; r.rs = r.es; r.dur = Cal.between(calOf(a), r.es, r.ef); r.driverType = 'Legame'; r.driverLabel = 'date dal nodo WBS';
+      r.ls = r.es; r.lf = r.ef; r.rs = r.es; r.dur = Cal.between(calOf(a), r.es, r.ef); r.driverType = 'Legame'; r.driverLabel = 'date dal ' + lo('wbsNode');
       res[a.id] = r;
     });
 
@@ -445,9 +445,9 @@
     const hard = open.filter((a) => a.cstr && ['MSO', 'MFO', 'SO', 'FO', 'SNLT', 'FNLT'].includes(a.cstr.t));
     out.push({ id: 'hard', name: 'Vincoli rigidi', what: CSTR.MSO + ', ' + CSTR.SO + ', ' + CSTR.FO + ', ' + CSTR.SNLT + ', ' + CSTR.FNLT, th: '≤ ' + U.num(th.hard) + '%', val: U.pct(pct(hard.length, open.length)), ok: pct(hard.length, open.length) <= th.hard, acts: hard.map((a) => a.id) });
     const hf = open.filter((a) => S[a.id] && S[a.id].tf > th.highFloat);
-    out.push({ id: 'hfloat', name: 'Float elevato', what: lx('tf', 'esteso') + ' oltre ' + th.highFloat + ' g', th: '≤ ' + U.num(th.highFloatPct) + '%', val: U.pct(pct(hf.length, open.length)), ok: pct(hf.length, open.length) <= th.highFloatPct, acts: hf.map((a) => a.id) });
+    out.push({ id: 'hfloat', name: lx('float') + ' elevato', what: lx('tf', 'esteso') + ' oltre ' + th.highFloat + ' g', th: '≤ ' + U.num(th.highFloatPct) + '%', val: U.pct(pct(hf.length, open.length)), ok: pct(hf.length, open.length) <= th.highFloatPct, acts: hf.map((a) => a.id) });
     const nf = open.filter((a) => S[a.id] && S[a.id].tf < 0);
-    out.push({ id: 'nfloat', name: 'Float negativo', what: 'Attività con total float sotto zero', th: String(th.negFloat), val: String(nf.length), ok: nf.length <= th.negFloat, acts: nf.map((a) => a.id) });
+    out.push({ id: 'nfloat', name: lx('float') + ' negativo', what: 'Attività con ' + lo('tf', 'esteso') + ' sotto zero', th: String(th.negFloat), val: String(nf.length), ok: nf.length <= th.negFloat, acts: nf.map((a) => a.id) });
     const hd = open.filter((a) => !isMile(a) && (a.od || 0) > th.highDur);
     out.push({ id: 'hdur', name: 'Durate elevate', what: lx('od') + ' oltre ' + th.highDur + ' g', th: '≤ ' + U.num(th.highDurPct) + '%', val: U.pct(pct(hd.length, open.length)) + ' (' + hd.length + ')', ok: pct(hd.length, open.length) <= th.highDurPct, acts: hd.map((a) => a.id) });
     const DD = U.dnOf(project.dataDate);
@@ -478,7 +478,7 @@
     if (crit) {
       const cpl = crit.length || 1;
       const cpli = (cpl + crit.float) / cpl;
-      out.push({ id: 'cpli', name: 'CPLI', what: '(lunghezza percorso critico + float) / lunghezza', th: '≥ ' + U.num(th.cpli), val: U.num(cpli), ok: cpli >= th.cpli });
+      out.push({ id: 'cpli', name: 'CPLI', what: '(lunghezza percorso critico + ' + lo('float') + ') / lunghezza', th: '≥ ' + U.num(th.cpli), val: U.num(cpli), ok: cpli >= th.cpli });
     }
     return out;
   }

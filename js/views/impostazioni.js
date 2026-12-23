@@ -5,7 +5,7 @@
 
   const ICONS = { aspetto: 'image', interfaccia: 'dockR', scorciatoie: 'grid', gesti: 'edit', guida: 'book', lessico: 'note' };
   const DESC = {
-    aspetto: 'La palette cambia barra superiore, pulsanti, marchio, splash e linea della data date. I colori del Gantt con un significato restano uguali.',
+    aspetto: 'La palette cambia barra superiore, pulsanti, marchio, splash e linea della {~dataDate}. I colori del Gantt con un significato restano uguali.',
     interfaccia: 'Disposizione di barre e pannelli. Quasi tutto si cambia anche trascinando; qui si ritrovano le scelte e si torna al predefinito.',
     scorciatoie: 'Clic su una combinazione per cambiarla. Le combinazioni riservate dal browser non si possono assegnare.',
     gesti: 'Cosa succede trascinando le barre del Gantt. Ogni gesto si può spegnere.',
@@ -163,7 +163,7 @@
         subs.map((k) => '<a href="#/impostazioni/' + k + '" class="' + (k === sec ? 'on' : '') + '"' + (k === sec ? ' aria-current="page"' : '') + '>' + UI.ic(ICONS[k] || 'cog', 16) + esc(M.Router.label('impostazioni', k)) + '</a>').join('') +
         (adm ? '<p class="sgl">Amministrazione</p>' + [['calcolo', 'clock'], ['utenti', 'users'], ['dati', 'exchange']].map(([k, ic]) => '<a href="#/amministrazione/' + k + '">' + UI.ic(ic, 16) + esc(M.Router.label('amministrazione', k)) + '<span class="ext">' + UI.ic('chevR', 12) + '</span></a>').join('') : '') + '</nav>';
       const body = ({ aspetto, interfaccia, scorciatoie, gesti, guida, lessico }[sec] || aspetto)();
-      return UI.head({ title: M.Router.label('impostazioni', sec), sub: esc(DESC[sec] || '') }) + '<div class="setw">' + nav + '<div class="setm">' + body + '</div></div>';
+      return UI.head({ title: M.Router.label('impostazioni', sec), sub: esc(M.Lex.fill(DESC[sec] || '')) }) + '<div class="setw">' + nav + '<div class="setm">' + body + '</div></div>';
     },
     after() {
       /* ordine dei moduli: trascinamento nell'elenco */

@@ -146,3 +146,8 @@ Aggiornato al 22/12/2026.
 | COR-19 | `tools/scenari/09-grafici.js#testi dei grafici di almeno 10 px` |
 | COR-20 | `tools/scenari/09-grafici.js#costi per mese senza scritte sopra le barre` |
 | COR-21 | `tools/scenari/09-grafici.js#elementi applicati` |
+| COR-22 | `tools/scenari/10-testi.js#termini tradotti`; `tools/scenari/10-testi.js#Cash flow: frase corretta`; `tools/scenari/10-testi.js#tabelle intere anche con i termini lunghi` |
+| COR-23 | `tools/scenari/10-testi.js#singolare e plurale`; `tools/scenari/10-testi.js#spostamento di un nodo con il codice`; `tools/scenari/10-testi.js#messaggio di F9 senza` |
+| COR-24 | `tools/scenari/10-testi.js#parole degli scostamenti`; `tools/scenari/10-testi.js#Schedulazione: ritardo e più tardi scritti` |
+| COR-25 | `tools/scenari/10-testi.js#un passo già fatto non salta da solo`; `tools/scenari/10-testi.js#un passo già fatto si chiude continuando a lavorare` |
+| COR-26 | `tools/scenari/10-testi.js#eliminato l\'esempio: nodo, calendari e risorse come prima` |

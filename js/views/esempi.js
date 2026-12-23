@@ -22,7 +22,7 @@
   }
   function body() {
     const lk = S.lock('structure', null, { global: true });
-    return '<p>Si aggiungono al ramo EPS "Esempi", accanto ai tuoi progetti. Si tolgono quando vuoi, uno alla volta.</p>' +
+    return '<p>Si aggiungono al ' + esc(M.Lex.low(M.L('epsBranch'))) + ' "Esempi", accanto ai tuoi progetti. Si tolgono quando vuoi, uno alla volta.</p>' +
       (lk ? '<p class="help">' + esc(S.lockText(lk)) + '</p>' : '') + '<div class="exg">' + ids().map(card).join('') + '</div>';
   }
   /* ridisegna la galleria, se è aperta, e la pagina sotto */

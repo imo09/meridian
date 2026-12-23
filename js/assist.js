@@ -79,7 +79,7 @@
         add(s, ['id', 'tipo', 'titolo', 'responsabile', 'stato', 'probabilità', 'giorni', 'attività'].concat(o.noCosts ? [] : ['euro', 'valore atteso']).concat(['risposta']),
           list.map((x) => { const im = x.impact || {}; const a = ctx.byId.get(im.actId || x.actId || (x.acts || [])[0]); return [x.id, M.Risk.isRisk(x) ? x.type || 'minaccia' : lx('issue'), x.title, person(x.owner), x.status || 'Aperto', num(x.prob), num(im.days), a ? a.code : ''].concat(o.noCosts ? [] : [num(im.cost), M.Risk.quantified(x) ? num(M.Risk.expected(x)) : '']).concat([M.Risk.isRisk(x) ? M.VH.responseLabel(x.response) : x.note || '']); }));
       } else if (s === 'log') {
-        add(s, ['livello', 'codice', 'messaggio'], (ctx.s.log || []).filter((l) => !only || !l.actId || only.has(l.actId)).map((l) => [l.lvl === 'err' ? 'errore' : l.lvl === 'warn' ? 'avviso' : 'info', (ctx.byId.get(l.actId) || {}).code || '', l.text]));
+        add(s, ['livello', 'codice', 'messaggio'], (ctx.s.log || []).filter((l) => !only || !l.actId || only.has(l.actId)).map((l) => [l.lvl === 'err' ? 'errore' : l.lvl === 'warn' ? 'avviso' : 'info', (ctx.byId.get(l.actId) || {}).code || '', M.Lex.retell(l.text)]));
       }
     });
     return { ctx, sections: out, order: sections };

@@ -87,7 +87,8 @@
         route: 'programma/gantt',
         target: '#gl th[data-k="od"]',
         term: 'od',
-        check() { const a = mine(plan()); return a.length > 0 && a.every((x) => Number(x.od) > 0); }
+        /* le attività riassuntive e di durata derivata non hanno una durata da scrivere */
+        check() { const a = mine(plan()).filter((x) => x.type !== 'loe' && x.type !== 'wbs'); return a.length > 0 && a.every((x) => Number(x.od) > 0); }
       },
       {
         title: 'Lega le attività',

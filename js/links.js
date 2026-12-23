@@ -180,7 +180,7 @@
   if (M.A) M.A.kpiGo = (el) => Links.kpi(el.getAttribute('data-k'), el.getAttribute('data-v'));
 
   /* menu contestuale di ogni tipo: sottomenu "Apri in..." (Ctrl+clic apre nella seconda finestra) */
-  const NAMES = { act: 'attività', wbs: 'nodo WBS', res: 'risorsa', dwg: 'tavola', iss: 'issue', risk: 'rischio', item: 'voce di elenco prezzi', line: 'riga', ver: 'versione', proj: 'progetto', log: 'riga del log' };
+  const NAMES = { act: 'attività', get wbs() { return M.Lex.low(M.L('wbsNode')); }, res: 'risorsa', dwg: 'tavola', iss: 'issue', risk: 'rischio', item: 'voce di elenco prezzi', line: 'riga', ver: 'versione', proj: 'progetto', log: 'riga del log' };
   Object.keys(NAMES).forEach((type) => {
     if (!M.Ctx) return;
     M.Ctx.register(type, (el) => {

@@ -170,7 +170,7 @@
     const seen = new Set(); acts.forEach((a) => { let c = a.id, n = 1; while (seen.has(c)) c = a.code + '_' + (++n); if (c !== a.id) { report.push('ID duplicato ' + a.code + ' rinominato in ' + c + '.'); a.id = c; a.code = c; } seen.add(c); });
     const rels = (tables.TASKPRED || []).filter((r) => codeById[r.task_id] && codeById[r.pred_task_id]).map((r) => ({ id: U.uid('r'), pred: codeById[r.pred_task_id], succ: codeById[r.task_id], type: (r.pred_type || 'PR_FS').replace('PR_', ''), lag: Math.round((Number(r.lag_hr_cnt) || 0) / 8) }));
     const ext = (tables.TASKPRED || []).filter((r) => codeById[r.task_id] && !codeById[r.pred_task_id]).length;
-    if (ext) report.push(ext + ' legami verso altri progetti non importati.');
+    if (ext) report.push(M.U.cnt(ext, 'legame verso un altro progetto non importato', 'legami verso altri progetti non importati') + '.');
     const rsrc = {}; (tables.RSRC || []).forEach((r) => { rsrc[r.rsrc_id] = r; });
     const rates = {}; (tables.RSRCRATE || []).forEach((r) => { rates[r.rsrc_id] = r; });
     const resources = [];
@@ -309,7 +309,7 @@
       Array.from(t.getElementsByTagName('PredecessorLink')).forEach((l) => rels.push({ pu: g(l, 'PredecessorUID'), succ: a.id, type: ({ 0: 'FF', 1: 'FS', 2: 'SF', 3: 'SS' })[g(l, 'Type')] || 'FS', lag: Math.round((Number(g(l, 'LinkLag')) || 0) / 4800) }));
     });
     const R = rels.filter((r) => uidMap[r.pu]).map((r) => ({ id: U.uid('r'), pred: uidMap[r.pu], succ: r.succ, type: r.type, lag: r.lag }));
-    if (R.length < rels.length) report.push((rels.length - R.length) + ' legami verso attività di riepilogo o esterne non importati.');
+    if (R.length < rels.length) report.push(M.U.cnt(rels.length - R.length, 'legame verso un\'attività di riepilogo o esterna non importato', 'legami verso attività di riepilogo o esterne non importati') + '.');
     acts.forEach((a) => { if (a.type === 'finish' && !R.some((r) => r.succ === a.id)) a.type = 'start'; });
     const start = (g(doc.documentElement, 'StartDate') || '').slice(0, 10) || U.isoOf(U.todayDn());
     const status = (g(doc.documentElement, 'StatusDate') || '').slice(0, 10);

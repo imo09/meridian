@@ -409,7 +409,7 @@ abbr.term-h { text-decoration: none; cursor: help; }
 .kpis.sm .kpi .v { font-size: 22px; }
 /* riquadri a tre fasce di altezza fissa (Costi e ricavi): tutti alti uguali in ogni sottopagina */
 .kpis.k3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-.kpis.k3 .kpi { padding: var(--s3); display: grid; grid-template-rows: 32px auto 32px; gap: var(--s1); }
+.kpis.k3 .kpi { padding: var(--s3); display: grid; grid-template-rows: 32px auto minmax(32px, auto); gap: var(--s1); }
 .kpis.k3 .kpi .v { font-size: var(--t6); line-height: 1.2; margin: 0; white-space: nowrap; }
 .kpis.k3 .kpi p { font-size: var(--t1); line-height: 16px; }
 .kpis.k3 .kpi .ey, .evk .ey { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s1); font-size: var(--t2); line-height: 16px; letter-spacing: .01em; text-transform: none; }
@@ -459,6 +459,7 @@ table.tb tbody td select.inp:not(.xs) { min-width: 120px; }
 /* righe con una nota sotto il campo: i comandi restano alla stessa quota */
 /* Avanzamento › Inserimento: le verifiche vanno a capo una sotto l'altra, per leggersi intere */
 .tb.pent th { white-space: normal; } .tb.pent td:last-child { white-space: normal; } .tb.pent td:last-child .chip { white-space: nowrap; margin: 1px 0; }
+.pf-corr .tb th, .tb.asgt th { white-space: normal; }
 /* Controllo › Confronti: comandi su una riga, 12 px tra i riquadri e la tabella */
 .tool.cmp { padding: 0 0 var(--s3); border: 0; gap: var(--s2) var(--s3); } .tool.cmp select.inp { max-width: 192px; } .kpis.sm.cmp { margin-bottom: var(--s3); }
 .tb.t2 td { vertical-align: top; line-height: var(--ctl-s); }

@@ -128,7 +128,7 @@
       const items = (o.items || s.items).map((it) => {
         const el = M.Printables.get(it.printable); if (!el) return null;
         const blocks = it.printable === 'schermata' && snaps[it.id] ? snaps[it.id] : M.Printables.blocks(it.printable, it.opts, ctx);
-        return { title: it.title || el.label, blocks, paper: it.paper || el.paper || tpl.paper, orient: it.orient || el.orient || tpl.orient };
+        return { title: it.title === 'Costi per WBS' ? 'Costi per ' + M.Lex.low(M.L('wbs')) : it.title || el.label, blocks, paper: it.paper || el.paper || tpl.paper, orient: it.orient || el.orient || tpl.orient };
       }).filter(Boolean);
       const pkg = o.pkgName || 'Stampa';
       const fctx = M.PrintTpl.context(p, { pacchetto: o.pkgName || '' });

@@ -2,6 +2,8 @@
 (function (M) {
   'use strict';
   const U = M.U, UI = M.UI, S = M.Store, VH = M.VH, esc = U.esc;
+  /* "il float" o "lo scorrimento", secondo il lessico */
+  const entro = () => { const t = M.Lex.low(M.L('float')); return (t === 'float' ? 'il ' : 'lo ') + t; };
   const PCOL = ['var(--c-1)', 'var(--c-6)', 'var(--c-2)', 'var(--c-5)', 'var(--c-4)', 'var(--g-baseline)'];
 
   function scope() {
@@ -39,7 +41,7 @@
       if (sub === 'anagrafica') return head + '<div class="row">' + UI.card('RBS', '<div class="list rbs">' + rbs + '</div>', { info: 'resources', style: 'flex:1 1 220px' }) + UI.card(r.name, '<dl class="kv wide"><dt>Tipo</dt><dd>' + UI.sel('resF', M.VH.RES_TYPES(), r.type, ed('type') + ' aria-label="Tipo"', 'w2') + '</dd><dt>Composizione</dt><dd><input class="inp w3" value="' + esc(r.note || '') + '" data-c="resF"' + ed('note') + ' aria-label="Composizione"></dd>' +
         numRow(M.L('upd') + ' predefinite', 'defUpd', esc(r.unit) + '/g') + numRow(M.L('upd') + ' massime', 'maxUpd', esc(r.unit) + '/g <span class="small muted">0 = illimitata</span>') + numRow(M.L('unitPrice'), 'price', '€/' + esc(r.unit)) +
         '<dt>Calendario</dt><dd>' + UI.sel('resF', S.db.calendars.map((c) => [c.id, c.name]), r.calId, ed('calId') + ' aria-label="Calendario"', 'w2') + '</dd><dt>Calcolo automatico delle ore effettive ' + UI.i('autoActuals') + '</dt><dd>' + (r.autoActuals ? 'Sì' : 'No') + '</dd><dt>Giorni sovrallocati</dt><dd class="' + (prof.overDays ? 'neg' : '') + '">' + prof.overDays + '</dd></dl>', { tools: (prof.overDays ? UI.chip('Sovrallocata', 'bad') : '') + '<button type="button" class="btn-g sm" data-a="struttGo" data-t="risorse">Tutte le risorse in Struttura</button>', style: 'flex:3 1 640px' }) + '</div>';
-      if (sub === 'assegnazioni') return head + '<div class="row">' + UI.card('RBS', '<div class="list rbs">' + rbs + '</div>', { info: 'resources', style: 'flex:0 1 220px' }) + UI.card('Assegnazioni', UI.table(['Progetto', 'Attività', { t: M.L('upd'), n: 1 }, { t: M.L('budgeted'), n: 1 }, { t: M.L('actual'), n: 1 }, { t: M.L('remaining'), n: 1 }, { t: M.L('atCompletion'), n: 1 }, 'Curva', { t: UI.term('tf', M.L('tf')), n: 1 }, ''], asg, { empty: 'Nessuna assegnazione', scroll: true, cls: 'compact' }), { info: 'assignments', style: 'flex:3 1 640px' }) + '</div>';
+      if (sub === 'assegnazioni') return head + '<div class="row">' + UI.card('RBS', '<div class="list rbs">' + rbs + '</div>', { info: 'resources', style: 'flex:0 1 220px' }) + UI.card('Assegnazioni', UI.table(['Progetto', 'Attività', { t: M.L('upd'), n: 1 }, { t: M.L('budgeted'), n: 1 }, { t: M.L('actual'), n: 1 }, { t: M.L('remaining'), n: 1 }, { t: M.L('atCompletion'), n: 1 }, 'Curva', { t: UI.term('tf', M.L('tf')), n: 1 }, ''], asg, { empty: 'Nessuna assegnazione', scroll: true, cls: 'compact asgt' }), { info: 'assignments', style: 'flex:3 1 640px' }) + '</div>';
       return head + '<div class="row">' + UI.card('RBS', '<div class="list rbs">' + rbs + '</div>', { info: 'resources', style: 'flex:1 1 220px' }) +
         UI.card('Profilo di utilizzo - ' + r.name, chart + UI.legend(projIds.map((id, i) => [S.proj(id).work + ' ' + (S.proj(id).workName || ''), PCOL[i % PCOL.length]]).concat(r.maxUpd ? [['Oltre la disponibilità', 'var(--c-3)'], ['Disponibilità massima (' + U.num(r.maxUpd, 0) + ' ' + r.unit + '/g x giorni lavorativi)', 'none', 'border-top:2px dashed var(--top);height:0;border-radius:0']] : [])) + table, { info: 'histogram', style: 'flex:3 1 640px', tools: (over.length ? UI.chip(over.length + ' mesi sovrallocati', 'bad') : UI.chip('nessuna sovrallocazione', 'ok')) + UI.chip(r.unit === 'h' ? 'Ore al mese' : 'Quantità al mese', 'info') + UI.chip('Tutti i progetti', 'info') }) + '</div>' + UI.card('Come risolvere', sugg, { info: 'overalloc', style: '' });
     }
@@ -54,7 +56,7 @@
       if (!s.crit && s.tf > 0) items.push('<li><span>Spostare <b>' + esc(l.act.code) + '</b> (' + esc(l.project.work) + ') entro il suo float di ' + s.tf + ' g</span><button type="button" class="btn sm" data-a="simShift" data-p="' + l.project.id + '" data-id="' + esc(l.act.id) + '">Simula</button></li>');
       else if (!l.act.as) { const others = 0; void others; items.push('<li><span><b>' + esc(l.act.code) + '</b> (' + esc(l.project.work) + ') in ' + M.Lex.low(M.L('dtFR')) + ' con meno ' + esc(r.unit) + ' al giorno: durata più lunga</span><button type="button" class="btn sm" data-a="simFixedUnits" data-p="' + l.project.id + '" data-id="' + esc(l.act.id) + '" data-r="' + r.id + '">Simula</button></li>'); }
     });
-    items.push('<li><span>Livellamento automatico entro il float su copia BKG e confronto</span><button type="button" class="btn sm" data-a="levelCopy" data-id="' + r.id + '">Avvia</button></li>');
+    items.push('<li><span>Livellamento automatico entro ' + esc(entro()) + ' su copia BKG e confronto</span><button type="button" class="btn sm" data-a="levelCopy" data-id="' + r.id + '">Avvia</button></li>');
     void sc;
     return '<ul class="actions">' + items.join('') + '</ul><p class="help">Le simulazioni aprono un\'anteprima sul progetto interessato: vedi l\'effetto sulle date e confermi o annulli.</p>';
   }
@@ -98,7 +100,7 @@
       const p = S.P(); const r = p.sched.acts[id]; const a = p.activities.find((x) => x.id === id);
       const cal = S.cal(a.calId || p.calId) || M.CPM.DEFAULT_CAL;
       S.mutate((w) => { const x = w.activities.find((y) => y.id === id); x.levelStart = U.isoOf(M.Cal.add(cal, r.es, r.tf)); }, { preview: true });
-      UI.toast('Anteprima: ' + a.code + ' spostata in avanti di ' + r.tf + ' g (entro il float). Controlla il profilo e conferma o annulla.', 'info');
+      UI.toast('Anteprima: ' + a.code + ' spostata in avanti di ' + r.tf + ' g (entro ' + entro() + '). Controlla il profilo e conferma o annulla.', 'info');
     },
     simFixedUnits(el) {
       const pid = el.getAttribute('data-p'), id = el.getAttribute('data-id'), rid = el.getAttribute('data-r');
@@ -120,7 +122,7 @@
       const dFin = M.Cal.between(pc, src.sched.finish, copy.sched.finish);
       const code = src.work + '_' + U.isoOf(U.dnOf(src.dataDate)) + '_livellato_' + res.code;
       const rows = [...moved.entries()].map(([id, d]) => { const a = copy.activities.find((x) => x.id === id); return '<tr><td class="mono">' + esc(a.code) + '</td><td>' + esc(a.name) + '</td><td class="n">+' + d + ' g</td></tr>'; });
-      UI.modal({ title: 'Livellamento di ' + res.name + ' su copia', info: 'leveling', body: '<p>Attività spostate entro il float: <b>' + moved.size + '</b>. Fine del progetto: <b class="' + UI.dayCls(-dFin) + '">' + (dFin ? U.signed(dFin) + ' g' : 'invariata') + '</b>.</p>' + UI.table(['ID', 'Attività', { t: 'Spostamento', n: 1 }], rows, { empty: 'Nessuna attività spostabile entro il float: servono durate più lunghe o più risorse.' }) + '<p class="help">La copia viene salvata nel nodo BKG come ' + esc(code) + ' e si confronta con il corrente in Controllo.</p>', foot: '<button type="button" class="btn" data-a="closeModal">Scarta</button><button type="button" class="btn-p" data-a="levelSave">Salva la copia in BKG e confronta</button>', after: () => { M.Views.risorse._lv = { copy, code }; } });
+      UI.modal({ title: 'Livellamento di ' + res.name + ' su copia', info: 'leveling', body: '<p>Attività spostate entro ' + esc(entro()) + ': <b>' + moved.size + '</b>. Fine del progetto: <b class="' + UI.dayCls(-dFin) + '">' + (dFin ? U.vsPrev(dFin) : 'invariata') + '</b>.</p>' + UI.table(['ID', 'Attività', { t: 'Spostamento', n: 1 }], rows, { empty: 'Nessuna attività spostabile entro ' + entro() + ': servono durate più lunghe o più risorse.' }) + '<p class="help">La copia viene salvata nel nodo BKG come ' + esc(code) + ' e si confronta con il corrente in Controllo.</p>', foot: '<button type="button" class="btn" data-a="closeModal">Scarta</button><button type="button" class="btn-p" data-a="levelSave">Salva la copia in BKG e confronta</button>', after: () => { M.Views.risorse._lv = { copy, code }; } });
     },
     levelSave() {
       const lv = M.Views.risorse._lv; if (!lv) return;

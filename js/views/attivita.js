@@ -70,7 +70,7 @@
       const keyOf = (a) => {
         const r = ctx.s.acts[a.id] || {};
         if (g === 'path') return r.crit ? 'Percorso critico ' + r.path : r.sub ? 'Sub-critiche' : 'Non critiche';
-        if (g === 'driverType') return r.driverType || 'Non schedulata';
+        if (g === 'driverType') return VH.driverLabel(r.driverType) || 'Non schedulata';
         if (g === 'status') return VH.status(a);
         if (g.startsWith('code_')) { const t = (S.db.codeTypes || []).find((x) => x.id === g.slice(5)); const v = (a.codes || {})[g.slice(5)]; const d = t && t.values.find((x) => x.code === v); return v ? v + (d ? ' ' + d.desc : '') : '(nessun valore)'; }
         return '';
@@ -113,7 +113,7 @@
     if (f.suffix && s) s += f.suffix(ctx, a);
     const cls = [f.num ? 'n' : '', f.mono ? 'mono' : '', f.cls ? f.cls(v) : ''].join(' ').trim();
     const tip = f.tip ? f.tip(ctx, a) : '';
-    if (k === 'code') { const r = ctx.s.acts[a.id] || {}; const col = r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : null; const wn = (ctx.s.log || []).filter((l) => l.actId === a.id && (l.lvl === 'warn' || l.lvl === 'err')); return '<td class="' + cls + '">' + (col ? '<i class="pdot" style="background:' + col + '"></i>' : '<i class="pdot"></i>') + esc(s) + (wn.length ? '<button type="button" class="rwarn' + (wn.some((l) => l.lvl === 'err') ? ' err' : '') + '" data-a="rowWarn" data-id="' + esc(a.id) + '" aria-label="' + wn.length + ' avvisi del calcolo" title="' + esc(wn.map((l) => l.text).join('\n')) + '">!</button>' : '') + '</td>'; }
+    if (k === 'code') { const r = ctx.s.acts[a.id] || {}; const col = r.crit ? VH.pathColor(r.path) : r.sub ? VH.SUBCOLOR : null; const wn = (ctx.s.log || []).filter((l) => l.actId === a.id && (l.lvl === 'warn' || l.lvl === 'err')); return '<td class="' + cls + '">' + (col ? '<i class="pdot" style="background:' + col + '"></i>' : '<i class="pdot"></i>') + esc(s) + (wn.length ? '<button type="button" class="rwarn' + (wn.some((l) => l.lvl === 'err') ? ' err' : '') + '" data-a="rowWarn" data-id="' + esc(a.id) + '" aria-label="' + wn.length + ' avvisi del calcolo" title="' + esc(wn.map((l) => M.Lex.retell(l.text)).join('\n')) + '">!</button>' : '') + '</td>'; }
     if (k === 'name') return '<td class="nm" title="' + esc(s) + '">' + esc(s) + '</td>';
     return '<td class="' + cls + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + esc(s) + (tip && s ? '<span class="tipdot" aria-hidden="true"></span>' : '') + '</td>';
   }
@@ -317,7 +317,7 @@
     const seg = view !== 'gantt' ? '' : '<div class="seg sm zseg" role="group" aria-label="Scala del tempo"><button type="button" class="btn sm" data-a="zoomStep" data-v="1" aria-label="Riduci la scala del tempo" title="Riduci"' + (zi === zs.length - 1 ? ' disabled' : '') + '>' + UI.ic('minus', 14) + '</button><button type="button" class="btn sm zlab" data-a="zoomMenu" aria-haspopup="menu" title="Scala del tempo" aria-label="Scala del tempo: ' + ZOOM[z].label + '">' + ZOOM[z].label + '</button><button type="button" class="btn sm" data-a="zoomStep" data-v="-1" aria-label="Ingrandisci la scala del tempo" title="Ingrandisci"' + (zi === 0 ? ' disabled' : '') + '>' + UI.ic('plus', 14) + '</button></div>';
     /* key: codice di M.Keys, la combinazione compare nel suggerimento e nel menu con i tre puntini */
     const b = (a, ic, t, ovf, extra, key) => { const k = key ? M.Keys.label(key) : ''; return '<button type="button" class="btn sm" data-a="' + a + '" data-ovf="' + ovf + '"' + (k ? ' data-kb="' + esc(k) + '"' : '') + ' title="' + esc(t) + (k ? ' (' + esc(k) + ')' : '') + '" aria-label="' + esc(t) + '"' + (extra || '') + '>' + UI.ic(ic, 16) + '<span class="bt">' + esc(t) + '</span></button>'; };
-    const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : '';
+    const changes = S.inPreview() ? UI.chip(U.cnt(S.preview.changes, 'modifica', 'modifiche') + ' in anteprima', 'warn') : '';
     return '<div class="ptool" role="toolbar" aria-label="Comandi del programma">' +
       (canEdit ? b('addAct', 'plus', 'Attività', 3, '', 'insert') + b('pasteOpen', 'paste', 'Incolla da Excel', 4) + (foc || cri ? '<span class="vr" aria-hidden="true"></span>' : '') : '') + foc + cri + changes +
       '<span class="sp"></span>' +
@@ -384,7 +384,7 @@
       const cks = cols();
       const fc = M.Focus.effective();
       const canEdit = S.can('schedule');
-      const changes = S.inPreview() ? UI.chip(S.preview.changes + ' modifiche in anteprima', 'warn') : '';
+      const changes = S.inPreview() ? UI.chip(U.cnt(S.preview.changes, 'modifica', 'modifiche') + ' in anteprima', 'warn') : '';
       const view = S.ui.view || 'gantt';
       let content;
       if (view === 'net') content = M.Views.reticolo.render(ctx, tr);
@@ -635,7 +635,7 @@
     const el = document.getElementById('rp-prev'); if (!el) return;
     if (!o.find) { el.innerHTML = '<p class="help">Scrivi il testo da trovare.</p>'; return; }
     const good = rp.rows.filter((r) => r.ok).length;
-    el.innerHTML = '<p class="help">' + rp.rows.length + ' sostituzioni trovate' + (good < rp.rows.length ? ', ' + (rp.rows.length - good) + ' rifiutate' : '') + '.</p>' +
+    el.innerHTML = '<p class="help">' + U.cnt(rp.rows.length, 'sostituzione trovata', 'sostituzioni trovate') + (good < rp.rows.length ? ', ' + U.cnt(rp.rows.length - good, 'rifiutata', 'rifiutate') : '') + '.</p>' +
       UI.table(['', 'Attività', 'Campo', 'Prima', 'Dopo'], rp.rows.map((r, i) => '<tr' + (r.ok ? '' : ' class="muted"') + '><td><input type="checkbox" data-rp="' + i + '"' + (r.ok ? ' checked' : ' disabled') + ' aria-label="Sostituisci in ' + esc(r.code) + '"></td><td class="mono">' + esc(r.code) + '</td><td>' + esc(r.label) + '</td><td><s>' + esc(r.before) + '</s></td><td>' + esc(r.after) + (r.ok ? '' : '<br><span class="chip bad">' + esc(r.why) + '</span>') + '</td></tr>'), { empty: 'Nessuna corrispondenza', cls: 'compact' });
   }
   function rApply() {
@@ -682,7 +682,7 @@
   M.Keys.register({ id: 'replace', group: 'Generale', label: 'Trova e sostituisci', keys: ['Ctrl+h'], inField: true, when: () => !M.App.isPhone(), run: replaceOpen });
 
   /* ---------- barra dei Focus ---------- */
-  const GROUPS = () => [['wbs', 'WBS'], ['none', 'Nessuno'], ['path', 'Percorso critico'], ['driverType', 'Tipo di driver'], ['status', 'Stato']].concat((S.db.codeTypes || []).map((t) => ['code_' + t.id, 'Codice ' + t.name]));
+  const GROUPS = () => [['wbs', M.L('wbs')], ['none', 'Nessuno'], ['path', 'Percorso critico'], ['driverType', 'Tipo di driver'], ['status', 'Stato']].concat((S.db.codeTypes || []).map((t) => ['code_' + t.id, 'Codice ' + t.name]));
   const SPECIALS = (p) => [['', 'Nessuno']].concat(FILTERS.filter(([k]) => k !== 'all')).concat([['la14', 'Look-ahead 2 settimane'], ['la28', 'Look-ahead 4 settimane'], ['warnings', 'Con avvisi del log'], ['mine', 'Modificate da me'], ['moved', 'Spostate dall\'anteprima']])
     .concat(((p.sched || {}).paths || []).map((x) => ['path:' + x.n, 'Percorso critico ' + x.n])).concat((p.drawings || []).map((d) => ['dw:' + d.id, 'Tavola ' + d.code]));
   /* elenco dei Focus (contenuto del selettore "Focus"): un pulsante e un menu per ognuno, riordino trascinando, Salva focus */
@@ -1624,7 +1624,7 @@
     const dur = CPM.isMile(a) ? '' : '<dt>' + esc(M.L('od')) + '</dt><dd>' + U.int(a.type === 'loe' ? r.odCalc || 0 : a.od || 0) + ' g</dd>' + (a.as && !a.af ? '<dt>' + esc(M.L('rd')) + '</dt><dd>' + U.int(a.rd !== undefined ? a.rd : a.od) + ' g</dd>' : '');
     return '<b>' + esc(a.code) + ' ' + esc(a.name) + '</b><dl><dt>Date</dt><dd>' + U.fd(d.start) + (d.sA ? ' A' : '') + ' - ' + U.fd(d.finish) + (d.fA ? ' A' : '') + '</dd>' + dur +
       '<dt>' + esc(M.L('tf', 'esteso')) + '</dt><dd' + (r.tf < 0 ? ' class="neg"' : '') + '>' + (r.tf === null || r.tf === undefined ? '-' : U.int(r.tf) + ' g') + '</dd>' +
-      (b.start !== undefined || b.finish !== undefined ? '<dt>' + esc(M.L('baseline')) + '</dt><dd>' + U.fd(b.start) + ' - ' + U.fd(b.finish) + (vs !== null || vf !== null ? ' <small>(inizio ' + (vs === null ? '-' : U.signed(vs)) + ', fine ' + (vf === null ? '-' : U.signed(vf)) + ' g)</small>' : '') + '</dd>' : '') + '</dl>' + (r.why ? '<p>' + esc(r.why) + '</p>' : '');
+      (b.start !== undefined || b.finish !== undefined ? '<dt>' + esc(M.L('baseline')) + '</dt><dd>' + U.fd(b.start) + ' - ' + U.fd(b.finish) + (vs !== null || vf !== null ? ' <small>(inizio ' + (vs === null ? '-' : U.vsBase(vs)) + '; fine ' + (vf === null ? '-' : U.vsBase(vf)) + ')</small>' : '') + '</dd>' : '') + '</dl>' + (r.why ? '<p>' + esc(M.Lex.retell(r.why)) + '</p>' : '');
   }
   document.addEventListener('pointermove', (ev) => {
     if (ev.pointerType === 'touch' || (M.Gesture && M.Gesture.active()) || ev.buttons) { if (cardId) cardHide(); return; }

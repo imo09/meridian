@@ -404,6 +404,8 @@
       this.db.projects = this.db.projects.filter((x) => !via.has(x.id));
       this.db.projects.forEach((x) => { if (x.baselines) Object.keys(x.baselines).forEach((k) => { if (via.has(x.baselines[k])) x.baselines[k] = ''; }); });
       if (via.has(this.db.activeProject)) this.db.activeProject = (this.projects((x) => x.status === 'CURR')[0] || this.projects()[0] || this.db.projects[0]).id;
+      /* con l'ultimo esempio se ne vanno anche il nodo Esempi e i dati comuni rimasti senza uso */
+      if (gone.some((x) => x.collaudo) && M.Collaudo) M.Collaudo.remove(this.db, []);
       this.undo = []; this.redo = [];
       this.fixSel();
       this.logDb('Elimina progetto ' + p.code, gone.map((x) => ({ type: 'proj', id: x.id, code: x.code, field: '-', before: x.name || x.code, after: null })));
